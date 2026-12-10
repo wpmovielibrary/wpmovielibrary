@@ -551,6 +551,14 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				if ( 'count' == $orderby )
 					$_orderby = 'tt.count';
 
+				$order = strtoupper( (string) $order );
+				if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) )
+					$order = 'ASC';
+
+				$paged  = max( 1, intval( $paged ) );
+				$number = intval( $number );
+				$letter = sanitize_text_field( (string) $letter );
+
 				// Limit the maximum number of terms to get
 				$number = min( $number, wpmoly_o( 'tax-archives-terms-limit', $default = true ) );
 				if ( ! $number )
@@ -819,6 +827,37 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 		}
 
 		/**
+		 * Sanitize a single query var coming from the URL.
+		 * 
+		 * @since    2.1.5
+		 * 
+		 * @param    string    $name Query var name
+		 * @param    mixed     $value Query var value
+		 * 
+		 * @return   mixed
+		 */
+		private static function sanitize_query_var( $name, $value ) {
+
+			if ( is_array( $value ) )
+				return '';
+
+			switch ( $name ) {
+				case 'paged':
+				case 'columns':
+				case 'rows':
+					return intval( $value );
+				case 'order':
+					$value = strtoupper( (string) $value );
+					return in_array( $value, array( 'ASC', 'DESC' ), true ) ? $value : 'ASC';
+				case 'meta':
+				case 'detail':
+					return sanitize_key( (string) $value );
+				default:
+					return sanitize_text_field( (string) $value );
+			}
+		}
+
+		/**
 		 * Parse grid sorting parameters
 		 * 
 		 * @since    2.1.1
@@ -840,7 +879,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 					$var = $vars[ $default ];
 					if ( $translate || in_array( $default, array( 'meta', 'detail' ) ) )
 						$var = WPMOLY_L10n::untranslate_rewrite( $var );
-					$params[ $default ] = $var;
+					$params[ $default ] = self::sanitize_query_var( $default, $var );
 				}
 			}
 

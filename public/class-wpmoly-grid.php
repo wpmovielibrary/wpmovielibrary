@@ -167,6 +167,19 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 			extract( $args, EXTR_SKIP );
 			$total  = 0;
 
+			// Both URL params and Shortcode attributes are user input:
+			// sanitize everything that ends up in SQL or in URLs.
+			$columns = intval( $columns );
+			$rows    = intval( $rows );
+			$paged   = max( 1, intval( $paged ) );
+			$letter  = is_null( $letter ) ? '' : sanitize_text_field( (string) $letter );
+			$value   = is_null( $value ) ? '' : sanitize_text_field( (string) $value );
+			$meta    = is_null( $meta ) ? '' : sanitize_key( (string) $meta );
+			$detail  = is_null( $detail ) ? '' : sanitize_key( (string) $detail );
+			$order   = strtoupper( (string) $order );
+			if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) )
+				$order = 'ASC';
+
 			$grid_meta = (array) wpmoly_o( 'movie-archives-movies-meta', $default = true );
 			$grid_meta = array_keys( $grid_meta['used'] );
 			$title  = ( $title || in_array( 'title', $grid_meta ) );
@@ -196,6 +209,7 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 			$limit = wpmoly_o( 'movie-archives-movies-limit', $default = true );
 			if ( -1 == $number )
 				$number = $limit;
+			$number = max( 1, intval( $number ) );
 
 			$columns = min( $columns, 8 );
 			if ( 0 > $columns )
@@ -219,13 +233,13 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 			}
 
 			// Don't use LIMIT with weird values
-			$limit = "LIMIT 0,$number";
+			$limit = sprintf( 'LIMIT 0,%d', $number );
 			if ( $offset >= $number )
 				$limit = sprintf( 'LIMIT %d,%d', $offset, $number );
 
 			$where = array( "post_type='movie'", " AND post_status='publish'" );
 			if ( '' != $letter )
-				$where[] = " AND post_title LIKE '" . wpmoly_esc_like( $letter ) . "%'";
+				$where[] = $wpdb->prepare( ' AND post_title LIKE %s', wpmoly_esc_like( $letter ) . '%' );
 
 			$join = array();
 			$meta_query = array( 'join' => array(), 'where' => array() );
@@ -233,8 +247,11 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 
 				$meta_query = call_user_func( "WPMOLY_Search::by_$meta", $value, 'sql' );
 
-				$join[]  = $meta_query['join'];
-				$where[] = $meta_query['where'];
+				// Unknown meta: WPMOLY_Search returns nothing, ignore it
+				if ( is_array( $meta_query ) && isset( $meta_query['join'], $meta_query['where'] ) ) {
+					$join[]  = $meta_query['join'];
+					$where[] = $meta_query['where'];
+				}
 			}
 
 			$tax_query = array();
@@ -295,8 +312,8 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 
 			if ( in_array( $orderby, array_keys( $_orderby ) ) ) {
 				$select[] = ' pm.meta_value AS value';
-				$join[]   = ' INNER JOIN wp_postmeta AS pm ON ( wp_posts.ID = pm.post_id )';
-				$where[]  = ' AND pm.meta_key = "_wpmoly_movie_' . $_orderby[ $orderby ] . '"';
+				$join[]   = " INNER JOIN {$wpdb->postmeta} AS pm ON ( {$wpdb->posts}.ID = pm.post_id )";
+				$where[]  = $wpdb->prepare( ' AND pm.meta_key = %s', '_wpmoly_movie_' . $_orderby[ $orderby ] );
 				$orderby = 'value';
 			} elseif ( 'post_date' == $orderby ) {
 				$orderby = 'post_date';

@@ -220,6 +220,39 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 	}
 	
 	/**
+	 * Get the requested sorting column, restricted to known columns.
+	 *
+	 * @since    2.1.5
+	 *
+	 * @return   string
+	 */
+	protected function get_requested_orderby() {
+
+		$allowed = array( 'ID', 'poster', 'movietitle', 'director', 'tmdb_id' );
+		$orderby = isset( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : '';
+
+		if ( 'id' === $orderby ) {
+			$orderby = 'ID';
+		}
+
+		return in_array( $orderby, $allowed, true ) ? $orderby : 'movietitle';
+	}
+
+	/**
+	 * Get the requested sorting direction, either 'asc' or 'desc'.
+	 *
+	 * @since    2.1.5
+	 *
+	 * @return   string
+	 */
+	protected function get_requested_order() {
+
+		$order = isset( $_REQUEST['order'] ) ? strtolower( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) : '';
+
+		return 'desc' === $order ? 'desc' : 'asc';
+	}
+
+	/**
 	 * Change the items order.
 	 * 
 	 * If use a valid orderby if set in request, use movietitle as a
@@ -237,19 +270,13 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 	 */
 	function usort_reorder( $a, $b ) {
 
-		$orderby = 'movietitle';
-		$order   = 'asc';
-
-		// If no sort, default to title
-		if ( ! empty( $_REQUEST['orderby'] ) && in_array( strtolower( $_REQUEST['orderby'] ), array( 'ID', 'poster', 'movietitle', 'director', 'tmdb_id' ) ) )
-			$orderby = esc_attr( $_REQUEST['orderby'] );
-
-		// If no order, default to asc
-		if ( ! empty( $_REQUEST['order'] ) && in_array( strtolower( $_REQUEST['order'] ), array( 'asc', 'desc' ) ) )
-			$order = esc_attr( $_REQUEST['order'] );
+		$orderby = $this->get_requested_orderby();
+		$order   = $this->get_requested_order();
 
 		// Determine sort order
-		$result = strcmp( $a[ $orderby ], $b[ $orderby ] );
+		$a_value = isset( $a[ $orderby ] ) ? (string) $a[ $orderby ] : '';
+		$b_value = isset( $b[ $orderby ] ) ? (string) $b[ $orderby ] : '';
+		$result  = strcmp( $a_value, $b_value );
 
 		// Send final sort direction to usort
 		return ( $order === 'asc' ) ? $result : -$result;
@@ -468,8 +495,8 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 				'total_items' => $total_items,
 				'total_pages' => $total_pages,
 				'per_page'    => $per_page,
-				'orderby'     => ! empty( $_REQUEST['orderby'] ) && '' != $_REQUEST['orderby'] ? $_REQUEST['orderby'] : 'title',
-				'order'       => ! empty( $_REQUEST['order'] ) && '' != $_REQUEST['order'] ? $_REQUEST['order'] : 'asc'
+				'orderby'     => $this->get_requested_orderby(),
+				'order'       => $this->get_requested_order()
 			)
 		);
 
@@ -547,18 +574,11 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 
 		list( $columns, $hidden, $sortable ) = $this->get_column_info();
 
-		$current_url = set_url_scheme( 'https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
+		$current_url = set_url_scheme( 'http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'] );
 		$current_url = remove_query_arg( 'paged', $current_url );
 
-		if ( isset( $_GET['orderby'] ) )
-			$current_orderby = $_GET['orderby'];
-		else
-			$current_orderby = '';
-
-		if ( isset( $_GET['order'] ) && 'desc' == $_GET['order'] )
-			$current_order = 'desc';
-		else
-			$current_order = 'asc';
+		$current_orderby = isset( $_GET['orderby'] ) ? $this->get_requested_orderby() : '';
+		$current_order   = $this->get_requested_order();
 
 		if ( ! empty( $columns['cb'] ) ) {
 			$columns['cb'] = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All' ) . '</label>'
@@ -619,8 +639,8 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 
 		$this->display_tablenav( 'top' );
 
-		echo '<input id="order" type="hidden" name="order" value="' . $this->_pagination_args['order'] . '" />';
-		echo '<input id="orderby" type="hidden" name="orderby" value="' . $this->_pagination_args['orderby'] . '" />';
+		echo '<input id="order" type="hidden" name="order" value="' . esc_attr( $this->_pagination_args['order'] ) . '" />';
+		echo '<input id="orderby" type="hidden" name="orderby" value="' . esc_attr( $this->_pagination_args['orderby'] ) . '" />';
  
 
 ?>

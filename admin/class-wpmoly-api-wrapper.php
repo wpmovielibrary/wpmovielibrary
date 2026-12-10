@@ -81,6 +81,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		public static function check_api_key_callback() {
 
 			wpmoly_check_ajax_referer( 'check-api-key' );
+			wpmoly_ajax_check_capability( 'manage_options' );
 
 			if ( ! isset( $_GET['key'] ) || '' == $_GET['key'] || 32 !== strlen( $_GET['key'] ) )
 				return new WP_Error( 'invalid', __( 'Invalid API key - the key should be an alphanumerica 32 chars long string.', 'wpmovielibrary' ) );
@@ -103,11 +104,12 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		public static function search_movie_callback() {
 
 			wpmoly_check_ajax_referer( 'search-movies' );
+			wpmoly_ajax_check_capability( 'edit_posts' );
 
 			$type = ( isset( $_GET['type'] ) && '' != $_GET['type'] ? $_GET['type'] : '' );
 			$data = ( isset( $_GET['data'] ) && '' != $_GET['data'] ? $_GET['data'] : '' );
 			$lang = ( isset( $_GET['lang'] ) && '' != $_GET['lang'] ? $_GET['lang'] : wpmoly_o( 'api-language' ) );
-			$_id  = ( isset( $_GET['post_id'] ) && '' != $_GET['post_id'] ? $_GET['post_id'] : null );
+			$_id  = ( isset( $_GET['post_id'] ) && '' != $_GET['post_id'] ? absint( $_GET['post_id'] ) : null );
 
 			if ( '' == $data || '' == $type )
 				return false;

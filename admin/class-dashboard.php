@@ -91,8 +91,9 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 		public function wpmoly_save_screen_option_callback() {
 
 			check_ajax_referer( 'screen-options-nonce', 'screenoptionnonce' );
+			wpmoly_ajax_check_capability( 'read' );
 
-			$screen_id = ( isset( $_POST['screenid'] ) && '' != $_POST['screenid'] ? $_POST['screenid'] : null );
+			$screen_id = ( isset( $_POST['screenid'] ) && '' != $_POST['screenid'] ? sanitize_key( $_POST['screenid'] ) : null );
 			$visible = ( isset( $_POST['visible'] ) && in_array( $_POST['visible'], array( '0', '1' ) ) ? $_POST['visible'] : '0' );
 			$option = ( isset( $_POST['option'] ) && '' != $_POST['option'] ? $_POST['option'] : null );
 
@@ -117,15 +118,18 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			$setting = ( isset( $_POST['setting'] ) && '' != $_POST['setting'] ? $_POST['setting'] : null );
 			$value = ( isset( $_POST['value'] ) && '' != $_POST['value'] ? $_POST['value'] : null );
 
-			if ( is_null( $widget ) || is_null( $setting ) || is_null( $value ) || ! class_exists( $widget ) )
+			if ( is_null( $widget ) || is_null( $setting ) || is_null( $value ) || ! self::is_widget_class( $widget ) )
 				wp_die( 0 );
 
 			wpmoly_check_ajax_referer( 'save-' . strtolower( $widget ) );
+			wpmoly_ajax_check_capability( 'read' );
+
+			$setting = sanitize_key( $setting );
 
 			$class = $widget::get_instance();
 			$update = self::save_widget_setting( $class->widget_id, $setting, $value );
 
-			wpmoly_ajax_response( $update, array(), wpoly_create_nonce( 'save-' . strtolower( $widget ) ) );
+			wpmoly_ajax_response( $update, array(), wpmoly_create_nonce( 'save-' . strtolower( $widget ) ) );
 		}
 
 		/**
@@ -136,12 +140,13 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 		public static function wpmoly_load_more_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'load-more-widget-movies' );
+			wpmoly_ajax_check_capability( 'read' );
 
 			$widget = ( isset( $_GET['widget'] ) && '' != $_GET['widget'] ? $_GET['widget'] : null );
-			$offset = ( isset( $_GET['offset'] ) && '' != $_GET['offset'] ? $_GET['offset'] : 0 );
-			$limit  = ( isset( $_GET['limit'] ) && '' != $_GET['limit'] ? $_GET['limit'] : null );
+			$offset = ( isset( $_GET['offset'] ) && '' != $_GET['offset'] ? absint( $_GET['offset'] ) : 0 );
+			$limit  = ( isset( $_GET['limit'] ) && '' != $_GET['limit'] ? absint( $_GET['limit'] ) : null );
 
-			if ( is_null( $widget ) || ! class_exists( $widget ) )
+			if ( is_null( $widget ) || ! self::is_widget_class( $widget ) )
 				wp_die( 0 );
 
 			$class = $widget::get_instance();
@@ -375,6 +380,31 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 
 			add_meta_box( $widget_id, $widget_name, $callback, $screen, $location, $priority, $callback_args );
 
+		}
+
+		/**
+		 * Check that a class name is one of the registered dashboard
+		 * widgets. AJAX callbacks receive class names from the client:
+		 * never call anything else.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @param    string    $class Class name
+		 *
+		 * @return   boolean
+		 */
+		private static function is_widget_class( $class ) {
+
+			global $wpmoly_dashboard_widgets;
+
+			if ( ! is_string( $class ) || empty( $wpmoly_dashboard_widgets ) )
+				return false;
+
+			foreach ( (array) $wpmoly_dashboard_widgets as $widget )
+				if ( isset( $widget['class'] ) && "WPMOLY_Dashboard_{$widget['class']}_Widget" === $class )
+					return class_exists( $class );
+
+			return false;
 		}
 
 		/**

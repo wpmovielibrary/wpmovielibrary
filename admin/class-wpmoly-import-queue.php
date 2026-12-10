@@ -54,6 +54,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		public static function enqueue_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'enqueue-movies' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
 			$movies = ( isset( $_POST['movies'] ) && '' != $_POST['movies'] ? $_POST['movies'] : null );
 
@@ -72,6 +73,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		public static function dequeue_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'dequeue-movies' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
 			$movies = ( isset( $_POST['movies'] ) && '' != $_POST['movies'] ? $_POST['movies'] : null );
 
@@ -87,6 +89,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		public static function queued_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'queued-movies' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
 			ob_start();
 			self::display_queued_movie_list();
@@ -115,8 +118,10 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		public static function import_queued_movie_callback() {
 
 			wpmoly_check_ajax_referer( 'import-queued-movies' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? $_POST['post_id'] : null );
+			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null );
+			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 
 			$response = self::import_queued_movie( $post_id );
 			wpmoly_ajax_response( $response, array(), wpmoly_create_nonce( 'import-queued-movies' ) );
@@ -181,7 +186,13 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		 */
 		public static function enqueue_movie( $movie ) {
 
-			$post_id = esc_attr( $movie['post_id'] );
+			if ( ! is_array( $movie ) || ! isset( $movie['post_id'], $movie['title'] ) )
+				return new WP_Error( 'invalid', __( 'Invalid movie list submitted.', 'wpmovielibrary' ) );
+
+			$post_id = absint( $movie['post_id'] );
+			if ( ! wpmoly_current_user_can_movie( $post_id, 'edit_post' ) )
+				return new WP_Error( 'forbidden', sprintf( __( 'You are not allowed to edit Post #%s', 'wpmovielibrary' ), $post_id ) );
+
 			$post_title = esc_attr( $movie['title'] );
 			$post_title = str_replace( "&#039;", "'", $post_title );
 			$metadata = $movie;
@@ -250,6 +261,10 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		 */
 		public static function dequeue_movie( $post_id ) {
 
+			$post_id = absint( $post_id );
+			if ( ! wpmoly_current_user_can_movie( $post_id, 'edit_post' ) )
+				return new WP_Error( 'forbidden', sprintf( __( 'You are not allowed to edit Post #%s', 'wpmovielibrary' ), $post_id ) );
+
 			$_post = array(
 				'ID'             => $post_id,
 				'post_status'    => 'import-draft'
@@ -280,7 +295,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 		 */
 		private static function import_queued_movie( $post_id ) {
 
-			if ( is_null( $post_id ) || ! $post = get_post( $post_id ) || 'movie' != get_post_type( $post_id ) )
+			if ( is_null( $post_id ) || ! get_post( $post_id ) || 'movie' != get_post_type( $post_id ) )
 				return new WP_Error( 'invalid_movie', sprintf( __( 'Error: submitted Post ID doesn\t match any valid movie.', 'wpmovielibrary' ) ) );
 
 			$meta = wpmoly_get_movie_meta( $post_id );

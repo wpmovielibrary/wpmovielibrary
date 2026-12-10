@@ -120,6 +120,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 				return new WP_Error( 'invalid', __( 'Empty or invalid Post ID or Movie Details', 'wpmovielibrary' ) );
 
 			wpmoly_check_ajax_referer( 'empty-movie-meta' );
+			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 
 			$response = self::empty_movie_meta( $post_id );
 
@@ -140,6 +141,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 				return new WP_Error( 'invalid', __( 'Empty or invalid Post ID or Movie Details', 'wpmovielibrary' ) );
 
 			wpmoly_check_ajax_referer( 'save-movie-meta' );
+			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 
 			$response = self::save_movie_meta( $post_id, $data );
 

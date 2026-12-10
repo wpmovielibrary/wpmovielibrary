@@ -84,11 +84,14 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 		public function update_movie_callback() {
 
 			wpmoly_check_ajax_referer( 'update-movie' );
+			wpmoly_ajax_check_capability( 'manage_options' );
 
 			$movie_id = ( isset( $_POST['movie_id'] ) && '' != $_POST['movie_id'] ? intval( $_POST['movie_id'] ) : null );
 
 			if ( is_null( $movie_id ) )
 				wp_die( 0 );
+
+			wpmoly_ajax_check_movie( $movie_id, 'edit_post' );
 
 			$response = self::update_movie( $movie_id );
 

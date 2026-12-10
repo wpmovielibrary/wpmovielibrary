@@ -108,3 +108,64 @@ function wpmoly_ajax_response( $response, $i18n = array(), $nonce = null ) {
 
 	wp_die( json_encode( $_response ) );
 }
+/**
+ * Make sure the current user has a given capability; if not, end the
+ * AJAX request with an error.
+ * 
+ * Nonces only prove intent, not permission: every AJAX callback must
+ * also check capabilities.
+ * 
+ * @since    2.1.5
+ * 
+ * @param    string    $capability Capability to check
+ * 
+ * @return   boolean
+ */
+function wpmoly_ajax_check_capability( $capability = 'edit_posts' ) {
+
+	if ( current_user_can( $capability ) )
+		return true;
+
+	wpmoly_ajax_response( new WP_Error( 'forbidden', __( 'Sorry, you are not allowed to do that.', 'wpmovielibrary' ) ) );
+}
+
+/**
+ * Check if the current user can perform an action on a specific movie.
+ * 
+ * The Post must exist, be a movie, and the current user must have the
+ * matching meta capability on it.
+ * 
+ * @since    2.1.5
+ * 
+ * @param    int       $post_id Post ID
+ * @param    string    $capability Meta capability, 'edit_post' or 'delete_post'
+ * 
+ * @return   boolean
+ */
+function wpmoly_current_user_can_movie( $post_id, $capability = 'edit_post' ) {
+
+	$post = get_post( absint( $post_id ) );
+	if ( ! $post || 'movie' !== $post->post_type )
+		return false;
+
+	return current_user_can( $capability, $post->ID );
+}
+
+/**
+ * Same as wpmoly_current_user_can_movie(), but end the AJAX request with
+ * an error if the check fails.
+ * 
+ * @since    2.1.5
+ * 
+ * @param    int       $post_id Post ID
+ * @param    string    $capability Meta capability, 'edit_post' or 'delete_post'
+ * 
+ * @return   boolean
+ */
+function wpmoly_ajax_check_movie( $post_id, $capability = 'edit_post' ) {
+
+	if ( wpmoly_current_user_can_movie( $post_id, $capability ) )
+		return true;
+
+	wpmoly_ajax_response( new WP_Error( 'forbidden', __( 'Sorry, you are not allowed to edit this movie.', 'wpmovielibrary' ) ) );
+}

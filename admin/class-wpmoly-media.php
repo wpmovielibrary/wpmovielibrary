@@ -62,9 +62,11 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 		public static function upload_image_callback() {
 
 			wpmoly_check_ajax_referer( 'upload-movie-image' );
+			wpmoly_ajax_check_capability( 'upload_files' );
 
 			$image   = ( isset( $_POST['image'] )   && '' != $_POST['image']   ? $_POST['image']   : null );
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? $_POST['post_id'] : null );
+			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null );
+			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 			$tmdb_id = ( isset( $_POST['tmdb_id'] ) && '' != $_POST['tmdb_id'] ? $_POST['tmdb_id'] : null );
 
 			if ( ! is_array( $image ) || is_null( $post_id ) )
@@ -90,9 +92,11 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 		public static function set_featured_image_callback() {
 
 			wpmoly_check_ajax_referer( 'set-movie-poster' );
+			wpmoly_ajax_check_capability( 'upload_files' );
 
 			$image   = ( isset( $_POST['image'] )   && '' != $_POST['image']   ? $_POST['image']   : null );
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? $_POST['post_id'] : null );
+			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null );
+			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 			$title   = ( isset( $_POST['title'] )   && '' != $_POST['title']   ? $_POST['title']   : null );
 			$tmdb_id = ( isset( $_POST['tmdb_id'] ) && '' != $_POST['tmdb_id'] ? $_POST['tmdb_id'] : null );
 

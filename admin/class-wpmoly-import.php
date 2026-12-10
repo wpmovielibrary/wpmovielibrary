@@ -60,6 +60,7 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 		public static function delete_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'delete-movies' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
 			$movies = ( isset( $_GET['movies'] ) && '' != $_GET['movies'] ? $_GET['movies'] : null );
 
@@ -78,6 +79,7 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 		public static function imported_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'imported-movies' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
 			$wp_list_table = new WPMOLY_Import_Table();
 			$wp_list_table->ajax_response();
@@ -94,6 +96,7 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 		public static function import_movies_callback() {
 
 			wpmoly_check_ajax_referer( 'import-movies-list' );
+			wpmoly_ajax_check_capability( 'publish_posts' );
 
 			$movies = ( isset( $_POST['movies'] ) && '' != $_POST['movies'] ? esc_textarea( $_POST['movies'] ) : null );
 
@@ -169,6 +172,10 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 		 * @return   int|WP_Error    Movie Post ID if deleted, WP_Error if Post or Attachment delete failed
 		 */
 		public static function delete_movie( $post_id ) {
+
+			$post_id = absint( $post_id );
+			if ( ! wpmoly_current_user_can_movie( $post_id, 'delete_post' ) )
+				return new WP_Error( 'forbidden', sprintf( __( 'You are not allowed to delete Post #%s', 'wpmovielibrary' ), $post_id ) );
 
 			if ( false === wp_delete_post( $post_id, $force_delete = true ) )
 				return new WP_Error( 'error', sprintf( __( 'An error occured trying to delete Post #%s', 'wpmovielibrary' ), $post_id ) );
