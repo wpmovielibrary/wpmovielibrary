@@ -1,0 +1,347 @@
+<?php
+/**
+ * Define the plugin REST API controller class.
+ *
+ * @link https://wplibraries.com
+ * @package WPMovieLibrary
+ */
+
+namespace WPMovieLibrary\REST;
+
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+use WPMovieLibrary\TMDb\Client;
+use WPMovieLibrary\TMDb\Images;
+use WPMovieLibrary\TMDb\Mapper;
+use WPMovieLibrary\TMDb\Movie_Importer;
+
+/**
+ * Register the plugin's REST routes, under `wpmovielibrary/v1`.
+ *
+ * - `GET  /tmdb/search`         — search TMDb movies by title.
+ * - `GET  /tmdb/movies/{id}`    — normalized TMDb details, for preview.
+ * - `POST /movies/{id}/import`  — import TMDb meta and terms into a movie.
+ * - `POST /movies/{id}/images`  — download a poster or backdrop.
+ *
+ * @since 6.0.0
+ * @author Charlie Merland <charlie@caercam.org>
+ */
+class Controller {
+
+	/**
+	 * REST namespace.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @var string
+	 */
+	const NAMESPACE = 'wpmovielibrary/v1';
+
+	/**
+	 * Static instance.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @static
+	 * @access private
+	 *
+	 * @var Controller
+	 */
+	private static $_instance = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access private
+	 */
+	private function __construct() {}
+
+	/**
+	 * Get the instance of this class, instantiating it if it doesn't exist
+	 * yet.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @return Controller
+	 */
+	public static function get_instance() {
+
+		if ( ! is_object( self::$_instance ) ) {
+			self::$_instance = new self;
+			self::$_instance->init();
+		}
+
+		return self::$_instance;
+	}
+
+	/**
+	 * Initialize.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access private
+	 */
+	private function init() {
+
+		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
+	}
+
+	/**
+	 * Register the REST routes.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 */
+	public function register_routes() {
+
+		register_rest_route( self::NAMESPACE, '/tmdb/search', [
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => [ $this, 'search' ],
+			'permission_callback' => [ $this, 'can_search' ],
+			'args'                => [
+				'query' => [
+					'type'              => 'string',
+					'required'          => true,
+					'minLength'         => 1,
+					'sanitize_callback' => 'sanitize_text_field',
+				],
+				'year' => [
+					'type'    => 'integer',
+					'default' => 0,
+					'minimum' => 0,
+				],
+				'page' => [
+					'type'    => 'integer',
+					'default' => 1,
+					'minimum' => 1,
+					'maximum' => 500,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/tmdb/movies/(?P<tmdb_id>\d+)', [
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => [ $this, 'details' ],
+			'permission_callback' => [ $this, 'can_search' ],
+			'args'                => [
+				'tmdb_id' => [
+					'type'    => 'integer',
+					'minimum' => 1,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/movies/(?P<id>\d+)/import', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'import' ],
+			'permission_callback' => [ $this, 'can_edit_movie' ],
+			'args'                => [
+				'id' => [
+					'type'    => 'integer',
+					'minimum' => 1,
+				],
+				'tmdb_id' => [
+					'type'     => 'integer',
+					'required' => true,
+					'minimum'  => 1,
+				],
+				'update_title' => [
+					'type'    => 'boolean',
+					'default' => false,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/movies/(?P<id>\d+)/images', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'download_image' ],
+			'permission_callback' => [ $this, 'can_upload_image' ],
+			'args'                => [
+				'id' => [
+					'type'    => 'integer',
+					'minimum' => 1,
+				],
+				'type' => [
+					'type'     => 'string',
+					'required' => true,
+					'enum'     => Images::TYPES,
+				],
+				'path' => [
+					'type'              => 'string',
+					'required'          => true,
+					'validate_callback' => fn( $path ) => is_string( $path ) && Images::get_instance()->is_valid_path( $path ),
+				],
+				'featured' => [
+					'type' => 'boolean',
+				],
+			],
+		] );
+	}
+
+	/**
+	 * Search TMDb movies.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function search( WP_REST_Request $request ) {
+
+		$response = Client::get_instance()->search_movies(
+			$request['query'],
+			(int) $request['year'],
+			(int) $request['page']
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		return rest_ensure_response( Mapper::get_instance()->search_results( $response ) );
+	}
+
+	/**
+	 * Get normalized TMDb details for a movie, without importing them.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function details( WP_REST_Request $request ) {
+
+		$response = Client::get_instance()->get_movie( (int) $request['tmdb_id'] );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		return rest_ensure_response( Mapper::get_instance()->movie( $response ) );
+	}
+
+	/**
+	 * Import TMDb meta and terms into a movie.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import( WP_REST_Request $request ) {
+
+		$result = Movie_Importer::get_instance()->import(
+			(int) $request['id'],
+			(int) $request['tmdb_id'],
+			(bool) $request['update_title']
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return rest_ensure_response( $result );
+	}
+
+	/**
+	 * Download a TMDb poster or backdrop and attach it to a movie.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function download_image( WP_REST_Request $request ) {
+
+		$result = Images::get_instance()->download(
+			(int) $request['id'],
+			$request['type'],
+			$request['path'],
+			$request->has_param( 'featured' ) ? (bool) $request['featured'] : null
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$response = rest_ensure_response( $result );
+		$response->set_status( $result['existing'] ? 200 : 201 );
+
+		return $response;
+	}
+
+	/**
+	 * Permission callback for the TMDb read routes.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @return bool
+	 */
+	public function can_search() : bool {
+
+		return current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Permission callback for the movie import route.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return bool|WP_Error
+	 */
+	public function can_edit_movie( WP_REST_Request $request ) {
+
+		$post = get_post( (int) $request['id'] );
+		if ( ! $post || 'movie' !== $post->post_type ) {
+			return new WP_Error( 'wpmoly_invalid_movie', __( 'Invalid movie.', 'wpmovielibrary' ), [ 'status' => 404 ] );
+		}
+
+		return current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
+	 * Permission callback for the image download route.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return bool|WP_Error
+	 */
+	public function can_upload_image( WP_REST_Request $request ) {
+
+		$can_edit = $this->can_edit_movie( $request );
+		if ( true !== $can_edit ) {
+			return $can_edit;
+		}
+
+		return current_user_can( 'upload_files' );
+	}
+}

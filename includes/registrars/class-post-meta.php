@@ -98,8 +98,31 @@ class Post_Meta {
 			foreach ( $metas as $key => $args ) {
 				$meta_key = "_wpmoly_{$post_type}_{$key}";
 				$args['post_type'] = [ $post_type ];
+				// Underscore-prefixed meta are protected: without an explicit
+				// auth callback WordPress refuses to edit them over REST.
+				$args['auth_callback'] = $args['auth_callback'] ?? [ $this, 'can_edit_meta' ];
 				register_post_meta( $post_type, $meta_key, $args );
 			}
 		}
+	}
+
+	/**
+	 * Default authorization callback for the plugin's post meta.
+	 *
+	 * Grants access to users allowed to edit the post the meta belongs to.
+	 *
+	 * @since 6.0.0
+	 *
+	 * @access public
+	 *
+	 * @param bool   $allowed   Whether the user can add the meta. Default false.
+	 * @param string $meta_key  The meta key.
+	 * @param int    $object_id Post ID.
+	 *
+	 * @return bool
+	 */
+	public function can_edit_meta( bool $allowed, string $meta_key, int $object_id ) : bool {
+
+		return current_user_can( 'edit_post', $object_id );
 	}
 }

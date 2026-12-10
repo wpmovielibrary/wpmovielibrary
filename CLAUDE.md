@@ -39,6 +39,13 @@ includes/
     class-post-meta.php
     class-taxonomies.php
     class-term-meta.php
+  tmdb/              # TMDb layer (server-side only)
+    class-client.php
+    class-mapper.php
+    class-movie-importer.php
+    class-images.php
+  rest/              # REST routes (wpmovielibrary/v1)
+    class-controller.php
   support/           # Stateless infrastructure shared across the plugin
     class-activator.php
     class-template.php
@@ -90,13 +97,26 @@ languages/           # .pot / .po / .mo files
 
 ### REST API
 
-- Custom namespace: `wpmovielibrary/v1`
-- Media download endpoint for posters and backdrops (returns attachment ID)
+Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`:
+
+| Route | Permission | Purpose |
+|---|---|---|
+| `GET /tmdb/search?query=&year=&page=` | `edit_posts` | TMDb search, normalized by `Mapper::search_results()` |
+| `GET /tmdb/movies/{tmdb_id}` | `edit_posts` | Normalized TMDb details (`meta` + `terms`), preview only, nothing written |
+| `POST /movies/{id}/import` (`tmdb_id`, `update_title`) | `edit_post` | Fetch TMDb details and write meta + terms to the movie; returns what was written |
+| `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library; returns `attachment_id`, `url`, `existing`, `featured` (201 when created, 200 when reused) |
+
+The TMDb → plugin mapping lives **only** server-side, so the block editor and the bulk importer share it. Note for the block editor: `/import` writes meta outside the editor's entity store — the block must refresh the edited record from the response, or a subsequent editor save will write stale meta back.
 
 ### TMDb API
 
 - The TMDb API key is stored as a simple WordPress option, with no settings UI in v6.0.0
 - TMDb calls are made server-side only — the API key is never exposed to the client
+- The key is read from the `wpmoly_settings` option (`tmdb.api_key`, with `tmdb.language` and `tmdb.country`) through `Settings`, which is therefore loaded in `Library::rehearsal()`, not the admin-only `background()`. Both v3 API keys (sent as `api_key`) and v4 read access tokens (JWT, sent as a Bearer header) are accepted.
+- `TMDb\Client` caches successful responses in `wpmoly_tmdb_{md5}` transients for a day (key includes the language).
+- `TMDb\Mapper` is a pure transform. Mapping choices: `vote_average` → `tmdb_rating` meta (`rating` is the user's personal 0–5 rating, read by the dashboard, never written by the importer); the local release date and certification come from the `tmdb.country` setting (theatrical release preferred); directors populate both the `director` crew taxonomy and the `collection` taxonomy; the full cast populates `actor` terms (billing order) and the `cast` meta.
+- `TMDb\Movie_Importer` treats an import as a sync: TMDb-sourced meta and taxonomies are overwritten. Terms are matched by name, so homonyms share a term (known limitation until person management lands).
+- `TMDb\Images` sideloads `original`-size images, tags each attachment with `_wpmoly_image_tmdb_path` / `_wpmoly_image_type` to avoid re-downloading, and by default sets a poster as featured image only when the movie has none.
 - No proxy endpoint, no multi-user API key management — that belongs to a future public release
 
 ## Data structure
@@ -118,7 +138,9 @@ languages/           # .pot / .po / .mo files
 ### Post meta
 
 - Meta keys follow the pattern `_{plugin_slug}_{post_type}_{key}` — e.g. `_wpmoly_movie_title`. The leading underscore hides them from native WordPress UI; the post-type segment is applied automatically by `Post_Meta` (see "Configuration files" below).
-- Core TMDb metadata: `_wpmoly_movie_title`, `_wpmoly_movie_year`, `_wpmoly_movie_overview`, `_wpmoly_movie_runtime`, `_wpmoly_movie_rating`, `_wpmoly_movie_tmdb_id`, `_wpmoly_movie_imdb_id`, `_wpmoly_movie_poster_path`, `_wpmoly_movie_backdrop_path`
+- Core TMDb metadata: `_wpmoly_movie_title`, `_wpmoly_movie_year`, `_wpmoly_movie_overview`, `_wpmoly_movie_runtime`, `_wpmoly_movie_tmdb_rating`, `_wpmoly_movie_tmdb_id`, `_wpmoly_movie_imdb_id`, `_wpmoly_movie_poster_path`, `_wpmoly_movie_backdrop_path` — plus `original_title`, `tagline`, `release_date`, `local_release_date`, `certification`, `budget`, `revenue`, `homepage`, `director` and `cast` (array). `config/post-meta.php` is the source of truth.
+- `_wpmoly_movie_rating` is historically the **personal** rating (0.0–5.0, half steps, 0.0 = not rated), not TMDb data — it drives the dashboard's most rated / most hated panels and per-term average rating.
+- `Post_Meta` gives every meta a default `auth_callback` (`edit_post` on the object): protected (underscore) meta are otherwise not editable over REST.
 - Taxonomies are stored as standard WordPress terms, not as post meta
 - Managed by `Post_Meta` class
 
@@ -190,7 +212,7 @@ Bar width and color are the only per-term values that cannot live in `dashboard.
 
 ### Namespaces
 
-The plugin uses four namespaces, each tied to a directory:
+The plugin uses the following namespaces, each tied to a directory:
 
 | Namespace | Directory | Members |
 |---|---|---|
@@ -198,6 +220,8 @@ The plugin uses four namespaces, each tied to a directory:
 | `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer` (single-action page classes) |
 | `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta` |
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
+| `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
+| `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
 | `WPMovieLibrary\Support\Helpers` | `includes/support/helpers.php` | `config()` (function, not a class) |
 
 Cross-namespace consumers import via `use` at the top of the file:

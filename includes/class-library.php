@@ -149,6 +149,22 @@ class Library {
 			$registrar::get_instance();
 		}
 
+		// Settings are needed outside the admin too: the TMDb client reads its
+		// API key from them during REST requests.
+		require_once WPMOLY_PATH . 'includes/class-settings.php';
+
+		$this->settings = Settings::get_instance();
+
+		// TMDb layer and REST routes. TMDb calls are made server-side only, so
+		// the API key never reaches the client.
+		require_once WPMOLY_PATH . 'includes/tmdb/class-client.php';
+		require_once WPMOLY_PATH . 'includes/tmdb/class-mapper.php';
+		require_once WPMOLY_PATH . 'includes/tmdb/class-movie-importer.php';
+		require_once WPMOLY_PATH . 'includes/tmdb/class-images.php';
+		require_once WPMOLY_PATH . 'includes/rest/class-controller.php';
+
+		REST\Controller::get_instance();
+
 		// Register the dashboard taxonomy statistics cache invalidation. Done
 		// here — always, not just in the admin — so movie saves and term changes
 		// performed over the REST API (block editor, importer) bust the cache
@@ -174,10 +190,8 @@ class Library {
 		}
 
 		require_once WPMOLY_PATH . 'admin/class-backstage.php';
-		require_once WPMOLY_PATH . 'includes/class-settings.php';
 
 		$this->backstage = Backstage::get_instance();
-		$this->settings  = Settings::get_instance();
 	}
 
 	/**
