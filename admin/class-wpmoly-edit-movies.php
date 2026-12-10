@@ -93,12 +93,6 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			wp_enqueue_media();
 			wp_enqueue_script( 'media' );
-
-			wp_register_script( 'select2-sortable-js', ReduxFramework::$_url . 'assets/js/vendor/select2.sortable.min.js', array( 'jquery' ), WPMOLY_VERSION, true );
-			wp_register_script( 'select2-js', ReduxFramework::$_url . 'assets/js/vendor/select2/select2.min.js', array( 'jquery', 'select2-sortable-js' ), WPMOLY_VERSION, true );
-			wp_enqueue_script( 'field-select-js', ReduxFramework::$_url . 'inc/fields/select/field_select.min.js', array( 'jquery', 'select2-js' ), WPMOLY_VERSION, true );
-			wp_enqueue_style( 'select2-css', ReduxFramework::$_url . 'assets/js/vendor/select2/select2.css', array(), WPMOLY_VERSION, 'all' );
-			wp_enqueue_style( 'redux-field-select-css', ReduxFramework::$_url . 'inc/fields/select/field_select.css', WPMOLY_VERSION, true );
 		}
 
 		/** * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -894,7 +888,6 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 		private static function render_details_panel( $post_id ) {
 
 			$details = WPMOLY_Settings::get_supported_movie_details();
-			$class   = new ReduxFramework();
 
 			foreach ( $details as $slug => $detail ) {
 
@@ -903,21 +896,24 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 					continue;
 				}
 
-				$field_name = $detail['type'];
-				$class_name = "ReduxFramework_{$field_name}";
-				$value      = call_user_func_array( 'wpmoly_get_movie_meta', array( 'post_id' => $post_id, 'meta' => $slug ) );
+				// No default value here: ReduxFramework did not apply any
+				// either, an empty detail stays empty.
+				$value = call_user_func_array( 'wpmoly_get_movie_meta', array( 'post_id' => $post_id, 'meta' => $slug ) );
 
-				if ( ! class_exists( $class_name ) )
-					require_once WPMOLY_PATH . "includes/framework/redux/ReduxCore/inc/fields/{$field_name}/field_{$field_name}.php";
-
-				$field = new $class_name( $detail, $value, $class );
+				$multi = ! empty( $detail['multi'] );
+				if ( $multi && ! is_array( $value ) )
+					$value = '' === $value ? array() : array( $value );
 
 				ob_start();
-				$field->render();
-				$html = ob_get_contents();
-				ob_end_clean();
-
-				$details[ $slug ]['html'] = $html;
+				WPMOLY_Settings_Panel::render_select(
+					$detail['id'] . '-select',
+					$detail['name'],
+					isset( $detail['options'] ) ? (array) $detail['options'] : array(),
+					$value,
+					$multi,
+					! empty( $detail['sortable'] )
+				);
+				$details[ $slug ]['html'] = ob_get_clean();
 			}
 
 			$attributes = array( 'details' => $details );

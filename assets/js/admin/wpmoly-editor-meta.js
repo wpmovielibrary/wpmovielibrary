@@ -63,7 +63,9 @@ wpmoly = wpmoly || {};
 			 */
 			wpmoly.editor.meta.init = function() {
 
-				redux.field_objects.select.init();
+				if ( wpmoly.multiselect ) {
+					wpmoly.multiselect.init();
+				}
 
 				$( '.add-new-h2' ).on( 'click', function() {
 					document.location.href = this.href;
@@ -493,4 +495,3 @@ wpmoly = wpmoly || {};
 
 		wpmoly_edit_meta.init();
 
-function redux_change( useless ) {}

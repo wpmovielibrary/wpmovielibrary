@@ -413,7 +413,153 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 			if ( isset( $wpmoly_settings[ $setting ] ) )
 				return $wpmoly_settings[ $setting ];
 
+			// Setting was never saved: fall back to the field's own
+			// default value, like ReduxFramework used to do.
+			$defaults = self::get_defaults();
+			if ( isset( $defaults[ $longer ] ) )
+				return $defaults[ $longer ];
+
+			if ( isset( $defaults[ $setting ] ) )
+				return $defaults[ $setting ];
+
 			return $default;
+		}
+
+		/**
+		 * Update a single setting.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @param    string    $setting Setting ID, with or without the 'wpmoly-' prefix
+		 * @param    mixed     $value New value
+		 *
+		 * @return   boolean
+		 */
+		public static function set( $setting, $value ) {
+
+			$setting = 'wpmoly-' . preg_replace( '/^wpmoly-/', '', $setting );
+
+			$settings = get_option( 'wpmoly_settings', array() );
+			if ( ! is_array( $settings ) )
+				$settings = array();
+
+			$settings[ $setting ] = $value;
+
+			return self::update_settings( $settings );
+		}
+
+		/**
+		 * Replace the whole settings array.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @param    array    $settings New settings
+		 *
+		 * @return   boolean
+		 */
+		public static function update_settings( $settings ) {
+
+			global $wpmoly_settings;
+
+			$update = update_option( 'wpmoly_settings', $settings );
+			$wpmoly_settings = $settings;
+
+			return $update;
+		}
+
+		/**
+		 * Return every settings field that holds a value, keyed by
+		 * field ID.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @return   array
+		 */
+		public static function get_fields() {
+
+			$fields = array();
+			$config = self::get_config();
+			if ( ! is_array( $config ) )
+				return $fields;
+
+			$no_value = array( 'section', 'info', 'divide', 'raw', 'import_export' );
+			foreach ( $config as $section ) {
+				if ( empty( $section['fields'] ) || ! is_array( $section['fields'] ) )
+					continue;
+				foreach ( $section['fields'] as $field ) {
+					if ( empty( $field['id'] ) || empty( $field['type'] ) || in_array( $field['type'], $no_value ) )
+						continue;
+					$fields[ $field['id'] ] = $field;
+				}
+			}
+
+			return $fields;
+		}
+
+		/**
+		 * Return the default value of a settings field.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @param    array    $field Field definition
+		 *
+		 * @return   mixed
+		 */
+		public static function get_field_default( $field ) {
+
+			// Sorters use their initial options as default value
+			if ( 'sorter' == $field['type'] )
+				return isset( $field['options'] ) ? $field['options'] : array( 'used' => array(), 'available' => array() );
+
+			if ( array_key_exists( 'default', $field ) && ! is_null( $field['default'] ) )
+				return $field['default'];
+
+			if ( 'switch' == $field['type'] )
+				return 0;
+
+			if ( ! empty( $field['multi'] ) || ! empty( $field['sortable'] ) )
+				return array();
+
+			return '';
+		}
+
+		/**
+		 * Return default values for all settings, keyed by field ID.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @return   array
+		 */
+		public static function get_defaults() {
+
+			static $defaults = null;
+
+			if ( ! is_null( $defaults ) )
+				return $defaults;
+
+			$defaults = array();
+			foreach ( self::get_fields() as $id => $field )
+				$defaults[ $id ] = self::get_field_default( $field );
+
+			return $defaults;
+		}
+
+		/**
+		 * Store default settings if the plugin has no settings yet.
+		 * 
+		 * ReduxFramework used to save all defaults on first load;
+		 * keep doing it so that code reading the option directly
+		 * (deactivation, uninstall) behaves the same.
+		 *
+		 * @since    2.1.5
+		 */
+		public static function maybe_save_defaults() {
+
+			$settings = get_option( 'wpmoly_settings' );
+			if ( ! empty( $settings ) )
+				return false;
+
+			return self::update_settings( self::get_defaults() );
 		}
 
 		/**

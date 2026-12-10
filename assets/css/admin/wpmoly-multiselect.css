@@ -1,0 +1,114 @@
+/**
+ * WPMovieLibrary multiple select enhancement.
+ *
+ * @since    2.1.5
+ */
+
+.wpmoly-multiselect-wrap {
+	background: #fff;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	box-sizing: border-box;
+	cursor: text;
+	max-width: 100%;
+	padding: 3px;
+	position: relative;
+	width: 25em;
+}
+
+.wpmoly-multiselect-wrap:focus-within {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.wpmoly-multiselect-tags {
+	display: inline;
+	margin: 0;
+}
+
+.wpmoly-multiselect-tag {
+	align-items: center;
+	background: #f0f0f1;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	display: inline-flex;
+	gap: 4px;
+	margin: 2px;
+	padding: 1px 2px 1px 8px;
+}
+
+.wpmoly-multiselect-wrap.is-sortable .wpmoly-multiselect-tag {
+	cursor: move;
+}
+
+.wpmoly-multiselect-tag:focus {
+	box-shadow: 0 0 0 2px #2271b1;
+	outline: none;
+}
+
+.wpmoly-multiselect-tag.is-dragging {
+	opacity: 0.5;
+}
+
+.wpmoly-multiselect-remove {
+	background: none;
+	border: 0;
+	border-radius: 2px;
+	color: #787c82;
+	cursor: pointer;
+	font-size: 16px;
+	line-height: 1;
+	padding: 0 4px;
+}
+
+.wpmoly-multiselect-remove:hover,
+.wpmoly-multiselect-remove:focus {
+	background: #d63638;
+	color: #fff;
+}
+
+.wpmoly-multiselect-wrap input.wpmoly-multiselect-search {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	margin: 2px;
+	min-height: 26px;
+	min-width: 8em;
+	outline: none;
+	padding: 0 4px;
+	width: auto;
+}
+
+.wpmoly-multiselect-dropdown {
+	background: #fff;
+	border: 1px solid #2271b1;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+	box-sizing: border-box;
+	left: -1px;
+	margin: 0;
+	max-height: 220px;
+	overflow-y: auto;
+	position: absolute;
+	right: -1px;
+	top: 100%;
+	z-index: 100;
+}
+
+.wpmoly-multiselect-dropdown li {
+	cursor: pointer;
+	margin: 0;
+	padding: 6px 10px;
+}
+
+.wpmoly-multiselect-dropdown li.is-active,
+.wpmoly-multiselect-dropdown li:hover {
+	background: #2271b1;
+	color: #fff;
+}
+
+.wpmoly-multiselect-dropdown li.wpmoly-multiselect-empty {
+	background: none;
+	color: #646970;
+	cursor: default;
+	font-style: italic;
+}

@@ -152,7 +152,8 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 		 */
 		public static function add_custom_pages() {
 
-			global $wpmoly_redux_config;
+			if ( ! current_user_can( 'manage_options' ) )
+				return false;
 
 			$nonce = '_wpmolynonce_create_custom_pages';
 			if ( ! isset( $_GET[ $nonce ] ) || ! wpmoly_verify_nonce( $_GET[ $nonce ], 'create-custom-pages' ) ) {
@@ -220,7 +221,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 					$_pages[ $slug ] = $page;
 
 					if ( $page )
-						$wpmoly_redux_config->ReduxFramework->set( "wpmoly-$slug-archives", $page );
+						WPMOLY_Settings::set( "wpmoly-$slug-archives", (string) $page );
 				}
 			}
 

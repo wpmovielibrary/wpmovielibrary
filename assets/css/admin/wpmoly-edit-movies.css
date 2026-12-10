@@ -197,8 +197,9 @@
 	color: #888;
 }
 
-#wpmoly-meta-panels .wpmoly-details-item .select2-container {
-	width: 100% !important;
+#wpmoly-meta-panels .wpmoly-details-item select,
+#wpmoly-meta-panels .wpmoly-details-item .wpmoly-multiselect-wrap {
+	width: 100%;
 }
 
 #wpmoly_details #wpmoly-details-major-publishing-actions {

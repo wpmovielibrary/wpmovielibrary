@@ -64,6 +64,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 				'WPMOLY_Dashboard'   => WPMOLY_Dashboard::get_instance(),
 				'WPMOLY_Dashboard'   => WPMOLY_Diagnose::get_instance(),
 				'WPMOLY_Settings'    => WPMOLY_Settings::get_instance(),
+				'WPMOLY_Settings_Panel' => WPMOLY_Settings_Panel::get_instance(),
 				'WPMOLY_TMDb'        => WPMOLY_TMDb::get_instance(),
 				'WPMOLY_Utils'       => WPMOLY_Utils::get_instance(),
 				'WPMOLY_Metaboxes'   => WPMOLY_Metaboxes::get_instance(),
@@ -454,8 +455,10 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			$scripts = array();
 			$scripts['utils'] = array( '/assets/js/admin/wpmoly-utils.js', array( 'jquery', 'jquery-color' ), true );
 
-			if ( $hook_suffix == $settings )
-				$scripts['settings'] = array( '/assets/js/admin/wpmoly-settings.js', array( $wpmoly_slug, 'jquery', 'jquery-ui-sortable' ), true );
+			if ( $hook_suffix == $settings ) {
+				$scripts['multiselect'] = array( '/assets/js/admin/wpmoly-multiselect.js', array( $wpmoly_slug ), true );
+				$scripts['settings']    = array( '/assets/js/admin/wpmoly-settings.js', array( WPMOLY_SLUG . '-multiselect' ), true );
+			}
 
 			if ( $hook_suffix == $diagnose )
 				$scripts['diagnose'] = array( '/assets/js/admin/wpmoly-diagnose.js', array( $wpmoly_slug, 'jquery', 'underscore', 'wp-backbone' ), true );
@@ -474,13 +477,11 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			}
 
 			if ( $hook_suffix == $widgets ) {
-// 				$scripts['select2-sortable-js'] = array( '/includes/framework/redux/ReduxCore/assets/js/vendor/select2.sortable.min.js', array( 'jquery' ), false );
-// 				$scripts['select2-js']          = array( '/includes/framework/redux/ReduxCore/assets/js/vendor/select2/select2.min.js', array( 'jquery', ), false );
-// 				$scripts['field-select-js']     = array( '/includes/framework/redux/ReduxCore/inc/fields/select/field_select.min.js', array( 'jquery' ), false );
 				$scripts['widget']              = array( '/assets/js/admin/wpmoly-widget.js', array( $wpmoly_slug, 'jquery', 'underscore', 'wp-backbone' ), true );
 			}
 
 			if ( $hook_suffix == $edit || $hook_suffix == $new ) {
+				$scripts['multiselect']       = array( '/assets/js/admin/wpmoly-multiselect.js', array( $wpmoly_slug ), true );
 				$scripts['jquery-ajax-queue'] = array( '/assets/js/vendor/jquery-ajaxQueue.js', array( 'jquery' ), true );
 				$scripts['media']             = array( '/assets/js/admin/wpmoly-media.js', array( $wpmoly_slug, 'jquery' ), true );
 				$scripts['editor-details']    = array( '/assets/js/admin/wpmoly-editor-details.js', array( $wpmoly_slug, 'jquery' ), true );
@@ -518,8 +519,9 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			$styles['admin']  = '/assets/css/admin/wpmoly.css';
 
 			if ( $hook_suffix == $settings ) {
-				$styles['flags']    = '/assets/css/public/wpmoly-flags.css';
-				$styles['settings'] = '/assets/css/admin/wpmoly-settings.css';
+				$styles['flags']       = '/assets/css/public/wpmoly-flags.css';
+				$styles['multiselect'] = '/assets/css/admin/wpmoly-multiselect.css';
+				$styles['settings']    = '/assets/css/admin/wpmoly-settings.css';
 			}
 
 			if ( $hook_suffix == $diagnose )
@@ -531,12 +533,8 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			if ( $hook_suffix == $dashboard )
 				$styles['dashboard'] = '/assets/css/admin/wpmoly-dashboard.css';
 
-			if ( $hook_suffix == $widgets ) {
-				$styles['select2-css'] = '/includes/framework/redux/ReduxCore/assets/js/vendor/select2/select2.css';
-				$styles['redux-field-select-css'] = '/includes/framework/redux/ReduxCore/inc/fields/select/field_select.css';
-			}
-
 			if ( $hook_suffix == $edit || $hook_suffix == $new ) {
+				$styles['multiselect'] = '/assets/css/admin/wpmoly-multiselect.css';
 				$styles['movies']  = '/assets/css/admin/wpmoly-edit-movies.css';
 				$styles['media']   = '/assets/css/admin/wpmoly-media.css';
 			}

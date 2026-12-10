@@ -147,6 +147,19 @@ $wpmoly_admin_menu = array(
 			)
 		),
 
+		'settings' => array(
+			'page_title'  => __( 'Settings', 'wpmovielibrary' ),
+			'menu_title'  => __( 'Settings', 'wpmovielibrary' ),
+			'capability'  => 'manage_options',
+			'menu_slug'   => 'wpmovielibrary-settings',
+			'function'    => 'WPMOLY_Settings_Panel::render_page',
+			'condition'   => null,
+			'hide'        => false,
+			'actions'     => array(),
+			'scripts'     => array(),
+			'styles'      => array()
+		),
+
 		'update_movies' => array(
 			'page_title'  => __( 'Update movies to version 1.3', 'wpmovielibrary' ),
 			'menu_title'  => __( 'Update movies', 'wpmovielibrary' ),

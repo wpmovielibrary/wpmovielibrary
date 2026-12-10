@@ -1,60 +1,411 @@
-/** ReduxFramework **/
+/**
+ * WPMovieLibrary settings panel.
+ *
+ * Internal replacement for the ReduxFramework panel, same general layout:
+ * header, toolbar, sidebar menu, content, footer.
+ *
+ * @since    2.1.5
+ */
 
-#redux-header {
-	background-image: url('../../img/header.jpg') !important;
-	background-position: center 85% !important;
-	background-repeat: no-repeat !important;
-	background-size: cover !important;
+.wpmoly-settings {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	margin-top: 20px;
 }
 
-#wpmoly-sort-meta.redux-sorter-container h3,
-#wpmoly-sort-details.redux-sorter-container h3,
-#wpmoly-movie-archives-movies-meta.redux-sorter-container h3 {
-	border: 0;
-	margin: 0 0 0.5rem 0;
+/* Header */
+
+.wpmoly-settings-header {
+	background: #23282d url('../../img/header.jpg') no-repeat center 85%;
+	background-size: cover;
+	padding: 28px 20px;
+}
+
+.wpmoly-settings-header h2 {
+	color: #fff;
+	font-size: 23px;
+	font-weight: 400;
+	margin: 0;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.wpmoly-settings-version {
+	font-size: 13px;
+	opacity: 0.8;
+}
+
+/* Toolbar and footer */
+
+.wpmoly-settings-toolbar,
+.wpmoly-settings-footer {
+	align-items: center;
+	background: #f6f7f7;
+	display: flex;
+	justify-content: flex-end;
+	padding: 10px 20px;
+}
+
+.wpmoly-settings-toolbar {
+	border-bottom: 1px solid #dcdcde;
+	position: sticky;
+	top: 32px;
+	z-index: 10;
+}
+
+.wpmoly-settings-footer {
+	border-top: 1px solid #dcdcde;
+	justify-content: space-between;
+}
+
+.wpmoly-settings-buttons {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.wpmoly-settings-changed {
+	color: #b32d2e;
+	font-weight: 600;
+	margin-right: 10px;
+}
+
+.wpmoly-settings-links a {
+	color: #50575e;
+	font-size: 18px;
+	margin-right: 10px;
+	text-decoration: none;
+}
+
+.wpmoly-settings-links a:hover,
+.wpmoly-settings-links a:focus {
+	color: #2271b1;
+}
+
+@media screen and (max-width: 782px) {
+	.wpmoly-settings-toolbar {
+		top: 46px;
+	}
+}
+
+@media screen and (max-width: 600px) {
+	.wpmoly-settings-toolbar {
+		position: static;
+	}
+}
+
+/* Body */
+
+.wpmoly-settings-body {
+	display: flex;
+	min-height: 500px;
+}
+
+.wpmoly-settings-menu {
+	background: #f6f7f7;
+	border-right: 1px solid #dcdcde;
+	flex: 0 0 210px;
+}
+
+.wpmoly-settings-menu ul {
+	margin: 0;
+}
+
+.wpmoly-settings-menu li {
+	margin: 0;
+}
+
+.wpmoly-settings-menu a {
+	border-bottom: 1px solid #e8e8e8;
+	border-left: 3px solid transparent;
+	color: #1d2327;
+	display: block;
+	padding: 10px 12px;
+	text-decoration: none;
+}
+
+.wpmoly-settings-menu a:hover {
+	background: #fff;
+	color: #2271b1;
+}
+
+.wpmoly-settings-menu a:focus {
+	box-shadow: inset 0 0 0 2px #2271b1;
+	outline: none;
+}
+
+.wpmoly-settings-menu a [class^="wpmolicon"],
+.wpmoly-settings-menu a [class*=" wpmolicon"] {
+	color: #787c82;
+	display: inline-block;
+	font-size: 16px;
+	margin-right: 6px;
 	text-align: center;
+	vertical-align: -2px;
+	width: 20px;
 }
 
-#wpmoly-sort-meta.redux-sorter-container ul,
-#wpmoly-sort-details.redux-sorter-container ul,
-#wpmoly-movie-archives-movies-meta.redux-sorter-container ul {
-	background: transparent;
-	border: 0;
-	padding: 0;
-	width: 40%;
+.wpmoly-settings-menu .active > a {
+	background: #fff;
+	border-left-color: #2271b1;
+	color: #2271b1;
+	font-weight: 600;
 }
 
-#wpmoly-sort-meta.redux-sorter-container li,
-#wpmoly-sort-details.redux-sorter-container li,
-#wpmoly-movie-archives-movies-meta.redux-sorter-container li {
-	border: 0;
-	color: #eee !important;
-	margin-bottom: 2px !important;
+.wpmoly-settings-menu .active > a [class^="wpmolicon"],
+.wpmoly-settings-menu .active > a [class*=" wpmolicon"] {
+	color: #2271b1;
 }
 
-.redux-notice-field {
-	padding: 12px !important;
+/* Subsections are only shown for the active section */
+.wpmoly-settings-menu-item > ul {
+	display: none;
 }
 
-.redux-notice-field .redux-info-desc {
-	display: inline !important;
+.wpmoly-settings-menu-item.active > ul {
+	background: #fff;
+	display: block;
 }
 
-.redux-notice-field .redux-info-icon {
-	display: inline !important;
-	float: left !important;
-	margin-bottom: 15px !important;
-	margin-right: 20px !important;
+.wpmoly-settings-menu-subitem a {
+	font-size: 13px;
+	padding: 7px 12px 7px 32px;
 }
 
-.redux-field-container {
+.wpmoly-settings-menu-subitem.active > a {
+	border-left-color: #72aee6;
+}
+
+.wpmoly-settings-menu-divide {
+	border-top: 1px solid #c3c4c7;
+	margin: 8px 0 !important;
+}
+
+.wpmoly-settings-content {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 10px 24px 24px;
+}
+
+@media screen and (max-width: 782px) {
+	.wpmoly-settings-body {
+		flex-direction: column;
+	}
+
+	.wpmoly-settings-menu {
+		border-bottom: 1px solid #dcdcde;
+		border-right: 0;
+		flex-basis: auto;
+	}
+}
+
+/* Sections */
+
+.wpmoly-settings-section > h2 {
+	border-bottom: 1px solid #dcdcde;
+	font-size: 1.4em;
+	padding-bottom: 10px;
+}
+
+.wpmoly-settings-section > h2:focus {
+	outline: none;
+}
+
+.wpmoly-settings-section-desc {
+	color: #50575e;
+	margin: 1em 0;
+}
+
+.wpmoly-settings-group {
+	border-bottom: 1px solid #f0f0f1;
+	margin-top: 1.5em;
+}
+
+.wpmoly-settings-group h3 {
+	margin-bottom: 0.3em;
+}
+
+.wpmoly-settings-table-indent {
+	border-left: 3px solid #f0f0f1;
+	margin-left: 10px;
+}
+
+.wpmoly-settings-table-indent th {
+	padding-left: 15px;
+}
+
+.wpmoly-settings-field-indent th {
+	padding-left: 20px;
+}
+
+.wpmoly-settings-field-hidden {
+	display: none;
+}
+
+.wpmoly-settings-subtitle {
+	color: #646970;
+	display: block;
+	font-size: 12px;
+	font-weight: 400;
+	margin-top: 4px;
+}
+
+.wpmoly-settings-desc {
+	margin-top: 6px;
 	overflow: hidden;
+}
+
+.wpmoly-settings-desc img.wpmoly-helper {
+	display: block;
+	height: auto;
+	max-width: 270px;
+}
+
+/* Switches and button sets */
+
+.wpmoly-settings-switch,
+.wpmoly-settings-button-set {
+	display: inline-flex;
+	flex-wrap: wrap;
+}
+
+.wpmoly-settings-switch input,
+.wpmoly-settings-button-set input {
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+	position: absolute;
+	width: 1px;
+}
+
+.wpmoly-settings-switch label,
+.wpmoly-settings-button-set label {
+	background: #f6f7f7;
+	border: 1px solid #8c8f94;
+	color: #2c3338;
+	cursor: pointer;
+	line-height: 2;
+	margin-left: -1px;
+	padding: 2px 14px;
+}
+
+.wpmoly-settings-switch label:first-of-type,
+.wpmoly-settings-button-set label:first-of-type {
+	border-radius: 3px 0 0 3px;
+	margin-left: 0;
+}
+
+.wpmoly-settings-switch label:last-of-type,
+.wpmoly-settings-button-set label:last-of-type {
+	border-radius: 0 3px 3px 0;
+}
+
+.wpmoly-settings-switch input:checked + label,
+.wpmoly-settings-button-set input:checked + label {
+	background: #2271b1;
+	border-color: #2271b1;
+	color: #fff;
 	position: relative;
 }
 
-.redux-field-container img.wpmoly-helper {
-	max-width: 270px;
-	position: absolute;
-	right: 0;
-	top: 4px;
+/* Switch "off" state in grey, like the Redux switch */
+.wpmoly-settings-switch input[value="0"]:checked + label {
+	background: #787c82;
+	border-color: #787c82;
+}
+
+.wpmoly-settings-switch input:focus-visible + label,
+.wpmoly-settings-button-set input:focus-visible + label {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2271b1;
+	position: relative;
+	z-index: 1;
+}
+
+/* Sliders */
+
+.wpmoly-settings-slider {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+	max-width: 400px;
+}
+
+.wpmoly-settings-slider input[type="range"] {
+	flex: 1 1 auto;
+}
+
+/* Sorters */
+
+.wpmoly-settings-sorter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+}
+
+.wpmoly-settings-sorter-column {
+	flex: 0 1 220px;
+}
+
+.wpmoly-settings-sorter-column h4 {
+	margin: 0 0 0.5em;
+	text-align: center;
+}
+
+.wpmoly-settings-sorter-list {
+	background: #f6f7f7;
+	border: 1px dashed #c3c4c7;
+	margin: 0;
+	min-height: 60px;
+	padding: 4px;
+}
+
+.wpmoly-settings-sorter-list li {
+	background: #2271b1;
+	color: #fff;
+	cursor: move;
+	margin: 0 0 2px;
+	padding: 6px 10px;
+}
+
+.wpmoly-settings-sorter-list[data-group="available"] li {
+	background: #646970;
+}
+
+.wpmoly-settings-sorter-list li:focus {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1d2327;
+	outline: none;
+}
+
+.wpmoly-settings-sorter-list li.is-dragging {
+	opacity: 0.5;
+}
+
+.wpmoly-settings-sorter-help {
+	font-size: 12px;
+}
+
+/* Info notices */
+
+.wpmoly-settings-info {
+	background: #f6f7f7;
+	border-left: 4px solid #72aee6;
+	padding: 12px;
+}
+
+.wpmoly-settings-info-critical {
+	background: #fcf0f1;
+	border-left-color: #d63638;
+}
+
+.wpmoly-settings-info-icon {
+	float: left;
+	font-size: 20px;
+	margin: 0 12px 6px 0;
+}
+
+/* Import / Export */
+
+.wpmoly-settings-import-export textarea {
+	font-size: 12px;
 }
