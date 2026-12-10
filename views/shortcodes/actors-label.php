@@ -11,6 +11,6 @@
 ?>
 
 	<div class="wpmoly shortcode block">
-		<span class="wpmoly shortcode item actor title"><?php echo $title ?></span>
-		<span class="wpmoly shortcode item actor value"><?php echo $actors ?></span>
+		<span class="wpmoly shortcode item actor title"><?php echo esc_html( $title ) ?></span>
+		<span class="wpmoly shortcode item actor value"><?php echo wp_kses_post( $actors ) ?></span>
 	</div>

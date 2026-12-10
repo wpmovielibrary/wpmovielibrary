@@ -12,7 +12,7 @@
 
 	<div class="wpmoly block details">
 <?php foreach ( $items as $item ) : ?>
-		<?php echo $item ?>
+		<?php echo wp_kses_post( $item ) ?>
 
 <?php endforeach; ?>
 	</div>

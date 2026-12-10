@@ -13,5 +13,5 @@ if ( ! isset( $message ) )
 	$message = __( 'Nothing to display.', 'wpmovielibrary' );
 ?>
 	<div class="wpmoly-empty">
-		<em><?php echo $message ?></em>
+		<em><?php echo esc_html( $message ) ?></em>
 	</div>

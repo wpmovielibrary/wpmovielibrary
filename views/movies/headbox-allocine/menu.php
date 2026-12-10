@@ -22,7 +22,7 @@ foreach ( $links as $slug => $link ) :
 	if ( ! empty( $link['icon'] ) )
 		$title = sprintf( '<span class="wpmolicon icon-%s"></span>&nbsp;%s', $link['icon'], $title );
 ?>
-					<li><a id="movie-headbox-<?php echo $slug ?>-link-<?php echo $id ?>" class="<?php echo $active ?>" href="#movie-headbox-<?php echo $id ?>" onclick="wpmoly_headbox.toggle( '<?php echo $slug ?>', <?php echo $id ?> ); return false;"><?php echo $title ?></a></li>
+					<li><a id="movie-headbox-<?php echo esc_attr( $slug ) ?>-link-<?php echo intval( $id ) ?>" class="<?php echo esc_attr( $active ) ?>" href="#movie-headbox-<?php echo intval( $id ) ?>" onclick="wpmoly_headbox.toggle( '<?php echo esc_js( $slug ) ?>', <?php echo intval( $id ) ?> ); return false;"><?php echo wp_kses_post( $title ) ?></a></li>
 <?php
 $active = '';
 endforeach; ?>

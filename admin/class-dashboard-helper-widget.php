@@ -77,7 +77,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Helper_Widget' ) ) :
 
 			$links = implode( '', $links );
 
-			echo self::render_admin_template( '/dashboard-help/help.php', array( 'links' => $links ) );
+			echo self::render_admin_template( '/dashboard-help/help.php', array( 'links' => $links ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**

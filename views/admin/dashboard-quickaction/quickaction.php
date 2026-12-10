@@ -1,6 +1,6 @@
 
 							<div class="main">
 								<ul>
-									<?php echo $links ?>
+									<?php echo wp_kses_post( $links ) ?>
 								</ul>
 							</div>

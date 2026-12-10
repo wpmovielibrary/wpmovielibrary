@@ -168,7 +168,7 @@ class WPMOLY_Movies_Widget extends WPMOLY_Widget {
 			return $widget->widget_content( $args, $instance );
 		});
 
-		echo $content;
+		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- widget markup, escaped when built
 	}
 
 	/**
@@ -204,7 +204,7 @@ class WPMOLY_Movies_Widget extends WPMOLY_Widget {
 		extract( $args, EXTR_SKIP );
 		extract( $instance );
 
-		$title = apply_filters( 'widget_title', $title );
+		$title = esc_html( apply_filters( 'widget_title', $title ) );
 
 		if ( 'no' != $show_poster )
 			$this->widget_css .= ' wpmoly-movies-with-thumbnail';

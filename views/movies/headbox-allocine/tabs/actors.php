@@ -12,8 +12,8 @@
  */
 ?>
 
-					<div id="movie-headbox-<?php echo $id ?>-" class="wpmoly headbox allocine movie section casting">
-						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php _e( 'Directors', 'wpmovielibrary' ); ?></h3>
+					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">
+						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php esc_html_e( 'Directors', 'wpmovielibrary' ); ?></h3>
 						<div class="wpmoly headbox allocine movie meta casting">
 <?php
 foreach ( $meta['director'] as $actor ) :
@@ -21,7 +21,7 @@ foreach ( $meta['director'] as $actor ) :
 ?>
 							<div class="wpmoly headbox allocine movie meta actor">
 								<div class="wpmoly headbox allocine movie meta photo"><span class="wpmolicon icon-camera"></span></div>
-								<div class="wpmoly headbox allocine movie meta name"><?php echo $actor ?></div>
+								<div class="wpmoly headbox allocine movie meta name"><?php echo wp_kses_post( $actor ) ?></div>
 							</div>
 
 <?php
@@ -31,8 +31,8 @@ endforeach;
 						</div>
 					</div>
 					<hr />
-					<div id="movie-headbox-<?php echo $id ?>-" class="wpmoly headbox allocine movie section casting">
-						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php _e( 'Actors and Actresses', 'wpmovielibrary' ); ?></h3>
+					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">
+						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php esc_html_e( 'Actors and Actresses', 'wpmovielibrary' ); ?></h3>
 						<div class="wpmoly headbox allocine movie meta casting">
 <?php
 $i = 0; $class = '';
@@ -42,9 +42,9 @@ foreach ( $meta['cast'] as $actor ) :
 		if ( 8 == $i )
 			$class = ' small';
 ?>
-							<div class="wpmoly headbox allocine movie meta actor<?php echo $class ?>">
+							<div class="wpmoly headbox allocine movie meta actor<?php echo esc_attr( $class ) ?>">
 								<div class="wpmoly headbox allocine movie meta photo"><span class="wpmolicon icon-camera"></span></div>
-								<div class="wpmoly headbox allocine movie meta name"><?php echo $actor ?></div>
+								<div class="wpmoly headbox allocine movie meta name"><?php echo wp_kses_post( $actor ) ?></div>
 							</div>
 
 <?php
@@ -55,8 +55,8 @@ endforeach;
 						</div>
 					</div>
 					<hr />
-					<div id="movie-headbox-<?php echo $id ?>-" class="wpmoly headbox allocine movie section casting">
-						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php _e( 'Scénario', 'wpmovielibrary' ); ?></h3>
+					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">
+						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php esc_html_e( 'Scénario', 'wpmovielibrary' ); ?></h3>
 						<div class="wpmoly headbox allocine movie meta casting">
 <?php
 foreach ( $meta['writer'] as $actor ) :
@@ -64,7 +64,7 @@ foreach ( $meta['writer'] as $actor ) :
 ?>
 							<div class="wpmoly headbox allocine movie meta actor small">
 								<div class="wpmoly headbox allocine movie meta photo"><span class="wpmolicon icon-camera"></span></div>
-								<div class="wpmoly headbox allocine movie meta name"><?php echo $actor ?></div>
+								<div class="wpmoly headbox allocine movie meta name"><?php echo wp_kses_post( $actor ) ?></div>
 							</div>
 
 <?php
@@ -74,8 +74,8 @@ endforeach;
 						</div>
 					</div>
 					<hr />
-					<div id="movie-headbox-<?php echo $id ?>-" class="wpmoly headbox allocine movie section casting">
-						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php _e( 'Soundtrack', 'wpmovielibrary' ); ?></h3>
+					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">
+						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php esc_html_e( 'Soundtrack', 'wpmovielibrary' ); ?></h3>
 						<div class="wpmoly headbox allocine movie meta casting">
 <?php
 foreach ( $meta['composer'] as $actor ) :
@@ -83,7 +83,7 @@ foreach ( $meta['composer'] as $actor ) :
 ?>
 							<div class="wpmoly headbox allocine movie meta actor small">
 								<div class="wpmoly headbox allocine movie meta photo"><span class="wpmolicon icon-camera"></span></div>
-								<div class="wpmoly headbox allocine movie meta name"><?php echo $actor ?></div>
+								<div class="wpmoly headbox allocine movie meta name"><?php echo wp_kses_post( $actor ) ?></div>
 							</div>
 
 <?php
@@ -93,8 +93,8 @@ endforeach;
 						</div>
 					</div>
 					<hr />
-					<div id="movie-headbox-<?php echo $id ?>-" class="wpmoly headbox allocine movie section casting">
-						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php _e( 'Production', 'wpmovielibrary' ); ?></h3>
+					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">
+						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php esc_html_e( 'Production', 'wpmovielibrary' ); ?></h3>
 						<div class="wpmoly headbox allocine movie meta casting">
 <?php
 foreach ( $meta['producer'] as $actor ) :
@@ -102,7 +102,7 @@ foreach ( $meta['producer'] as $actor ) :
 ?>
 							<div class="wpmoly headbox allocine movie meta actor small">
 								<div class="wpmoly headbox allocine movie meta photo"><span class="wpmolicon icon-camera"></span></div>
-								<div class="wpmoly headbox allocine movie meta name"><?php echo $actor ?></div>
+								<div class="wpmoly headbox allocine movie meta name"><?php echo wp_kses_post( $actor ) ?></div>
 							</div>
 
 <?php
@@ -112,8 +112,8 @@ endforeach;
 						</div>
 					</div>
 					<hr />
-					<div id="movie-headbox-<?php echo $id ?>-" class="wpmoly headbox allocine movie section casting">
-						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php _e( 'Companies', 'wpmovielibrary' ); ?></h3>
+					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">
+						<h3 class="wpmoly headbox allocine movie meta sub-title"><?php esc_html_e( 'Companies', 'wpmovielibrary' ); ?></h3>
 						<div class="wpmoly headbox allocine movie meta casting">
 <?php
 foreach ( $meta['production_companies'] as $actor ) :
@@ -121,7 +121,7 @@ foreach ( $meta['production_companies'] as $actor ) :
 ?>
 							<div class="wpmoly headbox allocine movie meta actor small">
 								<div class="wpmoly headbox allocine movie meta photo"><span class="wpmolicon icon-camera"></span></div>
-								<div class="wpmoly headbox allocine movie meta name"><?php echo $actor ?></div>
+								<div class="wpmoly headbox allocine movie meta name"><?php echo wp_kses_post( $actor ) ?></div>
 							</div>
 
 <?php

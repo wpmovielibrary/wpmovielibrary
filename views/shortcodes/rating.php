@@ -10,4 +10,4 @@
  */
 ?>
 
-	<div class="wpmoly detail rating"><?php echo $data ?></div>
+	<div class="wpmoly detail rating"><?php echo wp_kses_post( $data ) ?></div>

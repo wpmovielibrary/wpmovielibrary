@@ -86,7 +86,7 @@ class WPMOLY_Details_Widget extends WPMOLY_Widget {
 			return $widget->widget_content( $args, $instance );
 		});
 
-		echo $content;
+		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- widget markup, escaped when built
 	}
 
 	/**
@@ -113,7 +113,7 @@ class WPMOLY_Details_Widget extends WPMOLY_Widget {
 		extract( $args, EXTR_SKIP );
 		extract( $instance );
 
-		$title = apply_filters( 'widget_title', $title );
+		$title = esc_html( apply_filters( 'widget_title', $title ) );
 
 		$details = call_user_func( "WPMOLY_Settings::get_available_movie_{$detail}" );
 		$rewrite = wpmoly_o( 'rewrite-details' );

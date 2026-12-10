@@ -328,6 +328,12 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 		 */
 		public function run() {
 
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- nonce checked below before any action
+			if ( ! isset( $_GET['survey'] ) && ! isset( $_GET['diagnose'] ) )
+				return;
+
+			check_admin_referer( 'wpmoly-diagnose' );
+
 			if ( isset( $_GET['survey'] ) && 'dismiss' === $_GET['survey'] ) {
 				$this->dismiss_survey( $dismiss = true );
 			} elseif ( isset( $_GET['survey'] ) && 'undismiss' === $_GET['survey'] ) {
@@ -340,6 +346,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 				$this->load();
 				$this->save();
 			}
+			// phpcs:enable
 		}
 
 		/**

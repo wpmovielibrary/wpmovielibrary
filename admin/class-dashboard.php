@@ -94,15 +94,15 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			wpmoly_ajax_check_capability( 'read' );
 
 			$screen_id = ( isset( $_POST['screenid'] ) && '' != $_POST['screenid'] ? sanitize_key( $_POST['screenid'] ) : null );
-			$visible = ( isset( $_POST['visible'] ) && in_array( $_POST['visible'], array( '0', '1' ) ) ? $_POST['visible'] : '0' );
-			$option = ( isset( $_POST['option'] ) && '' != $_POST['option'] ? $_POST['option'] : null );
+			$visible = ( isset( $_POST['visible'] ) && '1' === $_POST['visible'] ? '1' : '0' );
+			$option = ( isset( $_POST['option'] ) && '' != $_POST['option'] ? sanitize_key( $_POST['option'] ) : null );
 
 			if ( is_null( $screen_id ) || is_null( $option ) || ! in_array( $option, $this->allowed_options ) )
 				wp_die( 0 );
 
 			$update = self::save_screen_option( $option, $visible, $screen_id );
 
-			wp_die( $update );
+			wp_die( $update ? '1' : '0' );
 		}
 
 		/**
@@ -114,9 +114,11 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 		 */
 		public static function wpmoly_save_dashboard_widget_settings_callback() {
 
-			$widget = ( isset( $_POST['widget'] ) && '' != $_POST['widget'] ? $_POST['widget'] : null );
-			$setting = ( isset( $_POST['setting'] ) && '' != $_POST['setting'] ? $_POST['setting'] : null );
-			$value = ( isset( $_POST['value'] ) && '' != $_POST['value'] ? $_POST['value'] : null );
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce action depends on the widget, checked below
+			$widget = ( isset( $_POST['widget'] ) && '' != $_POST['widget'] ? sanitize_text_field( wp_unslash( $_POST['widget'] ) ) : null );
+			$setting = ( isset( $_POST['setting'] ) && '' != $_POST['setting'] ? sanitize_key( $_POST['setting'] ) : null );
+			$value = ( isset( $_POST['value'] ) && is_scalar( $_POST['value'] ) && '' != $_POST['value'] ? sanitize_text_field( wp_unslash( $_POST['value'] ) ) : null );
+			// phpcs:enable
 
 			if ( is_null( $widget ) || is_null( $setting ) || is_null( $value ) || ! self::is_widget_class( $widget ) )
 				wp_die( 0 );
@@ -142,9 +144,11 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			wpmoly_check_ajax_referer( 'load-more-widget-movies' );
 			wpmoly_ajax_check_capability( 'read' );
 
-			$widget = ( isset( $_GET['widget'] ) && '' != $_GET['widget'] ? $_GET['widget'] : null );
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- nonce checked above
+			$widget = ( isset( $_GET['widget'] ) && '' != $_GET['widget'] ? sanitize_text_field( wp_unslash( $_GET['widget'] ) ) : null );
 			$offset = ( isset( $_GET['offset'] ) && '' != $_GET['offset'] ? absint( $_GET['offset'] ) : 0 );
 			$limit  = ( isset( $_GET['limit'] ) && '' != $_GET['limit'] ? absint( $_GET['limit'] ) : null );
+			// phpcs:enable
 
 			if ( is_null( $widget ) || ! self::is_widget_class( $widget ) )
 				wp_die( 0 );
@@ -332,8 +336,8 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			foreach ( $wpmoly_dashboard_widgets as $widget )
 				self::add_dashboard_widget( $widget );
 
-			echo self::render_admin_template( '/dashboard/dashboard.php', array( 'screen' => get_current_screen(), 'hidden' => $hidden ) );
-			echo self::render_admin_template( '/dashboard/movie-modal.php' );
+			echo self::render_admin_template( '/dashboard/dashboard.php', array( 'screen' => get_current_screen(), 'hidden' => $hidden ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
+			echo self::render_admin_template( '/dashboard/movie-modal.php' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
  
 		/**
@@ -363,9 +367,9 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 				$wp_dashboard_control_callbacks[ $widget_id ] = $control_callback;
 				$widget_name = __( $widget_name, 'wpmovielibrary' );
 
-				if ( isset( $_GET['edit'] ) && $widget_id == $_GET['edit'] ) {
+				if ( isset( $_GET['edit'] ) && $widget_id == $_GET['edit'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, the widget handle checks the nonce
 					list( $url ) = explode( '#', add_query_arg( 'edit', false ), 2 );
-					$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '" class="edit-box close-box"><span class="hide-if-js">' . __( 'Cancel' ) . '</span><span class="hide-if-no-js">' . __( 'Close' ) . '</span></a></span>';
+					$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '" class="edit-box close-box"><span class="hide-if-js">' . esc_html__( 'Cancel' ) . '</span><span class="hide-if-no-js">' . esc_html__( 'Close' ) . '</span></a></span>';
 					$callback = $control_callback;
 				}
 				else {

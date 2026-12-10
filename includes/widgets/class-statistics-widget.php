@@ -50,7 +50,7 @@ class WPMOLY_Statistics_Widget extends WP_Widget {
 			return $widget->widget_content( $args, $instance );
 		});
 
-		echo $content;
+		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- widget markup, escaped when built
 	}
 
 	/**
@@ -81,14 +81,14 @@ class WPMOLY_Statistics_Widget extends WP_Widget {
 		extract( $count );
 
 		$links = array();
-		$links['%total%'] 	= sprintf( '<a href="%s">%s</a>', get_post_type_archive_link( 'movie' ), sprintf( _n( '<strong>1</strong> movie', '<strong>%d</strong> movies', $movies, 'wpmovielibrary' ), $movies ) );
+		$links['%total%'] 	= sprintf( '<a href="%s">%s</a>', esc_url( get_post_type_archive_link( 'movie' ) ), sprintf( _n( '<strong>1</strong> movie', '<strong>%d</strong> movies', $movies, 'wpmovielibrary' ), $movies ) );
 		$links['%collections%']	= WPMOLY_Utils::get_taxonomy_permalink( 'collection', sprintf( _n( '<strong>1</strong> collection', '<strong>%d</strong> collections', $collections, 'wpmovielibrary' ), $collections ) );
 		$links['%genres%']	= WPMOLY_Utils::get_taxonomy_permalink( 'genre', sprintf( _n( '<strong>1</strong> genre', '<strong>%d</strong> genres', $genres, 'wpmovielibrary' ), $genres ) );
 		$links['%actors%']	= WPMOLY_Utils::get_taxonomy_permalink( 'actor', sprintf( _n( '<strong>1</strong> actor', '<strong>%d</strong> actors', $actors, 'wpmovielibrary' ), $actors ) );
 
-		$title = $before_title . apply_filters( 'widget_title', $title ) . $after_title;
+		$title = $before_title . esc_html( apply_filters( 'widget_title', $title ) ) . $after_title;
 		$description = esc_attr( $description );
-		$format = wpautop( wp_kses( $format, array( 'ul', 'ol', 'li', 'p', 'span', 'em', 'i', 'p', 'strong', 'b', 'br' ) ) );
+		$format = wpautop( wp_kses( $format, array( 'ul' => array(), 'ol' => array(), 'li' => array(), 'p' => array(), 'span' => array(), 'em' => array(), 'i' => array(), 'strong' => array(), 'b' => array(), 'br' => array() ) ) );
 
 		$content = str_replace( array_keys( $links ), array_values( $links ), $format );
 		$style = 'wpmoly-widget wpmoly-statistics';
@@ -133,6 +133,7 @@ class WPMOLY_Statistics_Widget extends WP_Widget {
 		$instance['format'] = ( isset( $instance['format'] ) && '' != $instance['format'] ? $instance['format'] : __( 'All combined you have a total of %total% in your library, regrouped in %collections%, %genres% and %actors%.', 'wpmovielibrary' ) );
 
 		// Display the admin form
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		echo WPMovieLibrary::render_template( 'statistics-widget/statistics-admin.php', array( 'widget' => $this, 'instance' => $instance ), $require = 'always' );
 	}
 

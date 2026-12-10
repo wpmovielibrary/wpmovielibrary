@@ -12,4 +12,4 @@
  */
 ?>
 
-	<div class="wpmoly shortcode block <?php echo $detail ?> <?php echo $data ?> label"><span class="wpmoly shortcode item detail title"><?php echo $title ?></span></div>
+	<div class="wpmoly shortcode block <?php echo esc_attr( $detail ) ?> <?php echo esc_attr( $data ) ?> label"><span class="wpmoly shortcode item detail title"><?php echo esc_html( $title ) ?></span></div>

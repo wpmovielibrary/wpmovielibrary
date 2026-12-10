@@ -7,24 +7,24 @@ endif;
 if ( ! empty( $movies ) ) :
 	foreach ( $movies as $movie ) :
 ?>
-								<div id="movie-<?php echo $movie->ID ?>" class="<?php echo $class ?>">
-									<a href="<?php echo get_edit_post_link( $movie->ID ) ?>" data-movie-permalink="<?php echo get_permalink( $movie->ID ) ?>" data-movie-meta="<?php echo htmlspecialchars( $movie->meta ) ?>" data-movie-rating="<?php echo $movie->rating ?>" data-movie-poster="<?php echo $movie->poster ?>" data-movie-backdrop="<?php echo $movie->backdrop ?>">
+								<div id="movie-<?php echo intval( $movie->ID ) ?>" class="<?php echo esc_attr( $class ) ?>">
+									<a href="<?php echo esc_url( get_edit_post_link( $movie->ID ) ) ?>" data-movie-permalink="<?php echo esc_url( get_permalink( $movie->ID ) ) ?>" data-movie-meta="<?php echo htmlspecialchars( $movie->meta ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON encoded with htmlspecialchars() for the double-quoted attribute; esc_attr() would stop double-encoding entities read back by JS. ?>" data-movie-rating="<?php echo esc_attr( $movie->rating ) ?>" data-movie-poster="<?php echo esc_url( $movie->poster ) ?>" data-movie-backdrop="<?php echo esc_url( $movie->backdrop ) ?>">
 										<?php echo get_the_post_thumbnail( $movie->ID, 'medium' ) ?>
 									</a>
-									<span class="movie-year<?php if ( '0' == $settings['show_year'] ) echo ' hide-if-js hide-if-no-js'; ?>"><?php echo $movie->year ?></span>
-									<span class="movie-rating<?php if ( '0' == $settings['show_rating'] ) echo ' hide-if-js hide-if-no-js'; ?>"><?php echo $movie->_rating ?></span>
+									<span class="movie-year<?php if ( '0' == $settings['show_year'] ) echo ' hide-if-js hide-if-no-js'; ?>"><?php echo wp_kses_post( $movie->year ) ?></span>
+									<span class="movie-rating<?php if ( '0' == $settings['show_rating'] ) echo ' hide-if-js hide-if-no-js'; ?>"><?php echo wp_kses_post( $movie->_rating ) ?></span>
 									<div  class="movie-quickedit<?php if ( '0' == $settings['show_quickedit'] ) echo ' hide-if-js hide-if-no-js'; ?>">
-										<a href="<?php echo get_edit_post_link( $movie->ID ) ?>" title="<?php _e( 'Edit' ) ?>"><span class="wpmolicon icon-edit-page"></span></a>
-										<a href="<?php echo get_delete_post_link( $movie->ID ) ?>" title="<?php _e( 'Delete' ) ?>"><span class="wpmolicon icon-trash"></span></a>
-										<a href="<?php echo get_permalink( $movie->ID ) ?>" title="<?php _e( 'View' ) ?>"><span class="wpmolicon icon-movie"></span></a>
+										<a href="<?php echo esc_url( get_edit_post_link( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'Edit' ) ?>"><span class="wpmolicon icon-edit-page"></span></a>
+										<a href="<?php echo esc_url( get_delete_post_link( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'Delete' ) ?>"><span class="wpmolicon icon-trash"></span></a>
+										<a href="<?php echo esc_url( get_permalink( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'View' ) ?>"><span class="wpmolicon icon-movie"></span></a>
 									</div>
 								</div>
 <?php
 	endforeach;
 elseif ( ! defined( 'DOING_AJAX' ) || true !== DOING_AJAX ) :
 ?>
-								<em><?php _e( 'No movies found', 'wpmovielibrary' ); ?></em>
-								<p style="text-align:center"><a href="<?php echo admin_url( 'post-new.php?post_status=publish&post_type=movie' ) ?>"><span class="wpmolicon icon-plus"></span> <?php _e( 'Add a movie!', 'wpmovielibrary' ) ?></a></p>
+								<em><?php esc_html_e( 'No movies found', 'wpmovielibrary' ); ?></em>
+								<p style="text-align:center"><a href="<?php echo esc_url( admin_url( 'post-new.php?post_status=publish&post_type=movie' ) ) ?>"><span class="wpmolicon icon-plus"></span> <?php esc_html_e( 'Add a movie!', 'wpmovielibrary' ) ?></a></p>
 <?php
 endif;
 
@@ -36,7 +36,7 @@ endif;
 if ( ! defined( 'DOING_AJAX' ) || true !== DOING_AJAX ) : ?>
 							<div style="text-align:center">
 								<a href="#" id="most_rated_movies_load_more" class="button button-default hide-if-no-js<?php if ( '0' == $settings['show_more'] ) echo ' hide-if-js'; ?>">
-									<span class="wpmolicon icon-plus"></span> <span><?php _e( 'Load more', 'wpmovielibrary' ) ?></span>
+									<span class="wpmolicon icon-plus"></span> <span><?php esc_html_e( 'Load more', 'wpmovielibrary' ) ?></span>
 								</a>
 							</div>
 <?php

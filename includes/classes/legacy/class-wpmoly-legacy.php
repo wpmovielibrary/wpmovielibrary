@@ -73,7 +73,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 		 */
 		public function deprecated_meta_notice() {
 
-			echo self::render_admin_template( 'admin-notice.php', array( 'notice' => 'deprecated-meta' ), $require = 'always' );
+			echo self::render_admin_template( 'admin-notice.php', array( 'notice' => 'deprecated-meta' ), $require = 'always' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -86,7 +86,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 			wpmoly_check_ajax_referer( 'update-movie' );
 			wpmoly_ajax_check_capability( 'manage_options' );
 
-			$movie_id = ( isset( $_POST['movie_id'] ) && '' != $_POST['movie_id'] ? intval( $_POST['movie_id'] ) : null );
+			$movie_id = ( isset( $_POST['movie_id'] ) && '' != $_POST['movie_id'] ? intval( $_POST['movie_id'] ) : null ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above
 
 			if ( is_null( $movie_id ) )
 				wp_die( 0 );
@@ -108,7 +108,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 			$deprecated = self::get_movies();
 			$updated    = self::get_updated_movies();
 
-			echo self::render_admin_template( 'update-movies.php', array( 'deprecated' => $deprecated, 'updated' => $updated ) );
+			echo self::render_admin_template( 'update-movies.php', array( 'deprecated' => $deprecated, 'updated' => $updated ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -302,19 +302,19 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 				$where[] = "meta_key LIKE '%{$slug}%'";
 
 			$where = implode( ' OR ', $where );
-			$movies = $wpdb->get_results( "SELECT meta_id FROM {$wpdb->postmeta} WHERE {$where}" );
+			$movies = $wpdb->get_results( "SELECT meta_id FROM {$wpdb->postmeta} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- static conditions
 
 			if ( ! $wpdb->num_rows )
 				return false;
 
 			foreach ( $movies as $i => $movie )
-				$movies[ $i ] = $movie->meta_id;
+				$movies[ $i ] = absint( $movie->meta_id );
 
 			$movies = implode( ',', $movies );
 			if ( '' == $movies )
 				return false;
 
-			$update = $wpdb->query( "UPDATE {$wpdb->postmeta} SET meta_key=REPLACE(meta_key,'wpml_','wpmoly_') WHERE meta_id IN ({$movies})" );
+			$update = $wpdb->query( "UPDATE {$wpdb->postmeta} SET meta_key=REPLACE(meta_key,'wpml_','wpmoly_') WHERE meta_id IN ({$movies})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs
 
 		}
 

@@ -62,7 +62,8 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 			wpmoly_check_ajax_referer( 'delete-movies' );
 			wpmoly_ajax_check_capability( 'publish_posts' );
 
-			$movies = ( isset( $_GET['movies'] ) && '' != $_GET['movies'] ? $_GET['movies'] : null );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; delete_movie() casts each ID
+			$movies = ( isset( $_GET['movies'] ) && is_array( $_GET['movies'] ) ? wp_unslash( $_GET['movies'] ) : null );
 
 			$response = self::delete_movies( $movies );
 			wpmoly_ajax_response( $response, array(), wpmoly_create_nonce( 'delete-movies' ) );
@@ -98,7 +99,8 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 			wpmoly_check_ajax_referer( 'import-movies-list' );
 			wpmoly_ajax_check_capability( 'publish_posts' );
 
-			$movies = ( isset( $_POST['movies'] ) && '' != $_POST['movies'] ? esc_textarea( $_POST['movies'] ) : null );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; escaped as text, slashed on purpose, wp_insert_post() unslashes titles
+			$movies = ( isset( $_POST['movies'] ) && is_string( $_POST['movies'] ) && '' != $_POST['movies'] ? esc_textarea( $_POST['movies'] ) : null );
 
 			$response = self::import_movies( $movies );
 			wpmoly_ajax_response( $response, array(), wpmoly_create_nonce( 'import-movies-list' ) );
@@ -250,11 +252,11 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 
 			if ( ! is_null( $page ) ) {
 				$message = sprintf( '%s − <span class="edit"><a href="%s">%s</a> |</span> <span class="view"><a href="%s">%s</a></span>',
-					sprintf( __( 'Movie "%s" already imported.', 'wpmovielibrary' ), "<em>" . get_the_title( $page->ID ) . "</em>" ),
-					get_edit_post_link( $page->ID ),
-					__( 'Edit', 'wpmovielibrary' ),
-					get_permalink( $page->ID ),
-					__( 'View', 'wpmovielibrary' )
+					sprintf( esc_html__( 'Movie "%s" already imported.', 'wpmovielibrary' ), "<em>" . esc_html( get_the_title( $page->ID ) ) . "</em>" ),
+					esc_url( get_edit_post_link( $page->ID ) ),
+					esc_html__( 'Edit', 'wpmovielibrary' ),
+					esc_url( get_permalink( $page->ID ) ),
+					esc_html__( 'View', 'wpmovielibrary' )
 				);
 				return new WP_Error( 'existing_movie', $message );
 			}
@@ -382,15 +384,20 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 			$_imported = $movies['import-draft'];
 			$_queued = $movies['import-queued'];
 
-			if ( isset( $_POST['wpmoly_save_imported'] ) && '' != $_POST['wpmoly_save_imported'] && isset( $_POST['wpmoly_imported_ids'] ) && '' != $_POST['wpmoly_imported_ids'] && isset( $_POST['movies'] ) && count( $_POST['movies'] ) ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked below; metadata is filtered by save_movie()
+			if ( isset( $_POST['wpmoly_save_imported'] ) && '' != $_POST['wpmoly_save_imported'] && isset( $_POST['wpmoly_imported_ids'] ) && '' != $_POST['wpmoly_imported_ids'] && isset( $_POST['movies'] ) && is_array( $_POST['movies'] ) ) {
 
 				wpmoly_check_admin_referer( 'save-imported-movies' );
 
-				$post_ids = explode( ',', $_POST['wpmoly_imported_ids'] );
+				$post_ids = array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['wpmoly_imported_ids'] ) ) ) );
+				$movies   = wp_unslash( $_POST['movies'] );
+				// phpcs:enable
 
-				foreach ( $_POST['movies'] as $movie ) {
-					if ( 0 != $movie['tmdb_id'] && in_array( $movie['post_id'], $post_ids ) ) {
-						$update = WPMOLY_Edit_Movies::save_movie( $movie['post_id'], $post = null, $queue = false, $movie );
+				foreach ( $movies as $movie ) {
+					if ( ! is_array( $movie ) || ! isset( $movie['tmdb_id'], $movie['post_id'] ) )
+						continue;
+					if ( 0 != $movie['tmdb_id'] && in_array( absint( $movie['post_id'] ), $post_ids, true ) ) {
+						$update = WPMOLY_Edit_Movies::save_movie( absint( $movie['post_id'] ), $post = null, $queue = false, $movie );
 						if ( is_wp_error( $update ) )
 							$errors->add( $update->get_error_code(), $update->get_error_message() );
 						else
@@ -416,13 +423,11 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 				if ( ! empty( $imported ) )
 					WPMOLY_Utils::admin_notice( sprintf( _n( 'One movie imported successfully!', '%d movies imported successfully!', count( $imported ), 'wpmovielibrary' ), count( $imported ) ), 'updated' );
 			}
-			else if ( isset( $_POST['wpmoly_importer'] ) && '' != $_POST['wpmoly_importer'] ) {
 
-
-			}
-
-			if ( isset( $_GET['wpmoly_section'] ) && in_array( $_GET['wpmoly_section'], array( 'wpmoly_import', 'wpmoly_import_queue', 'wpmoly_imported' ) ) )
-				$_section =  $_GET['wpmoly_section'];
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only
+			if ( isset( $_GET['wpmoly_section'] ) && in_array( $_GET['wpmoly_section'], array( 'wpmoly_import', 'wpmoly_import_queue', 'wpmoly_imported' ), true ) )
+				$_section = sanitize_key( $_GET['wpmoly_section'] );
+			// phpcs:enable
 
 			$attributes = array(
 				'_section' => $_section,
@@ -430,7 +435,7 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 				'_imported' => $_imported
 			);
 
-			echo self::render_admin_template( '/import/import.php', $attributes );
+			echo self::render_admin_template( '/import/import.php', $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**

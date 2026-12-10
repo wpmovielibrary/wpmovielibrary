@@ -83,10 +83,11 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 			wpmoly_check_ajax_referer( 'check-api-key' );
 			wpmoly_ajax_check_capability( 'manage_options' );
 
-			if ( ! isset( $_GET['key'] ) || '' == $_GET['key'] || 32 !== strlen( $_GET['key'] ) )
+			$key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce checked above
+			if ( ! preg_match( '/^[a-zA-Z0-9]{32}$/', $key ) )
 				return new WP_Error( 'invalid', __( 'Invalid API key - the key should be an alphanumerica 32 chars long string.', 'wpmovielibrary' ) );
 
-			$check = self::check_api_key( esc_attr( $_GET['key'] ) );
+			$check = self::check_api_key( $key );
 
 			if ( is_wp_error( $check ) )
 				$response = new WP_Error( 'invalid', __( 'Invalid API key - You must be granted a valid key', 'wpmovielibrary' ) );
@@ -106,10 +107,12 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 			wpmoly_check_ajax_referer( 'search-movies' );
 			wpmoly_ajax_check_capability( 'edit_posts' );
 
-			$type = ( isset( $_GET['type'] ) && '' != $_GET['type'] ? $_GET['type'] : '' );
-			$data = ( isset( $_GET['data'] ) && '' != $_GET['data'] ? $_GET['data'] : '' );
-			$lang = ( isset( $_GET['lang'] ) && '' != $_GET['lang'] ? $_GET['lang'] : wpmoly_o( 'api-language' ) );
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- nonce checked above
+			$type = ( isset( $_GET['type'] ) && in_array( $_GET['type'], array( 'title', 'id' ), true ) ? sanitize_key( $_GET['type'] ) : '' );
+			$data = ( isset( $_GET['data'] ) && is_string( $_GET['data'] ) ? sanitize_text_field( wp_unslash( $_GET['data'] ) ) : '' );
+			$lang = ( isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) && '' != $_GET['lang'] ? preg_replace( '/[^A-Za-z_-]/', '', wp_unslash( $_GET['lang'] ) ) : wpmoly_o( 'api-language' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- letters, dash and underscore only
 			$_id  = ( isset( $_GET['post_id'] ) && '' != $_GET['post_id'] ? absint( $_GET['post_id'] ) : null );
+			// phpcs:enable
 
 			if ( '' == $data || '' == $type )
 				return false;

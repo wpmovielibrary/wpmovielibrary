@@ -13,8 +13,8 @@
 				<div class="wpmoly headbox movie meta fields">
 <?php foreach ( $meta as $m ) : ?>
 					<div class="wpmoly headbox movie meta field">
-						<span class="wpmoly headbox movie meta field title"><span class="wpmolicon icon-<?php echo $m['slug'] ?>"></span> <?php echo $m['title'] ?></span>
-						<span class="wpmoly headbox movie meta field value"><?php echo $m['value'] ?></span>
+						<span class="wpmoly headbox movie meta field title"><span class="wpmolicon icon-<?php echo esc_attr( $m['slug'] ) ?>"></span> <?php echo esc_html( $m['title'] ) ?></span>
+						<span class="wpmoly headbox movie meta field value"><?php echo wp_kses_post( $m['value'] ) ?></span>
 					</div>
 
 <?php endforeach; ?>

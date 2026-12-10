@@ -122,10 +122,12 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 			$_settings = array();
 
 			foreach ( $this->default_settings as $key => $value ) {
-				if ( ! isset( $_POST[ $this->widget_id ][ $key ] ) )
+				// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked above
+				if ( ! isset( $_POST[ $this->widget_id ][ $key ] ) || ! is_scalar( $_POST[ $this->widget_id ][ $key ] ) )
 					$_settings[ $key ] = 0;
 				else
-					$_settings[ $key ] = $_POST[ $this->widget_id ][ $key ];
+					$_settings[ $key ] = sanitize_text_field( wp_unslash( $_POST[ $this->widget_id ][ $key ] ) );
+				// phpcs:enable
 			}
 
 			$settings = wp_parse_args( $_settings, $settings );
@@ -147,7 +149,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 		 */
 		public function widget_metabox_style() {
 
-			printf( '<script type="text/javascript">var _widget = document.getElementById("%s"); if ( null != _widget ) _widget.classList.add("no-style");</script>', $this->widget_id );
+			printf( '<script type="text/javascript">var _widget = document.getElementById(%s); if ( null != _widget ) _widget.classList.add("no-style");</script>', wp_json_encode( $this->widget_id ) );
 		}
 
 		/**
@@ -175,7 +177,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 			if ( '1' == $settings['show_modal'] )
 				$class .= ' modal';
 
-			echo self::render_admin_template( '/dashboard-latest-movies/latest-movies.php', array( 'movies' => $movies, 'class' => $class, 'offset' => $offset, 'settings' => $settings ) );
+			echo self::render_admin_template( '/dashboard-latest-movies/latest-movies.php', array( 'movies' => $movies, 'class' => $class, 'offset' => $offset, 'settings' => $settings ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -250,7 +252,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 		 */
 		public function dashboard_widget() {
 
-			if ( isset( $_POST[ $this->widget_id ] ) )
+			if ( isset( $_POST[ $this->widget_id ] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- update_settings() checks the nonce
 				$this->update_settings();
 
 			$editing = false;
@@ -258,7 +260,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 			$movies = $this->widget_content();
 			$settings = $this->settings;
 
-			echo self::render_admin_template( '/dashboard-latest-movies/latest-movies-admin.php', array( 'settings' => $settings, 'editing' => $editing, 'widget_id' => $this->widget_id ), $require = 'always' );
+			echo self::render_admin_template( '/dashboard-latest-movies/latest-movies-admin.php', array( 'settings' => $settings, 'editing' => $editing, 'widget_id' => $this->widget_id ), $require = 'always' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 
 			$this->get_widget_content();
 		}
@@ -274,14 +276,14 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 		public function dashboard_widget_handle( $context, $object ) {
 
 			$settings = $this->settings;
-			$editing = ( isset( $_GET['edit'] ) && $object['id'] == $_GET['edit'] );
+			$editing = ( isset( $_GET['edit'] ) && $object['id'] == $_GET['edit'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce checked right below
 
-			if ( $editing && ( ! current_user_can( 'edit_dashboard' ) || ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( $_GET['_wpnonce'], "edit_{$this->widget_id}" ) ) ) ) {
-				printf( '%s <a href="%s">%s</a>', __( 'You are not allowed to edit this item.' ), admin_url( '/admin.php?page=wpmovielibrary' ), __( 'Go back' ) );
+			if ( $editing && ( ! current_user_can( 'edit_dashboard' ) || ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), "edit_{$this->widget_id}" ) ) ) ) {
+				printf( '%s <a href="%s">%s</a>', esc_html__( 'You are not allowed to edit this item.' ), esc_url( admin_url( '/admin.php?page=wpmovielibrary' ) ), esc_html__( 'Go back' ) );
 				return false;
 			}
 
-			echo self::render_admin_template( '/dashboard-latest-movies/latest-movies-admin.php', array( 'settings' => $settings, 'editing' => $editing, 'widget_id' => $this->widget_id ), $require = 'always' );
+			echo self::render_admin_template( '/dashboard-latest-movies/latest-movies-admin.php', array( 'settings' => $settings, 'editing' => $editing, 'widget_id' => $this->widget_id ), $require = 'always' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 	}

@@ -11,4 +11,4 @@
  */
 ?>
 
-	<div class="wpmoly shortcode item detail icon <?php echo $detail ?>"><span class="wpmolicon icon-<?php echo $data ?>"></span>&nbsp; <?php echo $title ?></div>
+	<div class="wpmoly shortcode item detail icon <?php echo esc_attr( $detail ) ?>"><span class="wpmolicon icon-<?php echo esc_attr( $data ) ?>"></span>&nbsp; <?php echo esc_html( $title ) ?></div>

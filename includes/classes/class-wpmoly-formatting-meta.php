@@ -569,7 +569,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 		public static function format_movie_homepage( $data ) {
 
 			if ( '' != $data )
-				$data = sprintf( '<a href="%1$s" title="%2$s">%1$s</a>', $data, __( 'Official Website', 'wpmovielibrary' ) );
+				$data = sprintf( '<a href="%1$s" title="%2$s">%3$s</a>', esc_url( $data ), esc_attr__( 'Official Website', 'wpmovielibrary' ), esc_html( $data ) );
 
 			$output = self::format_movie_field( $data );
 
@@ -609,7 +609,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				return $name;
 
 			$flag = '<span class="flag flag-%s" title="%s"></span>';
-			$flag = sprintf( $flag, strtolower( $code ), $name );
+			$flag = sprintf( $flag, esc_attr( strtolower( $code ) ), esc_attr( $name ) );
 
 			/**
 			 * Apply filter to the rendered country flag

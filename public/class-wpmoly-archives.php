@@ -74,10 +74,10 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				return false;
 
 			$notice = 'custom-pages';
-			if ( isset( $_GET['dismiss-custom-pages-notice'] ) )
+			if ( isset( $_GET['dismiss-custom-pages-notice'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
 				$notice = 'dismiss-custom-pages';
 
-			echo self::render_admin_template( 'admin-notice.php', compact( 'notice' ) );
+			echo self::render_admin_template( 'admin-notice.php', compact( 'notice' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -102,8 +102,10 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				return false;
 
 			$page = intval( wpmoly_o( 'movie-archives' ) );
-			if ( $page && get_post( $page ) )
-				wp_redirect( get_permalink( $page ) );
+			if ( $page && get_post( $page ) ) {
+				wp_safe_redirect( get_permalink( $page ) );
+				exit;
+			}
 		}
 
 		/**
@@ -113,10 +115,11 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 		 */
 		public static function create_pages() {
 
-			if ( isset( $_GET['_wpmolynonce_dismiss_custom_pages_notice'] ) )
+			$nonce = '_wpmolynonce_dismiss_custom_pages_notice';
+			if ( isset( $_GET[ $nonce ] ) && current_user_can( 'manage_options' ) && wpmoly_verify_nonce( sanitize_text_field( wp_unslash( $_GET[ $nonce ] ) ), 'dismiss-custom-pages-notice' ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the nonce itself, verified with wpmoly_verify_nonce()
 				self::hide_custom_pages_notice();
 
-			if ( isset( $_GET['create_pages'] ) )
+			if ( isset( $_GET['create_pages'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- add_custom_pages() checks the nonce
 				self::add_custom_pages();
 
 			$existing = array();
@@ -140,7 +143,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 			}
 
 			$attributes = compact( 'existing', 'missing' );
-			echo self::render_admin_template( 'add-custom-pages.php', $attributes );
+			echo self::render_admin_template( 'add-custom-pages.php', $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -156,13 +159,13 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				return false;
 
 			$nonce = '_wpmolynonce_create_custom_pages';
-			if ( ! isset( $_GET[ $nonce ] ) || ! wpmoly_verify_nonce( $_GET[ $nonce ], 'create-custom-pages' ) ) {
+			if ( ! isset( $_GET[ $nonce ] ) || ! wpmoly_verify_nonce( sanitize_text_field( wp_unslash( $_GET[ $nonce ] ) ), 'create-custom-pages' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the nonce itself, verified with wpmoly_verify_nonce()
 				wp_nonce_ays( 'create-custom-pages' );
 				return false;
 			}
 
 			$allowed = array( 'all', 'movie', 'collection', 'genre', 'actor' );
-			$create  = sanitize_text_field( $_GET['create_pages'] );
+			$create  = isset( $_GET['create_pages'] ) ? sanitize_key( $_GET['create_pages'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified above
 
 			if ( ! in_array( $create, $allowed ) )
 				return false;
@@ -579,6 +582,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				// This is actually a hard rewriting of get_terms()
 				// to get exactly what we want without getting into
 				// trouble with multiple filters and stuff.
+				// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- whitelisted order, integer limit, static where
 				if ( '' != $letter ) {
 					$like  = wpmoly_esc_like( $letter ) . '%';
 					$query = "SELECT SQL_CALC_FOUND_ROWS t.*, tt.*
@@ -603,6 +607,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 					$query = $wpdb->prepare( $query, $taxonomy );
 					$terms = $wpdb->get_results( $query );
 				}
+				// phpcs:enable
 
 				$total = $wpdb->get_var( 'SELECT FOUND_ROWS() AS total' );
 				$terms = apply_filters( 'get_terms', $terms, (array) $taxonomy, array() );

@@ -10,4 +10,4 @@
  */
 ?>
 
-	<span class="wpmoly shortcode item genre value"><?php echo $genres ?></span>
+	<span class="wpmoly shortcode item genre value"><?php echo wp_kses_post( $genres ) ?></span>

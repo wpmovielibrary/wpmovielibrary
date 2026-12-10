@@ -10,4 +10,4 @@
  */
 ?>
 
-	<span class="wpmoly shortcode item actor value"><?php echo $actors ?></span>
+	<span class="wpmoly shortcode item actor value"><?php echo wp_kses_post( $actors ) ?></span>

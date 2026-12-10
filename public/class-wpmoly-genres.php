@@ -153,9 +153,10 @@ if ( ! class_exists( 'WPMOLY_Genres' ) ) :
 
 			foreach ( $contents as $term )
 				if ( false !== strpos( $term->slug, 'wpmoly_genre' ) )
-					$genres[] = $term->term_id;
+					$genres[] = absint( $term->term_id );
 
 			if ( ! empty( $genres ) )
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer IDs
 				$wpdb->query( 'UPDATE ' . $wpdb->term_taxonomy . ' SET taxonomy = "genre" WHERE term_id IN (' . implode( ',', $genres ) . ') AND taxonomy = "post_tag"' );
 
 			$wpdb->query(

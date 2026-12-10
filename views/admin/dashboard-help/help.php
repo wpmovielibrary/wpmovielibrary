@@ -1,7 +1,7 @@
 
 							<div class="main">
-								<p><?php _e( 'Here are some useful links:', 'wpmovielibrary' ) ?></p>
+								<p><?php esc_html_e( 'Here are some useful links:', 'wpmovielibrary' ) ?></p>
 								<ul>
-									<?php echo $links ?>
+									<?php echo wp_kses_post( $links ) ?>
 								</ul>
 							</div>

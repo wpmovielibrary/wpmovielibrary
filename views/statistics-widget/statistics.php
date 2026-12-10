@@ -9,12 +9,12 @@
  * @uses    $description Widget's description
  */
 ?>
-	<div class="<?php echo $style ?>">
+	<div class="<?php echo esc_attr( $style ) ?>">
 
 <?php if ( '' != $description ) : ?>
-		<div class="<?php echo $style ?> description"><?php echo $description ?></div>
+		<div class="<?php echo esc_attr( $style ) ?> description"><?php echo esc_html( $description ) ?></div>
 <?php endif; ?>
 
-		<?php echo $content ?>
+		<?php echo wp_kses_post( $content ) ?>
 
 	</div>

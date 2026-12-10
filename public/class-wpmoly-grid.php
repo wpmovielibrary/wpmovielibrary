@@ -327,7 +327,7 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 
 			$query = "SELECT {$select} FROM {$wpdb->posts} {$join} WHERE {$where} ORDER BY {$orderby} {$order} {$limit}";
 
-			$movies = $wpdb->get_col( $query );
+			$movies = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- parts prepared or whitelisted above
 			$total  = $wpdb->get_var( 'SELECT FOUND_ROWS() AS total' );
 			$movies = array_map( 'get_post', $movies );
 

@@ -15,12 +15,12 @@ foreach ( $links as $link ) :
 	if ( is_null( $link['url'] ) ) :
 ?>
 
-		<li><span class="<?php echo $link['class']; ?>"><?php echo $link['title']; ?></span></li>
+		<li><span class="<?php echo esc_attr( $link['class'] ); ?>"><?php echo esc_html( $link['title'] ); ?></span></li>
 <?php
 	else :
 ?>
 
-		<li><a href="<?php echo $link['url']; ?>" class="<?php echo $link['class']; ?>"><?php echo $link['title']; ?></a></li>
+		<li><a href="<?php echo esc_url( $link['url'] ); ?>" class="<?php echo esc_attr( $link['class'] ); ?>"><?php echo esc_html( $link['title'] ); ?></a></li>
 <?php
 	endif;
 endforeach;

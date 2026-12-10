@@ -147,7 +147,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			if ( ! in_array( $screen->id, $this->screen_hooks ) )
 				return false;
 
-			echo self::render_admin_template( 'admin-footer.php' );
+			echo self::render_admin_template( 'admin-footer.php' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -293,11 +293,11 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			$_eq_hover_color = $colors->icon_colors['focus'];
 ?>
 	<style>
-		#progress, #queue_progress, #wpmoly-sort-meta_used li, #wpmoly-sort-details_used li, #wpmoly-movie-archives-movies-meta_used li { background: <?php echo $_eq_light_blue ?> !important; }
-		#tmdb_images_preview #tmdb_load_images:hover { border-color: <?php echo $_eq_light_blue ?> !important; }
-		#wpmoly-sort-meta_used li, #wpmoly-sort-details_available li, #wpmoly-movie-archives-movies-meta_available li { color: <?php echo $_eq_text_color ?> !important; }
-		#wpmoly-sort-meta_used li:hover, #wpmoly-sort-details_available li:hover, #wpmoly-movie-archives-movies-meta_available li:hover { color: <?php echo $_eq_hover_color ?> !important; }
-		#wpmoly-sort-meta_available li, #wpmoly-sort-details_available li, #wpmoly-movie-archives-movies-meta_available li { background: <?php echo $_eq_dark_grey ?> !important; }
+		#progress, #queue_progress, #wpmoly-sort-meta_used li, #wpmoly-sort-details_used li, #wpmoly-movie-archives-movies-meta_used li { background: <?php echo esc_attr( $_eq_light_blue ); ?> !important; }
+		#tmdb_images_preview #tmdb_load_images:hover { border-color: <?php echo esc_attr( $_eq_light_blue ); ?> !important; }
+		#wpmoly-sort-meta_used li, #wpmoly-sort-details_available li, #wpmoly-movie-archives-movies-meta_available li { color: <?php echo esc_attr( $_eq_text_color ); ?> !important; }
+		#wpmoly-sort-meta_used li:hover, #wpmoly-sort-details_available li:hover, #wpmoly-movie-archives-movies-meta_available li:hover { color: <?php echo esc_attr( $_eq_hover_color ); ?> !important; }
+		#wpmoly-sort-meta_available li, #wpmoly-sort-details_available li, #wpmoly-movie-archives-movies-meta_available li { background: <?php echo esc_attr( $_eq_dark_grey ); ?> !important; }
 	</style>
 <?php
 		}
@@ -420,7 +420,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 		 */
 		public static function about_page() {
 
-			echo self::render_admin_template( 'about.php' );
+			echo self::render_admin_template( 'about.php' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -433,7 +433,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			$diagnose = WPMOLY_Diagnose::get_instance();
 			$diagnose->run();
 
-			echo self::render_admin_template( 'diagnose.php', array( 'diagnose' => $diagnose ) );
+			echo self::render_admin_template( 'diagnose.php', array( 'diagnose' => $diagnose ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**

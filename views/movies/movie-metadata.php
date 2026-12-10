@@ -13,8 +13,8 @@
 	<div class="wpmoly block meta">
 		<dl class="wpmoly movie">
 <?php foreach ( $items as $item ) : ?>
-			<dt class="wpmoly movie meta <?php echo $item['slug'] ?> title"><?php echo $item['title'] ?></dt>
-			<dd class="wpmoly movie meta <?php echo $item['slug'] ?> value"><?php echo $item['value'] ?></dd>
+			<dt class="wpmoly movie meta <?php echo esc_attr( $item['slug'] ) ?> title"><?php echo esc_html( $item['title'] ) ?></dt>
+			<dd class="wpmoly movie meta <?php echo esc_attr( $item['slug'] ) ?> value"><?php echo wp_kses_post( $item['value'] ) ?></dd>
 
 <?php endforeach; ?>
 		</dl>

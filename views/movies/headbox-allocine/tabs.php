@@ -15,9 +15,10 @@
 $hide = '';
 foreach ( $tabs as $slug => $tab ) :
 ?>
-				<div id="movie-headbox-<?php echo $slug ?>-<?php echo $id ?>" class="wpmoly headbox allocine movie content tab <?php echo $slug . $hide ?>">
+				<div id="movie-headbox-<?php echo esc_attr( $slug ) ?>-<?php echo intval( $id ) ?>" class="wpmoly headbox allocine movie content tab <?php echo esc_attr( $slug . $hide ) ?>">
 
-<?php echo $tab['content'] ?>
+<?php echo $tab['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup rendered by an escaped plugin template
+?>
 
 				</div>
 

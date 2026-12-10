@@ -153,9 +153,10 @@ if ( ! class_exists( 'WPMOLY_Actors' ) ) :
 
 			foreach ( $contents as $term )
 				if ( false !== strpos( $term->slug, 'wpmoly_actor' ) )
-					$actors[] = $term->term_id;
+					$actors[] = absint( $term->term_id );
 
 			if ( ! empty( $actors ) )
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer IDs
 				$wpdb->query( 'UPDATE ' . $wpdb->term_taxonomy . ' SET taxonomy = "actor" WHERE term_id IN (' . implode( ',', $actors ) . ') AND taxonomy = "post_tag"' );
 
 			$wpdb->query(

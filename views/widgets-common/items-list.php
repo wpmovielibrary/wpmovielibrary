@@ -11,15 +11,15 @@
  * @uses    $description Widget's description
  */
 ?>
-	<div class="<?php echo $style ?>">
+	<div class="<?php echo esc_attr( $style ) ?>">
 
 <?php if ( '' != $description ) : ?>
-		<div class="<?php echo $style ?> description"><?php echo $description ?></div>
+		<div class="<?php echo esc_attr( $style ) ?> description"><?php echo esc_html( $description ) ?></div>
 <?php endif; ?>
 
-		<ul class="<?php echo $style ?> list">
+		<ul class="<?php echo esc_attr( $style ) ?> list">
 <?php foreach ( $items as $item ) : ?>
-			<li class="<?php echo $style ?> list item"><a href="<?php echo $item['link'] ?>" title="<?php echo $item['attr_title'] ?>"><?php echo $item['title'] ?></a></li>
+			<li class="<?php echo esc_attr( $style ) ?> list item"><a href="<?php echo esc_url( $item['link'] ) ?>" title="<?php echo esc_attr( $item['attr_title'] ) ?>"><?php echo wp_kses_post( $item['title'] ) ?></a></li>
 
 <?php endforeach; ?>
 		</ul>

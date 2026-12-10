@@ -108,12 +108,11 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 		 */
 		public static function empty_meta_callback() {
 
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? intval( $_POST['post_id'] ) : null );
-
-			if ( is_null( $post_id ) )
-				return new WP_Error( 'invalid', __( 'Empty or invalid Post ID or Movie Details', 'wpmovielibrary' ) );
-
 			wpmoly_check_ajax_referer( 'empty-movie-meta' );
+
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked by wpmoly_check_ajax_referer()
+			$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+
 			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 
 			$response = self::empty_movie_meta( $post_id );
@@ -128,13 +127,14 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 		 */
 		public static function save_meta_callback() {
 
-			$post_id  = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? intval( $_POST['post_id'] ) : null );
-			$data     = ( isset( $_POST['data'] ) && '' != $_POST['data'] ? $_POST['data'] : null );
-
-			if ( is_null( $post_id ) )
-				return new WP_Error( 'invalid', __( 'Empty or invalid Post ID or Movie Details', 'wpmovielibrary' ) );
-
 			wpmoly_check_ajax_referer( 'save-movie-meta' );
+
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked by wpmoly_check_ajax_referer()
+			$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+			// Sanitized field by field in validate_meta()
+			$data    = isset( $_POST['data'] ) && is_array( $_POST['data'] ) ? wp_unslash( $_POST['data'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			// phpcs:enable
+
 			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 
 			$response = self::save_movie_meta( $post_id, $data );
@@ -162,7 +162,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 					2  => __( 'Custom field updated.', 'wpmovielibrary' ) ,
 					3  => __( 'Custom field deleted.', 'wpmovielibrary' ),
 					4  => __( 'Movie updated.', 'wpmovielibrary' ),
-					5  => isset( $_GET['revision'] ) ? sprintf( __( 'Movie restored to revision from %s', 'wpmovielibrary' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false,
+					5  => isset( $_GET['revision'] ) ? sprintf( __( 'Movie restored to revision from %s', 'wpmovielibrary' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same as core's post messages
 					6  => sprintf( __( 'Movie published. <a href="%s">View movie</a>', 'wpmovielibrary' ), esc_url( get_permalink( $post_ID ) ) ),
 					7  => __( 'Movie saved.' ),
 					8  => sprintf( __( 'Movie submitted. <a target="_blank" href="%s">Preview movie</a>', 'wpmovielibrary' ), esc_url( add_query_arg( 'preview', 'true', get_permalink( $post_ID ) ) ) ),
@@ -221,8 +221,8 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 ?>
 	<script type="text/javascript">
 		(function( $ ) {
-			$( '<option>' ).val( 'bulk_convert_post_type' ).text( '<?php _e( 'Convert to movie', 'wpmovielibrary' )?>' ).appendTo( "select[name='action']" );
-			$( '<option>' ).val( 'bulk_convert_post_type' ).text( '<?php _e( 'Convert to movie', 'wpmovielibrary' )?>' ).appendTo( "select[name='action2']" );
+			$( '<option>' ).val( 'bulk_convert_post_type' ).text( <?php echo wp_json_encode( __( 'Convert to movie', 'wpmovielibrary' ) ); ?> ).appendTo( "select[name='action']" );
+			$( '<option>' ).val( 'bulk_convert_post_type' ).text( <?php echo wp_json_encode( __( 'Convert to movie', 'wpmovielibrary' ) ); ?> ).appendTo( "select[name='action2']" );
 		})(jQuery);
 	</script>
 
@@ -240,12 +240,14 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 		 */
 		public static function convert_post_type() {
 
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- nonce checked right below
 			if ( ! isset( $_REQUEST['wpmoly_convert_post_type'] ) || '1' != $_REQUEST['wpmoly_convert_post_type'] )
 				return false;
+			// phpcs:enable
 
 			wpmoly_check_admin_referer( 'convert-post-type' );
 
-			$post_id = intval( esc_attr( $_REQUEST['post'] ) );
+			$post_id = isset( $_REQUEST['post'] ) ? absint( $_REQUEST['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked by wpmoly_check_admin_referer()
 			$post_types = wpmoly_o( 'convert-post-types' );
 			if ( is_null( get_post( $post_id ) ) || ! in_array( get_post_type( $post_id ), $post_types ) )
 				return false;
@@ -258,6 +260,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			}
 
 			wp_safe_redirect( admin_url( "post.php?post={$post_id}&action=edit{$update}" ) );
+			exit;
 		}
 
 		/**
@@ -276,7 +279,16 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			if ( ! is_array( $post_ids ) )
 				$post_ids = array( $post_ids );
 
+			$post_types = (array) wpmoly_o( 'convert-post-types' );
+
 			foreach ( $post_ids as $post_id ) {
+
+				$post_id = absint( $post_id );
+				if ( ! current_user_can( 'edit_post', $post_id ) || ! in_array( get_post_type( $post_id ), $post_types, true ) ) {
+					$error->add( $post_id, sprintf( __( 'You are not allowed to convert Post #%d.', 'wpmovielibrary' ), $post_id ) );
+					continue;
+				}
+
 				$update = set_post_type( $post_id, $post_type = 'movie' );
 
 				if ( ! $update )
@@ -314,8 +326,8 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			check_admin_referer( 'bulk-posts' );
 
-			if ( isset( $_REQUEST['post'] ) )
-				$post_ids = array_map( 'intval', $_REQUEST['post'] );
+			if ( isset( $_REQUEST['post'] ) && is_array( $_REQUEST['post'] ) )
+				$post_ids = array_map( 'absint', $_REQUEST['post'] );
 			
 			if ( empty( $post_ids ) )
 				return false;
@@ -418,7 +430,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 					break;
 			}
 
-			echo $html;
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup built by the plugin's formatting filters
 		}
 
 		/**
@@ -524,7 +536,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			$attributes['fields'] = $fields;
 
-			echo self::render_admin_template( 'edit-movies/quick-edit.php', $attributes, $require = 'always' );
+			echo self::render_admin_template( 'edit-movies/quick-edit.php', $attributes, $require = 'always' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -736,7 +748,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			$attributes = compact( 'post_type', 'post_id' );
 
-			echo self::render_admin_template( 'metabox/metabox.php', $attributes );
+			echo self::render_admin_template( 'metabox/metabox.php', $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -792,7 +804,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 				'post_type' => ( 'movie' != get_post_type() ? get_post_type() : null )
 			);
 
-			echo self::render_admin_template( 'metabox/metabox.php', $attributes );
+			echo self::render_admin_template( 'metabox/metabox.php', $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -939,7 +951,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			global $wp_version;
 
 			$attributes = array(
-				'nonce'   => wpmoly_nonce_field( 'upload-movie-image', $referer = false ),
+				'nonce'   => wpmoly_nonce_field( 'upload-movie-image', $referer = false, $echo = false ),
 				'images'  => WPMOLY_Media::get_movie_imported_images(),
 				'version' => ( version_compare( $wp_version, '4.0', '>=' ) ? 4 : 0 )
 			);
@@ -1005,7 +1017,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 				return new WP_Error( 'invalid_details', __( 'Error: the submitted movie details are invalid.', 'wpmovielibrary' ) );
 
 			foreach ( $details as $slug => $detail )
-				update_post_meta( $post_id, "_wpmoly_movie_{$slug}", $detail );
+				update_post_meta( $post_id, "_wpmoly_movie_{$slug}", wp_slash( $detail ) );
 
 			WPMOLY_Cache::clean_transient( 'clean', $force = true );
 
@@ -1032,7 +1044,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			unset( $movie_meta['post_id'] );
 
 			foreach ( $movie_meta as $slug => $meta )
-				$update = update_post_meta( $post_id, "_wpmoly_movie_{$slug}", $meta );
+				$update = update_post_meta( $post_id, "_wpmoly_movie_{$slug}", wp_slash( $meta ) );
 
 			if ( false !== $clean )
 				WPMOLY_Cache::clean_transient( 'clean', $force = true );
@@ -1056,8 +1068,12 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 		 */
 		private static function validate_meta( $data ) {
 
-			if ( ! is_array( $data ) || empty( $data ) || ! isset( $data['tmdb_id'] ) )
-				return $data;
+			// Never store anything that was not filtered below
+			if ( ! is_array( $data ) || empty( $data ) )
+				return array();
+
+			if ( ! isset( $data['tmdb_id'] ) )
+				$data['tmdb_id'] = '';
 
 			$data = wpmoly_filter_empty_array( $data );
 			$data = wpmoly_filter_undimension_array( $data );
@@ -1124,8 +1140,8 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 						$movie_details[ $slug ] = $_d;
 					} else if ( 'select' == $detail['type'] && in_array( $_detail, array_keys( $detail['options'] ) ) ) {
 						$movie_details[ $slug ] = $_detail;
-					} else if ( 'text' == $detail['type'] ) {
-						$movie_details[ $slug ] = $_detail;
+					} else if ( 'text' == $detail['type'] && is_scalar( $_detail ) ) {
+						$movie_details[ $slug ] = sanitize_text_field( $_detail );
 					}
 				}
 				else {
@@ -1177,13 +1193,24 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			if ( ! current_user_can( 'edit_post', $post_ID ) )
 				return new WP_Error( __( 'You are not allowed to edit posts.', 'wpmovielibrary' ) );
 
-			if ( ! $post = get_post( $post_ID ) || 'movie' != get_post_type( $post ) )
+			$post = get_post( $post_ID );
+			if ( ! $post || 'movie' != get_post_type( $post ) )
 				return new WP_Error( sprintf( __( 'Posts with #%s is invalid or is not a movie.', 'wpmovielibrary' ), $post_ID ) );
 
 			if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE )
 				return $post_ID;
 
 			$errors = new WP_Error();
+
+			// Metadata and details sent along with the request must come
+			// from our own metabox or quick edit form.
+			$has_nonce = false;
+			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonces are only compared
+			if ( isset( $_POST['_wpmolynonce_save_movie_meta'] ) && wp_verify_nonce( wp_unslash( $_POST['_wpmolynonce_save_movie_meta'] ), 'wpmoly-save-movie-meta' ) )
+				$has_nonce = true;
+			if ( isset( $_REQUEST['_wpmolynonce_quickedit_movie_details'] ) && wp_verify_nonce( wp_unslash( $_REQUEST['_wpmolynonce_quickedit_movie_details'] ), 'wpmoly-quickedit-movie-details' ) )
+				$has_nonce = true;
+			// phpcs:enable
 
 			if ( ! is_null( $movie_meta ) && count( $movie_meta ) ) {
 
@@ -1236,25 +1263,18 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 					$collections = wp_set_object_terms( $post_ID, $collections, 'collection', false );
 				}
 			}
-			else if ( isset( $_REQUEST['meta'] ) && '' != $_REQUEST['meta'] ) {
+			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- filtered by validate_meta() and validate_details()
+			else if ( $has_nonce && isset( $_POST['meta'] ) && is_array( $_POST['meta'] ) ) {
 
-				self::save_movie_meta( $post_ID, $_POST['meta'] );
+				self::save_movie_meta( $post_ID, wp_unslash( $_POST['meta'] ) );
 			}
 
-			if ( isset( $_REQUEST['wpmoly_details'] ) && ! is_null( $_REQUEST['wpmoly_details'] ) ) {
+			if ( $has_nonce && isset( $_REQUEST['wpmoly_details'] ) && is_array( $_REQUEST['wpmoly_details'] ) ) {
 
-				if ( isset( $_REQUEST['is_quickedit'] ) || isset( $_REQUEST['is_bulkedit'] ) )
-					wpmoly_check_admin_referer( 'quickedit-movie-details' );
-
-				$wpmoly_details = $_REQUEST['wpmoly_details'];
-				if ( true === $_REQUEST['is_bulkedit'] ) {
-					foreach ( $_REQUEST['post'] as $post_id ) {
-						self::save_movie_details( $post_id, $wpmoly_details );
-					}
-				} else {
-					self::save_movie_details( $post_ID, $wpmoly_details );
-				}
+				// Bulk edit calls save_post for each selected post
+				self::save_movie_details( $post_ID, wp_unslash( $_REQUEST['wpmoly_details'] ) );
 			}
+			// phpcs:enable
 
 			WPMOLY_Cache::clean_transient( 'clean', $force = true );
 

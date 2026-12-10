@@ -12,6 +12,6 @@
 ?>
 
 	<div class="wpmoly shortcode block">
-		<span class="wpmoly shortcode item genre title"><?php echo $title ?></span>
-		<span class="wpmoly shortcode item genre value"><?php echo $genres ?></span>
+		<span class="wpmoly shortcode item genre title"><?php echo esc_html( $title ) ?></span>
+		<span class="wpmoly shortcode item genre value"><?php echo wp_kses_post( $genres ) ?></span>
 	</div>

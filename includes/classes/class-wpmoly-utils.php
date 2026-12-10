@@ -191,7 +191,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			if ( 'options-permalink.php' == $hook_suffix )
 				return false;
 
-			echo self::render_template( 'admin/admin-notice.php', array( 'notice' => 'permalinks-changed' ), $require = 'always' );
+			echo self::render_template( 'admin/admin-notice.php', array( 'notice' => 'permalinks-changed' ), $require = 'always' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**
@@ -357,7 +357,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			else if ( 'warning' == $type )
 				$class = 'update-nag';
 
-			echo '<div class="' . $class . '"><p>' . $notice . '</p></div>';
+			echo '<div class="' . esc_attr( $class ) . '"><p>' . wp_kses_post( $notice ) . '</p></div>';
 		}
 
 		/** * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -564,7 +564,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			if ( 'raw' == $format )
 				return $url;
 
-			$permalink = sprintf( '<a href="%1$s" title="%2$s">%3$s</a>', $url, $title, $text );
+			$permalink = sprintf( '<a href="%1$s" title="%2$s">%3$s</a>', esc_url( $url ), esc_attr( wp_strip_all_tags( $title ) ), wp_kses_post( $text ) );
 
 			return $permalink;
 		}
@@ -768,7 +768,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			if ( false === $value )
 				return $url;
 
-			$permalink = sprintf( '<a href="%s" title="%s">%s</a>', $url, strip_tags( $value ), $value );
+			$permalink = sprintf( '<a href="%s" title="%s">%s</a>', esc_url( $url ), esc_attr( wp_strip_all_tags( $value ) ), wp_kses_post( $value ) );
 
 			return $permalink;
 		}
@@ -908,7 +908,11 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 				if ( is_object( $_term ) && '' != $_term->name ) {
 					$link = get_term_link( $_term, $taxonomy );
-					$_term = ( is_wp_error( $link ) ? $_term->name : sprintf( '<a href="%s" title="%s">%s</a>', $link, sprintf( __( 'More movies from %s', 'wpmovielibrary' ), $_term->name ), $_term->name ) );
+					$_term = ( is_wp_error( $link ) ? esc_html( $_term->name ) : sprintf( '<a href="%s" title="%s">%s</a>', esc_url( $link ), esc_attr( sprintf( __( 'More movies from %s', 'wpmovielibrary' ), $_term->name ) ), esc_html( $_term->name ) ) );
+				} elseif ( is_object( $_term ) ) {
+					$_term = esc_html( $term );
+				} else {
+					$_term = esc_html( $_term );
 				}
 				$_data[ $key ] = $_term;
 			}
@@ -1110,12 +1114,17 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$distinct = ( ! $count ? 'DISTINCT' : '' );
 			global $wpdb;
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $distinct is either 'DISTINCT' or empty
 			$values = $wpdb->get_results(
-				"SELECT {$distinct} meta_value
-				 FROM {$wpdb->postmeta}
-				 WHERE meta_key LIKE '_wpmoly_movie_{$meta}'
-				 ORDER BY meta_value"
+				$wpdb->prepare(
+					"SELECT {$distinct} meta_value
+					 FROM {$wpdb->postmeta}
+					 WHERE meta_key = %s
+					 ORDER BY meta_value",
+					'_wpmoly_movie_' . $meta
+				)
 			);
+			// phpcs:enable
 
 			foreach ( $values as $i => $value ) {
 				$value = explode( ',', $value->meta_value );
@@ -1342,7 +1351,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$taxonomy_array = $taxonomies;
 			$object_id_array = $object_ids;
-			$taxonomies = "'" . implode("', '", $taxonomies) . "'";
+			$taxonomies = "'" . implode("', '", array_map( 'esc_sql', $taxonomies ) ) . "'";
 			$object_ids = implode(', ', $object_ids);
 
 			$select_this = '';
@@ -1385,7 +1394,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$objects = false;
 			if ( 'all' == $fields || 'all_with_object_id' == $fields ) {
-				$_terms = $wpdb->get_results( $query );
+				$_terms = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
 				$object_id_index = array();
 				foreach ( $_terms as $key => $term ) {
 					$term = sanitize_term( $term, $taxonomy, 'raw' );
@@ -1412,14 +1421,14 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				$objects = true;
 
 			} elseif ( 'ids' == $fields || 'names' == $fields || 'slugs' == $fields ) {
-				$_terms = $wpdb->get_col( $query );
+				$_terms = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
 				$_field = ( 'ids' == $fields ) ? 'term_id' : 'name';
 				foreach ( $_terms as $key => $term ) {
 					$_terms[$key] = sanitize_term_field( $_field, $term, $term, $taxonomy, 'raw' );
 				}
 				$terms = array_merge( $terms, $_terms );
 			} elseif ( 'tt_ids' == $fields ) {
-				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order");
+				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order"); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
 				foreach ( $terms as $key => $tt_id ) {
 					$terms[$key] = sanitize_term_field( 'term_taxonomy_id', $tt_id, 0, $taxonomy, 'raw' ); // 0 should be the term id, however is not needed when using raw context.
 				}
@@ -1590,7 +1599,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$objects = false;
 			if ( 'all' == $fields || 'all_with_object_id' == $fields ) {
-				$_terms = $wpdb->get_results( $query );
+				$_terms = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
 				foreach ( $_terms as $key => $term ) {
 					$_terms[$key] = sanitize_term( $term, $taxonomy, 'raw' );
 				}
@@ -1598,14 +1607,14 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				update_term_cache( $terms );
 				$objects = true;
 			} elseif ( 'ids' == $fields || 'names' == $fields || 'slugs' == $fields ) {
-				$_terms = $wpdb->get_col( $query );
+				$_terms = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
 				$_field = ( 'ids' == $fields ) ? 'term_id' : 'name';
 				foreach ( $_terms as $key => $term ) {
 					$_terms[$key] = sanitize_term_field( $_field, $term, $term, $taxonomy, 'raw' );
 				}
 				$terms = array_merge( $terms, $_terms );
 			} elseif ( 'tt_ids' == $fields ) {
-				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order");
+				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order"); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
 				foreach ( $terms as $key => $tt_id ) {
 					$terms[$key] = sanitize_term_field( 'term_taxonomy_id', $tt_id, 0, $taxonomy, 'raw' ); // 0 should be the term id, however is not needed when using raw context.
 				}
@@ -1727,13 +1736,13 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			foreach ( $plugins as $slug => $plugin ) {
 				if ( false !== stripos( $slug, $parent ) && $slug != $wpmoly && is_plugin_active( $slug ) ) {
-					$chidren[] = "<strong>{$plugin['Name']}</strong>";
+					$chidren[] = '<strong>' . esc_html( $plugin['Name'] ) . '</strong>';
 					deactivate_plugins( $slug );
 				}
 			}
 		
 			if ( ! empty( $chidren ) )
-				wp_die( sprintf( __( '<strong>%s</strong> is required by the following plugins: %s. These plugins have been deactivated to prevent errors.<br /><br />Back to the WordPress <a href="%s">Plugins page</a>.', 'wpmovielibrary' ), WPMOLY_NAME, implode( ', ', $chidren ), admin_url( 'plugins.php' ) ) );
+				wp_die( sprintf( __( '<strong>%s</strong> is required by the following plugins: %s. These plugins have been deactivated to prevent errors.<br /><br />Back to the WordPress <a href="%s">Plugins page</a>.', 'wpmovielibrary' ), WPMOLY_NAME, implode( ', ', $chidren ), esc_url( admin_url( 'plugins.php' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, escaped names
 		}
 
 		/**

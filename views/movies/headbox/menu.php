@@ -14,11 +14,11 @@
 <?php
 $active = 'active';
 foreach ( $links as $slug => $link ) : ?>
-				<a id="movie-headbox-<?php echo $slug ?>-link-<?php echo $id ?>" class="<?php echo $active ?>" href="#movie-headbox-<?php echo $slug ?>-<?php echo $id ?>" onclick="wpmoly_headbox.toggle( '<?php echo $slug ?>', <?php echo $id ?> ); return false;"><span class="wpmolicon icon-<?php echo $link['icon'] ?>" title="<?php echo $link['title'] ?>"></span></a>
+				<a id="movie-headbox-<?php echo esc_attr( $slug ) ?>-link-<?php echo intval( $id ) ?>" class="<?php echo esc_attr( $active ) ?>" href="#movie-headbox-<?php echo esc_attr( $slug ) ?>-<?php echo intval( $id ) ?>" onclick="wpmoly_headbox.toggle( '<?php echo esc_js( $slug ) ?>', <?php echo intval( $id ) ?> ); return false;"><span class="wpmolicon icon-<?php echo esc_attr( $link['icon'] ) ?>" title="<?php echo esc_attr( $link['title'] ) ?>"></span></a>
 
 <?php
 $active = '';
 endforeach; ?>
-				<!--<a href="#" onclick="wpmoly_headbox.resize( <?php echo $id ?> ); return false;"><span class="wpmolicon icon-resize-enlarge" title="<?php _e( 'Expend', 'wpmovielibrary' ) ?>"></span></a>-->
-				<span class="wpmoly headbox movie menu hint"><?php _e( 'Click an icon to see more', 'wpmovielibrary' ) ?></span>
+				<!--<a href="#" onclick="wpmoly_headbox.resize( <?php echo intval( $id ) ?> ); return false;"><span class="wpmolicon icon-resize-enlarge" title="<?php esc_attr_e( 'Expend', 'wpmovielibrary' ) ?>"></span></a>-->
+				<span class="wpmoly headbox movie menu hint"><?php esc_html_e( 'Click an icon to see more', 'wpmovielibrary' ) ?></span>
 			</div>

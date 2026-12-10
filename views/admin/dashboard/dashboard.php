@@ -2,9 +2,9 @@
 
 	<div id="wpmoly-home" class="wrap">
 
-		<h2><?php echo WPMOLY_NAME; ?><small>v<?php echo WPMOLY_VERSION; ?></small> <a href="<?php echo admin_url( 'index.php?page=wpmovielibrary-about' ) ?>"><span class="wpmolicon icon-info-o"></span></a></h2>
+		<h2><?php echo esc_html( WPMOLY_NAME ); ?><small>v<?php echo esc_html( WPMOLY_VERSION ); ?></small> <a href="<?php echo esc_url( admin_url( 'index.php?page=wpmovielibrary-about' ) ) ?>"><span class="wpmolicon icon-info-o"></span></a></h2>
 
-		<?php echo self::render_admin_template( 'dashboard/welcome.php', array( 'hidden' => $hidden ) ); ?>
+		<?php echo self::render_admin_template( 'dashboard/welcome.php', array( 'hidden' => $hidden ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered template, escaped in dashboard/welcome.php. ?>
 
 		<div id="dashboard-widgets-wrap">
 			<div id="dashboard-widgets" class="metabox-holder">

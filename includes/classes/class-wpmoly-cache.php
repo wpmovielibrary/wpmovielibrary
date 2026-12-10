@@ -146,7 +146,7 @@ if ( ! class_exists( 'WPMOLY_Cache' ) ) :
 				ob_start();
 				call_user_func( $function );
 				$output = ob_get_clean();
-				echo $output;
+				echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered output of the callback, already escaped
 				return;
 			}
 			else
@@ -220,7 +220,7 @@ if ( ! class_exists( 'WPMOLY_Cache' ) ) :
 				if ( false === stripos( $where, 'wpmoly' ) )
 					$where = str_replace( '_transient_', '_transient_wpmoly%', $where );
 
-				$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%s'", $where ) );
+				$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $where ) );
 				$wpdb->query( "OPTIMIZE TABLE {$wpdb->options}" );
 			}
 

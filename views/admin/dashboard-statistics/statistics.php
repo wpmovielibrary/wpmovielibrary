@@ -1,10 +1,10 @@
 
 							<div class="main">
-								<p><?php _e( 'Here\'s some statistics about your movie library:', 'wpmovielibrary' ) ?></p>
+								<p><?php esc_html_e( 'Here\'s some statistics about your movie library:', 'wpmovielibrary' ) ?></p>
 								<ul>
-									<?php echo $links ?>
+									<?php echo wp_kses_post( $links ) ?>
 								</ul>
 								<p>
-									<?php echo $text ?>
+									<?php echo wp_kses_post( $text ) ?>
 								</p>
 							</div>

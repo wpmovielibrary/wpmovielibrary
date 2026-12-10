@@ -10,16 +10,16 @@
  * @uses    $default_option Select default option
  */
 ?>
-	<div class="<?php echo $style ?>">
+	<div class="<?php echo esc_attr( $style ) ?>">
 
 <?php if ( '' != $description ) : ?>
-		<div class="<?php echo $style ?> description"><?php echo $description ?></div>
+		<div class="<?php echo esc_attr( $style ) ?> description"><?php echo esc_html( $description ) ?></div>
 <?php endif; ?>
 
-		<select class="<?php echo $style ?> list">
-			<option value=""><?php echo $default_option ?></option>
+		<select class="<?php echo esc_attr( $style ) ?> list">
+			<option value=""><?php echo esc_html( $default_option ) ?></option>
 <?php foreach ( $items as $item ) : ?>
-			<option value="<?php echo $item['link'] ?>"><?php echo $item['title'] ?></option>
+			<option value="<?php echo esc_url( $item['link'] ) ?>"><?php echo esc_html( $item['title'] ) ?></option>
 
 <?php endforeach; ?>
 		</select>

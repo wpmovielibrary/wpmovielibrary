@@ -64,16 +64,47 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			wpmoly_check_ajax_referer( 'upload-movie-image' );
 			wpmoly_ajax_check_capability( 'upload_files' );
 
-			$image   = ( isset( $_POST['image'] )   && '' != $_POST['image']   ? $_POST['image']   : null );
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null );
-			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
-			$tmdb_id = ( isset( $_POST['tmdb_id'] ) && '' != $_POST['tmdb_id'] ? $_POST['tmdb_id'] : null );
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked by wpmoly_check_ajax_referer()
+			// Image data is sanitized by sanitize_image_data()
+			$image   = isset( $_POST['image'] ) && is_array( $_POST['image'] ) ? self::sanitize_image_data( wp_unslash( $_POST['image'] ) ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+			$tmdb_id = isset( $_POST['tmdb_id'] ) ? absint( $_POST['tmdb_id'] ) : 0;
+			// phpcs:enable
 
-			if ( ! is_array( $image ) || is_null( $post_id ) )
+			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
+
+			if ( empty( $image ) )
 				return new WP_Error( 'invalid', __( 'An error occured when trying to import image: invalid data or Post ID.', 'wpmovielibrary' ) );
 
 			$response = self::image_upload( $image['file_path'], $post_id, $tmdb_id, 'backdrop', $image );
 			wpmoly_ajax_response( $response );
+		}
+
+		/**
+		 * Sanitize the TMDb image data sent by the editor.
+		 *
+		 * @since    2.1.5
+		 *
+		 * @param    array    $image TMDb image data
+		 *
+		 * @return   array
+		 */
+		private static function sanitize_image_data( $image ) {
+
+			$data = array();
+			foreach ( array( 'file_path', 'iso_639_1' ) as $key )
+				if ( isset( $image[ $key ] ) && is_scalar( $image[ $key ] ) )
+					$data[ $key ] = sanitize_text_field( $image[ $key ] );
+
+			foreach ( array( 'aspect_ratio', 'vote_average' ) as $key )
+				if ( isset( $image[ $key ] ) && is_numeric( $image[ $key ] ) )
+					$data[ $key ] = (float) $image[ $key ];
+
+			foreach ( array( 'height', 'width', 'vote_count' ) as $key )
+				if ( isset( $image[ $key ] ) && is_numeric( $image[ $key ] ) )
+					$data[ $key ] = absint( $image[ $key ] );
+
+			return isset( $data['file_path'] ) ? $data : array();
 		}
 
 		/**
@@ -94,11 +125,17 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			wpmoly_check_ajax_referer( 'set-movie-poster' );
 			wpmoly_ajax_check_capability( 'upload_files' );
 
-			$image   = ( isset( $_POST['image'] )   && '' != $_POST['image']   ? $_POST['image']   : null );
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null );
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce checked by wpmoly_check_ajax_referer()
+			$image   = null;
+			if ( isset( $_POST['image']['file_path'] ) && is_string( $_POST['image']['file_path'] ) )
+				$image = sanitize_text_field( wp_unslash( $_POST['image']['file_path'] ) );
+			elseif ( isset( $_POST['image'] ) && is_string( $_POST['image'] ) )
+				$image = sanitize_text_field( wp_unslash( $_POST['image'] ) );
+			$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+			$tmdb_id = isset( $_POST['tmdb_id'] ) ? absint( $_POST['tmdb_id'] ) : 0;
+			// phpcs:enable
+
 			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
-			$title   = ( isset( $_POST['title'] )   && '' != $_POST['title']   ? $_POST['title']   : null );
-			$tmdb_id = ( isset( $_POST['tmdb_id'] ) && '' != $_POST['tmdb_id'] ? $_POST['tmdb_id'] : null );
 
 			if ( 1 != wpmoly_o( 'poster-featured' ) )
 				return new WP_Error( 'no_featured', __( 'Movie Posters as featured images option is deactivated. Update your settings to activate this.', 'wpmovielibrary' ) );
@@ -106,7 +143,7 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			if ( is_null( $image ) || is_null( $post_id ) )
 				return new WP_Error( 'invalid', __( 'An error occured when trying to import image: invalid data or Post ID.', 'wpmovielibrary' ) );
 
-			$response = self::set_image_as_featured( $image, $post_id, $tmdb_id, $title );
+			$response = self::set_image_as_featured( $image, $post_id, $tmdb_id );
 			wpmoly_ajax_response( $response );
 		}
 
@@ -292,13 +329,16 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 
 			if ( is_array( $file ) ) {
 				$data = $file;
-				$file = WPMOLY_TMDb::get_image_url( $file['file_path'], $image_type, $size );
-				$image = $file;
+				$file = isset( $file['file_path'] ) ? $file['file_path'] : '';
 			}
-			else {
-				$image = $file;
-				$file = WPMOLY_TMDb::get_image_url( $file, $image_type, $size );
-			}
+
+			// Only accept TMDb file paths, like '/kqjL17yufvn9OVLyXYpvtyrFfak.jpg',
+			// so that the download URL cannot point to another host.
+			if ( ! is_string( $file ) || ! preg_match( '#^/[A-Za-z0-9_-]+\.(jpe?g|png|gif)$#i', $file ) )
+				return new WP_Error( 'invalid', __( 'The image you\'re trying to upload is not a valid TMDb image.', 'wpmovielibrary' ) );
+
+			$image = $file;
+			$file  = WPMOLY_TMDb::get_image_url( $file, $image_type, $size );
 
 			$image = substr( $image, 1 );
 

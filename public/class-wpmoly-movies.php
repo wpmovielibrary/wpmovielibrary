@@ -466,17 +466,17 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 			$like = '%' . str_replace( ' ', '%', $like ) . '%';
 			$query = $wpdb->prepare(
 				"SELECT DISTINCT post_id FROM {$wpdb->postmeta}
-				  WHERE meta_key LIKE '%s'
-				    AND meta_value LIKE '%s'
+				  WHERE meta_key LIKE %s
+				    AND meta_value LIKE %s
 				 UNION
 				 SELECT DISTINCT ID FROM {$wpdb->posts}
-				  WHERE ( post_title LIKE '%s' OR post_content LIKE '%s' )
+				  WHERE ( post_title LIKE %s OR post_content LIKE %s )
 				    AND post_status='publish'
 				    AND post_type IN ('post', 'page', 'movie')",
 				'%_wpmoly_%', $like, $like, $like
 			);
 
-			$results = $wpdb->get_results( $query );
+			$results = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above
 			if ( ! $wpdb->num_rows )
 				return $wp_query;
 

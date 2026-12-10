@@ -11,5 +11,5 @@
 ?>
 
 				<div class="wpmoly headbox movie meta images">
-<?php echo $images ?>
+<?php echo wp_kses_post( $images ) ?>
 				</div>

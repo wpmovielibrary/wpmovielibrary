@@ -17,8 +17,8 @@
 				</div>
 				<div id="wpmoly-movie-modal-overview"></div>
 				<div id="wpmoly-movie-modal-links">
-					<a class="button button-primary" id="wpmoly-movie-modal-edit" href=""><span class="wpmolicon icon-edit-page"></span>&nbsp; <?php _e( 'Edit' ) ?></a>
-					<a class="button button-primary" id="wpmoly-movie-modal-view" href=""><span class="wpmolicon icon-preview"></span>&nbsp; <?php _e( 'View' ) ?></a>
+					<a class="button button-primary" id="wpmoly-movie-modal-edit" href=""><span class="wpmolicon icon-edit-page"></span>&nbsp; <?php esc_html_e( 'Edit' ) ?></a>
+					<a class="button button-primary" id="wpmoly-movie-modal-view" href=""><span class="wpmolicon icon-preview"></span>&nbsp; <?php esc_html_e( 'View' ) ?></a>
 				</div>
 			</div>
 		</div>

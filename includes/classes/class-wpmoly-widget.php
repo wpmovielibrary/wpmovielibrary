@@ -101,6 +101,7 @@ abstract class WPMOLY_Widget extends WP_Widget {
 				$instance[ $key ] = $setting['std'];
 		}
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		echo WPMovieLibrary::render_template( $this->widget_form, array( 'widget' => $this, 'instance' => $instance ), $require = 'always' );
 	}
 }

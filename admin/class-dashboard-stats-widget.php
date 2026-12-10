@@ -120,7 +120,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 
 			$text = sprintf( __( 'All combined you have a total of %s in your library, regrouped in %s, %s and %s.', 'wpmovielibrary' ), $movies, $collections, $genres, $actors );
 
-			echo self::render_admin_template( '/dashboard-statistics/statistics.php', array( 'links' => $links, 'text' => $text ) );
+			echo self::render_admin_template( '/dashboard-statistics/statistics.php', array( 'links' => $links, 'text' => $text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**

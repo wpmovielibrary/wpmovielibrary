@@ -56,7 +56,8 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 			wpmoly_check_ajax_referer( 'enqueue-movies' );
 			wpmoly_ajax_check_capability( 'publish_posts' );
 
-			$movies = ( isset( $_POST['movies'] ) && '' != $_POST['movies'] ? $_POST['movies'] : null );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; filtered by enqueue_movie()
+			$movies = ( isset( $_POST['movies'] ) && is_array( $_POST['movies'] ) ? wp_unslash( $_POST['movies'] ) : null );
 
 			$response = self::enqueue_movies( $movies );
 			wpmoly_ajax_response( $response, array(), wpmoly_create_nonce( 'enqueue-movies' ) );
@@ -75,7 +76,8 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 			wpmoly_check_ajax_referer( 'dequeue-movies' );
 			wpmoly_ajax_check_capability( 'publish_posts' );
 
-			$movies = ( isset( $_POST['movies'] ) && '' != $_POST['movies'] ? $_POST['movies'] : null );
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; dequeue_movie() casts each ID
+			$movies = ( isset( $_POST['movies'] ) && is_array( $_POST['movies'] ) ? wp_unslash( $_POST['movies'] ) : null );
 
 			$response = self::dequeue_movies( $movies );
 			wpmoly_ajax_response( $response, array(), wpmoly_create_nonce( 'dequeue-movies' ) );
@@ -105,7 +107,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 			$response['pagination']['top'] = '';
 			$response['pagination']['bottom'] = '';
 			$response['column_headers'] = '';
-			$i18n['total_items_i18n'] = ( $total_items ? sprintf( _n( '1 item', '%s items', $total_items ), number_format_i18n( $total_items ) ) : _( 'No item' ) );
+			$i18n['total_items_i18n'] = ( $total_items ? sprintf( _n( '1 item', '%s items', $total_items ), number_format_i18n( $total_items ) ) : __( 'No item' ) );
 
 			wpmoly_ajax_response( $response, $i18n, wpmoly_create_nonce( 'queued-movies' ) );
 		}
@@ -120,7 +122,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 			wpmoly_check_ajax_referer( 'import-queued-movies' );
 			wpmoly_ajax_check_capability( 'publish_posts' );
 
-			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null );
+			$post_id = ( isset( $_POST['post_id'] ) && '' != $_POST['post_id'] ? absint( $_POST['post_id'] ) : null ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked above
 			wpmoly_ajax_check_movie( $post_id, 'edit_post' );
 
 			$response = self::import_queued_movie( $post_id );
@@ -142,7 +144,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 				'_ajax' => $_ajax
 			);
 
-			echo self::render_admin_template( 'import/queued-movies.php', $attributes );
+			echo self::render_admin_template( 'import/queued-movies.php', $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}
 
 		/**

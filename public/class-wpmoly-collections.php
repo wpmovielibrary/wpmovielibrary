@@ -154,9 +154,10 @@ if ( ! class_exists( 'WPMOLY_Collections' ) ) :
 
 			foreach ( $contents as $term )
 				if ( false !== strpos( $term->slug, 'wpmoly_collection' ) )
-					$collections[] = $term->term_id;
+					$collections[] = absint( $term->term_id );
 
 			if ( ! empty( $collections ) )
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer IDs
 				$wpdb->query( 'UPDATE ' . $wpdb->term_taxonomy . ' SET taxonomy = "collection" WHERE term_id IN (' . implode( ',', $collections ) . ') AND taxonomy = "category"' );
 
 			$wpdb->query(
