@@ -172,6 +172,7 @@ class WPMOLY_Taxonomies_Widget extends WPMOLY_Widget {
 
 			foreach ( $taxonomies as $term )
 				$items[] = array(
+					/* translators: %s: term name */
 					'attr_title'  => sprintf( __( 'Permalink for &laquo; %s &raquo;', 'wpmovielibrary' ), $term->name ),
 					'link'        => get_term_link( sanitize_term( $term, $taxonomy ), $taxonomy ),
 					'title'       => esc_attr( $term->name . ( $count ? sprintf( '&nbsp;(%d)', $term->count ) : '' ) )

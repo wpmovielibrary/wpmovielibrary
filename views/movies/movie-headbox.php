@@ -8,6 +8,8 @@
  * 
  * @uses    $items
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div id="movie-headbox-<?php echo intval( $id ) ?>" class="wpmoly block headbox contained <?php echo esc_attr( $theme ) ?>" style="background-image:url(<?php echo esc_url( $headbox['poster'] ) ?>);">

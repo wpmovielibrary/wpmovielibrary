@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 	<div id="wpmoly-movie-modal-bg">
 		<div id="wpmoly-movie-modal">
@@ -17,8 +18,8 @@
 				</div>
 				<div id="wpmoly-movie-modal-overview"></div>
 				<div id="wpmoly-movie-modal-links">
-					<a class="button button-primary" id="wpmoly-movie-modal-edit" href=""><span class="wpmolicon icon-edit-page"></span>&nbsp; <?php esc_html_e( 'Edit' ) ?></a>
-					<a class="button button-primary" id="wpmoly-movie-modal-view" href=""><span class="wpmolicon icon-preview"></span>&nbsp; <?php esc_html_e( 'View' ) ?></a>
+					<a class="button button-primary" id="wpmoly-movie-modal-edit" href=""><span class="wpmolicon icon-edit-page"></span>&nbsp; <?php esc_html_e( 'Edit', 'wpmovielibrary' ) ?></a>
+					<a class="button button-primary" id="wpmoly-movie-modal-view" href=""><span class="wpmolicon icon-preview"></span>&nbsp; <?php esc_html_e( 'View', 'wpmovielibrary' ) ?></a>
 				</div>
 			</div>
 		</div>

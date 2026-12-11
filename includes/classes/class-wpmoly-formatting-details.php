@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Formatting_Details' ) ) :
 
 	class WPMOLY_Formatting_Details {
@@ -119,7 +121,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Details' ) ) :
 
 			foreach ( $data as $d )
 				if ( isset( $lang[ $d ] ) )
-					$title[] = __( $lang[ $d ], 'wpmovielibrary' );
+					$title[] = __( $lang[ $d ], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 
 			$data = WPMovieLibrary::render_template( $view, array( 'detail' => 'lang', 'data' => 'lang', 'title' => implode( ', ', $title ) ), $require = 'always' );
 
@@ -162,7 +164,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Details' ) ) :
 					$title = array( __( 'None', 'wpmovielibrary' ) );
 					break;
 				} elseif ( isset( $lang[ $d ] ) ) {
-					$title[] = __( $lang[ $d ], 'wpmovielibrary' );
+					$title[] = __( $lang[ $d ], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 				}
 			}
 
@@ -225,7 +227,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Details' ) ) :
 			$_data = '';
 			foreach ( $data as $d ) {
 				if ( isset( $default_fields[ $d ] ) ) {
-					$title = __( $default_fields[ $d ], 'wpmovielibrary' );
+					$title = __( $default_fields[ $d ], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail option labels declared literally in includes/config/wpmoly-movies.php
 					$_data .= WPMovieLibrary::render_template( $view, array( 'detail' => $detail, 'data' => $d, 'title' => $title ), $require = 'always' );
 				}
 			}

@@ -9,6 +9,8 @@
  * @uses    $message
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! isset( $message ) )
 	$message = __( 'Nothing to display.', 'wpmovielibrary' );
 ?>

@@ -8,6 +8,8 @@
  * 
  * @uses    $actors
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 				<?php echo esc_html__( 'Starring:', 'wpmovielibrary' ) . ' ' . wp_kses_post( $actors ) ?>

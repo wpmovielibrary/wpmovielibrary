@@ -8,6 +8,8 @@
  * 
  * @uses    $overview
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 					<div class="wpmoly headbox allocine movie poster">

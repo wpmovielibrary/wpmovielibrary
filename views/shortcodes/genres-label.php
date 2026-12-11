@@ -9,6 +9,8 @@
  * @uses    $title
  * @uses    $genres
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="wpmoly shortcode block">

@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 
 	class WPMOLY_Movies extends WPMOLY_Module {
@@ -124,21 +126,23 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 			register_post_type( 'movie', $args );
 
 			register_post_status( 'import-draft', array(
-				'label'                     => _x( 'Imported Draft', 'wpmovielibrary' ),
+				'label'                     => _x( 'Imported Draft', 'wpmovielibrary', 'wpmovielibrary' ),
 				'public'                    => false,
 				'exclude_from_search'       => true,
 				'show_in_admin_all_list'    => false,
 				'show_in_admin_status_list' => false,
-				'label_count'               => _n_noop( 'Imported Draft <span class="count">(%s)</span>', 'Imported Draft <span class="count">(%s)</span>' ),
+				/* translators: %s: number of imported drafts */
+				'label_count'               => _n_noop( 'Imported Draft <span class="count">(%s)</span>', 'Imported Draft <span class="count">(%s)</span>', 'wpmovielibrary' ),
 			) );
 
 			register_post_status( 'import-queued', array(
-				'label'                     => _x( 'Queued Movie', 'wpmovielibrary' ),
+				'label'                     => _x( 'Queued Movie', 'wpmovielibrary', 'wpmovielibrary' ),
 				'public'                    => false,
 				'exclude_from_search'       => true,
 				'show_in_admin_all_list'    => false,
 				'show_in_admin_status_list' => false,
-				'label_count'               => _n_noop( 'Queued Movie <span class="count">(%s)</span>', 'Queued Movies <span class="count">(%s)</span>' ),
+				/* translators: %s: number of queued movies */
+				'label_count'               => _n_noop( 'Queued Movie <span class="count">(%s)</span>', 'Queued Movies <span class="count">(%s)</span>', 'wpmovielibrary' ),
 			) );
 
 		}
@@ -404,7 +408,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 				$_field = apply_filters( "wpmoly_format_movie_field", $_field );
 
 				$fields[ $slug ] = $_field;
-				$items[] = array( 'slug' => $slug, 'title' => __( $default_fields[ $slug ]['title'], 'wpmovielibrary' ), 'value' => $_field );
+				$items[] = array( 'slug' => $slug, 'title' => __( $default_fields[ $slug ]['title'], 'wpmovielibrary' ), 'value' => $_field ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- meta labels declared literally in includes/config/wpmoly-movies.php
 			}
 
 			$html = WPMovieLibrary::render_template( 'movies/movie-metadata.php', array( 'items' => $items ), $require = 'always' );

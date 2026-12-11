@@ -9,6 +9,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 error_reporting( ~E_NOTICE );
 
 class WPMOLY_Import_Table extends WPMOLY_List_Table {
@@ -90,7 +92,8 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 		$pagination_args = $this->_pagination_args;
 		extract( $pagination_args, EXTR_SKIP );
 
-		$output = '<span class="displaying-num">' . sprintf( _n( '1 item', '%s items', $total_items ), number_format_i18n( $total_items ) ) . '</span>';
+		/* translators: %s: number of items */
+		$output = '<span class="displaying-num">' . sprintf( _n( '%s item', '%s items', $total_items, 'wpmovielibrary' ), number_format_i18n( $total_items ) ) . '</span>';
 
 		$current = $this->get_pagenum();
 
@@ -108,14 +111,14 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 
 		$page_links[] = sprintf( "<a class='%s' title='%s' href='%s' onclick=' return false;'>%s</a>",
 			'first-page' . $disable_first,
-			esc_attr__( 'Go to the first page' ),
+			esc_attr__( 'Go to the first page', 'wpmovielibrary' ),
 			esc_url( remove_query_arg( 'paged', $current_url ) ),
 			'&laquo;'
 		);
 
 		$page_links[] = sprintf( "<a class='%s' title='%s' href='%s' onclick='wpmoly_import_view.navigate( this ); return false;'>%s</a>",
 			'prev-page' . $disable_first,
-			esc_attr__( 'Go to the previous page' ),
+			esc_attr__( 'Go to the previous page', 'wpmovielibrary' ),
 			esc_url( add_query_arg( 'paged', max( 1, $current-1 ), $current_url ) ),
 			'&lsaquo;'
 		);
@@ -124,24 +127,25 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 			$html_current_page = $current;
 		else
 			$html_current_page = sprintf( "<input class='current-page' title='%s' type='text' name='paged' value='%s' size='%d' oninput='wpmoly_import_view.paginate(); return false;' />",
-				esc_attr__( 'Current page' ),
+				esc_attr__( 'Current page', 'wpmovielibrary' ),
 				$current,
 				strlen( $total_pages )
 			);
 
 		$html_total_pages = sprintf( "<span class='total-pages'>%s</span>", number_format_i18n( $total_pages ) );
-		$page_links[] = '<span class="paging-input">' . sprintf( _x( '%1$s of %2$s', 'paging' ), $html_current_page, $html_total_pages ) . '</span>';
+		/* translators: 1: current page, 2: total pages */
+		$page_links[] = '<span class="paging-input">' . sprintf( _x( '%1$s of %2$s', 'paging', 'wpmovielibrary' ), $html_current_page, $html_total_pages ) . '</span>';
 
 		$page_links[] = sprintf( "<a class='%s' title='%s' href='%s' onclick='wpmoly_import_view.navigate( this ); return false;'>%s</a>",
 			'next-page' . $disable_last,
-			esc_attr__( 'Go to the next page' ),
+			esc_attr__( 'Go to the next page', 'wpmovielibrary' ),
 			esc_url( add_query_arg( 'paged', min( $total_pages, $current+1 ), $current_url ) ),
 			'&rsaquo;'
 		);
 
 		$page_links[] = sprintf( "<a class='%s' title='%s' href='%s' onclick='wpmoly_import_view.navigate( this ); return false;'>%s</a>",
 			'last-page' . $disable_last,
-			esc_attr__( 'Go to the last page' ),
+			esc_attr__( 'Go to the last page', 'wpmovielibrary' ),
 			esc_url( add_query_arg( 'paged', $total_pages, $current_url ) ),
 			'&raquo;'
 		);
@@ -453,7 +457,7 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 			return;
 
 		echo "<select name='action" . esc_attr( $two ) . "'>\n";
-		echo "<option value='-1' selected='selected'>" . esc_html__( 'Bulk Actions' ) . "</option>\n";
+		echo "<option value='-1' selected='selected'>" . esc_html__( 'Bulk Actions', 'wpmovielibrary' ) . "</option>\n";
 
 		foreach ( $this->_actions as $name => $title ) {
 			$class = in_array( $name, array( 'edit', 'meta_data' ) ) ? ' class="hide-if-no-js"' : '';
@@ -463,7 +467,7 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 
 		echo "</select>\n";
 
-		submit_button( __( 'Apply' ), 'action', false, false, array( 'id' => "doaction$two", 'onclick' => "wpmoly_import_meta.do( 'action$two' ); return false;" ) );
+		submit_button( __( 'Apply', 'wpmovielibrary' ), 'action', false, false, array( 'id' => "doaction$two", 'onclick' => "wpmoly_import_meta.do( 'action$two' ); return false;" ) );
 		echo "\n";
 	}
 
@@ -561,7 +565,8 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 
 		if ( isset( $total_items ) ) {
 			$response['total_items'] = $total_items;
-			$i18n['total_items_i18n'] = sprintf( _n( '1 item', '%s items', $total_items ), number_format_i18n( $total_items ) );
+			/* translators: %s: number of items */
+			$i18n['total_items_i18n'] = sprintf( _n( '%s item', '%s items', $total_items, 'wpmovielibrary' ), number_format_i18n( $total_items ) );
 		}
 
 		if ( isset( $total_pages ) ) {
@@ -590,7 +595,7 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 		$current_order   = $this->get_requested_order();
 
 		if ( ! empty( $columns['cb'] ) ) {
-			$columns['cb'] = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All' ) . '</label>'
+			$columns['cb'] = '<label class="screen-reader-text" for="cb-select-all-' . $cb_counter . '">' . __( 'Select All', 'wpmovielibrary' ) . '</label>'
 				. '<input id="cb-select-all-' . $cb_counter . '" type="checkbox"  />';
 		}
 

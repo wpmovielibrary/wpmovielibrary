@@ -8,6 +8,8 @@
  * 
  * @uses    $details
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 				<div class="wpmoly headbox movie details fields">

@@ -14,6 +14,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 
 	class WPMOLY_Legacy extends WPMOLY_Module {
@@ -339,7 +341,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 			else 
 				$deprecated = '0';
 
-			add_option( 'wpmoly_has_deprecated_meta', $deprecated, null, 'no' );
+			add_option( 'wpmoly_has_deprecated_meta', $deprecated, '', 'no' );
 		}
 
 		/**

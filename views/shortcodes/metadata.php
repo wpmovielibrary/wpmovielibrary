@@ -8,6 +8,8 @@
  * 
  * @uses    $movies
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<span class="wpmoly shortcode item meta <?php echo esc_attr( $key ) ?> value"><?php echo wp_kses_post( $meta ) ?></span>

@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="wpmoly-import" class="wrap">
 	<h2><?php esc_html_e( 'Movies Import', 'wpmovielibrary' ); ?></h2>
 
@@ -52,7 +53,7 @@
 							<input type="submit" name="" id="do-queue-action" class="button action" value="<?php esc_attr_e( 'Apply', 'wpmovielibrary' ); ?>" onclick="wpmoly_movies_queue.do(); return false;">
 							<span class="spinner"></span>
 						</div>
-						<div class="tablenav-pages"><span class="displaying-num"><?php if ( $_queued ) printf( esc_html( _n( '1 item', '%s items', $_queued ) ), esc_html( number_format_i18n( $_queued ) ) ); else esc_html_e( 'No item', 'wpmovielibrary' ); ?></span></div>
+						<div class="tablenav-pages"><span class="displaying-num"><?php /* translators: %s: number of queued items */ if ( $_queued ) printf( esc_html( _n( '%s item', '%s items', $_queued, 'wpmovielibrary' ) ), esc_html( number_format_i18n( $_queued ) ) ); else esc_html_e( 'No item', 'wpmovielibrary' ); ?></span></div>
 					</div>
 					<div id="wpmoly-queued-list-header" class="hide-if-no-js">
 						<div class="check-column"><input type="checkbox" id="post_all" value="" onclick="wpmoly_queue_utils.toggle_inputs();" /></div>

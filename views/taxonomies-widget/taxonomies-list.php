@@ -11,5 +11,7 @@
  * @uses    $description Widget's description
  */
 
+defined( 'ABSPATH' ) || exit;
+
 require( WPMOLY_PATH . 'views/widgets-common/items-list.php' );
 ?>

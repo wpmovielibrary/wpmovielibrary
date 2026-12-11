@@ -12,6 +12,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) )
 	require_once WPMOLY_PATH . '/includes/classes/class-wpmoly-formatting-meta.php';
 if ( ! class_exists( 'WPMOLY_Formatting_Details' ) )
@@ -616,7 +618,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				} else if ( 'spoken_languages' == $args['meta'] ) {
 					$args['value'] = WPMOLY_L10n::get_language_standard_name( $args['value'] );
 				}
-				$args['value'] = __( $args['value'], 'wpmovielibrary-iso' );
+				$args['value'] = __( $args['value'], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country/language names declared literally in includes/l10n/wpmoly-languages.php
 			}
 
 			if ( 'rating' != $args['meta'] )
@@ -666,7 +668,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				$grid = $view;
 
 			if ( '1' == wpmoly_o( 'rewrite-enable' ) )
-				$grid = __( $grid, 'wpmovielibrary' );
+				$grid = __( $grid, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- view slugs declared literally in WPMOLY_L10n::set_l10n_rewrite_rules()
 
 			$url[] = $grid;
 
@@ -908,6 +910,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 				if ( is_object( $_term ) && '' != $_term->name ) {
 					$link = get_term_link( $_term, $taxonomy );
+					/* translators: %s: term name */
 					$_term = ( is_wp_error( $link ) ? esc_html( $_term->name ) : sprintf( '<a href="%s" title="%s">%s</a>', esc_url( $link ), esc_attr( sprintf( __( 'More movies from %s', 'wpmovielibrary' ), $_term->name ) ), esc_html( $_term->name ) ) );
 				} elseif ( is_object( $_term ) ) {
 					$_term = esc_html( $term );
@@ -967,6 +970,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				if ( ! $count )
 					$used_years[ $year['name'] ] = $year['name'];
 				else
+					/* translators: %d: number of movies */
 					$used_years[ $year['name'] ] = sprintf( '%s (%s)', $year['name'], sprintf( _n( '%d movie', '%d movies', $year['count'], 'wpmovielibrary' ), $year['count'] ) );
 			}
 
@@ -993,9 +997,10 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			foreach ( $languages as $i => $language ) {
 				$_language = WPMOLY_L10n::get_language_standard_name( $language['name'] );
 				if ( ! $count ) {
-					$used_languages[ $language['name'] ] = __( $_language, 'wpmovielibrary-iso' );
+					$used_languages[ $language['name'] ] = __( $_language, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 				} else {
-					$used_languages[ $language['name'] ] = sprintf( '%s (%s)', __( $_language, 'wpmovielibrary-iso' ), sprintf( _n( '%d movie', '%d movies', $language['count'], 'wpmovielibrary' ), $language['count'] ) );
+					/* translators: %d: number of movies */
+					$used_languages[ $language['name'] ] = sprintf( '%s (%s)', __( $_language, 'wpmovielibrary' ), sprintf( _n( '%d movie', '%d movies', $language['count'], 'wpmovielibrary' ), $language['count'] ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 				}
 			}
 
@@ -1024,9 +1029,10 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			foreach ( $countries as $i => $country ) {
 				$_country = WPMOLY_L10n::get_country_standard_name( $country['name'] );
 				if ( ! $count ) {
-					$used_countries[ $country['name'] ] = __( $_country, 'wpmovielibrary-iso' );
+					$used_countries[ $country['name'] ] = __( $_country, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php
 				} else {
-					$used_countries[ $country['name'] ] = sprintf( '%s (%s)', __( $_country, 'wpmovielibrary-iso' ), sprintf( _n( '%d movie', '%d movies', $country['count'], 'wpmovielibrary' ), $country['count'] ) );
+					/* translators: %d: number of movies */
+					$used_countries[ $country['name'] ] = sprintf( '%s (%s)', __( $_country, 'wpmovielibrary' ), sprintf( _n( '%d movie', '%d movies', $country['count'], 'wpmovielibrary' ), $country['count'] ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php
 				}
 			}
 
@@ -1056,6 +1062,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				if ( ! $count )
 					$used_companies[ $company['name'] ] = $company['name'];
 				else
+					/* translators: %d: number of movies */
 					$used_companies[ $company['name'] ] = sprintf( '%s (%s)', $company['name'], sprintf( _n( '%d movie', '%d movies', $company['count'], 'wpmovielibrary' ), $company['count'] ) );
 			}
 
@@ -1083,6 +1090,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				if ( ! $count )
 					$used_certification[ $certification['name'] ] = $certification['name'];
 				else
+					/* translators: %d: number of movies */
 					$used_certification[ $certification['name'] ] = sprintf( '%s (%s)', $certification['name'], sprintf( _n( '%d movie', '%d movies', $certification['count'], 'wpmovielibrary' ), $certification['count'] ) );
 			}
 
@@ -1289,7 +1297,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			foreach ( $taxonomies as $taxonomy ) {
 				if ( ! taxonomy_exists($taxonomy) )
-					return new WP_Error('invalid_taxonomy', __('Invalid taxonomy'));
+					return new WP_Error('invalid_taxonomy', __('Invalid taxonomy', 'wpmovielibrary'));
 			}
 
 			if ( !is_array($object_ids) )
@@ -1507,7 +1515,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			foreach ( $taxonomies as $taxonomy ) {
 				if ( ! taxonomy_exists( $taxonomy ) )
-					return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy' ) );
+					return new WP_Error( 'invalid_taxonomy', __( 'Invalid taxonomy', 'wpmovielibrary' ) );
 			}
 
 			if ( ! is_array( $object_ids ) )
@@ -1659,8 +1667,8 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				'format'    => '/page/%#%/',
 				'total'     => 1,
 				'current'   => 0,
-				'prev_text' => __( '&laquo; Previous' ),
-				'next_text' => __( 'Next &raquo;' ),
+				'prev_text' => __( '&laquo; Previous', 'wpmovielibrary' ),
+				'next_text' => __( 'Next &raquo;', 'wpmovielibrary' ),
 				'end_size'  => 1,
 				'mid_size'  => 2,
 			);
@@ -1700,7 +1708,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 						$dots = true;
 					}
 					else if ( $dots ) {
-						$links[] = array( 'url' => null, 'class' => 'page-numbers dots', 'title' => __( '&hellip;' ) );
+						$links[] = array( 'url' => null, 'class' => 'page-numbers dots', 'title' => __( '&hellip;', 'wpmovielibrary' ) );
 						$dots = false;
 					}
 				}
@@ -1742,7 +1750,8 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			}
 		
 			if ( ! empty( $chidren ) )
-				wp_die( sprintf( __( '<strong>%s</strong> is required by the following plugins: %s. These plugins have been deactivated to prevent errors.<br /><br />Back to the WordPress <a href="%s">Plugins page</a>.', 'wpmovielibrary' ), WPMOLY_NAME, implode( ', ', $chidren ), esc_url( admin_url( 'plugins.php' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, escaped names
+				/* translators: 1: plugin name, 2: comma-separated list of dependent plugin names, 3: Plugins admin page URL */
+				wp_die( sprintf( __( '<strong>%1$s</strong> is required by the following plugins: %2$s. These plugins have been deactivated to prevent errors.<br /><br />Back to the WordPress <a href="%3$s">Plugins page</a>.', 'wpmovielibrary' ), WPMOLY_NAME, implode( ', ', $chidren ), esc_url( admin_url( 'plugins.php' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, escaped names
 		}
 
 		/**

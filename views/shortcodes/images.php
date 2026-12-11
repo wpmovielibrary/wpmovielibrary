@@ -10,6 +10,8 @@
  * @uses    $movie_id
  * @uses    $images
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<ul class="wpmoly shortcode <?php echo esc_attr( $size ) ?> images list">

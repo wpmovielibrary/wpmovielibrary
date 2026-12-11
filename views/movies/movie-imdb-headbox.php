@@ -8,6 +8,8 @@
  * 
  * @uses    
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div id="movie-headbox-<?php echo intval( $id ) ?>" class="wpmoly block headbox imdb contained <?php echo esc_attr( $theme ) ?>">

@@ -9,6 +9,8 @@
  * @copyright 2016 Charlie MERLAND
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMovieLibrary' ) ) :
 
 	/**

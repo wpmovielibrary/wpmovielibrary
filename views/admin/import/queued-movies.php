@@ -1,4 +1,4 @@
-<?php if ( ! $_ajax ) : ?>
+<?php defined( 'ABSPATH' ) || exit; if ( ! $_ajax ) : ?>
 					<ul id="wpmoly-queued-list" class="wp-list-table">
 
 <?php endif; if ( empty( $movies ) ) : ?>

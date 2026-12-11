@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 							<div class="main">
 								<p><?php esc_html_e( 'Here\'s some statistics about your movie library:', 'wpmovielibrary' ) ?></p>

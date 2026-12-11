@@ -1,4 +1,4 @@
-<?php if ( ! is_null( $debug ) ) : ?>
+<?php defined( 'ABSPATH' ) || exit; if ( ! is_null( $debug ) ) : ?>
 				<div>
 					<strong>$main_args:</strong><br />
 					<pre><?php echo esc_html( print_r( $debug['main_args'], true ) ); ?></pre>

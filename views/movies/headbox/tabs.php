@@ -9,6 +9,8 @@
  * @uses    $id
  * @uses    $tabs
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 		<div class="wpmoly headbox movie content">
 <?php

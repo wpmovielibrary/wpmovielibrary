@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 <?php if ( $empty ) : ?>
 					<div id="wpmoly-movie-preview-message" class="wpmoly-movie-preview-message">

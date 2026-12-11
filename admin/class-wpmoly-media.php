@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Media' ) ) :
 
 	class WPMOLY_Media extends WPMOLY_Module {
@@ -353,13 +355,12 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			$file_array['tmp_name'] = $tmp;
 
 			if ( is_wp_error( $tmp ) ) {
-				@unlink( $file_array['tmp_name'] );
 				$file_array['tmp_name'] = '';
 			}
 
 			$id = media_handle_sideload( $file_array, $post_id );
 			if ( is_wp_error( $id ) ) {
-				@unlink( $file_array['tmp_name'] );
+				wp_delete_file( $file_array['tmp_name'] );
 				return new WP_Error( $id->get_error_code(), $id->get_error_message() );
 			}
 
@@ -562,7 +563,7 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 					'type' 		=> "image",
 					'subtype' 	=> "jpeg",
 					'icon' 		=> includes_url( 'images/crystal/default.png' ),
-					'dateFormatted' => date( get_option( 'date_format' ), $_date ),
+					'dateFormatted' => gmdate( get_option( 'date_format' ), $_date ),
 					'nonces' 	=> array(
 						'delete' 	=> $delete_nonce,
 						'update' 	=> $edit_nonce,

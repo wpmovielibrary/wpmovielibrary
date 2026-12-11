@@ -1,7 +1,7 @@
 === WPMovieLibrary ===
 Contributors: caercam
 Tags: movies, movie library, movie collection, movie database, tmdb
-Requires at least: 4.2
+Requires at least: 4.4
 Requires PHP: 7.4
 Tested up to: 7.2
 Stable tag: 2.1.5
@@ -62,7 +62,7 @@ Developers and Translators can contribute to the source code on the [GitHub Repo
 
 = Minimum Requirements =
 
-* WordPress 4.2 or greater
+* WordPress 4.4 or greater
 * PHP version 7.4 or greater (8.1 recommended)
 * MySQL 8.0 or greater OR MariaDB 10.4 or greater
 
@@ -169,7 +169,11 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * Fix - "Most rated movies" dashboard widget settings could not be saved
 * Fix - Statistics widget removed all HTML from its format
 * Fix - Upload nonce printed twice in the movie editor
-* Tweak - No more Google Fonts in the administration
+* Tweak - No more Google Fonts, third-party scripts (Flattr, PayPal) or remote images in the administration
+* Tweak - Country and language names are now part of the main translation files
+* Tweak - Plugin files can no longer be accessed directly
+* Dev - Requires WordPress 4.4 or greater
+* Dev - Pass Plugin Check
 * Dev - New `WPMOLY_API_RELAY_URL` constant to use another relay
 
 = 2.1.4.9 =

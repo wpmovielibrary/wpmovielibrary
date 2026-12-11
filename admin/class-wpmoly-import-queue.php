@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 	class WPMOLY_Queue extends WPMOLY_Module {
@@ -107,7 +109,8 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 			$response['pagination']['top'] = '';
 			$response['pagination']['bottom'] = '';
 			$response['column_headers'] = '';
-			$i18n['total_items_i18n'] = ( $total_items ? sprintf( _n( '1 item', '%s items', $total_items ), number_format_i18n( $total_items ) ) : __( 'No item' ) );
+			/* translators: %s: number of items */
+			$i18n['total_items_i18n'] = ( $total_items ? sprintf( _n( '%s item', '%s items', $total_items, 'wpmovielibrary' ), number_format_i18n( $total_items ) ) : __( 'No item', 'wpmovielibrary' ) );
 
 			wpmoly_ajax_response( $response, $i18n, wpmoly_create_nonce( 'queued-movies' ) );
 		}
@@ -193,6 +196,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 			$post_id = absint( $movie['post_id'] );
 			if ( ! wpmoly_current_user_can_movie( $post_id, 'edit_post' ) )
+				/* translators: %s: post ID */
 				return new WP_Error( 'forbidden', sprintf( __( 'You are not allowed to edit Post #%s', 'wpmovielibrary' ), $post_id ) );
 
 			$post_title = esc_attr( $movie['title'] );
@@ -213,11 +217,13 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 			$update = wp_update_post( $_post, $wp_error = true );
 			if ( is_wp_error( $update ) )
-				return new WP_Error( 'error', sprintf( __( 'An error occured when adding "%s" to the queue: %s', 'wpmovielibrary' ), $post_title, $update->get_error_message() ) );
+				/* translators: 1: movie title, 2: error message */
+				return new WP_Error( 'error', sprintf( __( 'An error occured when adding "%1$s" to the queue: %2$s', 'wpmovielibrary' ), $post_title, $update->get_error_message() ) );
 
 			$update = WPMOLY_Edit_Movies::save_movie( $update, $post = null, $queue = true, $metadata );
 			if ( is_wp_error( $update ) )
-				return new WP_Error( 'error', sprintf( __( 'An error occured when adding "%s" to the queue: %s', 'wpmovielibrary' ), $post_title, $update->get_error_message() ) );
+				/* translators: 1: movie title, 2: error message */
+				return new WP_Error( 'error', sprintf( __( 'An error occured when adding "%1$s" to the queue: %2$s', 'wpmovielibrary' ), $post_title, $update->get_error_message() ) );
 
 			return $post_id;
 		}
@@ -265,6 +271,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 			$post_id = absint( $post_id );
 			if ( ! wpmoly_current_user_can_movie( $post_id, 'edit_post' ) )
+				/* translators: %s: post ID */
 				return new WP_Error( 'forbidden', sprintf( __( 'You are not allowed to edit Post #%s', 'wpmovielibrary' ), $post_id ) );
 
 			$_post = array(
@@ -274,10 +281,12 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 			$update = wp_update_post( $_post, $wp_error = true );
 			if ( is_wp_error( $update ) )
-				return new WP_Error( 'error', sprintf( __( 'An error occured when trying to remove "%s" from the queue: %s', 'wpmovielibrary' ), get_the_title( $post_id ), $update->get_error_message() ) );
+				/* translators: 1: movie title, 2: error message */
+				return new WP_Error( 'error', sprintf( __( 'An error occured when trying to remove "%1$s" from the queue: %2$s', 'wpmovielibrary' ), get_the_title( $post_id ), $update->get_error_message() ) );
 
 			$update = delete_post_meta( $post_id, '_wpmoly_movie_data' );
 			if ( false === $update )
+				/* translators: %s: movie title */
 				return new WP_Error( 'error', sprintf( __( 'An error occured when trying to delete "%s" metadata.', 'wpmovielibrary' ), get_the_title( $post_id ) ) );
 
 			return $post_id;
@@ -317,7 +326,8 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 			$update = wp_update_post( $_post, $wp_error = true );
 			if ( is_wp_error( $update ) )
-				return new WP_Error( 'error', sprintf( __( 'An error occured when trying to imported queued movie "%s": %s', 'wpmovielibrary' ), get_the_title( $post_id ), $update->get_error_message() ) );
+				/* translators: 1: movie title, 2: error message */
+				return new WP_Error( 'error', sprintf( __( 'An error occured when trying to imported queued movie "%1$s": %2$s', 'wpmovielibrary' ), get_the_title( $post_id ), $update->get_error_message() ) );
 
 			return $update;
 		}

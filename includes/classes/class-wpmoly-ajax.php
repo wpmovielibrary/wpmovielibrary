@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Ajax' ) ) :
 
 	class WPMOLY_Ajax {

@@ -1,4 +1,6 @@
 <?php
+
+defined( 'ABSPATH' ) || exit;
 extract( $instance );
 ?>
 	<p>
@@ -16,7 +18,7 @@ extract( $instance );
 $supported = WPMOLY_Settings::get_supported_movie_details();
 foreach ( $supported as $slug => $s ) :
 ?>
-			<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $slug, $detail ); ?>><?php esc_html_e( $s['title'], 'wpmovielibrary' ); ?></option>
+			<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $slug, $detail ); ?>><?php esc_html_e( $s['title'], 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php */ ?></option>
 
 <?php endforeach; ?>
 		</select>

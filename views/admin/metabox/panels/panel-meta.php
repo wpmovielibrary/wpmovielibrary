@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 
 					<div id="wpmoly-tmdb" class="wpmoly-tmdb">
@@ -45,7 +46,7 @@ foreach ( $metas as $slug => $meta ) :
 ?>
 							<div class="wpmoly-movie-meta-edit wpmoly-movie-meta-edit-<?php echo esc_attr( $slug ); ?> <?php echo esc_attr( $meta['size'] ) ?>">
 								<div class="wpmoly-movie-meta-label">
-									<label for="meta_data_<?php echo esc_attr( $slug ); ?>"><?php esc_html_e( $meta['title'], 'wpmovielibrary' ) ?></label>
+									<label for="meta_data_<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $meta['title'] ); // Already translated in includes/config/wpmoly-movies.php. ?></label>
 								</div>
 								<div class="wpmoly-movie-meta-value">
 <?php if ( 'textarea' == $meta['type'] ) : ?>

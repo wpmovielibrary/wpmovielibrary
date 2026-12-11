@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 $icons = array(
 	'success' => 'dashicons-yes',
 	'warning' => 'dashicons-no-alt',
@@ -12,12 +14,12 @@ $icons = array(
 <?php if ( $diagnose->is_sent() ) : ?>
 	<div id="message" class="updated notice notice-success is-dismissible">
 		<p><?php esc_html_e( 'Diagnose results sent!', 'wpmovielibrary' ); ?></p>
-		<button class="notice-dismiss" type="button"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss' ); ?></span></button>
+		<button class="notice-dismiss" type="button"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss', 'wpmovielibrary' ); ?></span></button>
 	</div>
 <?php elseif ( $diagnose->is_saved() ) : ?>
 	<div id="message" class="updated notice notice-success is-dismissible">
 		<p><?php esc_html_e( 'Diagnose results saved!', 'wpmovielibrary' ); ?></p>
-		<button class="notice-dismiss" type="button"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss' ); ?></span></button>
+		<button class="notice-dismiss" type="button"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss', 'wpmovielibrary' ); ?></span></button>
 	</div>
 <?php endif; ?>
 
@@ -32,7 +34,7 @@ $icons = array(
 			<div class="diagnose-header">
 				<div class="diagnose-info">
 					<div class="diagnose-version">v<strong><?php echo esc_html( $diagnose->get_version() ); ?></strong></div>
-					<div class="diagnose-last-saved"><?php esc_html_e( 'Last saved:', 'wpmovielibrary' ); ?> <strong><?php echo esc_html( is_int( $diagnose->get_last_saved() ) ? date( 'Y/n/j', $diagnose->get_last_saved() ) : $diagnose->get_last_saved() ); ?></strong></div>
+					<div class="diagnose-last-saved"><?php esc_html_e( 'Last saved:', 'wpmovielibrary' ); ?> <strong><?php echo esc_html( is_int( $diagnose->get_last_saved() ) ? gmdate( 'Y/n/j', $diagnose->get_last_saved() ) : $diagnose->get_last_saved() ); ?></strong></div>
 				</div>
 				<div class="diagnose-logo"><img src="<?php echo esc_url( WPMOLY_URL . '/assets/img/diagnose.png' ); ?>" alt="" /></div>
 				<div class="diagnose-title"><h1><?php esc_html_e( 'Diagnose Tool', 'wpmovielibrary' ); ?></h1></div>
@@ -40,7 +42,7 @@ $icons = array(
 			</div>
 
 			<div class="diagnose-description">
-				<p><?php printf( wp_kses_post( __( 'This page lets you check on the compatibility of the plugin with your current installation and the incoming version 3.0. Learn more about version 3.0 and the diagnose tool on the plugin’s official website <a href="%s">here</a>.', 'wpmovielibrary' ) ), esc_url( 'https://wplibraries.com' ) ); ?></p>
+				<p><?php /* translators: %s: plugin website URL */ printf( wp_kses_post( __( 'This page lets you check on the compatibility of the plugin with your current installation and the incoming version 3.0. Learn more about version 3.0 and the diagnose tool on the plugin’s official website <a href="%s">here</a>.', 'wpmovielibrary' ) ), esc_url( 'https://wplibraries.com' ) ); ?></p>
 <?php if ( ! is_int( $diagnose->get_last_saved() ) ) : ?>
 				<p></p>
 				<p><?php esc_html_e( 'It seems you never runned the diagnose before.', 'wpmovielibrary' ); ?> <?php printf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;diagnose=run' ), 'wpmoly-diagnose' ) ), esc_html__( 'Do it now?', 'wpmovielibrary' ) ) ?></p>
@@ -53,8 +55,8 @@ if ( ! $diagnose->is_dismissed() ) :
 	if ( $diagnose->is_sent() ) : ?>
 				<h4><?php esc_html_e( 'Thank you!', 'wpmovielibrary' ); ?></h4>
 				<div class="survey-info">
-					<p><?php printf( wp_kses_post( __( 'Your data have been sent to our server for processing. Your secret key is <strong>%s</strong>. This key is personal and generated from the current home URL of your website and we have no way to use it to trace it back to your site. You can check on your data anytime at %s.', 'wpmovielibrary' ) ), esc_html( md5( home_url( '/' ) ) ), sprintf( '<a href="%s">%s</a>', esc_url( 'https://www.wplibraries.com/survey/?skey=' . md5( home_url( '/' ) ) ), 'wplibraries.com/survey/?skey=your-secret-key' ) ); ?></p>
-					<p><?php printf( esc_html__( 'If you think the data you sent is outdated, you can update it in one single click: %s. We don’t provide a direct link to delete your data to ensure a minimum of consistency in the data, but you can request a deletion by droping us a mail at %s with your secret key and we’ll notify you once it’s done.', 'wpmovielibrary' ), sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=update' ), 'wpmoly-diagnose' ) ), esc_html__( 'update results', 'wpmovielibrary' ) ), '<a href="' . esc_url( 'mailto:support@wplibraries.com?subject=WPMovieLibrary Survey Removal Request&body=User "' . md5( home_url( '/' ) ) . '" requested its data to be removed from survey database.' ) . '">support@wplibraries.com</a>' ); ?></p>
+					<p><?php /* translators: 1: survey secret key, 2: link to the survey results page */ printf( wp_kses_post( __( 'Your data have been sent to our server for processing. Your secret key is <strong>%1$s</strong>. This key is personal and generated from the current home URL of your website and we have no way to use it to trace it back to your site. You can check on your data anytime at %2$s.', 'wpmovielibrary' ) ), esc_html( md5( home_url( '/' ) ) ), sprintf( '<a href="%s">%s</a>', esc_url( 'https://www.wplibraries.com/survey/?skey=' . md5( home_url( '/' ) ) ), 'wplibraries.com/survey/?skey=your-secret-key' ) ); ?></p>
+					<p><?php /* translators: 1: "update results" link, 2: support email address link */ printf( esc_html__( 'If you think the data you sent is outdated, you can update it in one single click: %1$s. We don’t provide a direct link to delete your data to ensure a minimum of consistency in the data, but you can request a deletion by droping us a mail at %2$s with your secret key and we’ll notify you once it’s done.', 'wpmovielibrary' ), sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=update' ), 'wpmoly-diagnose' ) ), esc_html__( 'update results', 'wpmovielibrary' ) ), '<a href="' . esc_url( 'mailto:support@wplibraries.com?subject=WPMovieLibrary Survey Removal Request&body=User "' . md5( home_url( '/' ) ) . '" requested its data to be removed from survey database.' ) . '">support@wplibraries.com</a>' ); ?></p>
 				</div>
 <?php
 	else :
@@ -67,14 +69,14 @@ if ( ! $diagnose->is_dismissed() ) :
 					<p><?php esc_html_e( 'Ready to participate? Click below!', 'wpmovielibrary' ); ?></p>
 					<div class="survey-submit">
 						<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=answer' ), 'wpmoly-diagnose' ) ); ?>"><?php esc_html_e( 'I want to help', 'wpmovielibrary' ); ?></a>
-						<div class="survey-dismiss"><?php printf( esc_html__( 'No thanks, %s', 'wpmovielibrary' ), sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=dismiss' ), 'wpmoly-diagnose' ) ), esc_html__( 'don’t ask me again.', 'wpmovielibrary' ) ) ); ?></div>
+						<div class="survey-dismiss"><?php /* translators: %s: "don’t ask me again." link */ printf( esc_html__( 'No thanks, %s', 'wpmovielibrary' ), sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=dismiss' ), 'wpmoly-diagnose' ) ), esc_html__( 'don’t ask me again.', 'wpmovielibrary' ) ) ); ?></div>
 					</div>
 				</div>
 <?php
 	endif;
 else :
 ?>
-				<div class="survey-dismissed"><?php printf( esc_html__( 'Survey dismissed. %s', 'wpmovielibrary' ), sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=undismiss' ), 'wpmoly-diagnose' ) ), esc_html__( 'Changed your mind?', 'wpmovielibrary' ) ) ); ?></div>
+				<div class="survey-dismissed"><?php /* translators: %s: "Changed your mind?" link */ printf( esc_html__( 'Survey dismissed. %s', 'wpmovielibrary' ), sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( admin_url( 'index.php?page=wpmovielibrary-diagnose&amp;survey=undismiss' ), 'wpmoly-diagnose' ) ), esc_html__( 'Changed your mind?', 'wpmovielibrary' ) ) ); ?></div>
 <?php endif; ?>
 			</div>
 

@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Import' ) ) :
 
 	class WPMOLY_Import extends WPMOLY_Module {
@@ -177,14 +179,17 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 
 			$post_id = absint( $post_id );
 			if ( ! wpmoly_current_user_can_movie( $post_id, 'delete_post' ) )
+				/* translators: %s: post ID */
 				return new WP_Error( 'forbidden', sprintf( __( 'You are not allowed to delete Post #%s', 'wpmovielibrary' ), $post_id ) );
 
 			if ( false === wp_delete_post( $post_id, $force_delete = true ) )
+				/* translators: %s: post ID */
 				return new WP_Error( 'error', sprintf( __( 'An error occured trying to delete Post #%s', 'wpmovielibrary' ), $post_id ) );
 
 			$thumb_id = get_post_thumbnail_id( $post_id );
 			if ( '' != $thumb_id )
 				if ( false === wp_delete_attachment( $thumb_id ) )
+					/* translators: %s: attachment ID */
 					return new WP_Error( 'error', sprintf( __( 'An error occured trying to delete Attachment #%s', 'wpmovielibrary' ), $thumb_id ) );
 
 			return $post_id;
@@ -252,6 +257,7 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 
 			if ( ! is_null( $page ) ) {
 				$message = sprintf( '%s − <span class="edit"><a href="%s">%s</a> |</span> <span class="view"><a href="%s">%s</a></span>',
+					/* translators: %s: movie title */
 					sprintf( esc_html__( 'Movie "%s" already imported.', 'wpmovielibrary' ), "<em>" . esc_html( get_the_title( $page->ID ) ) . "</em>" ),
 					esc_url( get_edit_post_link( $page->ID ) ),
 					esc_html__( 'Edit', 'wpmovielibrary' ),
@@ -417,11 +423,13 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 							$_errors[] = '<li>' . $error . '</li>';
 						}
 					}
+					/* translators: %s: list of errors (<li> items) */
 					WPMOLY_Utils::admin_notice( sprintf( __( 'The following errors occured: <ul>%s</ul>', 'wpmovielibrary' ), implode( '', $_errors ) ), 'error' );
 				}
 
 				if ( ! empty( $imported ) )
-					WPMOLY_Utils::admin_notice( sprintf( _n( 'One movie imported successfully!', '%d movies imported successfully!', count( $imported ), 'wpmovielibrary' ), count( $imported ) ), 'updated' );
+					/* translators: %d: number of imported movies */
+					WPMOLY_Utils::admin_notice( sprintf( _n( '%d movie imported successfully!', '%d movies imported successfully!', count( $imported ), 'wpmovielibrary' ), count( $imported ) ), 'updated' );
 			}
 
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only

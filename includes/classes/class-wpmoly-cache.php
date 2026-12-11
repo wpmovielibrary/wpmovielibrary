@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Cache' ) ) :
 
 	/**
@@ -169,11 +171,13 @@ if ( ! class_exists( 'WPMOLY_Cache' ) ) :
 			$transient = self::clean_transient( null, $force = true );
 
 			if ( false === $transient )
+				/* translators: %s: database error message */
 				return new WP_Error( 'transient_error', sprintf( __( 'An error occured when trying to delete transients: %s', 'wpmovielibrary' ), $wpdb->last_error ) );
 			else if ( ! $transient )
 				return __( 'No transient found.', 'wpmovielibrary' );
 			else if ( $transient )
-				return sprintf( _n( '1 transient deleted', '%s transients deleted.', $transient, 'wpmovielibrary' ), $transient );
+				/* translators: %s: number of deleted transients */
+				return sprintf( _n( '%s transient deleted', '%s transients deleted.', $transient, 'wpmovielibrary' ), $transient );
 		}
 
 		/**

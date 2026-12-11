@@ -10,6 +10,8 @@
  * @uses    $movie_id
  * @uses    $poster
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="wpmoly shortcode block <?php echo esc_attr( $size ) ?> poster">

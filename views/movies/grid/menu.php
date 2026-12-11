@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 				<ul id="wpmoly-movie-grid-menu" class="wpmoly movies grid menu list<?php echo esc_attr( $theme ); ?>">
 

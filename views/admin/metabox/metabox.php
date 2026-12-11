@@ -1,9 +1,10 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 <?php if ( ! is_null( $post_type ) ) : ?>
 
-		<p><?php printf( esc_html__( 'You can convert this %s to Movie to access WPMovieLibrary features without duplicating your content.', 'wpmovielibrary' ), esc_html( $post_type ) ); ?></p>
+		<p><?php /* translators: %s: post type name */ printf( esc_html__( 'You can convert this %s to Movie to access WPMovieLibrary features without duplicating your content.', 'wpmovielibrary' ), esc_html( $post_type ) ); ?></p>
 		<p id="wpmoly-convert-button">
-			<a href="<?php echo esc_url( wpmoly_nonce_url( admin_url( "post.php?post={$post_id}&action=edit&wpmoly_convert_post_type=1" ), 'convert-post-type' ) ) ?>" class="button button-primary button-large"><?php printf( esc_html__( 'Convert %s to Movie', 'wpmovielibrary' ), esc_html( $post_type ) ); ?></a>
+			<a href="<?php echo esc_url( wpmoly_nonce_url( admin_url( "post.php?post={$post_id}&action=edit&wpmoly_convert_post_type=1" ), 'convert-post-type' ) ) ?>" class="button button-primary button-large"><?php /* translators: %s: post type name */ printf( esc_html__( 'Convert %s to Movie', 'wpmovielibrary' ), esc_html( $post_type ) ); ?></a>
 		</p>
 <?php else : ?>
 		<?php do_action( 'wpmoly_before_metabox_content' ); ?>

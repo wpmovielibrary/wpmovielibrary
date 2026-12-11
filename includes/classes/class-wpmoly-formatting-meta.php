@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 
 	class WPMOLY_Formatting_Meta {
@@ -104,7 +106,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 			if ( 'j F Y' == $format ) {
 
 				$date  = date_i18n( 'j F', strtotime( $data ) );
-				$_date = date( 'Y-m', strtotime( $data ) );
+				$_date = gmdate( 'Y-m', strtotime( $data ) );
 				$year = date_i18n( 'Y', strtotime( $data ) );
 
 				$year = apply_filters( 'wpmoly_movie_meta_link', array(
@@ -112,6 +114,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 					'value' => $year,
 					'type'  => 'meta',
 					'text'  => $year,
+					/* translators: %s: release year */
 					'title' => sprintf( __( 'More movies released on %s', 'wpmovielibrary' ), $year ),
 				) );
 				$date = apply_filters( 'wpmoly_movie_meta_link', array(
@@ -119,6 +122,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 					'value' => $_date,
 					'type'  => 'meta',
 					'text'  => $date,
+					/* translators: %s: release month and year */
 					'title' => sprintf( __( 'More movies released on %s', 'wpmovielibrary' ), date_i18n( 'F Y', strtotime( $data ) ) ),
 				) );
 
@@ -131,6 +135,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 					'value' => $output,
 					'type'  => 'meta',
 					'text'  => $output,
+					/* translators: %s: formatted release date */
 					'title' => sprintf( __( 'More movies released on %s', 'wpmovielibrary' ), $output ),
 				) );
 			}
@@ -193,7 +198,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				$d = trim( $d );
 				if ( '1' == wpmoly_o( 'translate-languages' ) ) {
 					$title = WPMOLY_L10n::get_language_standard_name( $d );
-					$title = __( $title, 'wpmovielibrary-iso' );
+					$title = __( $title, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 				} else {
 					$title = $d;
 				}
@@ -203,6 +208,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 					'value' => $d,
 					'type'  => 'meta',
 					'text'  => $title,
+					/* translators: %s: language name */
 					'title' => sprintf( __( 'More movies in %s', 'wpmovielibrary' ), $title )
 				) );
 				$data[ $i ] = $url;
@@ -254,11 +260,11 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 							break;
 						case 'translated':
 							$country = WPMOLY_L10n::get_country_standard_name( $country );
-							$country = __( $country, 'wpmovielibrary-iso' );
+							$country = __( $country, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php
 							$text    = $country;
 							break;
 						case 'ptranslated':
-							$country = __( $country, 'wpmovielibrary-iso' );
+							$country = __( $country, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php
 							$text    = sprintf( '(%s)', $country );
 							break;
 						case 'poriginal':
@@ -276,6 +282,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 							'value' => $value,
 							'type'  => 'meta',
 							'text'  => $text,
+							/* translators: %s: country name */
 							'title' => sprintf( __( 'More movies from country %s', 'wpmovielibrary' ), $text )
 						) );
 					}
@@ -314,6 +321,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 					'value' => $d,
 					'type'  => 'meta',
 					'text'  => $d,
+					/* translators: %s: production company name */
 					'title' => sprintf( __( 'More movies produced by %s', 'wpmovielibrary' ), $d )
 				) );
 			}
@@ -348,6 +356,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 					'value' => $d,
 					'type'  => 'meta',
 					'text'  => $d,
+					/* translators: %s: producer name */
 					'title' => sprintf( __( 'More movies produced by %s', 'wpmovielibrary' ), $d )
 				) );
 			}
@@ -376,6 +385,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				'value' => $data,
 				'type'  => 'meta',
 				'text'  => $data,
+				/* translators: %s: composer name */
 				'title' => sprintf( __( 'More movies from composer %s', 'wpmovielibrary' ), $data )
 			) );
 			$output = self::format_movie_field( $output );
@@ -399,6 +409,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				'value' => $data,
 				'type'  => 'meta',
 				'text'  => $data,
+				/* translators: %s: editor name */
 				'title' => sprintf( __( 'More movies edited by %s', 'wpmovielibrary' ), $data )
 			) );
 			$output = self::format_movie_field( $output );
@@ -422,6 +433,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				'value' => $data,
 				'type'  => 'meta',
 				'text'  => $data,
+				/* translators: %s: author name */
 				'title' => sprintf( __( 'More movies from author %s', 'wpmovielibrary' ), $data )
 			) );
 			$output = self::format_movie_field( $output );
@@ -445,6 +457,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				'value' => $data,
 				'type'  => 'meta',
 				'text'  => $data,
+				/* translators: %s: director of photography name */
 				'title' => sprintf( __( 'More movies for director of photography %s', 'wpmovielibrary' ), $data )
 			) );
 			$output = self::format_movie_field( $output );
@@ -468,6 +481,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				'value' => $data,
 				'type'  => 'meta',
 				'text'  => $data,
+				/* translators: %s: certification */
 				'title' => sprintf( __( 'More movies certified %s', 'wpmovielibrary' ), $data )
 			) );
 			$output = self::format_movie_field( $output );

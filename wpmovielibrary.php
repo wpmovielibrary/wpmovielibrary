@@ -39,7 +39,7 @@ define( 'WPMOLY_SLUG',                   'wpmoly' );
 define( 'WPMOLY_URL',                    plugins_url( basename( __DIR__ ) ) );
 define( 'WPMOLY_PATH',                   plugin_dir_path( __FILE__ ) );
 define( 'WPMOLY_REQUIRED_PHP_VERSION',   '7.4' );
-define( 'WPMOLY_REQUIRED_WP_VERSION',    '4.2' );
+define( 'WPMOLY_REQUIRED_WP_VERSION',    '4.4' );
 define( 'WPMOLY_DEFAULT_POSTER_URL',     plugins_url( basename( __DIR__ ) ) . '/assets/img/no_poster{size}.jpg' );
 define( 'WPMOLY_DEFAULT_POSTER_PATH',    WPMOLY_PATH . '/assets/img/no_poster{size}.jpg' );
 define( 'WPMOLY_MAX_TAXONOMY_LIST',      50 );
@@ -67,7 +67,7 @@ function wpmoly_requirements_met() {
 }
 
 /**
- * Prints an error that the system requirements weren't met.
+ * Load the plugin translations.
  * 
  * @since    1.0.1
  */
@@ -78,21 +78,13 @@ function wpmoly_requirements_error() {
 }
 
 /**
- * Prints an error that the system requirements weren't met.
+ * Load the plugin translations.
  * 
  * @since    1.0.1
  */
 function wpmoly_l10n() {
 
-	$domain = 'wpmovielibrary';
-	$domain_iso = 'wpmovielibrary-iso';
-	$locale = apply_filters( 'plugin_locale', get_locale(), $domain );
-	$locale_iso = apply_filters( 'plugin_locale', get_locale(), $domain_iso );
-
-	load_textdomain( $domain, WPMOLY_PATH . $domain . '/languages/'. $domain . '-' . $locale . '.mo' );
-	load_textdomain( $domain_iso, WPMOLY_PATH . $domain . '/languages/'. $domain_iso . '-' . $locale . '.mo' );
-	load_plugin_textdomain( $domain, FALSE, basename( __DIR__ ) . '/languages/' );
-	load_plugin_textdomain( $domain_iso, FALSE, basename( __DIR__ ) . '/languages/' );
+	load_plugin_textdomain( 'wpmovielibrary', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
 
 wpmoly_l10n();

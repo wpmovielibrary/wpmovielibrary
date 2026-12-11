@@ -1,4 +1,4 @@
-<?php //do_action( 'wpmoly_dashboard_setup' ); ?>
+<?php defined( 'ABSPATH' ) || exit; //do_action( 'wpmoly_dashboard_setup' ); ?>
 
 	<div id="wpmoly-home" class="wrap">
 

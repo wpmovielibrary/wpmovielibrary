@@ -8,6 +8,8 @@
  * 
  * @uses    $links
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 			<div class="wpmoly headbox allocine movie menu">

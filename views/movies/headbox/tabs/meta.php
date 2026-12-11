@@ -8,6 +8,8 @@
  * 
  * @uses    $meta
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 				<div class="wpmoly headbox movie meta fields">

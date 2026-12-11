@@ -1,3 +1,14 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+// Archive page labels, by archive slug.
+$archive_titles = array(
+	'movie'      => __( 'Movies', 'wpmovielibrary' ),
+	'collection' => __( 'Collections', 'wpmovielibrary' ),
+	'genre'      => __( 'Genres', 'wpmovielibrary' ),
+	'actor'      => __( 'Actors', 'wpmovielibrary' ),
+);
+?>
 
 		<div id="wpmoly-home" class="wrap">
 
@@ -25,10 +36,10 @@
 												<tbody>
 <?php
 foreach ( $missing as $slug => $page ) :
-	$title = ucwords( $slug ) . 's';
+	$title = isset( $archive_titles[ $slug ] ) ? $archive_titles[ $slug ] : ucwords( $slug ) . 's';
 ?>
 													<tr>
-														<td><?php esc_html_e( $title, 'wpmovielibrary' ); ?></td>
+														<td><?php echo esc_html( $title ); ?></td>
 														<td><a href="<?php echo esc_url( wpmoly_nonce_url( admin_url( '/admin.php?page=wpmovielibrary-add-custom-pages&create_pages=' . $slug ), 'create-custom-pages' ) ); ?>" class="button button-default"><?php esc_html_e( 'Create page', 'wpmovielibrary' ); ?></a></td>
 													</tr>
 
@@ -66,12 +77,12 @@ foreach ( $missing as $slug => $page ) :
 												<tbody>
 <?php
 foreach ( $existing as $slug => $page ) :
-	$title = ucwords( $slug ) . 's';
+	$title = isset( $archive_titles[ $slug ] ) ? $archive_titles[ $slug ] : ucwords( $slug ) . 's';
 ?>
 													<tr>
 														<td>#<?php echo intval( $page->ID ); ?></td>
 														<td><a href="<?php echo esc_url( get_permalink( $page->ID ) ); ?>"><?php echo esc_html( get_the_title( $page->ID ) ); ?></a></td>
-														<td><?php esc_html_e( $title, 'wpmovielibrary' ); ?></td>
+														<td><?php echo esc_html( $title ); ?></td>
 													</tr>
 
 <?php endforeach; ?>
@@ -110,7 +121,7 @@ foreach ( $existing as $slug => $page ) :
 								<div class="inside">
 									<div class="main">
 										<p><?php esc_html_e( 'Custom Archives Pages are used to replace WordPress’ default archives pages with more customized views. Taxonomies will appear as list, movies will appear in a poster grid. Both movie and taxonomy archives can be manipulated with an alphabetical menu and sorting options.', 'wpmovielibrary' ); ?></p>
-										<p><?php printf( wp_kses_post( __( 'WPMovieLibrary can automatically create pages and set them as archive pages, but you can add your own pages and set them manually as archive pages in the "Archives" section of your <a href="%s">Settings panel</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( '/admin.php?page=wpmovielibrary-settings' ) ) ); ?></p>
+										<p><?php /* translators: %s: URL of the plugin settings panel */ printf( wp_kses_post( __( 'WPMovieLibrary can automatically create pages and set them as archive pages, but you can add your own pages and set them manually as archive pages in the "Archives" section of your <a href="%s">Settings panel</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( '/admin.php?page=wpmovielibrary-settings' ) ) ); ?></p>
 									</div>
 								</div>
 							</div>

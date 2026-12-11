@@ -1,4 +1,6 @@
 <?php
+
+defined( 'ABSPATH' ) || exit;
 extract( $instance );
 ?>
 	<div data-wpmoly="movies-widget">
@@ -22,7 +24,7 @@ extract( $instance );
 			<select class="wpmoly-movies-widget-select wpmoly-movies-widget-select-status<?php if ( 'status' == $select ) echo ' selected'; ?>" data-select="status" id="<?php echo esc_attr( $widget->get_field_id( 'select_status' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'select_status' ) ); ?>" >
 				<option value="all" <?php selected( $select_status, 'all' ); ?>><?php esc_html_e( 'All', 'wpmovielibrary' ); ?></option>
 <?php foreach ( $widget->status as $slug => $title ) : ?>
-				<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_status, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+				<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_status, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php */ ?></option>
 <?php endforeach; ?>
 
 			</select>
@@ -30,7 +32,7 @@ extract( $instance );
 			<select class="wpmoly-movies-widget-select wpmoly-movies-widget-select-media<?php if ( 'media' == $select ) echo ' selected'; ?>" data-select="media" id="<?php echo esc_attr( $widget->get_field_id( 'select_media' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'select_media' ) ); ?>">
 				<option value="all" <?php selected( $select_media, 'all' ); ?>><?php esc_html_e( 'All', 'wpmovielibrary' ); ?></option>
 <?php foreach ( $widget->media as $slug => $title ) : ?>
-				<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_media, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+				<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_media, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php */ ?></option>
 <?php endforeach; ?>
 
 			</select>
@@ -38,14 +40,14 @@ extract( $instance );
 			<select class="wpmoly-movies-widget-select wpmoly-movies-widget-select-rating<?php if ( 'rating' == $select ) echo ' selected'; ?>" data-select="rating" id="<?php echo esc_attr( $widget->get_field_id( 'select_rating' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'select_rating' ) ); ?>">
 				<option value="all" <?php selected( $select_rating, 'all' ); ?>><?php esc_html_e( 'All', 'wpmovielibrary' ); ?></option>
 <?php foreach ( $widget->rating as $slug => $title ) : ?>
-				<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_rating, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+				<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_rating, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php */ ?></option>
 <?php endforeach; ?>
 			</select>
 
 			<div class="wpmoly-movies-widget-select wpmoly-movies-widget-select-meta<?php if ( 'meta' == $select ) echo ' selected'; ?>">
 				<select id="<?php echo esc_attr( $widget->get_field_id( 'select_meta' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'select_meta' ) ); ?>" data-select-meta="select">
 <?php foreach ( $widget->meta as $slug => $title ) : ?>
-					<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_meta, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+					<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $select_meta, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- meta labels declared literally in includes/widgets/class-movies-widget.php */ ?></option>
 <?php endforeach; ?>
 
 				</select>
@@ -62,7 +64,7 @@ extract( $instance );
 				<div class="wpmoly-movies-widget-meta-select wpmoly-movies-widget-select-spoken_languages<?php if ( 'spoken_languages' == $select_meta ) echo ' selected'; ?> redux-field-init redux-field-container redux-field redux-container-select">
 					<select name="<?php echo esc_attr( $widget->get_field_name( 'spoken_languages' ) ); ?>">
 <?php foreach ( $widget->languages as $slug => $title ) : ?>
-						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $spoken_languages, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $spoken_languages, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php */ ?></option>
 <?php endforeach; ?>
 
 					</select>
@@ -71,7 +73,7 @@ extract( $instance );
 				<div class="wpmoly-movies-widget-meta-select wpmoly-movies-widget-select-production_countries<?php if ( 'production_countries' == $select_meta ) echo ' selected'; ?> redux-field-init redux-field-container redux-field redux-container-select">
 					<select name="<?php echo esc_attr( $widget->get_field_name( 'production_countries' ) ); ?>">
 <?php foreach ( $widget->countries as $slug => $title ) : ?>
-						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $production_countries, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $production_countries, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php */ ?></option>
 <?php endforeach; ?>
 
 					</select>
@@ -80,7 +82,7 @@ extract( $instance );
 				<div class="wpmoly-movies-widget-meta-select wpmoly-movies-widget-select-production_companies<?php if ( 'production_companies' == $select_meta ) echo ' selected'; ?> redux-field-init redux-field-container redux-field redux-container-select">
 					<select name="<?php echo esc_attr( $widget->get_field_name( 'production_companies' ) ); ?>">
 <?php foreach ( $widget->companies as $slug => $title ) : ?>
-						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $production_companies, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $production_companies, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- production company names are user data, kept as before */ ?></option>
 <?php endforeach; ?>
 
 					</select>
@@ -89,7 +91,7 @@ extract( $instance );
 				<div class="wpmoly-movies-widget-meta-select wpmoly-movies-widget-select-certification<?php if ( 'certification' == $select_meta ) echo ' selected'; ?> redux-field-init redux-field-container redux-field redux-container-select">
 					<select name="<?php echo esc_attr( $widget->get_field_name( 'certification' ) ); ?>">
 <?php foreach ( $widget->certifications as $slug => $title ) : ?>
-						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $certification, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); ?></option>
+						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $certification, $slug ); ?>><?php esc_html_e( $title, 'wpmovielibrary' ); /* phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- certifications are user data, kept as before */ ?></option>
 <?php endforeach; ?>
 
 					</select>
@@ -99,8 +101,8 @@ extract( $instance );
 		<p>
 			<label for="<?php echo esc_attr( $widget->get_field_id( 'sort' ) ); ?>"><strong class="wpmoly-widget-title"><?php esc_html_e( 'Sort movies ...', 'wpmovielibrary' ); ?></strong></label>
 			<select class="widefat" id="<?php echo esc_attr( $widget->get_field_id( 'sort' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'sort' ) ); ?>">
-				<option value="ASC" <?php selected( $sort, 'ASC' ); ?>><?php esc_html_e( 'Ascending' ); ?></option>
-				<option value="DESC" <?php selected( $sort, 'DESC' ); ?>><?php esc_html_e( 'Descending' ); ?></option>
+				<option value="ASC" <?php selected( $sort, 'ASC' ); ?>><?php esc_html_e( 'Ascending', 'wpmovielibrary' ); ?></option>
+				<option value="DESC" <?php selected( $sort, 'DESC' ); ?>><?php esc_html_e( 'Descending', 'wpmovielibrary' ); ?></option>
 			</select>
 		</p>
 		<p>
@@ -119,7 +121,7 @@ extract( $instance );
 			<label for="<?php echo esc_attr( $widget->get_field_id( 'show_poster' ) ); ?>"><strong class="wpmoly-widget-title"><?php esc_html_e( 'Show movie poster', 'wpmovielibrary' ); ?></strong></label>
 			<select class="widefat" id="<?php echo esc_attr( $widget->get_field_id( 'show_poster' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'show_poster' ) ); ?>">
 				<option value="no" <?php selected( $show_poster, 'no' ); ?>> <?php esc_html_e( 'No', 'wpmovielibrary' ); ?></option> 
-				<option value="small" <?php selected( $show_poster, 'small' ); ?>> <?php esc_html_e( 'Thumbnail' ); ?></option> 
+				<option value="small" <?php selected( $show_poster, 'small' ); ?>> <?php esc_html_e( 'Thumbnail', 'wpmovielibrary' ); ?></option> 
 				<option value="normal" <?php selected( $show_poster, 'normal' ); ?>> <?php esc_html_e( 'Normal', 'wpmovielibrary' ); ?></option>
 			</select>
 		</p>

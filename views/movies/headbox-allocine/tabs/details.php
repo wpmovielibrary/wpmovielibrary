@@ -12,6 +12,8 @@
  * @uses    $details
  * @uses    $metas
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 					<div id="movie-headbox-<?php echo intval( $id ) ?>-overview" class="wpmoly headbox allocine movie section">

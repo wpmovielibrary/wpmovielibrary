@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Actors' ) ) :
 
 	class WPMOLY_Actors extends WPMOLY_Module {

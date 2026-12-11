@@ -8,6 +8,8 @@
  * 
  * @uses    $items
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="wpmoly block meta">

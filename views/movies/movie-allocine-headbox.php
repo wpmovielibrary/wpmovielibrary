@@ -12,6 +12,8 @@
  * @uses    $menu
  * @uses    $tabs
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div id="movie-headbox-<?php echo intval( $id ) ?>" class="wpmoly block headbox allocine contained <?php echo esc_attr( $theme ) ?>">

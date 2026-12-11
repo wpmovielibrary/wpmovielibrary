@@ -9,6 +9,8 @@
  * @uses    $posters
  * @uses    $images
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 					<div id="movie-headbox-<?php echo intval( $id ) ?>-posters" class="wpmoly headbox allocine movie section images">

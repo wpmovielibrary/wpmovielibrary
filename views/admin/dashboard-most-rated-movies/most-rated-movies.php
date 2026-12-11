@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 <?php if ( ! $offset ) : ?>
 							<div class="main">
@@ -14,9 +15,9 @@ if ( ! empty( $movies ) ) :
 									<span class="movie-year<?php if ( '0' == $settings['show_year'] ) echo ' hide-if-js hide-if-no-js'; ?>"><?php echo wp_kses_post( $movie->year ) ?></span>
 									<span class="movie-rating<?php if ( '0' == $settings['show_rating'] ) echo ' hide-if-js hide-if-no-js'; ?>"><?php echo wp_kses_post( $movie->_rating ) ?></span>
 									<div  class="movie-quickedit<?php if ( '0' == $settings['show_quickedit'] ) echo ' hide-if-js hide-if-no-js'; ?>">
-										<a href="<?php echo esc_url( get_edit_post_link( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'Edit' ) ?>"><span class="wpmolicon icon-edit-page"></span></a>
-										<a href="<?php echo esc_url( get_delete_post_link( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'Delete' ) ?>"><span class="wpmolicon icon-trash"></span></a>
-										<a href="<?php echo esc_url( get_permalink( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'View' ) ?>"><span class="wpmolicon icon-movie"></span></a>
+										<a href="<?php echo esc_url( get_edit_post_link( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'Edit', 'wpmovielibrary' ) ?>"><span class="wpmolicon icon-edit-page"></span></a>
+										<a href="<?php echo esc_url( get_delete_post_link( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'Delete', 'wpmovielibrary' ) ?>"><span class="wpmolicon icon-trash"></span></a>
+										<a href="<?php echo esc_url( get_permalink( $movie->ID ) ) ?>" title="<?php esc_attr_e( 'View', 'wpmovielibrary' ) ?>"><span class="wpmolicon icon-movie"></span></a>
 									</div>
 								</div>
 <?php

@@ -9,6 +9,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Headbox_IMDb' ) ) :
 
 	class WPMOLY_Headbox_IMDb extends WPMOLY_Headbox {

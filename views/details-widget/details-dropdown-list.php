@@ -11,5 +11,7 @@
  * @uses    $default_option Select default option
  */
 
+defined( 'ABSPATH' ) || exit;
+
 require( WPMOLY_PATH . 'views/widgets-common/items-dropdown-list.php' );
 ?>

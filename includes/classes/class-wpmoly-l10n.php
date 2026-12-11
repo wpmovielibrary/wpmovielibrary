@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_L10n' ) ) :
 
 	class WPMOLY_L10n extends WPMOLY_Module {
@@ -118,7 +120,7 @@ if ( ! class_exists( 'WPMOLY_L10n' ) ) :
 			foreach ( $countries as $code => $country ) {
 
 				if ( $translate )
-					$key = __( $country, 'wpmovielibrary-iso' );
+					$key = __( $country, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php
 				else
 					$key = $country;
 
@@ -128,7 +130,7 @@ if ( ! class_exists( 'WPMOLY_L10n' ) ) :
 			foreach ( $languages as $code => $language ) {
 
 				if ( $translate )
-					$key = __( $language, 'wpmovielibrary-iso' );
+					$key = __( $language, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 				else
 					$key = $language;
 
@@ -397,23 +399,29 @@ if ( ! class_exists( 'WPMOLY_L10n' ) ) :
 			$lang = array(
 				'available'		=> __( 'Available', 'wpmovielibrary' ),
 				'deleted_movie'		=> __( 'One movie successfully deleted.', 'wpmovielibrary' ),
+				/* translators: %s: number of movies */
 				'deleted_movies'	=> __( '%s movies successfully deleted.', 'wpmovielibrary' ),
 				'dequeued_movie'	=> __( 'One movie removed from the queue.', 'wpmovielibrary' ),
+				/* translators: %s: number of movies */
 				'dequeued_movies'	=> __( '%s movies removed from the queue.', 'wpmovielibrary' ),
 				'done'			=> __( 'Done!', 'wpmovielibrary' ),
 				'enqueued_movie'	=> __( 'One movie added to the queue.', 'wpmovielibrary' ),
+				/* translators: %s: number of movies */
 				'enqueued_movies'	=> __( '%s movies added to the queue.', 'wpmovielibrary' ),
 				'images_added'		=> __( 'Images added!', 'wpmovielibrary' ),
 				'image_from'		=> __( 'Image from', 'wpmovielibrary' ),
 				'images_uploaded'	=> __( 'Images uploaded!', 'wpmovielibrary' ),
 				'import_images'		=> __( 'Import Images', 'wpmovielibrary' ),
+				/* translators: %s: movie title */
 				'import_images_title'	=> __( 'Import Images for "%s"', 'wpmovielibrary' ),
 				'import_images_wait'	=> __( 'Please wait while the images are uploaded...', 'wpmovielibrary' ),
 				'import_poster'		=> __( 'Import Poster', 'wpmovielibrary' ),
+				/* translators: %s: movie title */
 				'import_poster_title'	=> __( 'Select a poster for "%s"', 'wpmovielibrary' ),
 				'import_poster_wait'	=> __( 'Please wait while the poster is uploaded...', 'wpmovielibrary' ),
 				'imported'		=> __( 'Imported', 'wpmovielibrary' ),
 				'imported_movie'	=> __( 'One movie successfully imported!', 'wpmovielibrary' ),
+				/* translators: %s: number of movies */
 				'imported_movies'	=> __( '%s movies successfully imported!', 'wpmovielibrary' ),
 				'in_progress'		=> __( 'Progressing', 'wpmovielibrary' ),
 				'length_key'		=> __( 'Invalid key: it should be 32 characters long.', 'wpmovielibrary' ),

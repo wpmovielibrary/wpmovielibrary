@@ -18,6 +18,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'TMDb' ) ) :
 
 	class TMDb
@@ -273,6 +275,7 @@ if ( ! class_exists( 'TMDb' ) ) :
 				if ( isset( $config['images'][ $imagetype . '_sizes' ][ $_size ] ) )
 					return $base_url . $config['images'][ $imagetype . '_sizes' ][ $_size ] . $filepath;
 				else
+					/* translators: %s: requested image size */
 					return new WP_Error( 'wrong_size', sprintf( __( 'The size "%s" is not supported by TMDb', 'wpmovielibrary' ), $size ) );
 			}
 			else
@@ -341,7 +344,8 @@ if ( ! class_exists( 'TMDb' ) ) :
 				return $response;
 
 			if ( isset( $response['response']['code'] ) && 200 != $response['response']['code'] )
-				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: server connection to "%s" returned error %s: %s', 'wpmovielibrary' ), $url, $response['response']['code'], $response['response']['message'] ) );
+				/* translators: 1: requested API URL, 2: HTTP response code, 3: HTTP response message */
+				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: server connection to "%1$s" returned error %2$s: %3$s', 'wpmovielibrary' ), $url, $response['response']['code'], $response['response']['message'] ) );
 
 			$header = $response['headers'];
 			$body   = $response['body'];
@@ -350,7 +354,8 @@ if ( ! class_exists( 'TMDb' ) ) :
 
 			// Using array_key_exists() instead of isset() to prevent weird bug in PHP 5.3
 			if ( is_array( $results ) && array_key_exists( 'status_code', $results ) && array_key_exists( 'status_message', $results ) && empty( $results['success'] ) )
-				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: connection to TheMovieDB API failed with message "%s" (code %s)', 'wpmovielibrary' ), $results['status_message'], $results['status_code'] ) );
+				/* translators: 1: TMDb API error message, 2: TMDb API status code */
+				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: connection to TheMovieDB API failed with message "%1$s" (code %2$s)', 'wpmovielibrary' ), $results['status_message'], $results['status_code'] ) );
 
 			if ( is_null( $results ) )
 				return new WP_Error( 'unknown_error', __( 'API Error: unknown server error, unable to perform request.', 'wpmovielibrary' ) );

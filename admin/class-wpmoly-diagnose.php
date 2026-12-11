@@ -9,6 +9,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 
 	class WPMOLY_Diagnose extends WPMOLY_Module {
@@ -80,7 +82,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 					'v2' => array(
 						'system' => array(
 							'title'       => __( 'System', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'php-version' => array(
 									'title'       => __( 'PHP Version', 'wpmovielibrary' ),
@@ -90,7 +92,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 						),
 						'environment' => array(
 							'title'       => __( 'Environment', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'wordpress-version' => array(
 									'title'       => __( 'WordPress Version', 'wpmovielibrary' ),
@@ -106,7 +108,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 					'v3' => array(
 						'system' => array(
 							'title'       => __( 'System', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'php-version' => array(
 									'title'       => __( 'PHP Version', 'wpmovielibrary' ),
@@ -116,7 +118,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 						),
 						'environment' => array(
 							'title'       => __( 'Environment', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'wordpress-version' => array(
 									'title'       => __( 'WordPress Version', 'wpmovielibrary' ),
@@ -134,7 +136,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 					'data' => array(
 						'content' => array(
 							'title'       => __( 'Content', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'movies' => array(
 									'title'       => __( 'Number of movies', 'wpmovielibrary' ),
@@ -156,7 +158,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 						),
 						'settings' => array(
 							'title'       => __( 'Settings', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'api-internal' => array(
 									'title'       => __( 'Personnal API Key', 'wpmovielibrary' ),
@@ -192,7 +194,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 					'misc' => array(
 						'content' => array(
 							'title'       => __( 'Content', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'active-theme' => array(
 									'title'       => __( 'Active Theme', 'wpmovielibrary' ),
@@ -214,7 +216,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 						),
 						'settings' => array(
 							'title'       => __( 'Settings', 'wpmovielibrary' ),
-							'description' => __( '', 'wpmovielibrary' ),
+							'description' => '',
 							'items' => array(
 								'multisite' => array(
 									'title'       => __( 'Multisite enabled', 'wpmovielibrary' ),
@@ -525,18 +527,24 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 			$php_version = phpversion();
 			if ( 'v2' === $version ) {
 				if ( version_compare( $php_version, '7.0', '>=' ) ) {
+					/* translators: %s: PHP version number */
 					$this->diagnose['results'][ $version ]['php-version'] = array( 'type' => 'success', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $php_version ) );
 				} elseif ( version_compare( $php_version, '5.3', '>=' ) ) {
+					/* translators: %s: PHP version number */
 					$this->diagnose['results'][ $version ]['php-version'] = array( 'type' => 'warning', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $php_version ) );
 				} else {
+					/* translators: %s: PHP version number */
 					$this->diagnose['results'][ $version ]['php-version'] = array( 'type' => 'error', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $php_version ) );
 				}
 			} elseif ( 'v3' === $version ) {
 				if ( version_compare( $php_version, '7.0', '>=' ) ) {
+					/* translators: %s: PHP version number */
 					$this->diagnose['results'][ $version ]['php-version'] = array( 'type' => 'success', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $php_version ) );
 				} elseif ( version_compare( $php_version, '5.5', '>=' ) ) {
+					/* translators: %s: PHP version number */
 					$this->diagnose['results'][ $version ]['php-version'] = array( 'type' => 'warning', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $php_version ) );
 				} else {
+					/* translators: %s: PHP version number */
 					$this->diagnose['results'][ $version ]['php-version'] = array( 'type' => 'error', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $php_version ) );
 				}
 			}
@@ -558,14 +566,18 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 			global $wp_version;
 			if ( 'v2' === $version ) {
 				if ( version_compare( $wp_version, '4.2', '>=' ) ) {
+					/* translators: %s: WordPress version number */
 					$this->diagnose['results'][ $version ]['wordpress-version'] = array( 'type' => 'success', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $wp_version ) );
 				} else {
+					/* translators: %s: WordPress version number */
 					$this->diagnose['results'][ $version ]['wordpress-version'] = array( 'type' => 'error', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $wp_version ) );
 				}
 			} elseif ( 'v3' === $version ) {
 				if ( version_compare( $wp_version, '4.7', '>=' ) ) {
+					/* translators: %s: WordPress version number */
 					$this->diagnose['results'][ $version ]['wordpress-version'] = array( 'type' => 'success', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $wp_version ) );
 				} else {
+					/* translators: %s: WordPress version number */
 					$this->diagnose['results'][ $version ]['wordpress-version'] = array( 'type' => 'error', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $wp_version ) );
 				}
 			}
@@ -575,6 +587,7 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 					$this->diagnose['results'][ $version ]['curl-version'] = array( 'type' => 'error', 'message' => __( 'Error: curl_version() is missing.', 'wpmovielibrary' ) );
 				} else {
 					$curl_version = curl_version();
+					/* translators: %s: cURL version number */
 					$this->diagnose['results'][ $version ]['curl-version'] = array( 'type' => 'success', 'message' => sprintf( __( 'Version %s.', 'wpmovielibrary' ), $curl_version['version'] ) );
 				}
 			}

@@ -58,7 +58,9 @@ class WPMOLY_Details_Widget extends WPMOLY_Widget {
 		$supported = WPMOLY_Settings::get_supported_movie_details();
 		foreach ( $supported as $slug => $detail )
 			$this->details[ $slug ] = array(
+				/* translators: %s: detail slug */
 				'default'  => sprintf( __( 'Select a %s', 'wpmovielibrary' ), $slug ),
+				/* translators: %s: detail slug */
 				'empty'    => sprintf( __( 'No %s to display.', 'wpmovielibrary' ), $slug )
 			);
 
@@ -132,7 +134,8 @@ class WPMOLY_Details_Widget extends WPMOLY_Widget {
 			foreach ( $details as $slug => $_title ) {
 
 				$item = array(
-					'attr_title'  => sprintf( __( 'Permalink for &laquo; %s &raquo;', 'wpmovielibrary' ), __( $_title, 'wpmovielibrary' ) ),
+					/* translators: %s: detail value label */
+					'attr_title'  => sprintf( __( 'Permalink for &laquo; %s &raquo;', 'wpmovielibrary' ), __( $_title, 'wpmovielibrary' ) ), // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php
 					'link'        => WPMOLY_Utils::get_meta_permalink(
 						array(
 							'key'     => $detail,
@@ -145,11 +148,11 @@ class WPMOLY_Details_Widget extends WPMOLY_Widget {
 				);
 
 				if ( 'rating' != $detail )
-					$item['title'] = __( $_title, 'wpmovielibrary' );
+					$item['title'] = __( $_title, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php
 				else if ( 'rating' == $detail && $list )
-					$item['title'] = esc_attr__( $_title, 'wpmovielibrary' ) . ' (' . $slug . '&#9733;)';
+					$item['title'] = esc_attr__( $_title, 'wpmovielibrary' ) . ' (' . $slug . '&#9733;)'; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php
 				else
-					$item['title'] = '<div class="movie-rating-display">' . apply_filters( 'wpmoly_movie_rating_stars', $slug, null, null, true ) . '<span class="rating-label">' . esc_attr__( $_title, 'wpmovielibrary' ) . '</span></div>';
+					$item['title'] = '<div class="movie-rating-display">' . apply_filters( 'wpmoly_movie_rating_stars', $slug, null, null, true ) . '<span class="rating-label">' . esc_attr__( $_title, 'wpmovielibrary' ) . '</span></div>'; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail labels declared literally in includes/config/wpmoly-movies.php
 
 				$items[] = $item;
 			}

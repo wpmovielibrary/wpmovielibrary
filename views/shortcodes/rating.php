@@ -8,6 +8,8 @@
  * 
  * @uses    $style
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="wpmoly detail rating"><?php echo wp_kses_post( $data ) ?></div>

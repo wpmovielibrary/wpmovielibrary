@@ -10,6 +10,8 @@
  * @uses    $style container classes
  * @uses    $description Widget's description
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 	<div class="<?php echo esc_attr( $style ) ?>">
 

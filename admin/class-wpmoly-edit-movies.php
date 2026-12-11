@@ -12,6 +12,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 	class WPMOLY_Edit_Movies extends WPMOLY_Module {
@@ -158,15 +160,21 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			$new_messages = array(
 				'movie' => array(
+					/* translators: %s: movie permalink URL */
 					1  => sprintf( __( 'Movie updated. <a href="%s">View movie</a>', 'wpmovielibrary' ), esc_url( get_permalink( $post_ID ) ) ),
 					2  => __( 'Custom field updated.', 'wpmovielibrary' ) ,
 					3  => __( 'Custom field deleted.', 'wpmovielibrary' ),
 					4  => __( 'Movie updated.', 'wpmovielibrary' ),
+					/* translators: %s: revision title (date and author) */
 					5  => isset( $_GET['revision'] ) ? sprintf( __( 'Movie restored to revision from %s', 'wpmovielibrary' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same as core's post messages
+					/* translators: %s: movie permalink URL */
 					6  => sprintf( __( 'Movie published. <a href="%s">View movie</a>', 'wpmovielibrary' ), esc_url( get_permalink( $post_ID ) ) ),
-					7  => __( 'Movie saved.' ),
+					7  => __( 'Movie saved.', 'wpmovielibrary' ),
+					/* translators: %s: movie preview URL */
 					8  => sprintf( __( 'Movie submitted. <a target="_blank" href="%s">Preview movie</a>', 'wpmovielibrary' ), esc_url( add_query_arg( 'preview', 'true', get_permalink( $post_ID ) ) ) ),
-					9  => sprintf( __( 'Movie scheduled for: <strong>%1$s</strong>. <a target="_blank" href="%2$s">Preview movie</a>', 'wpmovielibrary' ), date_i18n( __( 'M j, Y @ G:i' ), strtotime( $post->post_date ) ), esc_url( get_permalink( $post_ID ) ) ),
+					/* translators: 1: scheduled publication date, 2: movie permalink URL */
+					9  => sprintf( __( 'Movie scheduled for: <strong>%1$s</strong>. <a target="_blank" href="%2$s">Preview movie</a>', 'wpmovielibrary' ), date_i18n( __( 'M j, Y @ G:i', 'wpmovielibrary' ), strtotime( $post->post_date ) ), esc_url( get_permalink( $post_ID ) ) ),
+					/* translators: %s: movie preview URL */
 					10 => sprintf( __( 'Movie draft updated. <a target="_blank" href="%s">Preview movie</a>', 'wpmovielibrary' ), esc_url( add_query_arg( 'preview', 'true', get_permalink( $post_ID ) ) ) ),
 					11 => __( 'Successfully converted to movie.', 'wpmovielibrary' )
 				)
@@ -190,10 +198,15 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			$new_messages = array(
 				'movie' => array(
+					/* translators: %s: number of movies */
 					'updated'   => _n( '%s movie updated.', '%s movies updated.', $bulk_counts['updated'], 'wpmovielibrary' ),
+					/* translators: %s: number of movies */
 					'locked'    => _n( '%s movie not updated, somebody is editing it.', '%s movies not updated, somebody is editing them.', $bulk_counts['locked'], 'wpmovielibrary' ),
+					/* translators: %s: number of movies */
 					'deleted'   => _n( '%s movie permanently deleted.', '%s movies permanently deleted.', $bulk_counts['deleted'], 'wpmovielibrary' ),
+					/* translators: %s: number of movies */
 					'trashed'   => _n( '%s movie moved to the Trash.', '%s movies moved to the Trash.', $bulk_counts['trashed'], 'wpmovielibrary' ),
+					/* translators: %s: number of movies */
 					'untrashed' => _n( '%s movie restored from the Trash.', '%s movies restored from the Trash.', $bulk_counts['untrashed'], 'wpmovielibrary' ),
 				)
 			);
@@ -285,6 +298,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 				$post_id = absint( $post_id );
 				if ( ! current_user_can( 'edit_post', $post_id ) || ! in_array( get_post_type( $post_id ), $post_types, true ) ) {
+					/* translators: %d: post ID */
 					$error->add( $post_id, sprintf( __( 'You are not allowed to convert Post #%d.', 'wpmovielibrary' ), $post_id ) );
 					continue;
 				}
@@ -292,6 +306,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 				$update = set_post_type( $post_id, $post_type = 'movie' );
 
 				if ( ! $update )
+					/* translators: %d: post ID */
 					$error->add( $post_id, sprintf( __( 'Error update Post #%d post_type.', 'wpmovielibrary' ), $post_id ) );
 			}
 
@@ -575,9 +590,9 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			$_details = '{' . implode( ', ', $_details ) . '}';
 
 			$actions['inline hide-if-no-js'] = '<a href="#" class="editinline" title="';
-			$actions['inline hide-if-no-js'] .= esc_attr( __( 'Edit this item inline' ) ) . '" ';
+			$actions['inline hide-if-no-js'] .= esc_attr( __( 'Edit this item inline', 'wpmovielibrary' ) ) . '" ';
 			$actions['inline hide-if-no-js'] .= " onclick=\"wpmoly_edit_movies.quick_edit({$_details}, '{$nonce}')\">"; 
-			$actions['inline hide-if-no-js'] .= __( 'Quick&nbsp;Edit' );
+			$actions['inline hide-if-no-js'] .= __( 'Quick&nbsp;Edit', 'wpmovielibrary' );
 			$actions['inline hide-if-no-js'] .= '</a>';
 
 			return $actions;
@@ -1195,6 +1210,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			$post = get_post( $post_ID );
 			if ( ! $post || 'movie' != get_post_type( $post ) )
+				/* translators: %s: post ID */
 				return new WP_Error( sprintf( __( 'Posts with #%s is invalid or is not a movie.', 'wpmovielibrary' ), $post_ID ) );
 
 			if ( defined('DOING_AUTOSAVE') && DOING_AUTOSAVE )
@@ -1321,7 +1337,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			if ( '' != $data['post_title'] || ! isset( $data['post_type'] ) || 'movie' != $data['post_type'] || in_array( $data['post_status'], array( 'import-queued', 'import-draft' ) ) )
 				return $data;
 
-			$no_title   = __( '(no title)' );
+			$no_title   = __( '(no title)', 'wpmovielibrary' );
 			$post_title = $no_title;
 			if ( isset( $postarr['meta']['title'] ) && trim( $postarr['meta']['title'] ) )
 				$post_title = $postarr['meta']['title'];

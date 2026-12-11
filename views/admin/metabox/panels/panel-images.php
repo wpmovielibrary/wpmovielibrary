@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 		<div id="wpmoly-images" class="wpmoly-images">
 

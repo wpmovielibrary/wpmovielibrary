@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 							<div id="wpmoly-latest-movies-widget-config"<?php if ( ! $editing ) echo ' class="main-config"'; ?>>
 								<form method="post" action="<?php echo esc_url( admin_url( "admin.php?page=wpmovielibrary#{$widget_id}" ) ) ?>">
@@ -37,7 +38,7 @@
 											<tr>
 												<td colspan="3" style="text-align:right">
 													<hr />
-													<input type="submit" name="save" id="<?php echo esc_attr( "save_{$widget_id}" ) ?>" class="button button-primary hide-if-js" value="<?php esc_attr_e( 'Save' ) ?>" />
+													<input type="submit" name="save" id="<?php echo esc_attr( "save_{$widget_id}" ) ?>" class="button button-primary hide-if-js" value="<?php esc_attr_e( 'Save', 'wpmovielibrary' ) ?>" />
 												</td>
 											</tr>
 										</tbody>

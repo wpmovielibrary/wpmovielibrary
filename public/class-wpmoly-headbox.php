@@ -9,6 +9,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Headbox' ) ) :
 
 	class WPMOLY_Headbox extends WPMOLY_Movies {
@@ -356,7 +358,7 @@ if ( ! class_exists( 'WPMOLY_Headbox' ) ) :
 				$_field = apply_filters( "wpmoly_format_movie_field", $_field );
 
 				$fields[ $slug ] = $_field;
-				$items[] = array( 'slug' => $slug, 'title' => __( $default_fields[ $slug ]['title'], 'wpmovielibrary' ), 'value' => $_field );
+				$items[] = array( 'slug' => $slug, 'title' => __( $default_fields[ $slug ]['title'], 'wpmovielibrary' ), 'value' => $_field ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- field labels declared literally in includes/config/wpmoly-movies.php
 			}
 
 			$attributes = array(
@@ -438,7 +440,7 @@ if ( ! class_exists( 'WPMOLY_Headbox' ) ) :
 
 					$title = '';
 					if ( isset( $default_fields[ $slug ] ) )
-						$title = __( $default_fields[ $slug ]['title'], 'wpmovielibrary' );
+						$title = __( $default_fields[ $slug ]['title'], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- field labels declared literally in includes/config/wpmoly-movies.php
 
 					$items[] = array( 'slug' => $slug, 'title' => $title, 'value' => $detail );
 				}

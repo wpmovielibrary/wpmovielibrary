@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 require_once( WPMOLY_PATH . 'includes/wpmoly-config.php' );
 
 if ( ! class_exists( 'WPMOLY_Settings' ) ) :

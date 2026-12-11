@@ -8,6 +8,8 @@
  * 
  * @uses    $movies
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="wpmoly shortcode block movies">

@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 		<fieldset class="inline-edit-col-wpmoly">
 			<h4><?php esc_html_e( 'Movie Dtails', 'wpmovielibrary' ) ?></h4>

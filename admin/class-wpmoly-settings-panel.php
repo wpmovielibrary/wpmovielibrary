@@ -14,6 +14,8 @@
  * @copyright 2016 Charlie MERLAND
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Settings_Panel' ) ) :
 
 	class WPMOLY_Settings_Panel extends WPMOLY_Module {
@@ -181,7 +183,8 @@ if ( ! class_exists( 'WPMOLY_Settings_Panel' ) ) :
 				} else if ( 'pages' == $field['data'] ) {
 					$pages = get_pages( array( 'post_status' => 'publish,private,draft' ) );
 					foreach ( $pages as $page )
-						$options[ $page->ID ] = '' != $page->post_title ? $page->post_title : sprintf( __( '#%d (no title)' ), $page->ID );
+						/* translators: %d: page ID */
+						$options[ $page->ID ] = '' != $page->post_title ? $page->post_title : sprintf( __( '#%d (no title)', 'wpmovielibrary' ), $page->ID );
 				}
 
 				$field['options'] = $options;
@@ -844,12 +847,14 @@ if ( ! class_exists( 'WPMOLY_Settings_Panel' ) ) :
 				switch ( $field['validate'] ) {
 					case 'numeric':
 						if ( ! is_numeric( $value ) ) {
+							/* translators: %s: setting field title */
 							$error = sprintf( __( '%s: you must provide a numerical value.', 'wpmovielibrary' ), $title );
 							$value = $existing;
 						}
 						break;
 					case 'no_special_chars':
 						if ( ! preg_match( '/^[a-zA-Z0-9_-]*$/', $value ) ) {
+							/* translators: %s: setting field title */
 							$error = sprintf( __( '%s: you must not enter special characters.', 'wpmovielibrary' ), $title );
 							$value = $existing;
 						}

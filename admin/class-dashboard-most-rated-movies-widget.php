@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Dashboard_Most_Rated_Movies_Widget' ) ) :
 
 	class WPMOLY_Dashboard_Most_Rated_Movies_Widget extends WPMOLY_Dashboard {
@@ -133,7 +135,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Most_Rated_Movies_Widget' ) ) :
 			$update = update_user_option( get_current_user_id(), $this->widget_id . '_settings', $settings );
 
 			if ( $update ) {
-				WPMOLY_Utils::admin_notice( __( 'Settings saved.' ), $type = 'update' );
+				WPMOLY_Utils::admin_notice( __( 'Settings saved.', 'wpmovielibrary' ), $type = 'update' );
 				$this->settings = $settings;
 			}
 		}
@@ -279,7 +281,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Most_Rated_Movies_Widget' ) ) :
 			$editing = ( isset( $_GET['edit'] ) && $object['id'] == $_GET['edit'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce checked right below
 
 			if ( $editing && ( ! current_user_can( 'edit_dashboard' ) || ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), "edit_{$this->widget_id}" ) ) ) ) {
-				printf( '%s <a href="%s">%s</a>', esc_html__( 'You are not allowed to edit this item.' ), esc_url( admin_url( '/admin.php?page=wpmovielibrary' ) ), esc_html__( 'Go back' ) );
+				printf( '%s <a href="%s">%s</a>', esc_html__( 'You are not allowed to edit this item.', 'wpmovielibrary' ), esc_url( admin_url( '/admin.php?page=wpmovielibrary' ) ), esc_html__( 'Go back', 'wpmovielibrary' ) );
 				return false;
 			}
 

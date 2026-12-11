@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 		<div id="wpmoly_dashboard_welcome_panel_widget" class="<?php if ( in_array( 'wpmoly_dashboard_welcome_panel_widget', $hidden ) ) echo ' hidden hide-if-js'; ?>">
 			<div id="wpmoly-welcome-panel" class="welcome-panel">
@@ -11,7 +12,7 @@
 						<div class="welcome-panel-column">
 							<h4><?php esc_html_e( 'Get Started', 'wpmovielibrary' ); ?></h4>
 							<!-- <a class="button button-primary button-hero button-wpmoly" href="https://wplibraries.com/documentation/"><?php esc_html_e( 'View the Documentation', 'wpmovielibrary' ); ?></a> -->
-							<p><?php printf( wp_kses_post( __( 'and you may want to look at the <a href="%s">plugin settings</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( 'admin.php?page=wpmovielibrary-settings' ) ) ) ?></p>
+							<p><?php /* translators: %s: URL of the plugin settings panel */ printf( wp_kses_post( __( 'and you may want to look at the <a href="%s">plugin settings</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( 'admin.php?page=wpmovielibrary-settings' ) ) ) ?></p>
 						</div>
 
 						<div class="welcome-panel-column">
@@ -27,7 +28,7 @@
 							<h4><?php esc_html_e( 'Furthermore', 'wpmovielibrary' ); ?></h4>
 							<ul>
 								<li><span class="wpmolicon icon-collection"></span><a href="<?php echo esc_url( admin_url( 'edit-tags.php?taxonomy=collection&amp;post_type=movie' ) ) ?>"><?php esc_html_e( 'Create and manage Collections', 'wpmovielibrary' ); ?></a></li>
-								<li><span class="wpmolicon icon-tag"></span><?php printf( wp_kses_post( __( 'Create and manage <a href="%s">Genres</a> and <a href="%s">Actors</a>', 'wpmovielibrary' ) ), esc_url( admin_url( 'edit-tags.php?taxonomy=genre&amp;post_type=movie' ) ), esc_url( admin_url( 'edit-tags.php?taxonomy=actor&amp;post_type=movie' ) ) ) ?></li>
+								<li><span class="wpmolicon icon-tag"></span><?php /* translators: 1: URL of the Genres admin page, 2: URL of the Actors admin page */ printf( wp_kses_post( __( 'Create and manage <a href="%1$s">Genres</a> and <a href="%2$s">Actors</a>', 'wpmovielibrary' ) ), esc_url( admin_url( 'edit-tags.php?taxonomy=genre&amp;post_type=movie' ) ), esc_url( admin_url( 'edit-tags.php?taxonomy=actor&amp;post_type=movie' ) ) ) ?></li>
 							</ul>
 						</div>
 					</div>

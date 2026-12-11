@@ -12,6 +12,8 @@
  * @var    string   $export Current settings, JSON-encoded
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $links = array(
 	array( 'url' => 'https://github.com/wpmovielibrary/wpmovielibrary', 'title' => __( 'Visit us on GitHub', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-github' ),
 	array( 'url' => 'https://www.facebook.com/wpmovielibrary', 'title' => __( 'Like us on Facebook', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-facebook' ),

@@ -9,6 +9,8 @@
  * @copyright 2016 Charlie MERLAND
  */
 
+defined( 'ABSPATH' ) || exit;
+
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) )
 	wp_die();

@@ -319,6 +319,7 @@ class WPMOLY_Movies_Widget extends WPMOLY_Widget {
 		foreach ( $movies->posts as $movie ) {
 			$item = array(
 				'ID'          => $movie->ID,
+				/* translators: %s: movie title */
 				'attr_title'  => sprintf( __( 'Permalink for &laquo; %s &raquo;', 'wpmovielibrary' ), $movie->post_title ),
 				'title'       => $movie->post_title,
 				'link'        => get_permalink( $movie->ID ),

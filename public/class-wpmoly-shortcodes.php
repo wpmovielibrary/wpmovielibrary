@@ -9,6 +9,8 @@
  * @copyright 2016 Charlie MERLAND
  */
 
+defined( 'ABSPATH' ) || exit;
+
 require_once WPMOLY_PATH . '/includes/config/wpmoly-shortcodes.php';
 
 if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
@@ -108,6 +110,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 
 				$notive = '';
 				if ( current_user_can( 'manage_options' ) )
+					/* translators: %s: documentation URL */
 					$notive = sprintf( '<p><em>%s</em></p>', sprintf( __( 'The Movie Grid can not be used on regular Posts (<a href="%s">learn why</a>), please consider using a Page instead. This message is visible by logged in administrators only.', 'wpmovielibrary' ), esc_url( 'https://wplibraries.com/documentation/shortcodes/movie_grid/' ) ) );
 
 				return $notive;
@@ -316,7 +319,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$view = 'shortcodes/metadata.php';
 				$attributes = array( 'key' => $key, 'meta' => $meta );
 				if ( $label ) {
-					$attributes['title'] = __( $_meta[ $key ]['title'], 'wpmovielibrary' );
+					$attributes['title'] = __( $_meta[ $key ]['title'], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- field labels declared literally in includes/config/wpmoly-movies.php
 					$view = 'shortcodes/metadata-label.php';
 				}
 
@@ -857,7 +860,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 
 					foreach ( $_meta as $slug => $m ) {
 						if ( in_array( $slug, $meta ) ) {
-							$title = __( $default_fields[ $slug ]['title'], 'wpmovielibrary' );
+							$title = __( $default_fields[ $slug ]['title'], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- field labels declared literally in includes/config/wpmoly-movies.php
 							$value = $_meta[ $slug ];
 							if ( has_filter( "wpmoly_format_movie_{$slug}" ) )
 								$value = apply_filters( "wpmoly_format_movie_{$slug}", $value );

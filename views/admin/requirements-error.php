@@ -1,14 +1,15 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div class="error">
 	<p><?php esc_html_e( 'WPMovieLibrary error: your environment does not meet all of the system requirements listed below.', 'wpmovielibrary' ); ?></p>
 
 	<ul class="ul-disc">
 		<li>
 			<strong>PHP <?php echo esc_html( WPMOLY_REQUIRED_PHP_VERSION ); ?>+</strong>
-			<em><?php printf( esc_html__( '(You\'re running version %s)', 'wpmovielibrary' ), esc_html( PHP_VERSION ) ); ?></em>
+			<em><?php /* translators: %s: current PHP version */ printf( esc_html__( '(You\'re running version %s)', 'wpmovielibrary' ), esc_html( PHP_VERSION ) ); ?></em>
 		</li>
 		<li>
 			<strong>WordPress <?php echo esc_html( WPMOLY_REQUIRED_WP_VERSION ); ?>+</strong>
-			<em><?php printf( esc_html__( '(You\'re running version %s)', 'wpmovielibrary' ), esc_html( $wp_version ) ); ?></em>
+			<em><?php /* translators: %s: current WordPress version */ printf( esc_html__( '(You\'re running version %s)', 'wpmovielibrary' ), esc_html( $wp_version ) ); ?></em>
 		</li>
 	</ul>
 

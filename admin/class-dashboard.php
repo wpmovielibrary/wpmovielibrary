@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 
 	class WPMOLY_Dashboard extends WPMOLY_Module {
@@ -229,7 +231,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			$hidden = get_user_option( 'metaboxhidden_' . get_current_screen()->id );
 			$visible = ( in_array( 'wpmoly_dashboard_' . $option . '_widget', $hidden ) ? '0' : '1' );
 
-			$return = $status . '<label for="show_wpmoly_' . $option . '"><input id="show_wpmoly_' . $option . '" type="checkbox"' . checked( $visible, '1', false ) . ' />' . __( $title, 'wpmovielibrary' ) . '</label>';
+			$return = $status . '<label for="show_wpmoly_' . $option . '"><input id="show_wpmoly_' . $option . '" type="checkbox"' . checked( $visible, '1', false ) . ' />' . $title . '</label>';
 			
 			return $return;
 		}
@@ -355,7 +357,8 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 
 			$class = apply_filters( 'wpmoly_filter_widget_classname', $class );
 			$widget_id = strtolower( $class );
-			$widget_name = __( $name, 'wpmovielibrary' );
+			// Widget names are already translated in includes/config/wpmoly-admin-dashboard.php.
+			$widget_name = $name;
 			$location = ( 'side' == $location ? 'side' : 'normal' );
 			$instance = new $class;
 			$callback = array( $instance, 'dashboard_widget' );
@@ -365,17 +368,16 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			if ( ! is_null( $control_callback ) && current_user_can( 'edit_dashboard' ) && is_callable( $control_callback ) ) {
 
 				$wp_dashboard_control_callbacks[ $widget_id ] = $control_callback;
-				$widget_name = __( $widget_name, 'wpmovielibrary' );
 
 				if ( isset( $_GET['edit'] ) && $widget_id == $_GET['edit'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, the widget handle checks the nonce
 					list( $url ) = explode( '#', add_query_arg( 'edit', false ), 2 );
-					$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '" class="edit-box close-box"><span class="hide-if-js">' . esc_html__( 'Cancel' ) . '</span><span class="hide-if-no-js">' . esc_html__( 'Close' ) . '</span></a></span>';
+					$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '" class="edit-box close-box"><span class="hide-if-js">' . esc_html__( 'Cancel', 'wpmovielibrary' ) . '</span><span class="hide-if-no-js">' . esc_html__( 'Close', 'wpmovielibrary' ) . '</span></a></span>';
 					$callback = $control_callback;
 				}
 				else {
 					list( $url ) = explode( '#', add_query_arg( 'edit', $widget_id ), 2 );
-					$widget_name .= ' <span class="postbox-title-action"><a href="' . wp_nonce_url( "$url#$widget_id", "edit_$widget_id" ) . '" class="edit-box open-box">' . __( 'Configure' ) . '</a></span>';
-					$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '" class="edit-box close-box hide-if-no-js hide-if-js"><span class="hide-if-js">' . __( 'Cancel' ) . '</span><span class="hide-if-no-js">' . __( 'Close' ) . '</span></a></span>';
+					$widget_name .= ' <span class="postbox-title-action"><a href="' . wp_nonce_url( "$url#$widget_id", "edit_$widget_id" ) . '" class="edit-box open-box">' . __( 'Configure', 'wpmovielibrary' ) . '</a></span>';
+					$widget_name .= ' <span class="postbox-title-action"><a href="' . esc_url( $url ) . '" class="edit-box close-box hide-if-no-js hide-if-js"><span class="hide-if-js">' . __( 'Cancel', 'wpmovielibrary' ) . '</span><span class="hide-if-no-js">' . __( 'Close', 'wpmovielibrary' ) . '</span></a></span>';
 				}
 			}
 

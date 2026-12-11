@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 
 	class WPMOLY_Archives extends WPMOLY_Module {
@@ -131,11 +133,17 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				'actor'      => intval( wpmoly_o( 'actor-archives' ) )
 			);
 
+			$titles = array(
+				'movie'      => __( 'Movies', 'wpmovielibrary' ),
+				'collection' => __( 'Collections', 'wpmovielibrary' ),
+				'genre'      => __( 'Genres', 'wpmovielibrary' ),
+				'actor'      => __( 'Actors', 'wpmovielibrary' )
+			);
+
 			foreach ( $pages as $slug => $page ) {
 
 				if ( ! $page ) {
-					$title = ucwords( $slug ) . 's';
-					$missing[ $slug ] = __( $title, 'wpmovielibrary' );
+					$missing[ $slug ] = $titles[ $slug ];
 				}
 				else {
 					$existing[ $slug ] = get_post( $page );
@@ -410,21 +418,23 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 
 				if ( 'production_countries' == $meta ) {
 					$value = WPMOLY_L10n::get_country_standard_name( $value );
-					$value = __( $value, 'wpmovielibrary-iso' );
+					$value = __( $value, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- country names declared literally in includes/l10n/wpmoly-languages.php
 				} else if ( 'spoken_languages' == $meta ) {
 					$value = WPMOLY_L10n::get_language_standard_name( $value );
-					$value = __( $value, 'wpmovielibrary-iso' );
+					$value = __( $value, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- language names declared literally in includes/l10n/wpmoly-languages.php
 				} else {
-					$value = __( $value, 'wpmovielibrary' );
+					$value = __( $value, 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- detail values declared literally in includes/config/wpmoly-movies.php
 				}
 
 				if ( '' == $_meta && '' != $_detail )
 					$_meta = $_detail;
 
 				if ( '' != $_meta && '' == $value )
+					/* translators: %s: meta or detail name */
 					$title = sprintf( __( 'Movies by %s', 'wpmovielibrary' ), $_meta );
 				elseif ( '' != $_meta && '' != $value )
-					$title = sprintf( __( 'Movies by %s: %s', 'wpmovielibrary' ), ucwords( $_meta ), $value );
+					/* translators: 1: meta or detail name, 2: meta or detail value */
+					$title = sprintf( __( 'Movies by %1$s: %2$s', 'wpmovielibrary' ), ucwords( $_meta ), $value );
 				else
 					$title = __( 'Movies', 'wpmovielibrary' );
 			}
@@ -433,10 +443,12 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				$sorting = self::parse_query_vars( compact( 'sorting' ) );
 
 				if ( isset( $sorting['letter'] ) && '' != $sorting['letter'] )
+					/* translators: %s: letter */
 					$title  .= sprintf( ' − %s ', sprintf( __( 'Letter %s', 'wpmovielibrary' ), $sorting['letter'] ) );
 
 				if ( isset( $sorting['paged'] ) && '' != $sorting['paged'] && 'wp_title' == $filter )
-					$title .= sprintf( __( ' %s Page %d ', 'wpmovielibrary' ), $sep, $sorting['paged'] );
+					/* translators: 1: title separator, 2: page number */
+					$title .= sprintf( __( ' %1$s Page %2$d ', 'wpmovielibrary' ), $sep, $sorting['paged'] );
 			}
 
 			/**
@@ -529,10 +541,13 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 
 			$term_title = '';
 			if ( 'collection' == $taxonomy )
+				/* translators: %s: collection name */
 				$term_title = __( 'View all movies from collection &laquo; %s &raquo;', 'wpmovielibrary' );
 			else if ( 'genre' == $taxonomy )
+				/* translators: %s: genre name */
 				$term_title = __( 'View all &laquo; %s &raquo; movies', 'wpmovielibrary' );
 			else if ( 'actor' == $taxonomy )
+				/* translators: %s: actor name */
 				$term_title = __( 'View all movies staring &laquo; %s &raquo;', 'wpmovielibrary' );
 
 			global $wp_query;
@@ -622,6 +637,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 							'url'        => get_term_link( $term ),
 							'attr_title' => sprintf( $term_title, $term->name ),
 							'title'      => $term->name,
+							/* translators: %d: number of movies */
 							'count'      => sprintf( _n( '%d movie', '%d movies', $term->count, 'wpmovielibrary' ), $term->count )
 						);
 

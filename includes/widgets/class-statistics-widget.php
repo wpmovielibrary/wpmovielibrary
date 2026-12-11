@@ -81,10 +81,14 @@ class WPMOLY_Statistics_Widget extends WP_Widget {
 		extract( $count );
 
 		$links = array();
-		$links['%total%'] 	= sprintf( '<a href="%s">%s</a>', esc_url( get_post_type_archive_link( 'movie' ) ), sprintf( _n( '<strong>1</strong> movie', '<strong>%d</strong> movies', $movies, 'wpmovielibrary' ), $movies ) );
-		$links['%collections%']	= WPMOLY_Utils::get_taxonomy_permalink( 'collection', sprintf( _n( '<strong>1</strong> collection', '<strong>%d</strong> collections', $collections, 'wpmovielibrary' ), $collections ) );
-		$links['%genres%']	= WPMOLY_Utils::get_taxonomy_permalink( 'genre', sprintf( _n( '<strong>1</strong> genre', '<strong>%d</strong> genres', $genres, 'wpmovielibrary' ), $genres ) );
-		$links['%actors%']	= WPMOLY_Utils::get_taxonomy_permalink( 'actor', sprintf( _n( '<strong>1</strong> actor', '<strong>%d</strong> actors', $actors, 'wpmovielibrary' ), $actors ) );
+		/* translators: %d: number of movies */
+		$links['%total%'] 	= sprintf( '<a href="%s">%s</a>', esc_url( get_post_type_archive_link( 'movie' ) ), sprintf( _n( '<strong>%d</strong> movie', '<strong>%d</strong> movies', $movies, 'wpmovielibrary' ), $movies ) );
+		/* translators: %d: number of collections */
+		$links['%collections%']	= WPMOLY_Utils::get_taxonomy_permalink( 'collection', sprintf( _n( '<strong>%d</strong> collection', '<strong>%d</strong> collections', $collections, 'wpmovielibrary' ), $collections ) );
+		/* translators: %d: number of genres */
+		$links['%genres%']	= WPMOLY_Utils::get_taxonomy_permalink( 'genre', sprintf( _n( '<strong>%d</strong> genre', '<strong>%d</strong> genres', $genres, 'wpmovielibrary' ), $genres ) );
+		/* translators: %d: number of actors */
+		$links['%actors%']	= WPMOLY_Utils::get_taxonomy_permalink( 'actor', sprintf( _n( '<strong>%d</strong> actor', '<strong>%d</strong> actors', $actors, 'wpmovielibrary' ), $actors ) );
 
 		$title = $before_title . esc_html( apply_filters( 'widget_title', $title ) ) . $after_title;
 		$description = esc_attr( $description );
@@ -110,8 +114,8 @@ class WPMOLY_Statistics_Widget extends WP_Widget {
 
 		$instance = $old_instance;
 
-		$instance['title'] = strip_tags( $new_instance['title'] );
-		$instance['description'] = strip_tags( $new_instance['description'] );
+		$instance['title'] = wp_strip_all_tags( $new_instance['title'] );
+		$instance['description'] = wp_strip_all_tags( $new_instance['description'] );
 		$instance['format'] = wp_kses( $new_instance['format'], array( 'ul' => array(), 'ol' => array(), 'li' => array(), 'p' => array(), 'span' => array(), 'em' => array(), 'i' => array(), 'p' => array(), 'strong' => array(), 'b' => array(), 'br' => array() ) );
 
 		return $instance;
@@ -130,7 +134,8 @@ class WPMOLY_Statistics_Widget extends WP_Widget {
 
 		$instance['title'] = ( isset( $instance['title'] ) && '' != $instance['title'] ? $instance['title'] : __( 'Statistics', 'wpmovielibrary' ) );
 		$instance['description'] = ( isset( $instance['description'] ) && '' != $instance['description'] ? '<p>' . $instance['description'] . '</p>' : '' );
-		$instance['format'] = ( isset( $instance['format'] ) && '' != $instance['format'] ? $instance['format'] : __( 'All combined you have a total of %total% in your library, regrouped in %collections%, %genres% and %actors%.', 'wpmovielibrary' ) );
+		/* translators: %total%, %collections%, %genres% and %actors% are tokens replaced by links to the movies, collections, genres and actors counts; do not translate them */
+		$instance['format'] = ( isset( $instance['format'] ) && '' != $instance['format'] ? $instance['format'] : __( 'All combined you have a total of %total% in your library, regrouped in %collections%, %genres% and %actors%.', 'wpmovielibrary' ) ); // phpcs:ignore WordPress.WP.I18n.UnorderedPlaceholdersText -- %token% markers replaced with str_replace(), not sprintf() placeholders
 
 		// Display the admin form
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output

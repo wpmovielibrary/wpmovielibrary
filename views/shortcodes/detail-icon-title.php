@@ -9,6 +9,8 @@
  * @uses    $detail
  * @uses    $data
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="wpmoly shortcode item detail icon <?php echo esc_attr( $detail ) ?>"><span class="wpmolicon icon-<?php echo esc_attr( $data ) ?>"></span>&nbsp; <?php echo esc_html( $title ) ?></div>

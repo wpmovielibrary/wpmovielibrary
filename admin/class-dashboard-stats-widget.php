@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 
 	class WPMOLY_Dashboard_Stats_Widget extends WPMOLY_Dashboard {
@@ -56,6 +58,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 			$list = array(
 				'movie' => array(
 					'single' => __( 'One movie', 'wpmovielibrary' ),
+					/* translators: %d: number of movies (always more than one) */
 					'plural' => __( '%d movies', 'wpmovielibrary' ),
 					'empty'  => __( 'No movie added yet.', 'wpmovielibrary' ),
 					'url'    => admin_url( 'edit.php?post_type=movie' ),
@@ -64,6 +67,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 				),
 				'draft' => array(
 					'single' => __( 'One movie draft', 'wpmovielibrary' ),
+					/* translators: %d: number of movies (always more than one) */
 					'plural' => __( '%d movies drafts', 'wpmovielibrary' ),
 					'empty'  => __( 'No draft', 'wpmovielibrary' ),
 					'url'    => admin_url( 'edit.php?post_status=draft&post_type=movie' ),
@@ -72,6 +76,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 				),
 				'queued' => array(
 					'single' => __( 'One queued movie', 'wpmovielibrary' ),
+					/* translators: %d: number of movies (always more than one) */
 					'plural' => __( '%d queued movies', 'wpmovielibrary' ),
 					'empty'  => __( 'No queued movie.', 'wpmovielibrary' ),
 					'url'    => admin_url( 'admin.php?page=wpmovielibrary-import&amp;wpmoly_section=wpmoly_import_queue' ),
@@ -80,6 +85,7 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 				),
 				'imported' => array(
 					'single' => __( 'One imported movie', 'wpmovielibrary' ),
+					/* translators: %d: number of movies (always more than one) */
 					'plural' => __( '%d imported movies', 'wpmovielibrary' ),
 					'empty'  => __( 'No imported movie.', 'wpmovielibrary' ),
 					'url'    => admin_url( 'admin.php?page=wpmovielibrary-import&amp;wpmoly_section=wpmoly_imported' ),
@@ -106,19 +112,24 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Stats_Widget' ) ) :
 			$links = implode( '', $links );
 			extract( $count );
 
-			$movies = sprintf( _n( '<strong>1</strong> movie', '<strong>%s</strong> movies', $movie, 'wpmovielibrary' ), $movie );
+			/* translators: %s: number of movies */
+			$movies = sprintf( _n( '<strong>%s</strong> movie', '<strong>%s</strong> movies', $movie, 'wpmovielibrary' ), $movie );
 			$movies = sprintf( '<a href="%s">%s</a>', admin_url( 'edit.php?post_type=movie' ), $movies );
 
-			$collections = sprintf( _n( '<strong>1</strong> collection', '<strong>%s</strong> collections', $collections, 'wpmovielibrary' ), $collections );
+			/* translators: %s: number of collections */
+			$collections = sprintf( _n( '<strong>%s</strong> collection', '<strong>%s</strong> collections', $collections, 'wpmovielibrary' ), $collections );
 			$collections = sprintf( '<a href="%s">%s</a>', admin_url( 'edit-tags.php?taxonomy=collection&post_type=movie' ), $collections );
 
-			$genres = sprintf( _n( '<strong>1</strong> genre', '<strong>%s</strong> genres', $genres, 'wpmovielibrary' ), $genres );
+			/* translators: %s: number of genres */
+			$genres = sprintf( _n( '<strong>%s</strong> genre', '<strong>%s</strong> genres', $genres, 'wpmovielibrary' ), $genres );
 			$genres = sprintf( '<a href="%s">%s</a>', admin_url( 'edit-tags.php?taxonomy=genre&post_type=movie' ), $genres );
 
-			$actors = sprintf( _n( '<strong>1</strong> actor', '<strong>%s</strong> actors', $actors, 'wpmovielibrary' ), $actors );
+			/* translators: %s: number of actors */
+			$actors = sprintf( _n( '<strong>%s</strong> actor', '<strong>%s</strong> actors', $actors, 'wpmovielibrary' ), $actors );
 			$actors = sprintf( '<a href="%s">%s</a>', admin_url( 'edit-tags.php?taxonomy=actor&post_type=movie' ), $actors );
 
-			$text = sprintf( __( 'All combined you have a total of %s in your library, regrouped in %s, %s and %s.', 'wpmovielibrary' ), $movies, $collections, $genres, $actors );
+			/* translators: 1: number of movies, 2: number of collections, 3: number of genres, 4: number of actors (each one a link) */
+			$text = sprintf( __( 'All combined you have a total of %1$s in your library, regrouped in %2$s, %3$s and %4$s.', 'wpmovielibrary' ), $movies, $collections, $genres, $actors );
 
 			echo self::render_admin_template( '/dashboard-statistics/statistics.php', array( 'links' => $links, 'text' => $text ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes its output
 		}

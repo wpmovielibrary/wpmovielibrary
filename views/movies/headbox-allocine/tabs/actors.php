@@ -10,6 +10,8 @@
  * @uses    $actors
  * @uses    $crew
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 					<div id="movie-headbox-<?php echo intval( $id ) ?>-" class="wpmoly headbox allocine movie section casting">

@@ -1,4 +1,6 @@
 <?php
+
+defined( 'ABSPATH' ) || exit;
 extract( $instance );
 ?>
 	<p>
@@ -23,8 +25,8 @@ extract( $instance );
 		</select>
 		<label for="<?php echo esc_attr( $widget->get_field_id( 'order' ) ); ?>"><h4 class="wpmoly-widget-title"><?php esc_html_e( 'Sort taxonomies ...', 'wpmovielibrary' ); ?></h4></label>
 		<select class="widefat" id="<?php echo esc_attr( $widget->get_field_id( 'order' ) ); ?>" name="<?php echo esc_attr( $widget->get_field_name( 'order' ) ); ?>">
-			<option value="ASC" <?php selected( $order, 'ASC' ); ?>><?php esc_html_e( 'Ascending' ); ?></option>
-			<option value="DESC" <?php selected( $order, 'DESC' ); ?>><?php esc_html_e( 'Descending' ); ?></option>
+			<option value="ASC" <?php selected( $order, 'ASC' ); ?>><?php esc_html_e( 'Ascending', 'wpmovielibrary' ); ?></option>
+			<option value="DESC" <?php selected( $order, 'DESC' ); ?>><?php esc_html_e( 'Descending', 'wpmovielibrary' ); ?></option>
 		</select>
 	</p>
 	<p>

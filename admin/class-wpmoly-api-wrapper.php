@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 
 	class WPMOLY_TMDb extends WPMOLY_Module {

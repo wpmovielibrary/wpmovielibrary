@@ -11,6 +11,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Dashboard_Helper_Widget' ) ) :
 
 	class WPMOLY_Dashboard_Helper_Widget extends WPMOLY_Dashboard {

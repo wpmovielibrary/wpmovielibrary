@@ -9,6 +9,8 @@
  * @copyright 2016 Charlie MERLAND
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 
 	/**
@@ -162,6 +164,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 		public function dashboard_glance_items( $items = array() ) {
 
 			$movies = wp_count_posts( 'movie' );
+			/* translators: %d: number of published movies */
 			$items[] = sprintf( '<a class="movie-count" href="%s">%s</a>', admin_url( '/edit.php?post_type=movie' ), sprintf( _n( '%d movie', '%d movies', $movies->publish, 'wpmovielibrary' ), $movies->publish ) );
 
 			return $items;
@@ -348,7 +351,8 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 				extract( $subpage, EXTR_PREFIX_ALL | EXTR_OVERWRITE, 'subpage' );
 				if ( is_null( $subpage_condition ) || ( ! is_null( $subpage_condition ) && false != call_user_func( $subpage_condition ) ) ) {
 
-					$screen_hook = add_submenu_page( $menu_slug, $subpage_page_title, __( $subpage_menu_title, 'wpmovielibrary' ), $subpage_capability, $subpage_menu_slug, $subpage_function );
+					// Menu titles are already translated in includes/config/wpmoly-admin-menu.php.
+					$screen_hook = add_submenu_page( $menu_slug, $subpage_page_title, $subpage_menu_title, $subpage_capability, $subpage_menu_slug, $subpage_function );
 					$this->screen_hooks[ $id ] = $screen_hook;
 
 					if ( true === $subpage_hide )

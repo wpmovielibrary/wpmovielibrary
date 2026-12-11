@@ -51,9 +51,8 @@ function wpmoly_is_boolean( $value, $default = false ) {
 }
 
 /**
- * Escape a string to use in SQL LIKE.
- * like_escape() is deprecated since WordPress 4.0 which introduces a $wpdb
- * method. This is for compatibility easiness with WP<4.x
+ * Escape a string to use in SQL LIKE. Kept for backward compatibility,
+ * wraps wpdb::esc_like().
  * 
  * @since    2.1
  * 
@@ -65,12 +64,7 @@ function wpmoly_esc_like( $string ) {
 
 	global $wpdb;
 
-	if ( method_exists( 'wpdb', 'esc_like' ) )
-		$string = $wpdb->esc_like( $string );
-	else
-		$string = like_escape( $string );
-
-	return $string;
+	return $wpdb->esc_like( $string );
 }
 
 /**
@@ -238,7 +232,7 @@ function wpmoly_check_admin_referer( $action, $query_arg = false ) {
 	if ( $check )
 		return true;
 
-	$error->add( 'invalid_nonce', __( 'Are you sure you want to do this?' ) );
+	$error->add( 'invalid_nonce', __( 'Are you sure you want to do this?', 'wpmovielibrary' ) );
 
 	return $error;
 }
@@ -261,7 +255,7 @@ function wpmoly_check_ajax_referer( $action, $query_arg = false, $die = false ) 
 	if ( $check )
 		return true;
 
-	$error->add( 'invalid_nonce', __( 'Are you sure you want to do this?' ) );
+	$error->add( 'invalid_nonce', __( 'Are you sure you want to do this?', 'wpmovielibrary' ) );
 	wpmoly_ajax_response( $error, null, wpmoly_create_nonce( $action ) );
 }
 

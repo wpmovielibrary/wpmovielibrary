@@ -12,6 +12,8 @@
  * @copyright 2016 CaerCam.org
  */
 
+defined( 'ABSPATH' ) || exit;
+
 if ( ! class_exists( 'WPMOLY_Search' ) ) :
 
 	class WPMOLY_Search extends WPMOLY_Movies {

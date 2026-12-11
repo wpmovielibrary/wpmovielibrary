@@ -13,6 +13,8 @@
  * @uses    $show_title which way to show titles
  * @uses    $show_rating which way to show ratings
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 
 	<div class="<?php echo esc_attr( $style ) ?>">

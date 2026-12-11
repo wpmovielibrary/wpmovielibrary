@@ -9,6 +9,8 @@
  * @uses    $description Widget's description
  * @uses    $default_option Select default option
  */
+
+defined( 'ABSPATH' ) || exit;
 ?>
 	<div class="<?php echo esc_attr( $style ) ?>">
 

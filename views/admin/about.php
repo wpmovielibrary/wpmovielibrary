@@ -1,11 +1,12 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 
 	<div class="wrap about-wrap">
 
-		<h1><?php printf( esc_html__( 'Welcome to WordPress Movie Library&nbsp;%s', 'wpmovielibrary' ), esc_html( WPMOLY_VERSION ) ); ?></h1>
+		<h1><?php /* translators: %s: plugin version number */ printf( esc_html__( 'Welcome to WordPress Movie Library&nbsp;%s', 'wpmovielibrary' ), esc_html( WPMOLY_VERSION ) ); ?></h1>
 
 		<div class="about-text"><?php esc_html_e( 'Thank you for updating! Discover what this new version of WordPress Movie Library brought you.', 'wpmovielibrary' ); ?></div>
 
-		<div class="wp-badge wpmoly-badge"><span class="wpmolicon icon-wpmoly"></span><?php printf( esc_html__( 'Version %s', 'wpmovielibrary' ), esc_html( WPMOLY_VERSION ) ); ?></div>
+		<div class="wp-badge wpmoly-badge"><span class="wpmolicon icon-wpmoly"></span><?php /* translators: %s: plugin version number */ printf( esc_html__( 'Version %s', 'wpmovielibrary' ), esc_html( WPMOLY_VERSION ) ); ?></div>
 
 		<h2 class="nav-tab-wrapper">
 			<a href="#features" class="nav-tab nav-tab-active">
@@ -26,7 +27,6 @@
 					<p><?php esc_html_e( 'Furthermore, metadata have been completely reviewed to make you able to list all movies by a composer, a specific year or langague…', 'wpmovielibrary' ); ?></p>
 				</div>
 				<div class="col-2 last-feature">
-					<img src="https://wplibraries.com/media/2.0/newheadbox.jpg" />
 				</div>
 			</div>
 
@@ -34,7 +34,6 @@
 
 			<div class="feature-section col two-col">
 				<div class="col-1">
-					<img src="https://wplibraries.com/media/2.0/newmetabox.jpg" />
 				</div>
 				<div class="col-2 last-feature">
 					<h3><?php esc_html_e( 'Smooth metadata editing', 'wpmovielibrary' ); ?></h3>
@@ -50,7 +49,6 @@
 					<p><?php esc_html_e( 'WordPress Movie Library 2.0 introduces a highly requested feature that will be enhanced add extended in forthcoming versions: the Grid. Show all your movies in an alphabetically sorted grid view and browse through you library.', 'wpmovielibrary' ); ?></p>
 				</div>
 				<div class="col-2 last-feature">
-					<img src="https://wplibraries.com/media/2.0/thegrid.jpg" />
 				</div>
 			</div>
 
@@ -58,11 +56,10 @@
 
 			<div class="feature-section col two-col">
 				<div class="col-1">
-					<img src="https://wplibraries.com/media/2.0/settingspanel.jpg" />
 				</div>
 				<div class="col-2 last-feature">
 					<h3><?php esc_html_e( 'You own the place', 'wpmovielibrary' ); ?></h3>
-					<p><?php printf( wp_kses_post( __( 'And therefore you should be able to tune your library as you please. That is now possible with the new Settings panel powered by the powerful <a href="%s">ReduxFramework</a>.', 'wpmovielibrary' ) ), esc_url( 'https://reduxframework.com/' ) ); ?></p>
+					<p><?php esc_html_e( 'And therefore you should be able to tune your library as you please, from the plugin Settings panel.', 'wpmovielibrary' ); ?></p>
 				</div>
 			</div>
 
@@ -108,12 +105,11 @@
 
 			<div class="feature-section col two-col">
 				<div class="col-1">
-					<img src="https://wplibraries.com/media/2.0/updatemovies.jpg" />
 				</div>
 				<div class="col-2 last-feature">
 					<h3><?php esc_html_e( 'WordPress Movie Library 1.x movies update', 'wpmovielibrary' ); ?></h3>
 					<p><?php esc_html_e( 'The movie metadata changes in WordPress Movie Library 2.0 require that you update all your movies to the new metadata format in order to access new features. You can use the builtin updater tool to update your movies in a few seconds.', 'wpmovielibrary' ); ?></p>
-					<p><?php printf( wp_kses_post( __( '<strong>Make backups of your data before updating your movies</strong>. You should always do this before updating a plugin to the next major release, but in this particular it is most recommended that you backup your site before anything. <a href="%s">Learn why</a>.', 'wpmovielibrary' ) ), esc_url( 'https://wplibraries.com/development/release-notes/#version-1.3' ) ); ?></p>
+					<p><?php /* translators: %s: URL of the release notes */ printf( wp_kses_post( __( '<strong>Make backups of your data before updating your movies</strong>. You should always do this before updating a plugin to the next major release, but in this particular it is most recommended that you backup your site before anything. <a href="%s">Learn why</a>.', 'wpmovielibrary' ) ), esc_url( 'https://wplibraries.com/development/release-notes/#version-1.3' ) ); ?></p>
 				</div>
 			</div>
 
