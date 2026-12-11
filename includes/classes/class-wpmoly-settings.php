@@ -83,6 +83,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 
 		private static function get_config() {
 
+			wpmoly_load_config();
+
 			global $wpmoly_config;
 
 			$wpmoly_config = apply_filters( 'wpmoly_filter_config', $wpmoly_config );
@@ -92,10 +94,9 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 
 		private static function get_movie_details( $detail = null ) {
 
-			global $wpmoly_movie_details;
+			wpmoly_load_config();
 
-			if ( is_null( $wpmoly_movie_details ) )
-				require WPMOLY_PATH . 'includes/config/wpmoly-movies.php';
+			global $wpmoly_movie_details;
 
 			/**
 			 * Filter the Details list to add/remove details.
@@ -163,6 +164,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 */
 		public static function get_available_shortcodes() {
 
+			wpmoly_load_config();
+
 			global $wpmoly_shortcodes;
 
 			/**
@@ -188,6 +191,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 * @return   array    Available languages
 		 */
 		public static function get_available_languages() {
+
+			wpmoly_load_config();
 
 			global $wpmoly_languages;
 
@@ -215,6 +220,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 */
 		public static function get_supported_languages() {
 
+			wpmoly_load_config();
+
 			global $wpmoly_supported_languages;
 
 			/**
@@ -240,6 +247,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 * @return   array    Supported 
 		 */
 		public static function get_supported_countries() {
+
+			wpmoly_load_config();
 
 			global $wpmoly_countries;
 
@@ -267,6 +276,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 */
 		public static function get_available_movie_tags() {
 
+			wpmoly_load_config();
+
 			global $wpmoly_tags;
 
 			/**
@@ -289,6 +300,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 * @return   array    WPMOLY Admin Menu array
 		 */
 		public static function get_admin_menu() {
+
+			wpmoly_load_config();
 
 			global $wpmoly_admin_menu;
 
@@ -315,6 +328,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 * @return   array    WPMOLY Admin Bar Menu array
 		 */
 		public static function get_admin_bar_menu() {
+
+			wpmoly_load_config();
 
 			global $wpmoly_admin_bar_menu;
 
@@ -587,10 +602,9 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 */
 		public static function get_supported_movie_meta( $type = null ) {
 
-			global $wpmoly_movie_meta;
+			wpmoly_load_config();
 
-			if ( is_null( $wpmoly_movie_meta ) )
-				require WPMOLY_PATH . 'includes/config/wpmoly-movies.php';
+			global $wpmoly_movie_meta;
 
 			if ( ! is_null( $type ) ) {
 				$meta = array();
@@ -612,6 +626,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 * @return   array    WPMOLY Supported Shortcodes aliases.
 		 */
 		public static function get_supported_movie_meta_aliases() {
+
+			wpmoly_load_config();
 
 			global $wpmoly_movie_meta_aliases;
 

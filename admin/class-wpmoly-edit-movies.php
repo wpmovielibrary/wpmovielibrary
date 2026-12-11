@@ -848,6 +848,7 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 					'original_title' => '<span class="lipsum">Lorem ipsum dolor sit amet</span>',
 					'genres'         => '<span class="lipsum">Lorem, ipsum, dolor, sit, amet</span>',
 					'release_date'   => '<span class="lipsum">2016</span>',
+					'runtime'        => '<span class="lipsum">120 min</span>',
 					'rating'         => '<span class="lipsum">0-0</span>',
 					'overview'       => '<span class="lipsum">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut mattis fermentum eros, et rhoncus enim cursus vitae. Nullam interdum mi feugiat, tempor turpis ac, viverra lorem. Nunc placerat sapien ut vehicula iaculis. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed lacinia augue pharetra orci porta, nec posuere lectus accumsan. Mauris porttitor posuere lacus, sit amet auctor nibh congue eu.</span>',
 					'director'       => '<span class="lipsum">Lorem ipsum</span>',
@@ -857,6 +858,9 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 			else
 				foreach ( $metadata as $slug => $meta )
 					$preview[ $slug ] = call_user_func( 'apply_filters', "wpmoly_format_movie_{$slug}", $meta );
+
+			// Empty meta were filtered out above; the template expects every key.
+			$preview = array_merge( array_fill_keys( array( 'title', 'original_title', 'runtime', 'genres', 'release_date', 'overview', 'director', 'cast' ), '' ), $preview );
 
 			$attributes = array(
 				'empty'     => $empty,

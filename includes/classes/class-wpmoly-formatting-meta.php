@@ -623,7 +623,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Meta' ) ) :
 				return $name;
 
 			$flag = '<span class="flag flag-%s" title="%s"></span>';
-			$flag = sprintf( $flag, esc_attr( strtolower( $code ) ), esc_attr( $name ) );
+			$flag = sprintf( $flag, esc_attr( strtolower( (string) $code ) ), esc_attr( $name ) );
 
 			/**
 			 * Apply filter to the rendered country flag

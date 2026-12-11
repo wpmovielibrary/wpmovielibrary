@@ -53,6 +53,8 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 		 */
 		public function init() {
 
+			wpmoly_load_config();
+
 			global $wpmoly_dashboard_widgets;
 
 			$this->widgets = array();
@@ -201,6 +203,8 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			$return = array( '<h5>' . __( 'Show on screen', 'wpmovielibrary' ) . '</h5>' );
 			$return[] = $this->set_screen_option( 'welcome_panel', __( 'Welcome', 'wpmovielibrary' ), $status );
 
+			wpmoly_load_config();
+
 			global $wpmoly_dashboard_widgets;
 			foreach ( $wpmoly_dashboard_widgets as $slug => $widget )
 				$return[] = $this->set_screen_option( $slug, $widget['title'], $status );
@@ -334,6 +338,8 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 			// if ( isset( $_GET['wpmoly_set_archive_page'] ) && ( isset( $_GET['_nonce'] ) || ! wp_verify_nonce( $_GET['_nonce'], 'wpmoly-set-archive-page' ) ) )
 			// 	WPMOLY_Utils::set_archive_page();
 
+			wpmoly_load_config();
+
 			global $wpmoly_dashboard_widgets;
 			foreach ( $wpmoly_dashboard_widgets as $widget )
 				self::add_dashboard_widget( $widget );
@@ -400,6 +406,8 @@ if ( ! class_exists( 'WPMOLY_Dashboard' ) ) :
 		 * @return   boolean
 		 */
 		private static function is_widget_class( $class ) {
+
+			wpmoly_load_config();
 
 			global $wpmoly_dashboard_widgets;
 

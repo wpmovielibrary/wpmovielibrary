@@ -176,7 +176,8 @@ if ( wpmoly_requirements_met() ) {
 		require_once( WPMOLY_PATH . 'admin/class-wpmoly-import-queue.php' );
 		require_once( WPMOLY_PATH . 'admin/class-wpmoly-import.php' );
 
-		add_action( 'plugins_loaded', array( 'WPMovieLibrary_Admin', 'get_instance' ) );
+		// The admin modules read translated configuration: wait for init.
+		add_action( 'init', array( 'WPMovieLibrary_Admin', 'get_instance' ), 0 );
 
 	}
 }

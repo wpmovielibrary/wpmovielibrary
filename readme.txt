@@ -169,6 +169,8 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * Fix - "Most rated movies" dashboard widget settings could not be saved
 * Fix - Statistics widget removed all HTML from its format
 * Fix - Upload nonce printed twice in the movie editor
+* Fix - "Translation loading was triggered too early" notice on WordPress 6.7+
+* Fix - PHP 8 warnings in the movie editor, the importer and the admin color scheme
 * Tweak - No more Google Fonts, third-party scripts (Flattr, PayPal) or remote images in the administration
 * Tweak - Country and language names are now part of the main translation files
 * Tweak - Plugin files can no longer be accessed directly

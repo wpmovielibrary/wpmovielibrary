@@ -11,8 +11,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-require_once WPMOLY_PATH . '/includes/config/wpmoly-shortcodes.php';
-
 if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 
 	class WPMOLY_Shortcodes extends WPMOLY_Module {
@@ -42,9 +40,12 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 		 */
 		public function init() {
 
-			$this->shortcodes = WPMOLY_Settings::get_available_shortcodes();
-
-			$this->register_shortcodes();
+			// Shortcode defaults are translated: wait for init.
+			if ( did_action( 'init' ) ) {
+				$this->register_shortcodes();
+			} else {
+				add_action( 'init', array( $this, 'register_shortcodes' ) );
+			}
 		}
 
 		/**
@@ -54,7 +55,9 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 		 *
 		 * @since    1.1
 		 */
-		private function register_shortcodes() {
+		public function register_shortcodes() {
+
+			$this->shortcodes = WPMOLY_Settings::get_available_shortcodes();
 
 			if ( ! is_array( $this->shortcodes ) || empty( $this->shortcodes ) )
 				return false;

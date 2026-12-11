@@ -291,7 +291,8 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 			$_eq_dark_grey  = $colors->colors[ 0 ];
 			$_eq_light_grey = $colors->colors[ 1 ];
 			$_eq_dark_blue  = $colors->colors[ 2 ];
-			$_eq_light_blue = $colors->colors[ 3 ];
+			// Some color schemes only define three colors.
+			$_eq_light_blue = isset( $colors->colors[ 3 ] ) ? $colors->colors[ 3 ] : $colors->colors[ 2 ];
 			$_eq_text_color = $colors->icon_colors['base'];
 			$_eq_hover_color = $colors->icon_colors['focus'];
 ?>

@@ -12,6 +12,7 @@
  * @package WordPress
  * @subpackage List_Table
  */
+#[AllowDynamicProperties]
 class WPMOLY_List_Table {
 
 	/**
