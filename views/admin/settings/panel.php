@@ -13,6 +13,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
 
 $links = array(
 	array( 'url' => 'https://github.com/wpmovielibrary/wpmovielibrary', 'title' => __( 'Visit us on GitHub', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-github' ),

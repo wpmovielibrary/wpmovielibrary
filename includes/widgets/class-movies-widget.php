@@ -214,6 +214,7 @@ class WPMOLY_Movies_Widget extends WPMOLY_Widget {
 		else
 			$thumbnail = 'thumbnail';
 
+		// phpcs:disable WordPress.DB.SlowDBQuery, WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- movie details are stored as post meta by design; small exclusion list (current post)
 		switch ( $select ) {
 			case 'status':
 				$_select = $instance[ "select_$select" ];
@@ -296,6 +297,7 @@ class WPMOLY_Movies_Widget extends WPMOLY_Widget {
 				$args = array( 'orderby' => 'date' );
 				break;
 		}
+		// phpcs:enable WordPress.DB.SlowDBQuery, WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
 
 		$args = array_merge(
 			array(

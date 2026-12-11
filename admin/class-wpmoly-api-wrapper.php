@@ -145,7 +145,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		 */
 		private static function check_api_key( $key ) {
 
-			$tmdb = new TMDb( $config = true, $dummy = false );
+			$tmdb = new WPMOLY_TMDb_API( $config = true, $dummy = false );
 			$check = $tmdb->checkApiKey( $key );
 
 			return $check;
@@ -164,7 +164,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		 */
 		public static function get_image_url( $filepath = null, $imagetype = null, $size = null ) {
 
-			$tmdb = new TMDb();
+			$tmdb = new WPMOLY_TMDb_API();
 
 			$url = $tmdb->getImageUrl( $filepath, $imagetype, $size );
 
@@ -226,7 +226,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		 */
 		public static function _get_movie_by_title( $title, $lang, $post_id = null ) {
 
-			$tmdb = new TMDb;
+			$tmdb = new WPMOLY_TMDb_API;
 			$config = $tmdb->getConfig();
 
 			$title  = preg_replace( '/[^\p{L}\p{N}\s]/u', '', trim( $title ) );
@@ -340,7 +340,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		 */
 		public static function _get_movie_by_id( $id, $lang, $post_id = null ) {
 
-			$tmdb = new TMDb;
+			$tmdb = new WPMOLY_TMDb_API;
 
 			$data = array(
 				'movie'   => $tmdb->getMovie( $id, $lang ),
@@ -443,7 +443,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		 */
 		public static function get_movie_images( $tmdb_id ) {
 
-			$tmdb = new TMDb;
+			$tmdb = new WPMOLY_TMDb_API;
 
 			if ( is_null( $tmdb_id ) )
 				return false;
@@ -475,7 +475,7 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 		 */
 		public static function get_movie_posters( $tmdb_id ) {
 
-			$tmdb = new TMDb;
+			$tmdb = new WPMOLY_TMDb_API;
 
 			if ( is_null( $tmdb_id ) )
 				return false;

@@ -668,10 +668,10 @@ if ( ! class_exists( 'WPMOLY_Diagnose' ) ) :
 			$this->diagnose['content']['misc']['time-format'] = get_option( 'time_format' );
 			$this->diagnose['content']['misc']['permalink-structure'] = get_option( 'permalink_structure' ) ? get_option( 'permalink_structure' ) : 'Default';
 
-			$post_types = get_post_types( array( 'exclude' => array( 'movie' ), '_builtin' => false ) );
+			$post_types = get_post_types( array( 'exclude' => array( 'movie' ), '_builtin' => false ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- not a post query, in-memory post type registry filter
 			$this->diagnose['content']['misc']['additional-post-types'] = implode( ', ', $post_types );
 
-			$taxonomies = get_taxonomies( array( 'exclude' => array( 'collection', 'genre', 'actor' ), '_builtin' => false ) );
+			$taxonomies = get_taxonomies( array( 'exclude' => array( 'collection', 'genre', 'actor' ), '_builtin' => false ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- not a post query, in-memory taxonomy registry filter
 			$this->diagnose['content']['misc']['additional-taxonomies'] = implode( ', ', $taxonomies );
 		}
 

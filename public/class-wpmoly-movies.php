@@ -330,8 +330,8 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 
 			$excerpt_length = wpmoly_o( 'excerpt-length' );
 			if ( ! $excerpt_length )
-				$excerpt_length = apply_filters( 'excerpt_length', 55 );
-			$excerpt_more   = apply_filters( 'excerpt_more', ' ' . '[&hellip;]' );
+				$excerpt_length = apply_filters( 'excerpt_length', 55 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress hook
+			$excerpt_more   = apply_filters( 'excerpt_more', ' ' . '[&hellip;]' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress hook
 			$overview       = wp_trim_words( $overview, $excerpt_length, $excerpt_more );
 
 			return $overview;
@@ -480,7 +480,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 				'%_wpmoly_%', $like, $like, $like
 			);
 
-			$results = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above
+			$results = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared above; search on post meta, no WP API equivalent
 			if ( ! $wpdb->num_rows )
 				return $wp_query;
 
@@ -585,7 +585,28 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 		 */
 		public static function get_movie_by_title( $movie_title, $output = OBJECT ) {
 
-			return get_page_by_title( $movie_title, $output, $post_type = 'movie' );
+			// Same lookup as the deprecated get_page_by_title(). get_posts()
+			// suppresses filters like the former raw SQL lookup did, so the
+			// plugin's own archive filters can't add other post types.
+			$movies = get_posts(
+				array(
+					'post_type'              => 'movie',
+					'title'                  => $movie_title,
+					'post_status'            => 'all',
+					'posts_per_page'         => 1,
+					'no_found_rows'          => true,
+					'ignore_sticky_posts'    => true,
+					'update_post_term_cache' => false,
+					'update_post_meta_cache' => false,
+					'orderby'                => 'post_date ID',
+					'order'                  => 'ASC',
+				)
+			);
+
+			if ( empty( $movies ) )
+				return null;
+
+			return get_post( $movies[0], $output );
 		}
 
 		/**
@@ -608,7 +629,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 				'orderby'     => 'date',
 				'order'       => 'DESC',
 				'include'     => array(),
-				'exclude'     => array(),
+				'exclude'     => array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- public API argument, inherent to the data model
 				'media'       => null,
 				'status'      => null,
 				'rating'      => null,
@@ -616,7 +637,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 				'subtitles'   => null,
 				'format'      => null,
 				'meta'        => null,
-				'meta_value'  => null,
+				'meta_value'  => null, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- movie data is stored in post meta
 				'post_status' => 'publish'
 			);
 
@@ -628,7 +649,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 			if ( ! empty($r['include']) )
 				$r['post__in'] = wp_parse_id_list( $r['include'] );
 			if ( ! empty( $r['exclude'] ) )
-				$r['post__not_in'] = wp_parse_id_list( $r['exclude'] );
+				$r['post__not_in'] = wp_parse_id_list( $r['exclude'] ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- public API argument, inherent to the data model
 
 			if ( ! is_null( $r['meta_value'] ) ) {
 
@@ -645,7 +666,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 
 			$r['posts_per_page'] = $r['number'];
 			$r['post_type']      = 'movie';
-			$r['meta_query']     = $meta_query;
+			$r['meta_query']     = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- movie data is stored in post meta
 
 			unset( $r['media'], $r['status'], $r['rating'], $r['language'], $r['subtitle'], $r['format'], $r['meta'], $r['meta_value'], $r['number'] );
 
@@ -686,7 +707,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 
 			$args = array(
 				'meta'       => $meta,
-				'meta_value' => $value
+				'meta_value' => $value // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- movie data is stored in post meta
 			);
 
 			return self::get_movies( $args );
@@ -766,6 +787,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 
 			global $wpdb;
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off activation query
 			$contents = $wpdb->get_results(
 				"SELECT DISTINCT post_id
 				   FROM {$wpdb->postmeta}

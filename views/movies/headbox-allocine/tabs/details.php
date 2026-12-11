@@ -14,6 +14,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
 ?>
 
 					<div id="movie-headbox-<?php echo intval( $id ) ?>-overview" class="wpmoly headbox allocine movie section">

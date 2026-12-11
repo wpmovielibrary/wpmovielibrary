@@ -253,7 +253,20 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 			$post_excerpt  = '';
 			$post_title    = $movie['movietitle'];
 
-			$page = get_page_by_title( $post_title, OBJECT, 'movie' );
+			// Same lookup as the deprecated get_page_by_title( $post_title, OBJECT, 'movie' ).
+			$page_query = new WP_Query( array(
+				'title'                  => $post_title,
+				'post_type'              => 'movie',
+				'post_status'            => get_post_stati(),
+				'posts_per_page'         => 1,
+				'no_found_rows'          => true,
+				'ignore_sticky_posts'    => true,
+				'update_post_term_cache' => false,
+				'update_post_meta_cache' => false,
+				'orderby'                => 'post_date ID',
+				'order'                  => 'ASC',
+			) );
+			$page = empty( $page_query->posts ) ? null : get_post( $page_query->posts[0] );
 
 			if ( ! is_null( $page ) ) {
 				$message = sprintf( '%s − <span class="edit"><a href="%s">%s</a> |</span> <span class="view"><a href="%s">%s</a></span>',
@@ -328,11 +341,11 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 				'post_status' => 'import-draft'
 			);
 
-			query_posts( $args );
+			$query = new WP_Query( $args );
 
-			if ( have_posts() ) {
-				while ( have_posts() ) {
-					the_post();
+			if ( $query->have_posts() ) {
+				while ( $query->have_posts() ) {
+					$query->the_post();
 					if ( 'import-draft' == get_post_status() ) {
 						$columns[ get_the_ID() ] = array(
 							'ID'         => get_the_ID(),
@@ -343,6 +356,7 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 						);
 					}
 				}
+				wp_reset_postdata();
 			}
 
 			return $columns;

@@ -1122,7 +1122,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$distinct = ( ! $count ? 'DISTINCT' : '' );
 			global $wpdb;
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $distinct is either 'DISTINCT' or empty
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $distinct is either 'DISTINCT' or empty; aggregate query on post meta, no WP API equivalent
 			$values = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT {$distinct} meta_value
@@ -1310,7 +1310,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				'fields'  => 'all',
 				'parent'  => '',
 				'update_term_meta_cache' => true,
-				'meta_query' => '',
+				'meta_query' => '', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- default mirrors core wp_get_object_terms() arguments
 			);
 			$args = wp_parse_args( $args, $defaults );
 
@@ -1402,7 +1402,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$objects = false;
 			if ( 'all' == $fields || 'all_with_object_id' == $fields ) {
-				$_terms = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
+				$_terms = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- copy of core wp_get_object_terms() (wp_get_object_terms filter): taxonomies checked with taxonomy_exists() then esc_sql(), object IDs intval(), fields/orderby/order whitelisted, parent prepared; core caches the result
 				$object_id_index = array();
 				foreach ( $_terms as $key => $term ) {
 					$term = sanitize_term( $term, $taxonomy, 'raw' );
@@ -1429,14 +1429,14 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				$objects = true;
 
 			} elseif ( 'ids' == $fields || 'names' == $fields || 'slugs' == $fields ) {
-				$_terms = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
+				$_terms = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- copy of core wp_get_object_terms() (wp_get_object_terms filter): taxonomies checked with taxonomy_exists() then esc_sql(), object IDs intval(), fields/orderby/order whitelisted, parent prepared; core caches the result
 				$_field = ( 'ids' == $fields ) ? 'term_id' : 'name';
 				foreach ( $_terms as $key => $term ) {
 					$_terms[$key] = sanitize_term_field( $_field, $term, $term, $taxonomy, 'raw' );
 				}
 				$terms = array_merge( $terms, $_terms );
 			} elseif ( 'tt_ids' == $fields ) {
-				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order"); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
+				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order"); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- copy of core wp_get_object_terms() (wp_get_object_terms filter): taxonomies checked with taxonomy_exists() then esc_sql(), object IDs intval(), fields/orderby/order whitelisted, parent prepared; core caches the result
 				foreach ( $terms as $key => $tt_id ) {
 					$terms[$key] = sanitize_term_field( 'term_taxonomy_id', $tt_id, 0, $taxonomy, 'raw' ); // 0 should be the term id, however is not needed when using raw context.
 				}
@@ -1607,7 +1607,7 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 
 			$objects = false;
 			if ( 'all' == $fields || 'all_with_object_id' == $fields ) {
-				$_terms = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
+				$_terms = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- copy of core wp_get_object_terms() (wp_get_object_terms filter): taxonomies checked with taxonomy_exists() then esc_sql(), object IDs intval(), fields/orderby/order whitelisted, parent prepared; core caches the result
 				foreach ( $_terms as $key => $term ) {
 					$_terms[$key] = sanitize_term( $term, $taxonomy, 'raw' );
 				}
@@ -1615,14 +1615,14 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 				update_term_cache( $terms );
 				$objects = true;
 			} elseif ( 'ids' == $fields || 'names' == $fields || 'slugs' == $fields ) {
-				$_terms = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
+				$_terms = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- copy of core wp_get_object_terms() (wp_get_object_terms filter): taxonomies checked with taxonomy_exists() then esc_sql(), object IDs intval(), fields/orderby/order whitelisted, parent prepared; core caches the result
 				$_field = ( 'ids' == $fields ) ? 'term_id' : 'name';
 				foreach ( $_terms as $key => $term ) {
 					$_terms[$key] = sanitize_term_field( $_field, $term, $term, $taxonomy, 'raw' );
 				}
 				$terms = array_merge( $terms, $_terms );
 			} elseif ( 'tt_ids' == $fields ) {
-				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order"); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- copy of core wp_get_object_terms(): validated taxonomies, integer IDs, whitelisted order
+				$terms = $wpdb->get_col("SELECT tr.term_taxonomy_id FROM $wpdb->term_relationships AS tr INNER JOIN $wpdb->term_taxonomy AS tt ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tr.object_id IN ($object_ids) AND tt.taxonomy IN ($taxonomies) $orderby $order"); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- copy of core wp_get_object_terms() (wp_get_object_terms filter): taxonomies checked with taxonomy_exists() then esc_sql(), object IDs intval(), fields/orderby/order whitelisted, parent prepared; core caches the result
 				foreach ( $terms as $key => $tt_id ) {
 					$terms[$key] = sanitize_term_field( 'term_taxonomy_id', $tt_id, 0, $taxonomy, 'raw' ); // 0 should be the term id, however is not needed when using raw context.
 				}

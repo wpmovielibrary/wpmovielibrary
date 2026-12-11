@@ -20,9 +20,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'TMDb' ) ) :
+if ( ! class_exists( 'WPMOLY_TMDb_API' ) ) :
 
-	class TMDb
+	class WPMOLY_TMDb_API
 	{
 		const API_VERSION    = '3';
 		const API_URL        = 'https://api.themoviedb.org';
@@ -315,7 +315,7 @@ if ( ! class_exists( 'TMDb' ) ) :
 		protected function _makeCall( $function, $params = null, $session_id = null, $method = 'get' ) {
 
 			$params = ( ! is_array( $params ) ) ? array() : $params;
-			$url = TMDb::API_URL . '/' . TMDb::API_VERSION . '/' . $function . '?' . http_build_query( array( 'api_key' => $this->api_key ), '', '&' );
+			$url = self::API_URL . '/' . self::API_VERSION . '/' . $function . '?' . http_build_query( array( 'api_key' => $this->api_key ), '', '&' );
 			$url .= ( ! is_null( $params ) && ! empty( $params ) ) ? '&' . http_build_query( $params, '', '&' ) : '';
 
 			$headers = array( 'Accept' => 'application/json' );
@@ -323,7 +323,7 @@ if ( ! class_exists( 'TMDb' ) ) :
 			if ( ! $this->internal ) {
 
 				// The relay URL can be changed, to use a self-hosted relay
-				$relay = defined( 'WPMOLY_API_RELAY_URL' ) ? WPMOLY_API_RELAY_URL : TMDb::API_RELAY_URL;
+				$relay = defined( 'WPMOLY_API_RELAY_URL' ) ? WPMOLY_API_RELAY_URL : self::API_RELAY_URL;
 
 				$url = untrailingslashit( $relay ) . '/' . $function;
 				// Encoded slashes in paths are rejected by most web servers

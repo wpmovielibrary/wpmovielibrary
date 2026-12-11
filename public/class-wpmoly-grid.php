@@ -74,6 +74,7 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 			$default = str_split( '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' );
 			$letters = array();
 			
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- aggregate query on posts, no WP API equivalent
 			$result = $wpdb->get_results( "SELECT DISTINCT LEFT(post_title, 1) as letter FROM {$wpdb->posts} WHERE post_type='movie' AND post_status='publish' ORDER BY letter" );
 			foreach ( $result as $r )
 				$letters[] = $r->letter;
@@ -329,8 +330,11 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 
 			$query = "SELECT {$select} FROM {$wpdb->posts} {$join} WHERE {$where} ORDER BY {$orderby} {$order} {$limit}";
 
-			$movies = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- parts prepared or whitelisted above
-			$total  = $wpdb->get_var( 'SELECT FOUND_ROWS() AS total' );
+			// $query parts are all safe: static SELECT, WHERE parts prepared
+			// or built by WP_Meta_Query/get_tax_sql(), whitelisted ORDER BY,
+			// integer-only LIMIT.
+			$movies = $wpdb->get_col( $query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- parts prepared or whitelisted above; custom grid query
+			$total  = $wpdb->get_var( 'SELECT FOUND_ROWS() AS total' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- companion of the SQL_CALC_FOUND_ROWS query above
 			$movies = array_map( 'get_post', $movies );
 
 			if ( 'list' == $view )

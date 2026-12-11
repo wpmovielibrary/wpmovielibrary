@@ -1,4 +1,7 @@
-<?php defined( 'ABSPATH' ) || exit; if ( ! $_ajax ) : ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
+if ( ! $_ajax ) : ?>
 					<ul id="wpmoly-queued-list" class="wp-list-table">
 
 <?php endif; if ( empty( $movies ) ) : ?>

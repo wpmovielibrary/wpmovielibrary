@@ -10,6 +10,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
 ?>
 
 			<div class="wpmoly headbox allocine movie menu">

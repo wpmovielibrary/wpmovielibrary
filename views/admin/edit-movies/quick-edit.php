@@ -1,4 +1,7 @@
-<?php defined( 'ABSPATH' ) || exit; ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
+?>
 
 		<fieldset class="inline-edit-col-wpmoly">
 			<h4><?php esc_html_e( 'Movie Dtails', 'wpmovielibrary' ) ?></h4>

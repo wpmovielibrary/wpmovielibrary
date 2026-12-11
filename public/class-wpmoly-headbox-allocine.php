@@ -159,8 +159,8 @@ if ( ! class_exists( 'WPMOLY_Headbox_Allocine' ) ) :
 				'numberposts' => 5,
 				'post_status' => null,
 				'post_parent' => $id,
-				'meta_key'    => '_wpmoly_image_related_tmdb_id',
-				'exclude'     => get_post_thumbnail_id( $id )
+				'meta_key'    => '_wpmoly_image_related_tmdb_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- movie images are identified by post meta
+				'exclude'     => get_post_thumbnail_id( $id ) // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- excludes a single attachment (the featured image)
 			) );
 			if ( $images ) {
 				foreach ( $images as $i => $image ) {
@@ -361,8 +361,8 @@ if ( ! class_exists( 'WPMOLY_Headbox_Allocine' ) ) :
 				'numberposts' => -1,
 				'post_status' => null,
 				'post_parent' => $id,
-				'meta_key'    => '_wpmoly_image_related_tmdb_id',
-				'exclude'     => get_post_thumbnail_id( $id )
+				'meta_key'    => '_wpmoly_image_related_tmdb_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- movie images are identified by post meta
+				'exclude'     => get_post_thumbnail_id( $id ) // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- excludes a single attachment (the featured image)
 			) );
 
 			if ( $images ) {
@@ -382,7 +382,7 @@ if ( ! class_exists( 'WPMOLY_Headbox_Allocine' ) ) :
 				'numberposts' => -1,
 				'post_status' => null,
 				'post_parent' => $id,
-				'meta_key'    => '_wpmoly_poster_related_tmdb_id'
+				'meta_key'    => '_wpmoly_poster_related_tmdb_id' // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- movie images are identified by post meta
 			) );
 
 			if ( $posters ) {

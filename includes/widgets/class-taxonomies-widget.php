@@ -155,12 +155,15 @@ class WPMOLY_Taxonomies_Widget extends WPMOLY_Widget {
 		if ( 'name' != $orderby )
 			$orderby = 'count';
 
-		$args = array( "order={$order}", "orderby={$orderby}" );
+		$args = array(
+			'taxonomy' => array( $taxonomy ),
+			'order'    => $order,
+			'orderby'  => $orderby,
+		);
 		if ( 0 < $limit )
-			$args[] = "number={$limit}";
+			$args['number'] = $limit;
 
-		$args = implode( '&', $args );
-		$taxonomies = get_terms( array( $taxonomy ), $args );
+		$taxonomies = get_terms( $args );
 
 		if ( $taxonomies && ! is_wp_error( $taxonomies ) ) {
 

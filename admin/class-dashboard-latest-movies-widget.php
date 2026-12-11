@@ -214,10 +214,10 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Latest_Movies_Widget' ) ) :
 			foreach ( $movies->posts as $movie ) {
 
 				$movie->meta = array(
-					'title'        => apply_filters( 'the_title', wpmoly_get_movie_meta( $movie->ID, 'title' ) ),
+					'title'        => apply_filters( 'the_title', wpmoly_get_movie_meta( $movie->ID, 'title' ) ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress hook
 					'runtime'      => apply_filters( 'wpmoly_format_movie_runtime', wpmoly_get_movie_meta( $movie->ID, 'runtime' ) ),
 					'release_date' => apply_filters( 'wpmoly_format_movie_release_date', wpmoly_get_movie_meta( $movie->ID, 'release_date' ), 'Y' ),
-					'overview'     => apply_filters( 'the_content', wpmoly_get_movie_meta( $movie->ID, 'overview' ) )
+					'overview'     => apply_filters( 'the_content', wpmoly_get_movie_meta( $movie->ID, 'overview' ) ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress hook
 				);
 				$movie->rating  = wpmoly_get_movie_meta( $movie->ID, 'rating' );
 				$movie->_rating = apply_filters( 'wpmoly_movie_rating_stars', $movie->rating );

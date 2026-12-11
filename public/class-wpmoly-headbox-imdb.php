@@ -94,8 +94,8 @@ if ( ! class_exists( 'WPMOLY_Headbox_IMDb' ) ) :
 				'numberposts' => -1,
 				'post_status' => null,
 				'post_parent' => $post_id,
-				'meta_key'    => '_wpmoly_image_related_tmdb_id',
-				'exclude'     => get_post_thumbnail_id( $post_id )
+				'meta_key'    => '_wpmoly_image_related_tmdb_id', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- movie images are identified by post meta
+				'exclude'     => get_post_thumbnail_id( $post_id ) // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- excludes a single attachment (the featured image)
 			) );
 
 			$images = array();

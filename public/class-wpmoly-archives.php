@@ -597,7 +597,10 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				// This is actually a hard rewriting of get_terms()
 				// to get exactly what we want without getting into
 				// trouble with multiple filters and stuff.
-				// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- whitelisted order, integer limit, static where
+				// $query is prepared just above; ORDER BY parts are whitelisted,
+				// LIMIT is built from integers and WHERE prefix is static. Output
+				// is cached through WPMOLY_Cache.
+				// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- whitelisted order, integer limit, static where; custom terms query
 				if ( '' != $letter ) {
 					$like  = wpmoly_esc_like( $letter ) . '%';
 					$query = "SELECT SQL_CALC_FOUND_ROWS t.*, tt.*
@@ -624,8 +627,8 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				}
 				// phpcs:enable
 
-				$total = $wpdb->get_var( 'SELECT FOUND_ROWS() AS total' );
-				$terms = apply_filters( 'get_terms', $terms, (array) $taxonomy, array() );
+				$total = $wpdb->get_var( 'SELECT FOUND_ROWS() AS total' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- companion of the SQL_CALC_FOUND_ROWS query above
+				$terms = apply_filters( 'get_terms', $terms, (array) $taxonomy, array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress hook
 				$links = array();
 
 				// Setting up the terms list...
@@ -711,6 +714,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 			$default = str_split( '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' );
 			$letters = array();
 			
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- aggregate query on terms, no WP API equivalent
 			$result = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT DISTINCT LEFT(t.name, 1) as letter

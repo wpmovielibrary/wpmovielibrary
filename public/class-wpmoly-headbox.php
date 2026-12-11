@@ -491,7 +491,7 @@ if ( ! class_exists( 'WPMOLY_Headbox' ) ) :
 				'numberposts' => -1,
 				'post_status' => null,
 				'post_parent' => get_the_ID(),
-				'exclude'     => get_post_thumbnail_id( get_the_ID() )
+				'exclude'     => get_post_thumbnail_id( get_the_ID() ) // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- excludes a single attachment (the featured image)
 			) );
 			$images = array();
 			$content = __( 'No images were imported for this movie.', 'wpmovielibrary' );

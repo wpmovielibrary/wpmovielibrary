@@ -1,4 +1,7 @@
-<?php defined( 'ABSPATH' ) || exit; ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
+?>
 <div id="wpmoly-import" class="wrap">
 	<h2><?php esc_html_e( 'Movies Import', 'wpmovielibrary' ); ?></h2>
 

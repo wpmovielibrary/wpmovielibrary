@@ -1740,6 +1740,7 @@ $wpmoly_config = array(
 	)*/
 );
 
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- read as a global by WPMOLY_Settings (class-wpmoly-settings.php), renaming would break the legacy settings migration
 $legacy_config = array(
 	'tmdb' => array(
 		'apikey'       => 'wpmoly-api-key',

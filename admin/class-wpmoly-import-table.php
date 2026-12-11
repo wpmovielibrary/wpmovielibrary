@@ -11,8 +11,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-error_reporting( ~E_NOTICE );
-
 class WPMOLY_Import_Table extends WPMOLY_List_Table {
 
 	/**
@@ -446,7 +444,7 @@ class WPMOLY_Import_Table extends WPMOLY_List_Table {
 			 *
 			 * @param array $actions An array of the available bulk actions.
 			 */
-			$this->_actions = apply_filters( "bulk_actions-{$this->screen->id}", $this->_actions );
+			$this->_actions = apply_filters( "bulk_actions-{$this->screen->id}", $this->_actions ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress hook
 			$this->_actions = array_intersect_assoc( $this->_actions, $no_new_actions );
 			$two = '';
 		} else {

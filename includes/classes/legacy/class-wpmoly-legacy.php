@@ -126,6 +126,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 
 			global $wpdb;
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off legacy (1.x) data check, result read through $wpdb->num_rows
 			$query = $wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT *, COUNT( meta_id ) AS m
@@ -159,6 +160,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 
 			global $wpdb;
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off legacy (1.x) maintenance query with a subquery, no WP API equivalent; static SQL
 			$movies = $wpdb->get_results(
 				"SELECT DISTINCT post_id
 				   FROM {$wpdb->postmeta}
@@ -203,7 +205,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 				'order'          => 'ASC',
 				'post_type'      => 'movie',
 				'post_status'    => 'publish',
-				'post__not_in'   => $movies
+				'post__not_in'   => $movies // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- one-off legacy update admin page
 			);
 
 			$movies = get_posts( $args );
@@ -304,7 +306,7 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 				$where[] = "meta_key LIKE '%{$slug}%'";
 
 			$where = implode( ' OR ', $where );
-			$movies = $wpdb->get_results( "SELECT meta_id FROM {$wpdb->postmeta} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- static conditions
+			$movies = $wpdb->get_results( "SELECT meta_id FROM {$wpdb->postmeta} WHERE {$where}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- static conditions built from hardcoded slugs; one-off legacy migration on activation
 
 			if ( ! $wpdb->num_rows )
 				return false;
@@ -312,11 +314,11 @@ if ( ! class_exists( 'WPMOLY_Legacy' ) ) :
 			foreach ( $movies as $i => $movie )
 				$movies[ $i ] = absint( $movie->meta_id );
 
-			$movies = implode( ',', $movies );
-			if ( '' == $movies )
+			if ( empty( $movies ) )
 				return false;
 
-			$update = $wpdb->query( "UPDATE {$wpdb->postmeta} SET meta_key=REPLACE(meta_key,'wpml_','wpmoly_') WHERE meta_id IN ({$movies})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- write query: one-off legacy migration on activation
+			$update = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_key=REPLACE(meta_key,'wpml_','wpmoly_') WHERE meta_id IN (" . implode( ',', array_fill( 0, count( $movies ), '%d' ) ) . ')', $movies ) );
 
 		}
 

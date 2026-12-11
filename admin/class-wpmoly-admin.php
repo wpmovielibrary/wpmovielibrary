@@ -19,7 +19,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 	* @package WPMovieLibrary_Admin
 	* @author  Charlie MERLAND <charlie@caercam.org>
 	*/
-	class WPMovieLibrary_Admin extends WPMOLY_Module {
+	class WPMovieLibrary_Admin extends WPMOLY_Module { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- public class name since 1.0, referenced by the main plugin file and extensions
 
 		/**
 		 * Slug of the plugin screen.
@@ -134,7 +134,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 				return false;
 
 			update_option( '_wpmoly_fresh_install', 'no' );
-			wp_redirect( admin_url( 'index.php?page=wpmovielibrary-about' ) );
+			wp_safe_redirect( admin_url( 'index.php?page=wpmovielibrary-about' ) );
 			exit;
 		}
 

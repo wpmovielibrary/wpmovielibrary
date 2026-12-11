@@ -1,4 +1,7 @@
-<?php defined( 'ABSPATH' ) || exit; ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
+?>
 
 				<ul id="wpmoly-movie-grid-menu" class="wpmoly movies grid menu list<?php echo esc_attr( $theme ); ?>">
 

@@ -1,9 +1,12 @@
-<?php defined( 'ABSPATH' ) || exit; if ( ! is_null( $debug ) ) : ?>
+<?php
+defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
+if ( ! is_null( $debug ) ) : ?>
 				<div>
 					<strong>$main_args:</strong><br />
-					<pre><?php echo esc_html( print_r( $debug['main_args'], true ) ); ?></pre>
+					<pre><?php echo esc_html( print_r( $debug['main_args'], true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- plugin debug mode, admins only ?></pre>
 					<strong>$permalinks_args:</strong><br />
-					<pre><?php echo esc_html( print_r( $debug['permalinks_args'], true ) ); ?></pre>
+					<pre><?php echo esc_html( print_r( $debug['permalinks_args'], true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r -- plugin debug mode, admins only ?></pre>
 				</div>
 <?php endif; ?>
 

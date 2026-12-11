@@ -114,12 +114,13 @@ if ( ! class_exists( 'WPMOLY_Collections' ) ) :
 			if ( is_array( $action ) )
 				$action = $action[0];
 
-			$contents = get_terms( array( 'collection' ), array() );
+			$contents = get_terms( array( 'taxonomy' => array( 'collection' ) ) );
 
 			switch ( $action ) {
 				case 'convert':
 					foreach ( $contents as $term ) {
 						wp_update_term( $term->term_id, 'collection', array( 'slug' => 'wpmoly_collection-' . $term->slug ) );
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off maintenance write query
 						$wpdb->update(
 							$wpdb->term_taxonomy,
 							array( 'taxonomy' => 'category' ),
@@ -151,6 +152,7 @@ if ( ! class_exists( 'WPMOLY_Collections' ) ) :
 			global $wpdb;
 			$wpdb->hide_errors();
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off activation query
 			$contents = $wpdb->get_results( 'SELECT term_id, slug FROM ' . $wpdb->terms . ' WHERE slug LIKE "wpmoly_collection%"' );
 			$collections = array();
 
@@ -159,9 +161,10 @@ if ( ! class_exists( 'WPMOLY_Collections' ) ) :
 					$collections[] = absint( $term->term_id );
 
 			if ( ! empty( $collections ) )
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer IDs
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- integer IDs, one-off activation write query
 				$wpdb->query( 'UPDATE ' . $wpdb->term_taxonomy . ' SET taxonomy = "collection" WHERE term_id IN (' . implode( ',', $collections ) . ') AND taxonomy = "category"' );
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off activation write query
 			$wpdb->query(
 				'UPDATE ' . $wpdb->terms . ' SET slug = REPLACE(slug, "wpmoly_collection-", "")'
 			);

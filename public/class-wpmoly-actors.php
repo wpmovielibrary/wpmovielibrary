@@ -114,12 +114,13 @@ if ( ! class_exists( 'WPMOLY_Actors' ) ) :
 			if ( is_array( $action ) )
 				$action = $action[0];
 
-			$contents = get_terms( array( 'actor' ), array() );
+			$contents = get_terms( array( 'taxonomy' => array( 'actor' ) ) );
 
 			switch ( $action ) {
 				case 'convert':
 					foreach ( $contents as $term ) {
 						wp_update_term( $term->term_id, 'actor', array( 'slug' => 'wpmoly_actor-' . $term->slug ) );
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off maintenance write query
 						$wpdb->update(
 							$wpdb->term_taxonomy,
 							array( 'taxonomy' => 'post_tag' ),
@@ -150,6 +151,7 @@ if ( ! class_exists( 'WPMOLY_Actors' ) ) :
 			global $wpdb, $wp_rewrite;
 			$wpdb->hide_errors();
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off activation query
 			$contents = $wpdb->get_results( 'SELECT term_id, slug FROM ' . $wpdb->terms . ' WHERE slug LIKE "wpmoly_actor%"' );
 			$actors      = array();
 
@@ -158,9 +160,10 @@ if ( ! class_exists( 'WPMOLY_Actors' ) ) :
 					$actors[] = absint( $term->term_id );
 
 			if ( ! empty( $actors ) )
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- integer IDs
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- integer IDs, one-off activation write query
 				$wpdb->query( 'UPDATE ' . $wpdb->term_taxonomy . ' SET taxonomy = "actor" WHERE term_id IN (' . implode( ',', $actors ) . ') AND taxonomy = "post_tag"' );
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off activation write query
 			$wpdb->query(
 				'UPDATE ' . $wpdb->terms . ' SET slug = REPLACE(slug, "wpmoly_actor-", "")'
 			);

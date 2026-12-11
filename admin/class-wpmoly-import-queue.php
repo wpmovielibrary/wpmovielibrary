@@ -351,11 +351,11 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 				'post_status' => 'import-queued'
 			);
 
-			query_posts( $args );
+			$query = new WP_Query( $args );
 
-			if ( have_posts() ) {
-				while ( have_posts() ) {
-					the_post();
+			if ( $query->have_posts() ) {
+				while ( $query->have_posts() ) {
+					$query->the_post();
 					if ( 'import-queued' == get_post_status() ) {
 						$columns[ get_the_ID() ] = array(
 							'ID'       => get_the_ID(),
@@ -365,6 +365,7 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 						);
 					}
 				}
+				wp_reset_postdata();
 			}
 
 			return $columns;

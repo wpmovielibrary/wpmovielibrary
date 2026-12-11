@@ -179,7 +179,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				if ( ! is_null( $orderby ) ) {
 					if ( 'rating' == $orderby ) {
 						$query[] = 'orderby=meta_value_num';
-						$query[] = 'meta_key=_wpmoly_movie_rating';
+						$query[] = 'meta_key=_wpmoly_movie_rating'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sorting by rating, stored in post meta
 					}
 					else {
 						$query[] = 'orderby=' . $orderby;
@@ -662,15 +662,15 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$args = array();
 				if ( 'posters' == $type ) {
 					$args = array(
-						'meta_key' => '_wpmoly_poster_related_tmdb_id'
+						'meta_key' => '_wpmoly_poster_related_tmdb_id' // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- movie images are identified by post meta
 					);
 				} elseif ( 'images' == $type || 'backdrops' == $type ) {
 					$args = array(
-						'meta_key' => '_wpmoly_image_related_tmdb_id'
+						'meta_key' => '_wpmoly_image_related_tmdb_id' // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- movie images are identified by post meta
 					);
 				} else {
 					$args = array(
-						'exclude' => get_post_thumbnail_id( $movie_id )
+						'exclude' => get_post_thumbnail_id( $movie_id ) // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- excludes a single attachment (the featured image)
 					);
 				}
 
@@ -918,7 +918,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$movie_id = $id;
 			}
 			else if ( ! is_null( $title ) ) {
-				$movie_id = get_page_by_title( $title, OBJECT, 'movie' );
+				$movie_id = WPMOLY_Movies::get_movie_by_title( $title, OBJECT );
 				if ( ! is_null( $movie_id ) )
 					$movie_id = $movie_id->ID;
 			}

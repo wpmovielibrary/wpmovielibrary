@@ -109,6 +109,7 @@ if ( ! class_exists( 'WPMovieLibrary' ) ) :
 
 			if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 				if ( $network_wide ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off network activation/uninstall; get_sites() needs WP 4.6, plugin supports 4.4
 					$blogs = $wpdb->get_col( "SELECT blog_id FROM $wpdb->blogs" );
 
 					foreach ( $blogs as $blog ) {
@@ -250,6 +251,7 @@ if ( ! class_exists( 'WPMovieLibrary' ) ) :
 
 			if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off network activation/uninstall; get_sites() needs WP 4.6, plugin supports 4.4
 				$blogs = $wpdb->get_col( "SELECT blog_id FROM {$wpdb->blogs}" );
 
 				foreach ( $blogs as $blog ) {

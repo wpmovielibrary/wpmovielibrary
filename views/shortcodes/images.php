@@ -12,6 +12,7 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template variables, local to the including function
 ?>
 
 	<ul class="wpmoly shortcode <?php echo esc_attr( $size ) ?> images list">

@@ -224,8 +224,8 @@ if ( ! class_exists( 'WPMOLY_Cache' ) ) :
 				if ( false === stripos( $where, 'wpmoly' ) )
 					$where = str_replace( '_transient_', '_transient_wpmoly%', $where );
 
-				$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $where ) );
-				$wpdb->query( "OPTIMIZE TABLE {$wpdb->options}" );
+				$result = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $where ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- write query: bulk deletion of the plugin's transients, no WP API equivalent
+				$wpdb->query( "OPTIMIZE TABLE {$wpdb->options}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table maintenance after the bulk deletion, no WP API equivalent
 			}
 
 			return $result;

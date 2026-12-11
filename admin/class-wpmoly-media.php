@@ -190,7 +190,7 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 
 			if ( ! wpmoly_o( 'posters-delete' ) )
 				if ( has_post_thumbnail( $post_id ) )
-					$args['exclude'] = get_post_thumbnail_id( $post_id );
+					$args['exclude'] = get_post_thumbnail_id( $post_id ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- single featured image excluded from a post's own attachments
 
 			$attached = get_children( $args );
 
@@ -254,7 +254,7 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			$args = array(
 				'post_type'      => 'attachment',
 				'post_status'    => 'inherit',
-				'meta_key'       => "_wpmoly_{$type}_related_tmdb_id",
+				'meta_key'       => "_wpmoly_{$type}_related_tmdb_id", // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- images are linked to movies by meta, inherent to the data model
 				'posts_per_page' => -1,
 				'post_parent'    => get_the_ID()
 			);
@@ -476,7 +476,7 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			$check = get_posts(
 				array(
 					'post_type' => 'attachment',
-					'meta_query' => array(
+					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- images are linked to movies by meta, inherent to the data model
 						array(
 							'key'     => '_wpmoly_' . $image_type . '_related_tmdb_id',
 							'value'   => $tmdb_id,
