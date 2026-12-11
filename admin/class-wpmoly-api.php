@@ -82,8 +82,10 @@ if ( ! class_exists( 'TMDb' ) ) :
 		 */
 		public function checkApiKey( $key ) {
 
+			// 'internal' means using a personal key: query TMDb directly
+			// with the submitted key, not the relay
 			$this->api_key = esc_attr( $key );
-			$this->internal = false;
+			$this->internal = true;
 
 			return self::_makeCall( 'configuration' );
 		}
@@ -230,6 +232,8 @@ if ( ! class_exists( 'TMDb' ) ) :
 		public function getImageUrl( $filepath, $imagetype, $size ) {
 
 			$config = self::getConfig();
+			if ( is_wp_error( $config ) )
+				return $config;
 
 			$size_alias = array(
 				'poster' => array( 'xx-small', 'x-small', 'small', 'medium', 'large', 'full', 'original' ),
@@ -238,7 +242,8 @@ if ( ! class_exists( 'TMDb' ) ) :
 
 			if ( isset( $config['images'] ) ) {
 
-				$base_url = $config['images']['base_url'];
+				// Always download images over HTTPS
+				$base_url = ! empty( $config['images']['secure_base_url'] ) ? $config['images']['secure_base_url'] : set_url_scheme( $config['images']['base_url'], 'https' );
 				$defaults = array(
 						'poster' => array(
 							'xx-small'  => $base_url . $config['images']['poster_sizes'][0],

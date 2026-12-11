@@ -1,10 +1,10 @@
 === WPMovieLibrary ===
 Contributors: caercam
-Tags: movie, movies, movie database, movie library, movie collection, cinema, movie genre, actor, actor, movie image, movie poster, movie meta, movie metadata, tmdb
+Tags: movies, movie library, movie collection, movie database, tmdb
 Requires at least: 4.2
 Requires PHP: 7.4
-Tested up to: 6.2
-Stable tag: 2.1.4.9
+Tested up to: 7.2
+Stable tag: 2.1.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,10 +12,9 @@ WordPress Movie Library is an advanced movie library managing plugin to turn you
 
 == Description ==
 
-The best way to manage your personnal movie library. Handle collections of movies, automatically fetch metadata, images and posters, create collections by mass importing lists of movie titles… [Demo: See what it looks like!](https://demo.wplibraries.com/)
+The best way to manage your personnal movie library. Handle collections of movies, automatically fetch metadata, images and posters, create collections by mass importing lists of movie titles…
 
-= Announcing WPMovieLibrary 3.0 =
-The plugin is under heavy work since late 2015 with a complete rewrite of the whole code in process. Be sure to check up frequently on the [official blog](https://blog.wplibraries.com/) and social networks to see how developement is going!
+Movie data come from [The Movie Database (TMDb)](https://www.themoviedb.org/). No account or API key is needed: out of the box, WPMovieLibrary goes through its own relay service. See *External services* below.
 
 = Simple yet powerfull =
 WPMovieLibrary uses WordPress simple but efficient techniques to provide you a really simple tool to change your classic WordPress Blog to an extended management software for your movie collection.
@@ -57,7 +56,6 @@ Developers and Translators can contribute to the source code on the [GitHub Repo
 
 = Links =
 
-*    [Official website](https://wplibraries.com/)
 *    [Development](https://github.com/wpmovielibrary/wpmovielibrary/)
 
 == Installation ==
@@ -109,7 +107,7 @@ No, at least not directly. WPMovieLibrary uses TMDb only.
 Because TMDb seemed (and still does) the more effective and easy-to-use API out there. It may not be as complete as IMDb or other, but it is very openly usable; IMDb is great but does not provide an official API, requiring to use a workaround like OMDb API; RottenTomatoes is great too, but has strict terms of use including a restriction to use in US only. TMDb terms of use and features suits us most, so that's the one we use.
 
 = Do I need an API key? =
-No you don't. You can use your own TMDb API key for better results, but that is not required per se for WPMovieLibrary to work, the plugin can use its own API key if you don't provide one.
+No you don't. Without a key, WPMovieLibrary sends its requests through its own relay service, api.wplibraries.com, which queries TMDb for you. You can [get a free TMDb API key](https://www.themoviedb.org/settings/api) and enter it in the plugin settings: the plugin then talks to TMDb directly and the relay is not used at all.
 
 = My movies don't show in my homepage/slider/widget =
 Your theme/plugin/widget most likely doesn't support Custom Post Types; open a thread in the support forum to get some help.
@@ -125,6 +123,28 @@ Most likely they did not; if you've updated from a version 1.x your movies need 
 
 
 
+== External services ==
+
+WPMovieLibrary relies on The Movie Database (TMDb) for movie data and images. It only contacts external services from the WordPress administration, when you search, import or update movies, or download their images. Visitors of your site never contact these services.
+
+= WPMovieLibrary relay (api.wplibraries.com) =
+
+Used when no personal TMDb API key is set in the plugin settings (the default). The relay forwards the plugin's requests to TMDb with its own key, caches the answers and applies rate limits.
+
+* Sent with each request: the searched movie title or the TMDb movie identifier, the language, the URL of your site and its WordPress version (included by WordPress in every request it sends) and the plugin version.
+* Kept: usage statistics per site URL (WordPress and plugin versions, days of use, request counts). IP addresses are not stored.
+* Run by the author of the plugin. [Service](https://api.wplibraries.com/), [privacy policy](https://api.wplibraries.com/privacy).
+
+Entering your own TMDb API key stops all use of the relay.
+
+= The Movie Database (TMDb) =
+
+Used directly when a personal TMDb API key is set: movie searches and data requests go to api.themoviedb.org, with your key. In both cases, posters and images are downloaded from image.tmdb.org, and the image search in the movie editor displays thumbnails from it.
+
+* [TMDb terms of use](https://www.themoviedb.org/api-terms-of-use), [privacy policy](https://www.themoviedb.org/privacy-policy).
+
+This product uses the TMDb API but is not endorsed or certified by TMDb.
+
 == Screenshots ==
 
 1. Plugin custom dashboard
@@ -136,6 +156,21 @@ Most likely they did not; if you've updated from a version 1.x your movies need 
 7. Import queue
 
 == Changelog ==
+
+= 2.1.5 =
+* Security - Fix several vulnerabilities, including CVE-2024-13624. Updating is strongly recommended.
+* Security - Permission checks on every AJAX action, nonce checks on every form, output escaping and input sanitization throughout the plugin
+* Dev - Replace ReduxFramework with a lightweight built-in settings panel. Settings are kept as they are, and settings exported from previous versions can still be imported.
+* Fix - API relay is back online, with a privacy policy
+* Fix - API key check was not testing the submitted key
+* Fix - Searching titles containing a slash
+* Fix - TMDb error messages were not shown
+* Fix - Images are always downloaded over HTTPS
+* Fix - "Most rated movies" dashboard widget settings could not be saved
+* Fix - Statistics widget removed all HTML from its format
+* Fix - Upload nonce printed twice in the movie editor
+* Tweak - No more Google Fonts in the administration
+* Dev - New `WPMOLY_API_RELAY_URL` constant to use another relay
 
 = 2.1.4.9 =
 * Fix - PHP notices
@@ -410,3 +445,8 @@ Most likely they did not; if you've updated from a version 1.x your movies need 
 
 = 1.0 =
 * First stable release
+
+== Upgrade Notice ==
+
+= 2.1.5 =
+Security release: fixes several vulnerabilities. Please update as soon as possible.

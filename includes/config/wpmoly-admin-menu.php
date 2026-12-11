@@ -182,10 +182,6 @@ $wpmoly_admin_menu = array(
 				)
 			),
 			'styles'      => array(
-				'roboto-font' => array(
-					'file'    => '//fonts.googleapis.com/css?family=Roboto:100',
-					'require' => array()
-				),
 				'legacy' => array(
 					'file'    => sprintf( '%s/assets/css/admin/wpmoly-legacy.css', WPMOLY_URL ),
 					'require' => array()
