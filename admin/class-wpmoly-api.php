@@ -310,17 +310,26 @@ if ( ! class_exists( 'TMDb' ) ) :
 			$url = TMDb::API_URL . '/' . TMDb::API_VERSION . '/' . $function . '?' . http_build_query( array( 'api_key' => $this->api_key ), '', '&' );
 			$url .= ( ! is_null( $params ) && ! empty( $params ) ) ? '&' . http_build_query( $params, '', '&' ) : '';
 
+			$headers = array( 'Accept' => 'application/json' );
+
 			if ( ! $this->internal ) {
-				$url = TMDb::API_RELAY_URL . '/' . $function;
+
+				// The relay URL can be changed, to use a self-hosted relay
+				$relay = defined( 'WPMOLY_API_RELAY_URL' ) ? WPMOLY_API_RELAY_URL : TMDb::API_RELAY_URL;
+
+				$url = untrailingslashit( $relay ) . '/' . $function;
+				// Encoded slashes in paths are rejected by most web servers
 				if ( isset( $params['query'] ) && '' != $params['query'] )
-					$url .= '/' . rawurlencode( $params['query'] );
+					$url .= '/' . rawurlencode( str_replace( array( '/', '\\' ), ' ', $params['query'] ) );
 				if ( isset( $params['language'] ) && false !== $params['language'] )
-					$url .= '/' . $params['language'];
+					$url .= '/' . rawurlencode( $params['language'] );
+
+				// Lets the relay count sites by plugin version
+				$headers['X-WPMoly-Version'] = WPMOLY_VERSION;
 			}
 
 			$results = array();
 			$request  = new WP_Http;
-			$headers  = array( 'Accept' => 'application/json' );
 			$response = $request->request( $url, array( 'headers' => $headers ) );
 
 			if ( is_wp_error( $response ) )
@@ -335,8 +344,8 @@ if ( ! class_exists( 'TMDb' ) ) :
 			$results = json_decode( $body, true );
 
 			// Using array_key_exists() instead of isset() to prevent weird bug in PHP 5.3
-			if ( is_array( $body ) && array_key_exists( 'status_code', $body ) && array_key_exists( 'status_message', $body ) )
-				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: connection to TheMovieDB API failed with message "%s" (code %s)', 'wpmovielibrary' ), $body['status_code'], $body['status_message'] ) );
+			if ( is_array( $results ) && array_key_exists( 'status_code', $results ) && array_key_exists( 'status_message', $results ) && empty( $results['success'] ) )
+				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: connection to TheMovieDB API failed with message "%s" (code %s)', 'wpmovielibrary' ), $results['status_message'], $results['status_code'] ) );
 
 			if ( is_null( $results ) )
 				return new WP_Error( 'unknown_error', __( 'API Error: unknown server error, unable to perform request.', 'wpmovielibrary' ) );
