@@ -1,0 +1,19 @@
+{
+	"name": "wpmovielibrary",
+	"version": "6.0.0",
+	"description": "A WordPress Plugin to manage a personnal library of movies.",
+	"author": "Charlie Merland",
+	"license": "GPL-3.0",
+	"private": true,
+	"scripts": {
+		"build": "wp-scripts build --webpack-src-dir=blocks",
+		"start": "wp-scripts start --webpack-src-dir=blocks",
+		"format": "wp-scripts format blocks src",
+		"lint:css": "wp-scripts lint-style 'blocks/**/*.css' 'src/**/*.css'",
+		"lint:js": "wp-scripts lint-js blocks src",
+		"packages-update": "wp-scripts packages-update"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^37.3.0"
+	}
+}
