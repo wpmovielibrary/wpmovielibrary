@@ -303,7 +303,7 @@ A single text domain, `wpmovielibrary`, for every string including ISO country a
 ### Testing
 
 - The local site's database (`~/Dev/www.wpmovielibrary.local`) is **not** a clean 2.1 library: v6 development runs changed it (`wpmoly_version` 6.0.0, nested keys in `wpmoly_settings`, `wpmoly_movie_*` terms, v6 meta on queued posts). Do not use it to validate the migration.
-- Migration and downgrade are tested against a 2.1.5 fixture (fresh WordPress + 2.1.5 + movies imported by 2.1.5, details, images, a shortcode page, widgets), dumped as SQL. See the roadmap.
+- Migration and downgrade are tested against a 2.1.5 fixture (fresh WordPress + 2.1.5 + movies imported by 2.1.5, details, images, a shortcode page, widgets), dumped as SQL with an uploads archive. `bash ~/Dev/wpmovielibrary-fixture/reset.sh 3.x` restores it and runs this worktree; `reset.sh` alone puts the 2.1.5 tag back. Never test on the dev site (its database holds v6 runs).
 
 ### Language
 
