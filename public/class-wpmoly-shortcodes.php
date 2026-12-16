@@ -889,7 +889,13 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 					if ( ! is_array( $details ) )
 						$details = array( $details );
 
+					$supported_details = WPMOLY_Settings::get_supported_movie_details();
+
 					foreach ( $details as $detail ) {
+						// Skip unsupported details, eg. "media,status" instead of "media|status"
+						if ( ! is_string( $detail ) || ! isset( $supported_details[ $detail ] ) || ! function_exists( "wpmoly_get_movie_{$detail}" ) )
+							continue;
+
 						$value = call_user_func( "wpmoly_get_movie_{$detail}", get_the_ID() );
 						$movies[ $query->current_post ]['details'] .= apply_filters( "wpmoly_format_movie_$detail", $value );
 					}

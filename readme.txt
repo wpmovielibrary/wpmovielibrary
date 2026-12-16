@@ -4,7 +4,7 @@ Tags: movies, movie library, movie collection, movie database, tmdb
 Requires at least: 4.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.1.5
+Stable tag: 2.1.5.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -156,6 +156,10 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 7. Import queue
 
 == Changelog ==
+
+= 2.1.5.1 =
+* Fix - Fatal error on PHP 8 with the [movie] and [movies] shortcodes when the details attribute is not valid, eg. details=media,status instead of details=media|status
+* Fix - PHP 8 warnings with an unconfigured Details widget, during movie imports, in AJAX requests and WP-CLI, and on plugin activation
 
 = 2.1.5 =
 * Security - Fix several vulnerabilities, including CVE-2024-13624. Updating is strongly recommended.
@@ -453,6 +457,9 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * First stable release
 
 == Upgrade Notice ==
+
+= 2.1.5.1 =
+PHP 8 compatibility fixes: a fatal error with some shortcodes and several warnings. Recommended on PHP 8.
 
 = 2.1.5 =
 Security release: fixes several vulnerabilities. Please update as soon as possible.

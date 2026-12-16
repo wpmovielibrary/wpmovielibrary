@@ -133,7 +133,7 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 			$_details = apply_filters( 'wpmoly_filter_details', $details );
 
 			if ( ! is_null( $detail ) )
-				return $details[ $detail ]['options'];
+				return isset( $details[ $detail ]['options'] ) ? $details[ $detail ]['options'] : null;
 
 			return $details;
 		}
@@ -654,7 +654,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 */
 		public static function update_1x_settings() {
 
-			global $legacy_config;
+			// The configuration file also reads these, undefined on activation
+			global $legacy_config, $wpmoly_supported_languages, $wpmoly_supported_countries;
 
 			if ( is_null( $legacy_config ) )
 				require WPMOLY_PATH . 'includes/config/wpmoly-settings.php';

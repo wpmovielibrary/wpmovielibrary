@@ -421,7 +421,15 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			$filtered_crew = array();
 
 			$supported_jobs = WPMOLY_Settings::get_supported_movie_meta( 'crew' );
-			foreach ( wp_list_pluck( $supported_jobs, 'job' ) as $slug => $job ) {
+			foreach ( $supported_jobs as $slug => $supported_job ) {
+
+				// Cast has no job, it is filled below
+				if ( ! isset( $supported_job['job'] ) ) {
+					$filtered_crew[ $slug ] = '';
+					continue;
+				}
+
+				$job  = $supported_job['job'];
 				$jobs = wp_filter_object_list( $data['crew'], array( 'job' => $job ) );
 				if ( ! empty( $jobs ) ) {
 					$filtered_crew[ $slug ] = array_values( wp_list_pluck( $jobs, 'name' ) );
@@ -1279,8 +1287,8 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			$total = count( $terms );
 			$original_terms = $terms;
 
-			// Term ordering is killing quick/bulk edit, avoid it
-			if ( is_admin() && ( function_exists( 'get_current_screen' ) && 'edit-movie' == get_current_screen()->id ) )
+			// Term ordering is killing quick/bulk edit, avoid it; no screen in AJAX and WP-CLI
+			if ( is_admin() && ( function_exists( 'get_current_screen' ) && is_object( get_current_screen() ) && 'edit-movie' == get_current_screen()->id ) )
 				return $terms;
 
 			$taxonomies = explode( ', ', str_replace( "'", "", $taxonomies ) );
