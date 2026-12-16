@@ -7,6 +7,19 @@ wpmoly = {};
 
 	wpmoly.init = function() {};
 
+	/**
+	 * Escape a string before inserting it in HTML markup.
+	 *
+	 * @since    2.1.5.1
+	 *
+	 * @param    string    Raw string
+	 *
+	 * @return   string    Escaped string
+	 */
+	wpmoly.escape = function( str ) {
+		return String( null == str ? '' : str ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' ).replace( /"/g, '&quot;' ).replace( /'/g, '&#039;' );
+	};
+
 	wpmoly.editor = {};
 	wpmoly.importer = {};
 	wpmoly.queue = {};

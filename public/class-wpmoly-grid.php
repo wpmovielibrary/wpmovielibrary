@@ -213,6 +213,8 @@ if ( ! class_exists( 'WPMOLY_Grid' ) ) :
 			if ( -1 == $number )
 				$number = $limit;
 			$number = max( 1, intval( $number ) );
+			if ( 0 < intval( $limit ) )
+				$number = min( $number, intval( $limit ) );
 
 			$columns = min( $columns, 8 );
 			if ( 0 > $columns )

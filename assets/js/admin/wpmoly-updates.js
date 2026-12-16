@@ -55,7 +55,7 @@ wpmoly = wpmoly || {};
 						$.each( response.responseJSON.errors, function() {
 							wpmoly_state.set( this, 'error' );
 						});
-						$( '#update-movies-log' ).append( '<span class="wpmolicon icon-no"></span> Movie #' + id + ' « <em>' + $tr.find( '.movie-title' ).text() + '</em> » not updated' );
+						$( '#update-movies-log' ).append( '<span class="wpmolicon icon-no"></span> Movie #' + id + ' « <em>' + wpmoly.escape( $tr.find( '.movie-title' ).text() ) + '</em> » not updated' );
 					},
 					success: function( response ) {
 						var $tr = $( 'tr#movie-' + id );
@@ -63,7 +63,7 @@ wpmoly = wpmoly || {};
 						$tr.find( '.wpmolicon.icon-arrow-right' ).removeClass( 'icon-arrow-right' ).addClass( 'icon-yes' );
 						$tr.find( '.update-movie, .queue-movie' ).remove();
 						$( '#updated-movies' ).append( $tr );
-						$( '#update-movies-log' ).append( '<span class="update-movies-log-entry"><span class="wpmolicon icon-yes"></span> Movie #' + id + ' « <em>' + $tr.find( '.movie-title' ).text() + '</em> » updated succesfully</span>' );
+						$( '#update-movies-log' ).append( '<span class="update-movies-log-entry"><span class="wpmolicon icon-yes"></span> Movie #' + id + ' « <em>' + wpmoly.escape( $tr.find( '.movie-title' ).text() ) + '</em> » updated succesfully</span>' );
 						$( '#update-movies-log' ).scrollTop( Math.round( $( '.update-movies-log-entry' ).last().position().top + $( '.update-movies-log-entry' ).last().height() ) );
 					},
 					complete: function( r ) {
@@ -93,7 +93,7 @@ wpmoly = wpmoly || {};
 							$.each( response.responseJSON.errors, function() {
 								wpmoly_state.set( this, 'error' );
 							});
-							$( '#update-movies-log' ).append( '<span class="wpmolicon icon-no"></span> ' + wpmoly_lang.movie.charAt( 0 ).toUpperCase() + wpmoly_lang.movie.slice( 1 ) + ' #' + id + ' « <em>' + $tr.find( '.movie-title' ).text() + '</em> » ' + wpmoly_lang.not_updated );
+							$( '#update-movies-log' ).append( '<span class="wpmolicon icon-no"></span> ' + wpmoly_lang.movie.charAt( 0 ).toUpperCase() + wpmoly_lang.movie.slice( 1 ) + ' #' + id + ' « <em>' + wpmoly.escape( $tr.find( '.movie-title' ).text() ) + '</em> » ' + wpmoly_lang.not_updated );
 						},
 						success: function( response ) {
 							var $tr = $( 'tr#movie-' + id );
@@ -101,7 +101,7 @@ wpmoly = wpmoly || {};
 							$tr.find( '.wpmolicon.icon-arrow-right' ).removeClass( 'icon-arrow-right' ).addClass( 'icon-yes' );
 							$tr.find( '.update-movie, .queue-movie' ).remove();
 							$( '#updated-movies' ).append( $tr );
-							$( '#update-movies-log' ).append( '<span class="update-movies-log-entry"><span class="wpmolicon icon-yes"></span> ' + wpmoly_lang.movie.charAt( 0 ).toUpperCase() + wpmoly_lang.movie.slice( 1 ) + ' #' + id + ' « <em>' + $tr.find( '.movie-title' ).text() + '</em> » ' + wpmoly_lang.updated + '</span>' );
+							$( '#update-movies-log' ).append( '<span class="update-movies-log-entry"><span class="wpmolicon icon-yes"></span> ' + wpmoly_lang.movie.charAt( 0 ).toUpperCase() + wpmoly_lang.movie.slice( 1 ) + ' #' + id + ' « <em>' + wpmoly.escape( $tr.find( '.movie-title' ).text() ) + '</em> » ' + wpmoly_lang.updated + '</span>' );
 							$( '#update-movies-log' ).scrollTop( Math.round( $( '.update-movies-log-entry' ).last().position().top + $( '.update-movies-log-entry' ).last().height() ) );
 						},
 						complete: function() {

@@ -116,6 +116,10 @@ if ( ! class_exists( 'WPMOLY_TMDb' ) ) :
 			$_id  = ( isset( $_GET['post_id'] ) && '' != $_GET['post_id'] ? absint( $_GET['post_id'] ) : null );
 			// phpcs:enable
 
+			// Ids are inserted in the API URL path
+			if ( 'id' == $type && ! preg_match( '/^(tt)?[0-9]+$/', $data ) )
+				$data = '';
+
 			if ( '' == $data || '' == $type )
 				return false;
 

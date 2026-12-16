@@ -385,7 +385,11 @@ if ( ! class_exists( 'WPMOLY_Import' ) ) :
 		 * @since    1.0
 		 */
 		public static function import_movie_list_set_option( $status, $option, $value ) {
-			return $value;
+
+			if ( 'drafts_per_page' != $option )
+				return $status;
+
+			return absint( $value );
 		}
 
 		/**

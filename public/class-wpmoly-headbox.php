@@ -107,7 +107,7 @@ if ( ! class_exists( 'WPMOLY_Headbox' ) ) :
 
 			$id      = get_the_ID();
 			$poster  = wp_get_attachment_image_src( get_post_thumbnail_id( $id ), 'large' );
-			$poster  = $poster[0];
+			$poster  = ( is_array( $poster ) ? $poster[0] : null );
 
 			$headbox = array(
 				'title'     => wpmoly_o( 'headbox-title' ),

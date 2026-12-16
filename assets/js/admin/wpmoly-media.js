@@ -158,7 +158,7 @@ var wpmoly_images, wpmoly_posters;
 					},
 					success: function( response ) {
 						if ( ! isNaN( response.data ) && parseInt( response.data ) == response.data ) {
-							$('#tmdb_load_images').parent('.tmdb_movie_images').before('<div class="tmdb_movie_images tmdb_movie_imported_image"><img width="' + image.attributes.sizes.medium.width + '" height="' + image.attributes.sizes.medium.height + '" src="' + image.attributes.sizes.medium.url + '" class="attachment-medium" class="attachment-medium" alt="' + wpmoly.editor._movie_title + '" /></div>');
+							$('#tmdb_load_images').parent('.tmdb_movie_images').before('<div class="tmdb_movie_images tmdb_movie_imported_image"><img width="' + image.attributes.sizes.medium.width + '" height="' + image.attributes.sizes.medium.height + '" src="' + image.attributes.sizes.medium.url + '" class="attachment-medium" class="attachment-medium" alt="' + wpmoly.escape( wpmoly.editor._movie_title ) + '" /></div>');
 						}
 					},
 					complete: function() {

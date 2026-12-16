@@ -659,6 +659,10 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 
 			if ( ! is_null( $wp_query ) && isset( $wp_query->query['tmdb_id'] ) && isset( $wp_query->query['tmdb_type'] ) ) {
 
+				// The query can target any movie, eg. with post__in
+				if ( ! empty( $posts ) && ! current_user_can( 'edit_post', $posts[0]->ID ) )
+					wp_send_json_success( array() );
+
 				$tmdb_id   = esc_attr( $wp_query->query['tmdb_id'] );
 				$tmdb_type = esc_attr( $wp_query->query['tmdb_type'] );
 				$paged     = intval( $wp_query->query['paged'] );

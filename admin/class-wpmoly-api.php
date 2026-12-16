@@ -345,7 +345,7 @@ if ( ! class_exists( 'WPMOLY_TMDb_API' ) ) :
 
 			if ( isset( $response['response']['code'] ) && 200 != $response['response']['code'] )
 				/* translators: 1: requested API URL, 2: HTTP response code, 3: HTTP response message */
-				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: server connection to "%1$s" returned error %2$s: %3$s', 'wpmovielibrary' ), $url, $response['response']['code'], $response['response']['message'] ) );
+				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: server connection to "%1$s" returned error %2$s: %3$s', 'wpmovielibrary' ), remove_query_arg( 'api_key', $url ), intval( $response['response']['code'] ), sanitize_text_field( $response['response']['message'] ) ) );
 
 			$header = $response['headers'];
 			$body   = $response['body'];
@@ -355,7 +355,7 @@ if ( ! class_exists( 'WPMOLY_TMDb_API' ) ) :
 			// Using array_key_exists() instead of isset() to prevent weird bug in PHP 5.3
 			if ( is_array( $results ) && array_key_exists( 'status_code', $results ) && array_key_exists( 'status_message', $results ) && empty( $results['success'] ) )
 				/* translators: 1: TMDb API error message, 2: TMDb API status code */
-				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: connection to TheMovieDB API failed with message "%1$s" (code %2$s)', 'wpmovielibrary' ), $results['status_message'], $results['status_code'] ) );
+				return new WP_Error( 'connect_failed', sprintf( __( 'API Error: connection to TheMovieDB API failed with message "%1$s" (code %2$s)', 'wpmovielibrary' ), sanitize_text_field( $results['status_message'] ), intval( $results['status_code'] ) ) );
 
 			if ( is_null( $results ) )
 				return new WP_Error( 'unknown_error', __( 'API Error: unknown server error, unable to perform request.', 'wpmovielibrary' ) );

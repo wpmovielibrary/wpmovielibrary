@@ -173,7 +173,7 @@ wpmoly = wpmoly || {};
 
 				var $movies = $( '<tr class="wpmoly-import-movie-select"><td colspan="7"><div class="tmdb_select_movies"></div></td></tr>' );
 				$.each( movies, function() {
-					$( '.tmdb_select_movies', $movies ).append( '<div class="tmdb_select_movie"><a href="#" onclick="wpmoly_import_meta.get( ' + post_id + ', ' + this.id + ' ); return false;"><img src="' + this.poster + '" alt="' + this.title + '" /><em>' + this.title + '</em> (' + this.year + ')</a><input type=\'hidden\' value=\'' + this.json + '\' /></div>' );
+					$( '.tmdb_select_movies', $movies ).append( '<div class="tmdb_select_movie"><a href="#" onclick="wpmoly_import_meta.get( ' + parseInt( post_id ) + ', ' + parseInt( this.id ) + ' ); return false;"><img src="' + wpmoly.escape( this.poster ) + '" alt="' + wpmoly.escape( this.title ) + '" /><em>' + wpmoly.escape( this.title ) + '</em> (' + wpmoly.escape( this.year ) + ')</a><input type=\'hidden\' value=\'' + wpmoly.escape( this.json ) + '\' /></div>' );
 				});
 
 				$target.after( $movies );
@@ -256,10 +256,10 @@ wpmoly = wpmoly || {};
 				$( _post_id + '_meta_data_post_id' ).val( data._id );
 				$( _post_id + '_meta_data_poster' ).val( data.poster_path );
 
-				$parent.find( '.poster' ).html( '<img src="' + data.poster + '" alt="' + data.meta.title + '" />' );
+				$parent.find( '.poster' ).html( '<img src="' + wpmoly.escape( data.poster ) + '" alt="' + wpmoly.escape( data.meta.title ) + '" />' );
 				$parent.find( '.movie_title' ).text( data.meta.title );
 				$parent.find( '.movie_director' ).text( $( _post_id + '_meta_data_director' ).val() );
-				$parent.find( '.movie_tmdb_id' ).html( '<a href="https://www.themoviedb.org/movie/' + data._tmdb_id + '">' + data._tmdb_id + '</a>' );
+				$parent.find( '.movie_tmdb_id' ).html( '<a href="https://www.themoviedb.org/movie/' + parseInt( data._tmdb_id ) + '">' + parseInt( data._tmdb_id ) + '</a>' );
 
 				$( _post_id + '_meta_data' ).appendTo( '#meta_data' );
 				wpmoly_import_meta.update_ids( data._id );

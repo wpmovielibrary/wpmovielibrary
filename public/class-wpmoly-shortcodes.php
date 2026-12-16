@@ -208,7 +208,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$format[] = '_page=%#%';
 				$args = array(
 					'type'    => 'list',
-					'total'   => ceil( ( $query->found_posts ) / $count ),
+					'total'   => ( $count > 0 ? ceil( ( $query->found_posts ) / $count ) : 1 ),
 					'current' => max( 1, $_page ),
 					'format'  => sprintf( '%s?%s', get_permalink(), implode( '&amp;', $format ) ),
 				);
@@ -796,7 +796,8 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 
 				extract( $atts );
 
-				if ( ! function_exists( "wpmoly_get_movie_{$key}" ) )
+				$supported_details = WPMOLY_Settings::get_supported_movie_details();
+				if ( ! is_string( $key ) || ! isset( $supported_details[ $key ] ) || ! function_exists( "wpmoly_get_movie_{$key}" ) )
 					return $content;
 
 				$content = call_user_func( "wpmoly_get_movie_{$key}", $movie_id );
@@ -934,6 +935,10 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 			else if ( 'movie' == get_post_type() ){
 				$movie_id = get_the_ID();
 			}
+
+			// Do not disclose unpublished movies
+			if ( ! is_null( $movie_id ) && 'publish' != get_post_status( $movie_id ) && ! current_user_can( 'read_post', $movie_id ) )
+				$movie_id = null;
 
 			return $movie_id;
 		}

@@ -158,6 +158,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 == Changelog ==
 
 = 2.1.5.1 =
+* Security - Fix several vulnerabilities. Updating is strongly recommended.
 * Fix - Fatal error on PHP 8 with the [movie] and [movies] shortcodes when the details attribute is not valid, eg. details=media,status instead of details=media|status
 * Fix - PHP 8 warnings with an unconfigured Details widget, during movie imports, in AJAX requests and WP-CLI, and on plugin activation
 * Fix - PHP 8 warnings with the runtime, release date, meta, language and subtitles shortcodes
@@ -461,7 +462,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 == Upgrade Notice ==
 
 = 2.1.5.1 =
-PHP 8 compatibility fixes: a fatal error with some shortcodes and several warnings. Recommended on PHP 8.
+Security release, also fixing PHP 8 errors and warnings. Please update as soon as possible.
 
 = 2.1.5 =
 Security release: fixes several vulnerabilities. Please update as soon as possible.

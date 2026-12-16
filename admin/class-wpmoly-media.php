@@ -177,10 +177,14 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 			if ( ! wpmoly_o( 'images-delete' ) && ! wpmoly_o( 'posters-delete' ) )
 				return false;
 
-			// Delete posters only
-			if ( ! wpmoly_o( 'images-delete' ) && wpmoly_o( 'posters-delete' ) )
-				if ( has_post_thumbnail( $post_id ) )
-					return wp_delete_attachment( get_post_thumbnail_id( $post_id ), $force_delete = true );
+			// Delete posters only; the featured image can be any attachment, only delete the movie's own imported poster
+			if ( ! wpmoly_o( 'images-delete' ) && wpmoly_o( 'posters-delete' ) ) {
+				$thumbnail_id = get_post_thumbnail_id( $post_id );
+				if ( $thumbnail_id && $post_id == wp_get_post_parent_id( $thumbnail_id ) && '' != get_post_meta( $thumbnail_id, '_wpmoly_poster_related_tmdb_id', true ) )
+					return wp_delete_attachment( $thumbnail_id, $force_delete = true );
+
+				return false;
+			}
 
 			// Delete images only
 			$args = array(

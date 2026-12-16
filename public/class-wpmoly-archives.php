@@ -434,7 +434,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 					$title = sprintf( __( 'Movies by %s', 'wpmovielibrary' ), $_meta );
 				elseif ( '' != $_meta && '' != $value )
 					/* translators: 1: meta or detail name, 2: meta or detail value */
-					$title = sprintf( __( 'Movies by %1$s: %2$s', 'wpmovielibrary' ), ucwords( $_meta ), $value );
+					$title = sprintf( __( 'Movies by %1$s: %2$s', 'wpmovielibrary' ), ucwords( $_meta ), esc_html( $value ) );
 				else
 					$title = __( 'Movies', 'wpmovielibrary' );
 			}
@@ -564,7 +564,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 				$has_menu = wpmoly_o( 'tax-archives-menu', $default = true );
 				$hide_empty = wpmoly_o( 'tax-archives-hide-empty', $default = true );
 
-				extract( $params );
+				extract( $params, EXTR_SKIP );
 
 				$_orderby = 't.name';
 				if ( 'count' == $orderby )

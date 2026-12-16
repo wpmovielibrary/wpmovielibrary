@@ -194,7 +194,7 @@ wpmoly = wpmoly || {};
 					$( wpmoly_edit_meta.fields ).addClass('update success' ).append('<p>' + message + '</p>' ).show();
 
 				$.each( movies, function() {
-					var $movie = $( '<div class="tmdb_select_movie"><a id="tmdb_' + this.id + '" href="#" onclick="wpmoly_edit_meta.get( ' + this.id + ' ); return false;"><img src="' + this.poster + '" alt="' + this.title + '" /><em>' + this.title + '</em> (' + this.year + ')</a><input type=\'hidden\' value=\'' + this.json + '\' /></div>' );
+					var $movie = $( '<div class="tmdb_select_movie"><a id="tmdb_' + this.id + '" href="#" onclick="wpmoly_edit_meta.get( ' + parseInt( this.id ) + ' ); return false;"><img src="' + wpmoly.escape( this.poster ) + '" alt="' + wpmoly.escape( this.title ) + '" /><em>' + wpmoly.escape( this.title ) + '</em> (' + wpmoly.escape( this.year ) + ')</a><input type=\'hidden\' value=\'' + wpmoly.escape( this.json ) + '\' /></div>' );
 					$( wpmoly_edit_meta.fields ).append( $movie );
 				});
 
@@ -287,15 +287,15 @@ wpmoly = wpmoly || {};
 					actors = ( limit ? data.taxonomy.actors.splice( 0, limit ) : data.taxonomy.actors );
 
 					$.each( actors, function(i) {
-						$( '#tagsdiv-actor .tagchecklist' ).append( '<span><a id="actor-check-num-' + i + '" class="ntdelbutton">X</a>&nbsp;' + this + '</span>' );
-						tagBox.flushTags( $( '#actor.tagsdiv' ), $( '<span>' + this + '</span>' ) );
+						$( '#tagsdiv-actor .tagchecklist' ).append( '<span><a id="actor-check-num-' + i + '" class="ntdelbutton">X</a>&nbsp;' + wpmoly.escape( this ) + '</span>' );
+						tagBox.flushTags( $( '#actor.tagsdiv' ), $( '<span>' + wpmoly.escape( this ) + '</span>' ) );
 					});
 				}
 
 				if ( undefined != data.taxonomy.genres && '1' == wpmoly.editor.autocomplete.genre ) {
 					$.each( data.taxonomy.genres, function(i) {
-						$( '#tagsdiv-genre .tagchecklist' ).append( '<span><a id="genre-check-num-' + i + '" class="ntdelbutton">X</a>&nbsp;' + this + '</span>' );
-						tagBox.flushTags( $( '#genre.tagsdiv' ), $( '<span>' + this + '</span>' ) );
+						$( '#tagsdiv-genre .tagchecklist' ).append( '<span><a id="genre-check-num-' + i + '" class="ntdelbutton">X</a>&nbsp;' + wpmoly.escape( this ) + '</span>' );
+						tagBox.flushTags( $( '#genre.tagsdiv' ), $( '<span>' + wpmoly.escape( this ) + '</span>' ) );
 					});
 				}
 

@@ -73,8 +73,6 @@ wpmoly.dashboard = wpmoly_dashboard = {
 			   rating = $link.attr( 'data-movie-rating' ),
 			permalink = $link.attr( 'data-movie-permalink' );
 
-			data.overview = data.overview.replace( '&amp;', '&' ).replace( '&lt;', '<' ).replace( '&gt;','>' );
-
 			$( '#wpmoly-movie-modal-title' ).html( data.title );
 			$( '#wpmoly-movie-modal-runtime' ).text( data.runtime );
 			$( '#wpmoly-movie-modal-release_date' ).text( data.release_date );

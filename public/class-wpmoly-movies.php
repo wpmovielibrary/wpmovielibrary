@@ -230,6 +230,7 @@ if ( ! class_exists( 'WPMOLY_Movies' ) ) :
 
 				$query->set( 'post_type', $post_type );
 				$query->set( 'post_status', $post_status );
+				$query->set( 'perm', 'readable' );
 			}
 
 			return $query;
