@@ -13,7 +13,7 @@ use function WPMovieLibrary\Support\Helpers\config;
 /**
  * Register the plugin's custom term meta.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Term_Meta {
@@ -21,7 +21,7 @@ class Term_Meta {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -33,7 +33,7 @@ class Term_Meta {
 	/**
 	 * Term Meta parameters.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -45,7 +45,7 @@ class Term_Meta {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -55,7 +55,7 @@ class Term_Meta {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -75,7 +75,7 @@ class Term_Meta {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -87,17 +87,24 @@ class Term_Meta {
 	/**
 	 * Register term meta.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
 	public function register() {
 
 		$this->term_meta = config( 'term-meta', [] );
-		foreach ( $this->term_meta as $slug => $args ) {
-			$taxonomies = (array) $args['taxonomy'];
+		foreach ( $this->term_meta as $key => $args ) {
+			$taxonomies = (array) ( $args['taxonomies'] ?? [] );
+			unset( $args['taxonomies'] );
+
+			$args['single'] = true;
+			// Underscore-prefixed meta are protected: without an explicit
+			// auth callback WordPress refuses to edit them over REST.
+			$args['auth_callback'] = $args['auth_callback'] ?? static fn( $allowed, $meta_key, $term_id ) => current_user_can( 'edit_term', $term_id );
+
 			foreach ( $taxonomies as $taxonomy ) {
-				register_term_meta( $taxonomy, $slug, $args );
+				register_term_meta( Taxonomies::name( $taxonomy ), Post_Meta::key( $key ), $args );
 			}
 		}
 	}

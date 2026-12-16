@@ -8,6 +8,9 @@
 
 namespace WPMovieLibrary\Admin;
 
+use WPMovieLibrary\Registrars\Post_Meta;
+use WPMovieLibrary\Registrars\Taxonomies;
+
 /**
  * Render the plugin dashboard page.
  *
@@ -15,7 +18,7 @@ namespace WPMovieLibrary\Admin;
  * directly. Collects the data needed by the dashboard and renders the
  * matching template.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Dashboard {
@@ -31,7 +34,7 @@ class Dashboard {
 	 * average rating) and never expires. It is busted explicitly through the
 	 * hooks registered by {@see Dashboard::register_cache_invalidation()}.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -43,7 +46,7 @@ class Dashboard {
 	/**
 	 * Progress bar shades.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -64,7 +67,7 @@ class Dashboard {
 	/**
 	 * Render the dashboard page.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -80,9 +83,9 @@ class Dashboard {
 				'queued'      => $movies_count['import-queued'] ?? 0,
 				'drafts'      => $movies_count['draft'] ?? 0,
 			];
-			$totals['collections'] = wp_count_terms( 'wpmoly_movie_collection', [ 'hide_empty' => false ] );
-			$totals['genres'] = wp_count_terms( 'wpmoly_movie_genre', [ 'hide_empty' => false ] );
-			$totals['actors'] = wp_count_terms( 'wpmoly_movie_actor', [ 'hide_empty' => false ] );
+			$totals['collections'] = wp_count_terms( Taxonomies::name( 'collection' ), [ 'hide_empty' => false ] );
+			$totals['genres'] = wp_count_terms( Taxonomies::name( 'genre' ), [ 'hide_empty' => false ] );
+			$totals['actors'] = wp_count_terms( Taxonomies::name( 'actor' ), [ 'hide_empty' => false ] );
 			$totals = array_map( 'intval', $totals );
 
 			set_transient( 'wpmovielibrary_dashboard_totals', $totals, MINUTE_IN_SECONDS );
@@ -105,11 +108,11 @@ class Dashboard {
 		// rules out both. Without it the "Most Hated" panel, which sorts
 		// ascending, would be filled with unrated movies.
 		$rated = [
-			'meta_key'   => '_wpmoly_movie_rating',
+			'meta_key'   => Post_Meta::key( 'rating' ),
 			'orderby'    => 'meta_value_num',
 			'meta_query' => [
 				[
-					'key'     => '_wpmoly_movie_rating',
+					'key'     => Post_Meta::key( 'rating' ),
 					'value'   => 0,
 					'compare' => '>',
 					'type'    => 'NUMERIC',
@@ -131,7 +134,7 @@ class Dashboard {
 		$max_counts = [];
 		foreach ( [ 'genre', 'collection', 'actor' ] as $taxonomy ) {
 			$terms = get_terms( [
-				'taxonomy'   => "wpmoly_movie_{$taxonomy}",
+				'taxonomy'   => Taxonomies::name( $taxonomy ),
 				'orderby'    => 'count',
 				'order'      => 'DESC',
 				'number'     => 12,
@@ -187,7 +190,7 @@ class Dashboard {
 	/**
 	 * Map taxonomy terms to progress bar color.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -222,7 +225,7 @@ class Dashboard {
 	 * transient never expires and is only invalidated explicitly through
 	 * {@see Dashboard::register_cache_invalidation()}.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -261,7 +264,7 @@ class Dashboard {
 	 * distinct genres among them (skipped — left null — when the term is itself
 	 * a genre) and averages their non-empty ratings, rounded to two decimals.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -295,10 +298,10 @@ class Dashboard {
 		// Distinct genres among the associated movies. Meaningless — and skipped —
 		// when the term is itself a genre.
 		$genre_count = null;
-		if ( 'wpmoly_movie_genre' !== $term->taxonomy ) {
+		if ( Taxonomies::name( 'genre' ) !== $term->taxonomy ) {
 			$genre_count = 0;
 			if ( ! empty( $movie_ids ) ) {
-				$genres = wp_get_object_terms( $movie_ids, 'wpmoly_movie_genre', [ 'fields' => 'ids' ] );
+				$genres = wp_get_object_terms( $movie_ids, Taxonomies::name( 'genre' ), [ 'fields' => 'ids' ] );
 				$genre_count = is_wp_error( $genres ) ? 0 : count( $genres );
 			}
 		}
@@ -315,7 +318,7 @@ class Dashboard {
 
 			$ratings = [];
 			foreach ( $movie_ids as $movie_id ) {
-				$rating = get_post_meta( $movie_id, '_wpmoly_movie_rating', true );
+				$rating = get_post_meta( $movie_id, Post_Meta::key( 'rating' ), true );
 				if ( ! is_numeric( $rating ) ) {
 					continue;
 				}
@@ -352,7 +355,7 @@ class Dashboard {
 	 * therefore thrash the cache — a known, accepted limitation for now; no
 	 * suspension mechanism is provided.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -367,7 +370,7 @@ class Dashboard {
 	/**
 	 * Delete the taxonomy statistics transient.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -380,7 +383,7 @@ class Dashboard {
 	/**
 	 * Invalidate the statistics cache when a movie is deleted.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -402,7 +405,7 @@ class Dashboard {
 	 * Only the three taxonomies surfaced by the dashboard panels — genre,
 	 * collection and actor — trigger a flush.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -414,7 +417,7 @@ class Dashboard {
 	 */
 	public static function flush_stats_cache_on_terms( $object_id, $terms, $tt_ids, $taxonomy ) {
 
-		if ( in_array( $taxonomy, [ 'wpmoly_movie_genre', 'wpmoly_movie_collection', 'wpmoly_movie_actor' ], true ) ) {
+		if ( in_array( $taxonomy, Taxonomies::names(), true ) ) {
 			self::flush_stats_cache();
 		}
 	}

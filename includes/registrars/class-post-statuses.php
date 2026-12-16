@@ -13,7 +13,7 @@ use function WPMovieLibrary\Support\Helpers\config;
 /**
  * Register the plugin's custom post statuses.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Post_Statuses {
@@ -21,7 +21,7 @@ class Post_Statuses {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -33,7 +33,7 @@ class Post_Statuses {
 	/**
 	 * Post Statuses parameters.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -45,7 +45,7 @@ class Post_Statuses {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -55,7 +55,7 @@ class Post_Statuses {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -75,7 +75,7 @@ class Post_Statuses {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -87,7 +87,7 @@ class Post_Statuses {
 	/**
 	 * Register custom Post Statuses.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */

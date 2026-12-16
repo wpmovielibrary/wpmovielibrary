@@ -8,12 +8,14 @@
 
 namespace WPMovieLibrary\Registrars;
 
+use WPMovieLibrary\Settings;
+
 use function WPMovieLibrary\Support\Helpers\config;
 
 /**
  * Register the plugin's custom taxonomies.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Taxonomies {
@@ -21,7 +23,7 @@ class Taxonomies {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -31,9 +33,18 @@ class Taxonomies {
 	private static $_instance = null;
 
 	/**
+	 * Taxonomy name prefix.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const PREFIX = 'wpmoly_';
+
+	/**
 	 * Taxonomies parameters.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -45,7 +56,7 @@ class Taxonomies {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -55,7 +66,7 @@ class Taxonomies {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -75,7 +86,7 @@ class Taxonomies {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access private
 	 */
@@ -85,28 +96,107 @@ class Taxonomies {
 	}
 
 	/**
+	 * Taxonomy name for a key.
+	 *
+	 * Never hardcode a taxonomy name: ask for it here.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @param string $key Taxonomy key, e.g. `genre`.
+	 *
+	 * @return string Taxonomy name, e.g. `wpmoly_genre`.
+	 */
+	public static function name( string $key ) : string {
+
+		return self::PREFIX . $key;
+	}
+
+	/**
+	 * Taxonomy keys, optionally limited to a group.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @param string $group Group (`general`, `details`), or empty for all.
+	 *
+	 * @return string[]
+	 */
+	public static function keys( string $group = '' ) : array {
+
+		$config = config( 'taxonomies', [] );
+		if ( '' !== $group ) {
+			return array_keys( (array) ( $config[ $group ] ?? [] ) );
+		}
+
+		$keys = [];
+		foreach ( $config as $taxonomies ) {
+			$keys = array_merge( $keys, array_keys( $taxonomies ) );
+		}
+
+		return $keys;
+	}
+
+	/**
+	 * Taxonomy names, optionally limited to a group.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @param string $group Group (`general`, `details`), or empty for all.
+	 *
+	 * @return string[]
+	 */
+	public static function names( string $group = '' ) : array {
+
+		return array_map( [ self::class, 'name' ], self::keys( $group ) );
+	}
+
+	/**
 	 * Register custom taxonomies.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
 	public function register() {
 
+		$settings   = Settings::get_instance();
+		$movie_base = $settings->get( 'permalinks.movie' );
+
 		$this->taxonomies = config( 'taxonomies', [] );
-		foreach ( $this->taxonomies as $post_type => $groups ) {
-			foreach ( $groups as $group => $taxonomies ) {
-				foreach ( $taxonomies as $slug => $args ) {
-					$taxonomy_slug = "wpmoly_{$post_type}_{$slug}";
-					// only general taxonomies are public by default
-					if ( 'general' !== $group ) {
-						$args['public']             = $args['public'] ?? false;
-						$args['publicly_queryable'] = $args['publicly_queryable'] ?? false;
-						$args['show_ui']            = $args['show_ui'] ?? false;
-						$args['show_in_nav_menus']  = $args['show_in_nav_menus'] ?? false;
-					}
-					register_taxonomy( $taxonomy_slug, [ $post_type ], $args );
+		foreach ( $this->taxonomies as $group => $taxonomies ) {
+			foreach ( $taxonomies as $key => $args ) {
+
+				$object_type = (array) ( $args['object_type'] ?? [ 'movie' ] );
+				unset( $args['object_type'] );
+
+				if ( ! isset( $args['rewrite'] ) && ! empty( $args['publicly_queryable'] ) ) {
+					$slug = 'details' === $group ? "{$movie_base}/{$key}" : $settings->get( "permalinks.{$key}", $key );
+					// Same URLs as 2.1, which kept the permalink front.
+					$args['rewrite'] = [ 'slug' => $slug ];
 				}
+
+				/**
+				 * Filter the post types a taxonomy is attached to.
+				 *
+				 * 2.1 could attach its taxonomies to posts and pages; 3.0
+				 * attaches them to movies only.
+				 *
+				 * @since 3.0.0
+				 *
+				 * @param string[] $object_type Post types.
+				 * @param string   $key         Taxonomy key, e.g. `genre`.
+				 */
+				$object_type = (array) apply_filters( 'wpmovielibrary/taxonomies/object_types', $object_type, $key );
+
+				register_taxonomy( self::name( $key ), $object_type, $args );
 			}
 		}
 	}

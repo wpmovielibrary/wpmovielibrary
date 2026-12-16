@@ -23,7 +23,7 @@
 	</div>
 	@if ( $top_collections )
 		<div class="wpmovielibrary-panel-footer">
-			<a href="{!! esc_url( admin_url( 'edit-tags.php?taxonomy=wpmoly_movie_collection&post_type=movie' ) ) !!}" class="wpmovielibrary-panel-view-all">{{ sprintf( _n( 'View all %s collection', 'View all %s collections', $total_collections, 'wpmovielibrary' ), number_format_i18n( $total_collections ) ) }} &rarr;</a>
+			<a href="{!! esc_url( admin_url( 'edit-tags.php?taxonomy=wpmoly_collection&post_type=movie' ) ) !!}" class="wpmovielibrary-panel-view-all">{{ sprintf( _n( 'View all %s collection', 'View all %s collections', $total_collections, 'wpmovielibrary' ), number_format_i18n( $total_collections ) ) }} &rarr;</a>
 		</div>
 	@endif
 </div>

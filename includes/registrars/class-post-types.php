@@ -8,12 +8,14 @@
 
 namespace WPMovieLibrary\Registrars;
 
+use WPMovieLibrary\Settings;
+
 use function WPMovieLibrary\Support\Helpers\config;
 
 /**
  * Register the plugin's custom post types.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Post_Types {
@@ -21,7 +23,7 @@ class Post_Types {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -33,7 +35,7 @@ class Post_Types {
 	/**
 	 * Post Types parameters.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -45,7 +47,7 @@ class Post_Types {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -55,7 +57,7 @@ class Post_Types {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -75,7 +77,7 @@ class Post_Types {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -87,14 +89,19 @@ class Post_Types {
 	/**
 	 * Register custom Post Types.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
 	public function register() {
 
 		$this->post_types = config( 'post-types', [] );
+		$settings = Settings::get_instance();
 		foreach ( $this->post_types as $slug => $args ) {
+			if ( $settings->has( "permalinks.{$slug}" ) ) {
+				// Same URLs as 2.1, which kept the permalink front.
+				$args['rewrite'] = [ 'slug' => $settings->get( "permalinks.{$slug}" ) ];
+			}
 			register_post_type( $slug, $args );
 		}
 	}

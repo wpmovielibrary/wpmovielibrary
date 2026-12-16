@@ -8,6 +8,8 @@
 
 namespace WPMovieLibrary\TMDb;
 
+use WPMovieLibrary\Registrars\Post_Meta;
+
 use WP_Error;
 
 /**
@@ -17,7 +19,7 @@ use WP_Error;
  * so downloading the same image twice for the same movie returns the existing
  * attachment instead of duplicating it.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Images {
@@ -25,7 +27,7 @@ class Images {
 	/**
 	 * TMDb image base URL, for original-size images.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
@@ -34,7 +36,7 @@ class Images {
 	/**
 	 * Supported image types.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var string[]
 	 */
@@ -43,25 +45,25 @@ class Images {
 	/**
 	 * Attachment meta key holding the TMDb image path.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
-	const PATH_META_KEY = '_wpmoly_image_tmdb_path';
+	const PATH_META_KEY = '_wpmovielibrary_image_tmdb_path';
 
 	/**
 	 * Attachment meta key holding the image type.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
-	const TYPE_META_KEY = '_wpmoly_image_type';
+	const TYPE_META_KEY = '_wpmovielibrary_image_type';
 
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -73,7 +75,7 @@ class Images {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -83,7 +85,7 @@ class Images {
 	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -103,7 +105,7 @@ class Images {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -112,7 +114,7 @@ class Images {
 	/**
 	 * Whether a string is a valid TMDb image path, e.g. `/abc123.jpg`.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -128,7 +130,7 @@ class Images {
 	/**
 	 * Download a TMDb image and attach it to a movie.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -190,7 +192,7 @@ class Images {
 	/**
 	 * Find an image already downloaded for a movie.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -218,7 +220,7 @@ class Images {
 	/**
 	 * Download an image into the media library.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -236,7 +238,7 @@ class Images {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$title = get_post_meta( $post_id, '_wpmoly_movie_title', true ) ?: get_the_title( $post_id );
+		$title = get_post_meta( $post_id, Post_Meta::key( 'title' ), true ) ?: get_the_title( $post_id );
 		$description = 'poster' === $type
 			/* translators: %s: movie title */
 			? sprintf( __( '%s poster', 'wpmovielibrary' ), $title )

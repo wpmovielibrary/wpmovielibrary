@@ -145,10 +145,10 @@ The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the
 - A personal key is optional; with one, calls go straight to `api.themoviedb.org` (v3 key as `api_key`, v4 token as Bearer).
 - TMDb is called server-side only. The key never reaches the browser.
 - The readme's "External services" section documents the relay. Keep it accurate when what is sent changes: WordPress.org requires it.
-- `TMDb\Client` caches successful responses in `wpmoly_tmdb_{md5}` transients for a day.
+- `TMDb\Client` caches successful responses in `wpmovielibrary_tmdb_{md5}` transients for a day.
 - The snapshot request is `movie/{id}` with `append_to_response=credits,release_dates,external_ids,alternative_titles,images,videos`.
 - Local release date and certification come from the country setting (theatrical release preferred). `vote_average` → `tmdb_rating`; `rating` is personal and never written by the importer.
-- Terms are matched by TMDb id (term meta `tmdb_id`) when known, else by name.
+- Terms are matched by TMDb id (term meta `_wpmovielibrary_tmdb_id`) when known, else by name.
 
 ## Requirements
 
@@ -237,18 +237,19 @@ Cross-namespace consumers import via `use` (`use function WPMovieLibrary\Support
 
 Plugin data is defined in `config/` as plain PHP arrays:
 
-- `config/post-types.php`, `config/post-statuses.php`
+- `config/post-types.php`, `config/post-statuses.php` — the movie rewrite slug comes from the `permalinks.movie` setting, set by `Post_Types`.
+- `config/settings.php` — the settings schema: `group → key → { type, default, sanitize, legacy }` (`legacy` = the 2.1 key it is seeded from). Only the settings agreed in `docs/settings-3.0.md`; every other 2.1 setting is a decision with a `wpmovielibrary/{area}/{name}` filter.
 - `config/taxonomies.php` — see below
-- `config/post-meta.php` — `post_type → key → register_post_meta args`; `Post_Meta` builds `_wpmovielibrary_{key}` and injects `object_subtype`. Must match `docs/data-model-3.0.md` 3.3.
-- `config/term-meta.php` — same shape (`tmdb_id` on people and genre terms)
+- `config/post-meta.php` — `post_type → key → register_post_meta args`; `Post_Meta` stores `_wpmovielibrary_{key}`, sets `single` and a default `auth_callback`. Must match `docs/data-model-3.0.md` 3.3. Never hardcode a meta key: `Post_Meta::key( 'rating' )`.
+- `config/term-meta.php` — `key → args + taxonomies` (taxonomy keys); stored as `_wpmovielibrary_{key}` (`tmdb_id` on genre, actor and director terms)
 - `config/defaults.php` — default detail terms (status, media, format, language, subtitles), slug → translated label, matching the 2.1 values. Seeded on install and on migration.
 - `config/l10n.php` — ISO country and language tables, for the formatter and settings.
 
-Taxonomies: `group → key → args`, plus the object types they attach to. Groups set visibility defaults (`general`: public; `details`: per the data model table; others private). `Taxonomies` registers each as `wpmoly_{key}`; rewrite slugs come from settings (2.1 values when migrated). Never hardcode a taxonomy name in code: ask `Taxonomies` for it.
+Taxonomies: `group → key → args`, plus the object types they attach to. Groups set visibility defaults (`general`: public; `details`: per the data model table; others private). `Taxonomies` registers each as `wpmoly_{key}`; rewrite slugs come from the `permalinks.{key}` settings (2.1 values when migrated), details taxonomies live under the movie base (`/movies/media/dvd/`, as 2.1). Never hardcode a taxonomy name in code: `Taxonomies::name( 'genre' )`, `Taxonomies::names( 'details' )`. Object types go through the `wpmovielibrary/taxonomies/object_types` filter.
 
 Taxonomy keys are singular (`actor`, `genre`, `director`, `spoken_language`…), never plural.
 
-Registrar classes are thin: load config and loop. Each `init()` hooks `register()` to `init`; the main class only calls `get_instance()` from `rehearsal()`.
+Registrar classes are thin: load config and loop. Each `init()` hooks `register()` to `init`; the main class only calls `get_instance()` from `rehearsal()`. **Taxonomies are registered before post types**: rewrite rules follow registration order, and the details archives must match before the movie attachment rule. `Settings` is loaded before the registrars (they read the permalink settings).
 
 ## JavaScript code conventions
 

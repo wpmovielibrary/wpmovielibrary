@@ -18,7 +18,7 @@ use function WPMovieLibrary\Support\Helpers\config;
  * directly. Reads the stored settings, builds the language and country
  * select data and renders the matching template.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Settings {
@@ -31,7 +31,7 @@ class Settings {
 	 *
 	 * Language codes are ISO 639-1, country codes are ISO 3166-1 alpha-2.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -70,7 +70,7 @@ class Settings {
 	/**
 	 * Render the settings page.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -78,8 +78,8 @@ class Settings {
 
 		$settings = SettingsManager::get_instance();
 
-		$tmdb_language = (string) $settings->get( 'tmdb.language', 'en' );
-		$tmdb_country  = (string) $settings->get( 'tmdb.country', 'US' );
+		$tmdb_language = (string) $settings->get( 'tmdb.language' );
+		$tmdb_country  = (string) $settings->get( 'tmdb.country' );
 
 		// l10n config is normally reserved for future L10n classes, but is
 		// explicitly authorized here to populate the settings selects.
@@ -120,7 +120,7 @@ class Settings {
 			'plugin_page' => 'wpmovielibrary-settings',
 			'hook_suffix' => get_current_screen()->id,
 			'post_type'   => get_current_screen()->post_type ?? '',
-			'tmdb_api_key'  => (string) $settings->get( 'tmdb.api_key', '' ),
+			'tmdb_api_key'  => (string) $settings->get( 'tmdb.api_key' ),
 			'tmdb_language' => $tmdb_language,
 			'tmdb_country'  => $tmdb_country,
 			'languages'     => $languages,
@@ -135,7 +135,7 @@ class Settings {
 	 * Flag emojis are sequences of Regional Indicator Symbols: each letter
 	 * of the country code maps to a code point in the U+1F1E6–U+1F1FF range.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *

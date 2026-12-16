@@ -16,7 +16,7 @@ use WPMovieLibrary\Support\Template;
 /**
  * Load the plugin's admin features.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Backstage {
@@ -24,7 +24,7 @@ class Backstage {
 	/**
 	 * Plugin version.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -35,7 +35,7 @@ class Backstage {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -47,7 +47,7 @@ class Backstage {
 	/**
 	 * Registered admin pages.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -58,7 +58,7 @@ class Backstage {
 	/**
 	 * Template engine instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -69,7 +69,7 @@ class Backstage {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -79,7 +79,7 @@ class Backstage {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -99,7 +99,7 @@ class Backstage {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -119,7 +119,7 @@ class Backstage {
 	/**
 	 * Load plugin's public requirements.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -134,7 +134,7 @@ class Backstage {
 	/**
 	 * Enqueue admin-side styles.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -162,7 +162,7 @@ class Backstage {
 	/**
 	 * Enqueue admin-side scripts.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -186,7 +186,7 @@ class Backstage {
 	/**
 	 * Register admin-side styles.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -202,7 +202,7 @@ class Backstage {
 	/**
 	 * Register admin-side scripts.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -216,7 +216,7 @@ class Backstage {
 	/**
 	 * Register the plugin dashboard page.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 */
@@ -233,7 +233,7 @@ class Backstage {
 	/**
 	 * Plugin dashboard page callback.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 */
@@ -245,7 +245,7 @@ class Backstage {
 	/**
 	 * Plugin importer page callback.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -257,7 +257,7 @@ class Backstage {
 	/**
 	 * Plugin settings page callback.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -269,7 +269,7 @@ class Backstage {
 	/**
 	 * Plugin post indexes.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -306,7 +306,7 @@ class Backstage {
 	/**
 	 * Add custom body classes.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 *
@@ -333,7 +333,7 @@ class Backstage {
 	/**
 	 * Add a new item to the Right Now Dashboard Widget
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 *
@@ -359,7 +359,7 @@ class Backstage {
 	 * it overrides an existing WP screen and must stay in Backstage rather than
 	 * admin/pages/.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *

@@ -17,7 +17,7 @@ use WPMovieLibrary\Support\Template;
  * outputs a compiled template, so the single-action page classes don't each
  * duplicate the engine wiring.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 trait Renderable {
@@ -25,7 +25,7 @@ trait Renderable {
 	/**
 	 * Render an admin template and output the result.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access protected
 	 *

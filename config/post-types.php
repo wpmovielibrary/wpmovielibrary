@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * Post type definitions: post type → register_post_type() args. Taxonomies
+ * attach themselves (`config/taxonomies.php`); the rewrite slug of a post type
+ * comes from its `permalinks.{post_type}` setting.
+ */
+
 return [
 	'movie' => [
 		'labels' => [
@@ -44,11 +50,8 @@ return [
 		'show_in_admin_bar'     => true,
 		'supports'              => [ 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'comments', 'revisions', 'author' ],
 		'register_meta_box_cb'  => null,
-		'taxonomies'            => [ 'wpmoly_movie_actor', 'wpmoly_movie_collection', 'wpmoly_movie_genre' ],
 		'has_archive'           => true,
-		'rewrite'               => [
-			'slug' => _x( 'movies', 'movie rewrite slug', 'wpmovielibrary' ),
-		],
+		// Rewrite slug: the `permalinks.movie` setting, applied by the registrar.
 		'query_var'             => true,
 		'can_export'            => true,
 		'delete_with_user'      => false,

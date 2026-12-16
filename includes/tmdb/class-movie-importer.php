@@ -8,6 +8,9 @@
 
 namespace WPMovieLibrary\TMDb;
 
+use WPMovieLibrary\Registrars\Post_Meta;
+use WPMovieLibrary\Registrars\Taxonomies;
+
 use WP_Error;
 
 /**
@@ -20,7 +23,7 @@ use WP_Error;
  * An import is a sync: every TMDb-sourced meta and taxonomy is overwritten,
  * including terms added manually to those taxonomies.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Movie_Importer {
@@ -28,7 +31,7 @@ class Movie_Importer {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -40,7 +43,7 @@ class Movie_Importer {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -50,7 +53,7 @@ class Movie_Importer {
 	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -70,7 +73,7 @@ class Movie_Importer {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -79,7 +82,7 @@ class Movie_Importer {
 	/**
 	 * Fetch a movie from TMDb and write it to a movie post.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -106,14 +109,18 @@ class Movie_Importer {
 
 		$data = Mapper::get_instance()->movie( $response );
 
+		$keys = Post_Meta::keys( 'movie' );
 		foreach ( $data['meta'] as $key => $value ) {
+			if ( ! in_array( $key, $keys, true ) ) {
+				continue;
+			}
 			// update_post_meta() unslashes its value; slash it first so
 			// backslashes in TMDb strings survive.
-			update_post_meta( $post_id, "_wpmoly_movie_{$key}", wp_slash( $value ) );
+			update_post_meta( $post_id, Post_Meta::key( $key ), wp_slash( $value ) );
 		}
 
 		foreach ( $data['terms'] as $taxonomy => $names ) {
-			$result = wp_set_object_terms( $post_id, $names, "wpmoly_movie_{$taxonomy}" );
+			$result = wp_set_object_terms( $post_id, $names, Taxonomies::name( $taxonomy ) );
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}

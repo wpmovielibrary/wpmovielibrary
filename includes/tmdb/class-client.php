@@ -19,7 +19,7 @@ use WPMovieLibrary\Settings;
  * Bearer header) — and never exposes it to the client. Successful responses
  * are cached in transients for a day.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Client {
@@ -27,7 +27,7 @@ class Client {
 	/**
 	 * TMDb API base URL.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
@@ -36,7 +36,7 @@ class Client {
 	/**
 	 * Lifetime of cached responses, in seconds.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var int
 	 */
@@ -45,7 +45,7 @@ class Client {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -57,7 +57,7 @@ class Client {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -67,7 +67,7 @@ class Client {
 	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -87,7 +87,7 @@ class Client {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -96,7 +96,7 @@ class Client {
 	/**
 	 * Search movies by title.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -124,7 +124,7 @@ class Client {
 	/**
 	 * Get a movie's full details, including credits and release dates.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -145,7 +145,7 @@ class Client {
 	 * The language setting is added to every request. Only successful
 	 * responses are cached.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -156,7 +156,7 @@ class Client {
 	 */
 	private function get( string $path, array $args = [] ) {
 
-		$api_key = (string) Settings::get_instance()->get( 'tmdb.api_key', '' );
+		$api_key = (string) Settings::get_instance()->get( 'tmdb.api_key' );
 		if ( '' === $api_key ) {
 			return new WP_Error(
 				'wpmoly_tmdb_missing_api_key',
@@ -165,10 +165,10 @@ class Client {
 			);
 		}
 
-		$args['language'] = (string) Settings::get_instance()->get( 'tmdb.language', 'en' );
+		$args['language'] = (string) Settings::get_instance()->get( 'tmdb.language' );
 		ksort( $args );
 
-		$cache_key = 'wpmoly_tmdb_' . md5( $path . '?' . http_build_query( $args ) );
+		$cache_key = 'wpmovielibrary_tmdb_' . md5( $path . '?' . http_build_query( $args ) );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -220,7 +220,7 @@ class Client {
 	 *
 	 * v3 keys are 32-character hexadecimal strings; v4 tokens are JWTs.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -239,7 +239,7 @@ class Client {
 	 * The HTTP status is forwarded when meaningful to REST consumers (401,
 	 * 404, 429); any other failure is reported as a bad gateway.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *

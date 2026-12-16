@@ -17,7 +17,7 @@ use WPMovieLibrary\Settings;
  * by the REST details route (preview) and written by `Movie_Importer`
  * (import), so both always agree.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Mapper {
@@ -25,7 +25,7 @@ class Mapper {
 	/**
 	 * TMDb release type for theatrical releases.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var int
 	 */
@@ -34,7 +34,7 @@ class Mapper {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -46,7 +46,7 @@ class Mapper {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -56,7 +56,7 @@ class Mapper {
 	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -76,7 +76,7 @@ class Mapper {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -85,7 +85,7 @@ class Mapper {
 	/**
 	 * Normalize a TMDb search response.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -133,10 +133,10 @@ class Mapper {
 	 * Meta keys are unprefixed, matching `config/post-meta.php`; taxonomy keys
 	 * are unprefixed, matching `config/taxonomies.php`.
 	 *
-	 * Directors populate both the `director` crew taxonomy and the
-	 * `collection` taxonomy, which groups movies by director.
+	 * Collections are the user's own and are never filled from TMDb
+	 * (`docs/data-model-3.0.md`, 3.4).
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -145,7 +145,8 @@ class Mapper {
 	 *
 	 * @return array {
 	 *     @type array $meta  Meta values indexed by unprefixed meta key.
-	 *     @type array $terms Term names indexed by unprefixed taxonomy key.
+	 *     @type array $terms  Term names indexed by unprefixed taxonomy key.
+	 *     @type array $images TMDb paths of the `poster` and `backdrop`.
 	 * }
 	 */
 	public function movie( array $movie ) : array {
@@ -176,16 +177,16 @@ class Mapper {
 				'budget'             => (int) ( $movie['budget'] ?? 0 ),
 				'revenue'            => (int) ( $movie['revenue'] ?? 0 ),
 				'homepage'           => (string) ( $movie['homepage'] ?? '' ),
-				'poster_path'        => (string) ( $movie['poster_path'] ?? '' ),
-				'backdrop_path'      => (string) ( $movie['backdrop_path'] ?? '' ),
-				'director'           => implode( ', ', $directors ),
-				'cast'               => $cast,
+				'original_language'  => (string) ( $movie['original_language'] ?? '' ),
 			],
 			'terms' => [
-				'genre'      => $genres,
-				'actor'      => array_column( $cast, 'name' ),
-				'director'   => $directors,
-				'collection' => $directors,
+				'genre'    => $genres,
+				'actor'    => array_column( $cast, 'name' ),
+				'director' => $directors,
+			],
+			'images' => [
+				'poster'   => (string) ( $movie['poster_path'] ?? '' ),
+				'backdrop' => (string) ( $movie['backdrop_path'] ?? '' ),
 			],
 		];
 	}
@@ -193,7 +194,7 @@ class Mapper {
 	/**
 	 * Extract the release year from a TMDb date.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -209,7 +210,7 @@ class Mapper {
 	/**
 	 * Normalize the cast, in billing order.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -243,7 +244,7 @@ class Mapper {
 	/**
 	 * Get the unique names of the crew members holding a given job.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -270,7 +271,7 @@ class Mapper {
 	 * Prefers the theatrical release; otherwise falls back to the first
 	 * release carrying a certification, then to the first release at all.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -283,7 +284,7 @@ class Mapper {
 	 */
 	private function local_release( array $countries ) : array {
 
-		$country  = strtoupper( (string) Settings::get_instance()->get( 'tmdb.country', 'US' ) );
+		$country  = strtoupper( (string) Settings::get_instance()->get( 'tmdb.country' ) );
 		$releases = [];
 		foreach ( $countries as $entry ) {
 			if ( $country === ( $entry['iso_3166_1'] ?? '' ) ) {

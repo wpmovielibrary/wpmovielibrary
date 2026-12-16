@@ -25,7 +25,7 @@ use WPMovieLibrary\TMDb\Movie_Importer;
  * - `POST /movies/{id}/import`  — import TMDb meta and terms into a movie.
  * - `POST /movies/{id}/images`  — download a poster or backdrop.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Controller {
@@ -33,7 +33,7 @@ class Controller {
 	/**
 	 * REST namespace.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ class Controller {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -54,7 +54,7 @@ class Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -64,7 +64,7 @@ class Controller {
 	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -84,7 +84,7 @@ class Controller {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -96,7 +96,7 @@ class Controller {
 	/**
 	 * Register the REST routes.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -189,7 +189,7 @@ class Controller {
 	/**
 	 * Search TMDb movies.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -215,7 +215,7 @@ class Controller {
 	/**
 	 * Get normalized TMDb details for a movie, without importing them.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -236,7 +236,7 @@ class Controller {
 	/**
 	 * Import TMDb meta and terms into a movie.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -262,7 +262,7 @@ class Controller {
 	/**
 	 * Download a TMDb poster or backdrop and attach it to a movie.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -292,7 +292,7 @@ class Controller {
 	/**
 	 * Permission callback for the TMDb read routes.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -306,7 +306,7 @@ class Controller {
 	/**
 	 * Permission callback for the movie import route.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -327,7 +327,7 @@ class Controller {
 	/**
 	 * Permission callback for the image download route.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *

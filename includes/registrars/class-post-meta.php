@@ -13,7 +13,7 @@ use function WPMovieLibrary\Support\Helpers\config;
 /**
  * Register the plugin's custom post meta.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Post_Meta {
@@ -21,7 +21,7 @@ class Post_Meta {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -31,9 +31,18 @@ class Post_Meta {
 	private static $_instance = null;
 
 	/**
+	 * Meta key prefix.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const PREFIX = '_wpmovielibrary_';
+
+	/**
 	 * Post Meta parameters.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -45,7 +54,7 @@ class Post_Meta {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -55,7 +64,7 @@ class Post_Meta {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -75,7 +84,7 @@ class Post_Meta {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -85,9 +94,45 @@ class Post_Meta {
 	}
 
 	/**
+	 * Meta key for a key.
+	 *
+	 * Never hardcode a meta key: ask for it here.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @param string $key Meta key without prefix, e.g. `rating`.
+	 *
+	 * @return string Meta key, e.g. `_wpmovielibrary_rating`.
+	 */
+	public static function key( string $key ) : string {
+
+		return self::PREFIX . $key;
+	}
+
+	/**
+	 * Keys declared for a post type, without prefix.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @param string $post_type Post type.
+	 *
+	 * @return string[]
+	 */
+	public static function keys( string $post_type = 'movie' ) : array {
+
+		return array_keys( (array) config( "post-meta.{$post_type}", [] ) );
+	}
+
+	/**
 	 * Register post meta.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -96,8 +141,8 @@ class Post_Meta {
 		$this->post_meta = config( 'post-meta', [] );
 		foreach ( $this->post_meta as $post_type => $metas ) {
 			foreach ( $metas as $key => $args ) {
-				$meta_key = "_wpmoly_{$post_type}_{$key}";
-				$args['post_type'] = [ $post_type ];
+				$meta_key = self::key( $key );
+				$args['single'] = true;
 				// Underscore-prefixed meta are protected: without an explicit
 				// auth callback WordPress refuses to edit them over REST.
 				$args['auth_callback'] = $args['auth_callback'] ?? [ $this, 'can_edit_meta' ];
@@ -111,7 +156,7 @@ class Post_Meta {
 	 *
 	 * Grants access to users allowed to edit the post the meta belongs to.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *

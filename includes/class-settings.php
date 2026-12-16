@@ -8,14 +8,20 @@
 
 namespace WPMovieLibrary;
 
+use function WPMovieLibrary\Support\Helpers\config;
+
 /**
  * Manage the plugin's settings.
  *
- * Stores a single nested option (`wpmoly_settings`) and exposes a dot-notation
- * accessor. Form submissions are handled directly through `admin-post.php`
- * rather than the WordPress Settings API.
+ * Stores a single nested option (`wpmovielibrary_settings`) and exposes a
+ * dot-notation accessor. The available settings, their defaults and their
+ * sanitizers are declared in `config/settings.php`; see
+ * `docs/settings-3.0.md`. The 2.1 option (`wpmoly_settings`) is never written.
  *
- * @since 6.0.0
+ * Form submissions are handled directly through `admin-post.php` rather than
+ * the WordPress Settings API.
+ *
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Settings {
@@ -23,29 +29,37 @@ class Settings {
 	/**
 	 * Option name in the WordPress options table.
 	 *
-	 * @since 6.0.0
-	 *
-	 * @access private
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
-	private string $option_name;
+	const OPTION = 'wpmovielibrary_settings';
 
 	/**
 	 * Action name handled through admin-post.php.
 	 *
-	 * @since 6.0.0
-	 *
-	 * @access private
+	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
-	private string $save_action;
+	const SAVE_ACTION = 'wpmovielibrary_save_settings';
+
+	/**
+	 * Settings schema, from `config/settings.php`, flattened to dot-notation
+	 * keys.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @var array
+	 */
+	private array $schema = [];
 
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -57,21 +71,17 @@ class Settings {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
-	private function __construct() {
-
-		$this->option_name = 'wpmoly_settings';
-		$this->save_action = 'wpmoly_save_settings';
-	}
+	private function __construct() {}
 
 	/**
 	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -91,22 +101,176 @@ class Settings {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
 	private function init() {
 
-		add_action( 'admin_post_' . $this->save_action, [ $this, 'save' ] );
+		foreach ( (array) config( 'settings', [] ) as $group => $settings ) {
+			foreach ( $settings as $key => $definition ) {
+				$this->schema[ "{$group}.{$key}" ] = $definition;
+			}
+		}
+
+		add_action( 'admin_post_' . self::SAVE_ACTION, [ $this, 'save' ] );
+	}
+
+	/**
+	 * Read a setting using dot notation.
+	 *
+	 * Returns the stored value, else the default declared in the schema, else
+	 * `$default` (for keys the schema does not declare).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $key     Dot-notation key, e.g. `tmdb.api_key`.
+	 * @param mixed  $default Value returned for an unknown key.
+	 *
+	 * @return mixed
+	 */
+	public function get( string $key, mixed $default = null ) {
+
+		$value = get_option( self::OPTION, [] );
+
+		foreach ( explode( '.', $key ) as $segment ) {
+			if ( ! is_array( $value ) || ! array_key_exists( $segment, $value ) ) {
+				return $this->has( $key ) ? $this->default( $key ) : $default;
+			}
+			$value = $value[ $segment ];
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Whether the schema declares a setting.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $key Dot-notation key.
+	 *
+	 * @return bool
+	 */
+	public function has( string $key ) : bool {
+
+		return isset( $this->schema[ $key ] );
+	}
+
+	/**
+	 * Default value of a setting.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $key Dot-notation key.
+	 *
+	 * @return mixed
+	 */
+	public function default( string $key ) {
+
+		$default = $this->schema[ $key ]['default'] ?? null;
+
+		return $default instanceof \Closure ? $default() : $default;
+	}
+
+	/**
+	 * The settings schema, flattened to dot-notation keys.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return array
+	 */
+	public function schema() : array {
+
+		return $this->schema;
+	}
+
+	/**
+	 * Update settings.
+	 *
+	 * Only declared settings are stored; each value goes through its
+	 * sanitizer, and a value that sanitizes to nothing falls back to the
+	 * default. Settings absent from `$values` are left as they are.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array $values Values indexed by dot-notation key.
+	 *
+	 * @return bool Whether the option was updated.
+	 */
+	public function update( array $values ) : bool {
+
+		$stored = get_option( self::OPTION, [] );
+		if ( ! is_array( $stored ) ) {
+			$stored = [];
+		}
+
+		foreach ( $values as $key => $value ) {
+			if ( ! $this->has( $key ) ) {
+				continue;
+			}
+
+			$value = $this->sanitize( $key, $value );
+
+			[ $group, $name ] = explode( '.', $key, 2 );
+			$stored[ $group ][ $name ] = $value;
+		}
+
+		return update_option( self::OPTION, $stored );
+	}
+
+	/**
+	 * Sanitize a value for a setting.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $key   Dot-notation key.
+	 * @param mixed  $value Raw value.
+	 *
+	 * @return mixed
+	 */
+	private function sanitize( string $key, $value ) {
+
+		$definition = $this->schema[ $key ];
+
+		if ( 'bool' === ( $definition['type'] ?? 'string' ) ) {
+			return (bool) $value;
+		}
+
+		if ( ! is_scalar( $value ) ) {
+			return $this->default( $key );
+		}
+
+		$value = isset( $definition['sanitize'] ) ? call_user_func( $definition['sanitize'], $value ) : sanitize_text_field( (string) $value );
+
+		// An empty API key is meaningful (use the relay); anything else
+		// empty means the input was not valid.
+		if ( '' === $value && '' !== $this->default( $key ) ) {
+			return $this->default( $key );
+		}
+
+		return $value;
 	}
 
 	/**
 	 * Handle the settings form submission.
 	 *
-	 * Verifies nonce and capability, sanitizes the payload, persists the
-	 * option and redirects back to the settings screen.
+	 * Verifies nonce and capability, stores the submitted settings and
+	 * redirects back to the settings screen.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -116,12 +280,21 @@ class Settings {
 			wp_die( esc_html__( 'You are not allowed to manage settings.', 'wpmovielibrary' ), '', [ 'response' => 403 ] );
 		}
 
-		check_admin_referer( $this->save_action );
+		check_admin_referer( self::SAVE_ACTION );
 
-		$raw       = isset( $_POST[ $this->option_name ] ) && is_array( $_POST[ $this->option_name ] ) ? wp_unslash( $_POST[ $this->option_name ] ) : [];
-		$sanitized = $this->sanitize( $raw );
+		$raw = isset( $_POST[ self::OPTION ] ) && is_array( $_POST[ self::OPTION ] ) ? wp_unslash( $_POST[ self::OPTION ] ) : [];
 
-		update_option( $this->option_name, $sanitized );
+		$values = [];
+		foreach ( $raw as $group => $settings ) {
+			if ( ! is_array( $settings ) ) {
+				continue;
+			}
+			foreach ( $settings as $name => $value ) {
+				$values[ "{$group}.{$name}" ] = $value;
+			}
+		}
+
+		$this->update( $values );
 
 		wp_safe_redirect( add_query_arg(
 			[
@@ -131,84 +304,5 @@ class Settings {
 			admin_url( 'admin.php' )
 		) );
 		exit;
-	}
-
-	/**
-	 * Sanitize the settings payload.
-	 *
-	 * Ensures the final shape always matches the documented schema even when
-	 * partial or malformed input is submitted.
-	 *
-	 * @since 6.0.0
-	 *
-	 * @access private
-	 *
-	 * @param mixed $input Raw input.
-	 *
-	 * @return array Sanitized settings.
-	 */
-	private function sanitize( $input ) {
-
-		$defaults = $this->defaults();
-
-		if ( ! is_array( $input ) ) {
-			return $defaults;
-		}
-
-		$tmdb = is_array( $input['tmdb'] ?? null ) ? $input['tmdb'] : [];
-
-		return [
-			'tmdb' => [
-				'api_key'  => isset( $tmdb['api_key'] )  ? sanitize_text_field( (string) $tmdb['api_key'] )  : $defaults['tmdb']['api_key'],
-				'language' => isset( $tmdb['language'] ) ? sanitize_text_field( (string) $tmdb['language'] ) : $defaults['tmdb']['language'],
-				'country'  => isset( $tmdb['country'] )  ? sanitize_text_field( (string) $tmdb['country'] )  : $defaults['tmdb']['country'],
-			],
-		];
-	}
-
-	/**
-	 * Read a settings value using dot notation.
-	 *
-	 * @since 6.0.0
-	 *
-	 * @access public
-	 *
-	 * @param string $key     Dot-notation key, e.g. `tmdb.api_key`.
-	 * @param mixed  $default Value returned when the key is missing.
-	 *
-	 * @return mixed The setting value, or `$default` if not set.
-	 */
-	public function get( string $key, mixed $default = null ) {
-
-		$value = get_option( $this->option_name, [] );
-
-		foreach ( explode( '.', $key ) as $segment ) {
-			if ( ! is_array( $value ) || ! array_key_exists( $segment, $value ) ) {
-				return $default;
-			}
-			$value = $value[ $segment ];
-		}
-
-		return $value;
-	}
-
-	/**
-	 * Default settings values.
-	 *
-	 * @since 6.0.0
-	 *
-	 * @access private
-	 *
-	 * @return array
-	 */
-	private function defaults() {
-
-		return [
-			'tmdb' => [
-				'api_key'  => '',
-				'language' => 'en',
-				'country'  => 'US',
-			],
-		];
 	}
 }

@@ -11,7 +11,7 @@ namespace WPMovieLibrary\Support\Helpers;
 /**
  * Get a configuration value.
  * 
- * @since 6.0.0
+ * @since 3.0.0
  * 
  * @param string $name The name of the configuration value, using dot notation for nested values.
  * @param mixed $default The default value to return if the configuration value is not found.

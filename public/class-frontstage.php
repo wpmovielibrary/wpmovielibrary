@@ -11,7 +11,7 @@ namespace WPMovieLibrary;
 /**
  * Load the plugin's public features.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Frontstage {
@@ -19,7 +19,7 @@ class Frontstage {
 	/**
 	 * Plugin version.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -30,7 +30,7 @@ class Frontstage {
 	/**
 	 * Static instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -42,7 +42,7 @@ class Frontstage {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -52,7 +52,7 @@ class Frontstage {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -72,7 +72,7 @@ class Frontstage {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -87,7 +87,7 @@ class Frontstage {
 	/**
 	 * Load plugin's public requirements.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -99,7 +99,7 @@ class Frontstage {
 	/**
 	 * Enqueue public-side styles.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -111,7 +111,7 @@ class Frontstage {
 	/**
 	 * Enqueue public-side scripts.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -123,7 +123,7 @@ class Frontstage {
 	/**
 	 * Register public-side styles.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -132,7 +132,7 @@ class Frontstage {
 	/**
 	 * Register public-side scripts.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */

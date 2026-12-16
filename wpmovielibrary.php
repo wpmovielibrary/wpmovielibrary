@@ -1,6 +1,6 @@
 <?php
 /**
- * wpMovieLibrary - A WordPress Plugin to manage a personnal library of movies.
+ * WPMovieLibrary - A WordPress Plugin to manage a personal library of movies.
  *
  * @package   WPMovieLibrary
  * @author    Charlie MERLAND <charlie@caercam.org>
@@ -9,10 +9,12 @@
  * @copyright 2013-2026 Charlie MERLAND
  *
  * @wordpress-plugin
- * Plugin Name: wpMovieLibrary
+ * Plugin Name: WPMovieLibrary
  * Plugin URI:  https://wplibraries.com
- * Description: A WordPress Plugin to manage a personnal library of movies.
- * Version:     6.0.0
+ * Description: A WordPress Plugin to manage a personal library of movies.
+ * Version:     3.0.0
+ * Requires at least: 6.7
+ * Requires PHP: 8.1
  * Author:      Charlie MERLAND
  * Author URI:  https://www.caercam.org/
  * Text Domain: wpmovielibrary
@@ -29,7 +31,7 @@ if ( ! function_exists( 'add_action' ) ) {
 	exit;
 }
 
-define( 'WPMOLY_VERSION', '6.0.0' );
+define( 'WPMOLY_VERSION', '3.0.0' );
 define( 'WPMOLY_PATH',    trailingslashit( plugin_dir_path( __FILE__ ) ) );
 define( 'WPMOLY_URL',     trailingslashit( plugin_dir_url( __FILE__ ) ) );
 

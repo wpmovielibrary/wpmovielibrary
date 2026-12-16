@@ -16,7 +16,7 @@
 	</div>
 	@if ( $top_genres )
 		<div class="wpmovielibrary-panel-footer">
-			<a href="{!! esc_url( admin_url( 'edit-tags.php?taxonomy=wpmoly_movie_genre&post_type=movie' ) ) !!}" class="wpmovielibrary-panel-view-all">{{ sprintf( _n( 'View all %s genre', 'View all %s genres', $total_genres, 'wpmovielibrary' ), number_format_i18n( $total_genres ) ) }} &rarr;</a>
+			<a href="{!! esc_url( admin_url( 'edit-tags.php?taxonomy=wpmoly_genre&post_type=movie' ) ) !!}" class="wpmovielibrary-panel-view-all">{{ sprintf( _n( 'View all %s genre', 'View all %s genres', $total_genres, 'wpmovielibrary' ), number_format_i18n( $total_genres ) ) }} &rarr;</a>
 		</div>
 	@endif
 </div>

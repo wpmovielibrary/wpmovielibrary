@@ -11,7 +11,7 @@ namespace WPMovieLibrary;
 /**
  * Define the main plugin class.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Library {
@@ -19,7 +19,7 @@ class Library {
 	/**
 	 * Plugin instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access private
@@ -31,7 +31,7 @@ class Library {
 	/**
 	 * Plugin version.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -42,7 +42,7 @@ class Library {
 	/**
 	 * Front stage instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -53,7 +53,7 @@ class Library {
 	/**
 	 * Back stage instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -64,7 +64,7 @@ class Library {
 	/**
 	 * Settings instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -75,7 +75,7 @@ class Library {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -85,7 +85,7 @@ class Library {
 	 * Get the instance of this class, insantiating it if it doesn't exist
 	 * yet.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @static
 	 * @access public
@@ -105,7 +105,7 @@ class Library {
 	/**
 	 * Initialize.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 */
@@ -123,7 +123,7 @@ class Library {
 	 * Load features that should be available in both the admin and public
 	 * areas of the plugin.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -131,29 +131,33 @@ class Library {
 
 		require_once WPMOLY_PATH . 'includes/support/helpers.php';
 
+		// Settings first: registrars read the permalink settings, and the
+		// TMDb client reads its API key from them during REST requests.
+		require_once WPMOLY_PATH . 'includes/class-settings.php';
+
+		$this->settings = Settings::get_instance();
+
 		require_once WPMOLY_PATH . 'includes/registrars/class-post-types.php';
 		require_once WPMOLY_PATH . 'includes/registrars/class-post-statuses.php';
 		require_once WPMOLY_PATH . 'includes/registrars/class-post-meta.php';
 		require_once WPMOLY_PATH . 'includes/registrars/class-taxonomies.php';
 		require_once WPMOLY_PATH . 'includes/registrars/class-term-meta.php';
 
+		// Taxonomies before post types: rewrite rules follow registration
+		// order, and the details archives (`/movies/media/dvd/`) must match
+		// before the movie rules, whose attachment rule takes any
+		// `/movies/{a}/{b}/`.
 		$registrars = [
+			Registrars\Taxonomies::class,
 			Registrars\Post_Types::class,
 			Registrars\Post_Statuses::class,
 			Registrars\Post_Meta::class,
-			Registrars\Taxonomies::class,
 			Registrars\Term_Meta::class,
 		];
 
 		foreach ( $registrars as $registrar ) {
 			$registrar::get_instance();
 		}
-
-		// Settings are needed outside the admin too: the TMDb client reads its
-		// API key from them during REST requests.
-		require_once WPMOLY_PATH . 'includes/class-settings.php';
-
-		$this->settings = Settings::get_instance();
 
 		// TMDb layer and REST routes. TMDb calls are made server-side only, so
 		// the API key never reaches the client.
@@ -179,7 +183,7 @@ class Library {
 	/**
 	 * Load admin features.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -197,7 +201,7 @@ class Library {
 	/**
 	 * Load public features.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -211,7 +215,7 @@ class Library {
 	/**
 	 * Handle final aspects of plugin setup, such as adding action hooks.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
@@ -220,7 +224,7 @@ class Library {
 		/**
 		 * Let's get this party started.
 		 *
-		 * @since 6.0.0
+		 * @since 3.0.0
 		 *
 		 * @param object $this Plugin class instance, passed by reference.
 		 */

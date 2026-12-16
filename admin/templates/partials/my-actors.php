@@ -19,7 +19,7 @@
 	</div>
 	@if ( $top_actors )
 		<div class="wpmovielibrary-panel-footer">
-			<a href="{!! esc_url( admin_url( 'edit-tags.php?taxonomy=wpmoly_movie_actor&post_type=movie' ) ) !!}" class="wpmovielibrary-panel-view-all">{{ sprintf( _n( 'View all %s actor', 'View all %s actors', $total_actors, 'wpmovielibrary' ), number_format_i18n( $total_actors ) ) }} &rarr;</a>
+			<a href="{!! esc_url( admin_url( 'edit-tags.php?taxonomy=wpmoly_actor&post_type=movie' ) ) !!}" class="wpmovielibrary-panel-view-all">{{ sprintf( _n( 'View all %s actor', 'View all %s actors', $total_actors, 'wpmovielibrary' ), number_format_i18n( $total_actors ) ) }} &rarr;</a>
 		</div>
 	@endif
 </div>

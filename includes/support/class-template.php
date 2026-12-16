@@ -11,7 +11,7 @@ namespace WPMovieLibrary\Support;
 /**
  * Template engine class inspired by Blade.
  *
- * @since 6.0.0
+ * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Template {
@@ -19,7 +19,7 @@ class Template {
 	/**
 	 * Template directory.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access private
 	 *
@@ -30,7 +30,7 @@ class Template {
 	/**
 	 * Cache directory for compiled templates.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -41,7 +41,7 @@ class Template {
 	/**
 	 * Whether to enable caching of compiled templates.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -52,7 +52,7 @@ class Template {
 	/**
 	 * Collected Sections during the execution of a child template.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -63,7 +63,7 @@ class Template {
 	/**
 	 * Section currently being captured.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -74,7 +74,7 @@ class Template {
 	/**
 	 * Layout declared via @extends.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -88,7 +88,7 @@ class Template {
 	 * when any partial or layout changes. Computed on first use and
 	 * reused for the lifetime of this Template instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -99,7 +99,7 @@ class Template {
 	/**
 	 * Constructor.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
@@ -135,7 +135,7 @@ class Template {
 	 * For example, ['foo' => 'bar'] will make $foo available in the
 	 * template with the value 'bar'.
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 *
@@ -168,7 +168,7 @@ class Template {
 	/**
 	 * Returns the path to the compiled file (from cache or recompiled if necessary).
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access private
 	 * 
@@ -199,7 +199,7 @@ class Template {
 	 * template directory tree. Memoized for the lifetime of this
 	 * Template instance.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -230,7 +230,7 @@ class Template {
 	/**
 	 * Apply Blade-like directives to the template source code, transforming it into pure PHP.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -341,7 +341,7 @@ class Template {
 	 * Uses include when cache is active (compiled to disk), eval() otherwise
 	 * to avoid writing potentially broken templates to disk in development.
 	 *
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
@@ -368,7 +368,7 @@ class Template {
 	 * Variant of execute() for @include: minimal scope to prevent
 	 * internal variables of execute() from leaking into the included template.
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access private
 	 * 
@@ -393,7 +393,7 @@ class Template {
 	/**
 	 * Called by @extends in the compiled template
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 * 
@@ -407,7 +407,7 @@ class Template {
 	/**
 	 * Called by @section — starts capturing content
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 * 
@@ -422,7 +422,7 @@ class Template {
 	/**
 	 * Called by @endsection — stops capturing and stores the section
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 */
@@ -439,7 +439,7 @@ class Template {
 	/**
 	 * Called by @yield in the layout — returns the section or the default value
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access public
 	 * 
@@ -456,7 +456,7 @@ class Template {
 	/**
 	 * Resolves the full path to a template file.
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access private
 	 * 
@@ -480,7 +480,7 @@ class Template {
 	/**
 	 * Returns the path to the compiled file in the cache directory.
 	 * 
-	 * @since 6.0.0
+	 * @since 3.0.0
 	 * 
 	 * @access private
 	 * 
