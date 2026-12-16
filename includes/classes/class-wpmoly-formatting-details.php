@@ -107,6 +107,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Details' ) ) :
 			if ( '' == $data )
 				return $data;
 
+			$view = '';
 			if ( wpmoly_o( 'details-icons' ) && 'html' == $format  ) {
 				$view = 'shortcodes/detail-icon-title.php';
 			} else if ( 'html' == $format ) {
@@ -147,6 +148,7 @@ if ( ! class_exists( 'WPMOLY_Formatting_Details' ) ) :
 			if ( '' == $data )
 				return $data;
 
+			$view = '';
 			if ( wpmoly_o( 'details-icons' ) && 'html' == $format  ) {
 				$view = 'shortcodes/detail-icon-title.php';
 			} else if ( 'html' == $format ) {

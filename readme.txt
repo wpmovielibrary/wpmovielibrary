@@ -160,6 +160,8 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 = 2.1.5.1 =
 * Fix - Fatal error on PHP 8 with the [movie] and [movies] shortcodes when the details attribute is not valid, eg. details=media,status instead of details=media|status
 * Fix - PHP 8 warnings with an unconfigured Details widget, during movie imports, in AJAX requests and WP-CLI, and on plugin activation
+* Fix - PHP 8 warnings with the runtime, release date, meta, language and subtitles shortcodes
+* Fix - A poster that failed to download during a queued import was saved as an invalid featured image
 
 = 2.1.5 =
 * Security - Fix several vulnerabilities, including CVE-2024-13624. Updating is strongly recommended.

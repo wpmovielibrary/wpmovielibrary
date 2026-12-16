@@ -321,7 +321,8 @@ if ( ! class_exists( 'WPMOLY_Queue' ) ) :
 
 			if ( wpmoly_o( 'poster-featured' ) ) {
 				$id = WPMOLY_Media::set_image_as_featured( $meta['poster'], $post_id, $meta['tmdb_id'], $meta['title'] );
-				update_post_meta( $post_id, '_thumbnail_id', $id );
+				if ( ! is_wp_error( $id ) )
+					update_post_meta( $post_id, '_thumbnail_id', $id );
 			}
 
 			$update = wp_update_post( $_post, $wp_error = true );

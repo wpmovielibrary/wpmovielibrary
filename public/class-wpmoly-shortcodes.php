@@ -322,7 +322,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$view = 'shortcodes/metadata.php';
 				$attributes = array( 'key' => $key, 'meta' => $meta );
 				if ( $label ) {
-					$attributes['title'] = __( $_meta[ $key ]['title'], 'wpmovielibrary' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- field labels declared literally in includes/config/wpmoly-movies.php
+					$attributes['title'] = ( isset( $_meta[ $key ]['title'] ) ? __( $_meta[ $key ]['title'], 'wpmovielibrary' ) : '' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- field labels declared literally in includes/config/wpmoly-movies.php
 					$view = 'shortcodes/metadata-label.php';
 				}
 
@@ -370,7 +370,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$release_date = apply_filters( "wpmoly_format_movie_release_date", $release_date, $format );
 
 				$view = 'shortcodes/metadata.php';
-				$attributes = array( 'meta' => $release_date );
+				$attributes = array( 'key' => 'release_date', 'meta' => $release_date );
 				if ( $label ) {
 					$attributes['title'] = __( 'Release Date', 'wpmovielibrary' );
 					$view = 'shortcodes/metadata-label.php';
@@ -417,7 +417,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$release_date = apply_filters( "wpmoly_format_movie_release_date", $release_date, $format );
 
 				$view = 'shortcodes/metadata.php';
-				$attributes = array( 'meta' => $release_date );
+				$attributes = array( 'key' => 'local_release_date', 'meta' => $release_date );
 				if ( $label ) {
 					$attributes['title'] = __( 'Local Release Date', 'wpmovielibrary' );
 					$view = 'shortcodes/metadata-label.php';
@@ -462,7 +462,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$runtime = apply_filters( "wpmoly_format_movie_runtime", $runtime, $format );
 
 				$view = 'shortcodes/metadata.php';
-				$attributes = array( 'meta' => $runtime );
+				$attributes = array( 'key' => 'runtime', 'meta' => $runtime );
 				if ( $label ) {
 					$attributes['title'] = __( 'Runtime', 'wpmovielibrary' );
 					$view = 'shortcodes/metadata-label.php';

@@ -1247,8 +1247,8 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			if ( ! in_array( $taxonomy, array( 'collection',  'genre',  'actor' ) ) )
 				return $terms;
 
-			// Term ordering is killing quick/bulk edit, avoid it
-			if ( is_admin() && ( function_exists( 'get_current_screen' ) && 'edit-movie' == get_current_screen()->id ) )
+			// Term ordering is killing quick/bulk edit, avoid it; no screen in AJAX and WP-CLI
+			if ( is_admin() && ( function_exists( 'get_current_screen' ) && is_object( get_current_screen() ) && 'edit-movie' == get_current_screen()->id ) )
 				return $terms;
 
 			$terms = wp_cache_get( $id, "{$taxonomy}_relationships_sorted" );
@@ -1505,8 +1505,8 @@ if ( ! class_exists( 'WPMOLY_Utils' ) ) :
 			$total = count( $terms );
 			$original_terms = $terms;
 
-			// Term ordering is killing quick/bulk edit, avoid it
-			if ( is_admin() && ( function_exists( 'get_current_screen' ) && 'edit-movie' == get_current_screen()->id ) )
+			// Term ordering is killing quick/bulk edit, avoid it; no screen in AJAX and WP-CLI
+			if ( is_admin() && ( function_exists( 'get_current_screen' ) && is_object( get_current_screen() ) && 'edit-movie' == get_current_screen()->id ) )
 				return $terms;
 
 			if ( empty( $object_ids ) || empty( $taxonomies ) )

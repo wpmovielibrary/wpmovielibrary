@@ -149,8 +149,8 @@ if ( ! class_exists( 'WPMOLY_Settings' ) ) :
 		 */
 		private static function get_movie_details_default( $detail ) {
 
-			$_detail = self::get_movie_details( $detail );
-			$default = $_detail['default'];
+			$details = self::get_movie_details();
+			$default = ( isset( $details[ $detail ]['default'] ) ? $details[ $detail ]['default'] : null );
 
 			return $default;
 		}
