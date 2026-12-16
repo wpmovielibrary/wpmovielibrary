@@ -668,10 +668,13 @@ if ( ! class_exists( 'WPMOLY_Edit_Movies' ) ) :
 				$paged     = intval( $wp_query->query['paged'] );
 				$per_page  = intval( $wp_query->query['posts_per_page'] );
 
+				// No post for a movie that was never saved
+				$post = ( isset( $posts[0] ) ? $posts[0] : null );
+
 				if ( 'image' == $tmdb_type )
-					$images = self::load_movie_images( $tmdb_id, $posts[0] );
+					$images = self::load_movie_images( $tmdb_id, $post );
 				else if ( 'poster' == $tmdb_type )
-					$images = self::load_movie_posters( $tmdb_id, $posts[0] );
+					$images = self::load_movie_posters( $tmdb_id, $post );
 
 				$images = array_slice( $images, ( ( $paged - 1 ) * $per_page ), $per_page );
 

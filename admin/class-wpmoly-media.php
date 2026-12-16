@@ -534,32 +534,35 @@ if ( ! class_exists( 'WPMOLY_Media' ) ) :
 
 			$base_url = WPMOLY_TMDb::get_image_url( null, $image_type );
 			$json_images = array();
+
+			// No post for a movie that was never saved
+			$post_id = ( $post ? $post->ID : null );
 			$i = 0;
 
 			foreach ( $images as $image ) {
 
 				$i++;
 				$_date = time();
-				$_title = $post->post_title;
+				$_title = ( $post ? $post->post_title : null );
 				$_orientation = $image['aspect_ratio'] > 1 ? 'landscape' : 'portrait';
 
-				$delete_nonce = current_user_can( 'delete_post', $post->ID ) ? wp_create_nonce( 'delete-post_' . $post->ID ) : false;
-				$edit_nonce = current_user_can( 'edit_post', $post->ID ) ? wp_create_nonce( 'update-post_' . $post->ID ) : false;
-				$image_editor_none = current_user_can( 'edit_post', $post->ID ) ? wp_create_nonce( 'image_editor-' . $post->ID ) : false;
+				$delete_nonce = $post_id && current_user_can( 'delete_post', $post_id ) ? wp_create_nonce( 'delete-post_' . $post_id ) : false;
+				$edit_nonce = $post_id && current_user_can( 'edit_post', $post_id ) ? wp_create_nonce( 'update-post_' . $post_id ) : false;
+				$image_editor_none = $post_id && current_user_can( 'edit_post', $post_id ) ? wp_create_nonce( 'image_editor-' . $post_id ) : false;
 
 				$json_images[] = array(
-					'id' 		=> $post->ID . '_' . $i,
+					'id' 		=> $post_id . '_' . $i,
 					'title' 	=> $_title,
 					'filename' 	=> substr( $image['file_path'], 1 ),
 					'url' 		=> $base_url['original'] . $image['file_path'],
-					'link' 		=> get_permalink( $post->ID ),
+					'link' 		=> get_permalink( $post_id ),
 					'alt'		=> '',
 					'author' 	=> "" . get_current_user_id(),
 					'description' 	=> '',
 					'caption' 	=> '',
 					'name' 		=> substr( $image['file_path'], 1, -4 ),
 					'status' 	=> "inherit",
-					'uploadedTo' 	=> $post->ID,
+					'uploadedTo' 	=> $post_id,
 					'date' 		=> $_date * 1000,
 					'modified' 	=> $_date * 1000,
 					'menuOrder' 	=> 0,

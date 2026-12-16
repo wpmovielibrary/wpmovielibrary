@@ -502,11 +502,13 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 
 			$grid_menu = '';
 			if ( $has_menu ) {
-				$args = compact( 'columns', 'rows', 'number', 'order', 'orderby', 'editable', 'letter', 'view' );
+				// Only the parameters found in the URL, as compact() used to do
+				$args = array_intersect_key( $params, array_flip( array( 'columns', 'rows', 'number', 'order', 'orderby', 'letter', 'view' ) ) );
+				$args['editable'] = $editable;
 				$grid_menu = WPMOLY_Grid::get_menu( $args );
 			}
 
-			$args    = compact( 'number', 'paged', 'order', 'orderby', 'columns', 'rows', 'letter', 'meta', 'detail', 'value', 'view' );
+			$args    = array_intersect_key( $params, array_flip( array( 'number', 'paged', 'order', 'orderby', 'columns', 'rows', 'letter', 'meta', 'detail', 'value', 'view' ) ) );
 			$grid    = WPMOLY_Grid::get_content( $args );
 			$content = $grid_menu . $grid;
 
@@ -733,7 +735,7 @@ if ( ! class_exists( 'WPMOLY_Archives' ) ) :
 			$is_tax = $taxonomy;
 
 			$args = compact( 'order', 'orderby', 'number', 'baseurl', 'is_tax' );
-			$attributes = compact( 'letters', 'default', 'letter', 'order', 'orderby', 'number', 'letter_url', 'default_url', 'editable' );
+			$attributes = compact( 'letters', 'default', 'letter', 'order', 'orderby', 'number', 'editable' );
 
 			$urls = array();
 			$urls['all'] = WPMOLY_Utils::build_meta_permalink( $args );
