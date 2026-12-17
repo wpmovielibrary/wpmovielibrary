@@ -10,12 +10,12 @@
 	--wpmovielibrary-orange--rgb: 253, 111, 56;
 	--wpmovielibrary-red: #fd1a1a;
 	--wpmovielibrary-red--rgb: 253, 26, 26;
-	--wpmovielibrary-accent: #0b6e64;
-	--wpmovielibrary-accent--rgb: 11, 110, 100;
-	--wpmovielibrary-accent-darker-10: #08534b;
-	--wpmovielibrary-accent-darker-10--rgb: 8, 83, 75;
-	--wpmovielibrary-accent-darker-20: #0a2a33;
-	--wpmovielibrary-accent-darker-20--rgb: 10, 42, 51;
+	--wpmovielibrary-accent: #0e7a6e;
+	--wpmovielibrary-accent--rgb: 14, 122, 110;
+	--wpmovielibrary-accent-darker-10: #0a5f56;
+	--wpmovielibrary-accent-darker-10--rgb: 10, 95, 86;
+	--wpmovielibrary-accent-darker-20: #0f3b47;
+	--wpmovielibrary-accent-darker-20--rgb: 15, 59, 71;
 	--wpmovielibrary-accent-lighter-10: #c4e2dc;
 	--wpmovielibrary-accent-lighter-10--rgb: 196, 226, 220;
 	--wpmovielibrary-accent-lighter-20: #e3f4f1;
@@ -23,8 +23,8 @@
 	--wpmovielibrary-accent-lighter-30: #f3faf9;
 	--wpmovielibrary-accent-lighter-30--rgb: 243, 250, 249;
 	/* Night palette: dark surfaces only. The glow fails contrast on white. */
-	--wpmovielibrary-night: #05141a;
-	--wpmovielibrary-night--rgb: 5, 20, 26;
+	--wpmovielibrary-night: #0a2a33;
+	--wpmovielibrary-night--rgb: 10, 42, 51;
 	--wpmovielibrary-glow: #34e8bd;
 	--wpmovielibrary-glow--rgb: 52, 232, 189;
 }
@@ -96,7 +96,7 @@ body.edit-php.post-type-movie #screen-meta-links {
 .wpmovielibrary-wrapper .wpmovielibrary-header {
 	align-items: flex-end;
 	background-color: var(--wpmovielibrary-night);
-	background-image: radial-gradient( ellipse at 85% 120%, rgba(var(--wpmovielibrary-glow--rgb), .22) 0%, rgba(var(--wpmovielibrary-accent--rgb), .12) 35%, rgba(var(--wpmovielibrary-night--rgb), 0) 70% );
+	background-image: radial-gradient( ellipse at 85% 120%, rgba(var(--wpmovielibrary-glow--rgb), .28) 0%, rgba(var(--wpmovielibrary-accent--rgb), .18) 40%, rgba(var(--wpmovielibrary-night--rgb), 0) 70% );
 	border-bottom: 1px solid var(--wpmovielibrary-accent);
 	display: flex;
 	height: 120px;

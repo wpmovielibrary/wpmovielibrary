@@ -13,7 +13,7 @@
 					$stats = $taxonomy_stats[ $term->taxonomy . '_' . $term->term_id ] ?? [];
 					$bar_width = 0 < $max_actor_count ? round( (int) $term->count / $max_actor_count * 100 ) : 100;
 				@endphp
-				@include( 'partials.taxonomy-row', [ 'term' => $term, 'rank' => $index + 1, 'visual' => $silhouette, 'variant' => 'portrait', 'movie_count' => $stats['movie_count'] ?? 0, 'genre_count' => $stats['genre_count'] ?? null, 'avg_rating' => $stats['avg_rating'] ?? null, 'bar_width' => $bar_width, 'bar_color' => $term_colors[ $term->term_id ] ?? '#08534b' ] )
+				@include( 'partials.taxonomy-row', [ 'term' => $term, 'rank' => $index + 1, 'visual' => $silhouette, 'variant' => 'portrait', 'movie_count' => $stats['movie_count'] ?? 0, 'genre_count' => $stats['genre_count'] ?? null, 'avg_rating' => $stats['avg_rating'] ?? null, 'bar_width' => $bar_width, 'bar_color' => $term_colors[ $term->term_id ] ?? '#0a5f56' ] )
 			@endforeach
 		@endif
 	</div>
