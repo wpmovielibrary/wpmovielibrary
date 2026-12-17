@@ -2,7 +2,7 @@
 
 ## Project context
 
-wpMovieLibrary (written so, lowercase `wp`; PHP namespace `WPMovieLibrary` unchanged) is a WordPress plugin to manage a personal movie library, published on WordPress.org (slug `wpmovielibrary`). Version 2.1.5 is the current public release (December 2026, 100+ active installs, after nearly ten dormant years). This branch (`master`) is **3.x**, the successor of 2.1.x.
+wpMovieLibrary (written so, lowercase `wp`; PHP namespace `WPMovieLibrary` unchanged; shown as "My Movie Library" in the admin menu and page header) is a WordPress plugin to manage a personal movie library, published on WordPress.org (slug `wpmovielibrary`). Version 2.1.5 is the current public release (December 2026, 100+ active installs, after nearly ten dormant years). This branch (`master`) is **3.x**, the successor of 2.1.x.
 
 3.x is built on the "v6" rewrite (branch `resurrection`, May–December 2026), the last of several abandoned rewrites (v3 2017-19, v4 React, Watchrd spinoffs). Every previous rewrite died from scope creep and from having no real user. 3.x has real users.
 

@@ -1,5 +1,5 @@
 <div class="wpmovielibrary-widget library-widget">
-	<div class="wpmovielibrary-widget-header">{{ esc_html__( 'My Library', 'wpmovielibrary' ) }}</div>
+	<div class="wpmovielibrary-widget-header">{{ esc_html__( 'My Movie Library', 'wpmovielibrary' ) }}</div>
 	<div class="wpmovielibrary-widget-content">
 		<p>{!! esc_html( 'Here\'s some statistics about your library:', 'wpmovielibrary' ) !!}</p>
 		<ul>

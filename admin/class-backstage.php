@@ -147,17 +147,16 @@ class Backstage {
 
 		$this->register_styles();
 
-		if ( in_array( $hook_suffix, [ 'toplevel_page_wpmovielibrary', 'library_page_wpmovielibrary' ] ) ) {
-			wp_enqueue_style( 'wpmovielibrary-common' );
-		}
+		$page = $this->page( $hook_suffix );
 
-		if ( 'toplevel_page_wpmovielibrary' === $hook_suffix ) {
+		if ( 'wpmovielibrary' === $page ) {
+			wp_enqueue_style( 'wpmovielibrary-common' );
 			wp_enqueue_style( 'wpmovielibrary-dashboard' );
-		} elseif ( 'library_page_wpmovielibrary-importer' === $hook_suffix ) {
+		} elseif ( 'wpmovielibrary-importer' === $page ) {
 			wp_enqueue_style( 'wpmovielibrary-importer' );
 		} elseif ( 'edit.php' === $hook_suffix ) {
 			wp_enqueue_style( 'wpmovielibrary-index' );
-		} elseif ( 'library_page_wpmovielibrary-settings' === $hook_suffix ) {
+		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_style( 'wpmovielibrary-settings' );
 		}
 	}
@@ -175,13 +174,12 @@ class Backstage {
 
 		$this->register_scripts();
 
-		if ( in_array( $hook_suffix, [ 'toplevel_page_wpmovielibrary', 'library_page_wpmovielibrary' ] ) ) {
-			wp_enqueue_script( 'wpmovielibrary-common' );
-		}
+		$page = $this->page( $hook_suffix );
 
-		if ( 'toplevel_page_wpmovielibrary' === $hook_suffix ) {
+		if ( 'wpmovielibrary' === $page ) {
+			wp_enqueue_script( 'wpmovielibrary-common' );
 			wp_enqueue_script( 'wpmovielibrary-dashboard' );
-		} elseif ( 'library_page_wpmovielibrary-settings' === $hook_suffix ) {
+		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-settings' );
 		}
 	}
@@ -225,12 +223,32 @@ class Backstage {
 	 */
 	public function menu() {
 
-		$this->pages = [
-			add_menu_page( __( 'My Library', 'wpmovielibrary' ), __( 'Library', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary', [ $this, 'dashboard' ], 'dashicons-video-alt3', 30 ),
-			add_submenu_page( 'wpmovielibrary', __( 'My Library', 'wpmovielibrary' ), __( 'My Library', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary', [ $this, 'dashboard' ], 0 ),
-			add_submenu_page( 'wpmovielibrary', __( 'Import Movies', 'wpmovielibrary' ), __( 'Import Movies', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary-importer', [ $this, 'importer' ], 50 ),
-			add_submenu_page( 'wpmovielibrary', __( 'Settings', 'wpmovielibrary' ), __( 'Settings', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary-settings', [ $this, 'settings' ], 100 ),
-		];
+		// Hook suffixes depend on the translated menu title: keep the
+		// ones WordPress returns, by page slug, and compare against them.
+		$this->pages = array_filter( [
+			'wpmovielibrary'          => add_menu_page( __( 'My Movie Library', 'wpmovielibrary' ), __( 'My Movie Library', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary', [ $this, 'dashboard' ], 'dashicons-video-alt3', 30 ),
+			'wpmovielibrary-importer' => add_submenu_page( 'wpmovielibrary', __( 'Import Movies', 'wpmovielibrary' ), __( 'Import Movies', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary-importer', [ $this, 'importer' ], 50 ),
+			'wpmovielibrary-settings' => add_submenu_page( 'wpmovielibrary', __( 'Settings', 'wpmovielibrary' ), __( 'Settings', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary-settings', [ $this, 'settings' ], 100 ),
+		] );
+
+		// First submenu entry: the dashboard, under a shorter label.
+		add_submenu_page( 'wpmovielibrary', __( 'My Movie Library', 'wpmovielibrary' ), __( 'Dashboard', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary', [ $this, 'dashboard' ], 0 );
+	}
+
+	/**
+	 * Slug of the plugin page matching a hook suffix.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $hook_suffix Admin page hook suffix.
+	 *
+	 * @return string Page slug, or an empty string for other screens.
+	 */
+	private function page( $hook_suffix ) : string {
+
+		return (string) array_search( $hook_suffix, $this->pages, true );
 	}
 
 	/**
