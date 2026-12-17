@@ -54,14 +54,14 @@ class Dashboard {
 	 * @var string[]
 	 */
 	private static array $bar_shades = [
-		'#c9b8dd',
-		'#bea2d5',
-		'#b38ccc',
-		'#a876c4',
-		'#9c61bb',
-		'#914bb3',
-		'#8635aa',
-		'#7b1fa2',
+		'#c4e2dc',
+		'#9fd0c7',
+		'#7abdb1',
+		'#55a99b',
+		'#33958a',
+		'#1c8276',
+		'#0b6e64',
+		'#08534b',
 	];
 
 	/**

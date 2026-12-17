@@ -17,7 +17,7 @@
 					$stats = $taxonomy_stats[ $term->taxonomy . '_' . $term->term_id ] ?? [];
 					$bar_width = 0 < $max_collection_count ? round( (int) $term->count / $max_collection_count * 100 ) : 100;
 				@endphp
-				@include( 'partials.taxonomy-row', [ 'term' => $term, 'rank' => $index + 1, 'visual' => $letters, 'variant' => 'portrait', 'movie_count' => $stats['movie_count'] ?? 0, 'genre_count' => $stats['genre_count'] ?? null, 'avg_rating' => $stats['avg_rating'] ?? null, 'bar_width' => $bar_width, 'bar_color' => $term_colors[ $term->term_id ] ?? '#7b1fa2' ] )
+				@include( 'partials.taxonomy-row', [ 'term' => $term, 'rank' => $index + 1, 'visual' => $letters, 'variant' => 'portrait', 'movie_count' => $stats['movie_count'] ?? 0, 'genre_count' => $stats['genre_count'] ?? null, 'avg_rating' => $stats['avg_rating'] ?? null, 'bar_width' => $bar_width, 'bar_color' => $term_colors[ $term->term_id ] ?? '#08534b' ] )
 			@endforeach
 		@endif
 	</div>
