@@ -1,1 +1,5 @@
 node_modules/
+
+# Local, not versioned: agent entry point and development notes.
+/CLAUDE.md
+/docs/

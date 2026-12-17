@@ -1,12 +1,12 @@
-# WPMovieLibrary — Claude Code Instructions
+# wpMovieLibrary — instructions for coding agents
 
 ## Project context
 
-WPMovieLibrary is a WordPress plugin to manage a personal movie library, published on WordPress.org (slug `wpmovielibrary`). Version 2.1.5 is the current public release (December 2026, 100+ active installs, after nearly ten dormant years). This branch (`master`) is **3.x**, the successor of 2.1.x.
+wpMovieLibrary is a WordPress plugin to manage a personal movie library, published on WordPress.org (slug `wpmovielibrary`). Version 2.1.5 is the current public release (December 2026, 100+ active installs, after nearly ten dormant years). This branch (`master`) is **3.x**, the successor of 2.1.x.
 
 3.x is built on the "v6" rewrite (branch `resurrection`, May–December 2026), the last of several abandoned rewrites (v3 2017-19, v4 React, Watchrd spinoffs). Every previous rewrite died from scope creep and from having no real user. 3.x has real users.
 
-**3.0 introduces a new data model.** New sites start on it; 2.1 sites are migrated automatically and non-destructively (2.1 data is left untouched, so a downgrade to 2.1.5 keeps working). The model and the migration are specified in **`docs/data-model-3.0.md`: read it before touching anything that stores data.** When this file and that document disagree, the document wins and this file is fixed.
+**3.0 introduces a new data model.** New sites start on it; 2.1 sites are migrated automatically and non-destructively (2.1 data is left untouched, so a downgrade to 2.1.5 keeps working). The rules below (data model, migration) are binding: read them before touching anything that stores data.
 
 Other branches:
 
@@ -14,13 +14,11 @@ Other branches:
 - `resurrection` — the v6 code as it was before becoming 3.x. Frozen.
 - `origin/legacy-3.0` — the abandoned v3 rewrite (2017–19), source of the snapshot editor ideas.
 
-`docs/roadmap-3.0.md` lists the work in lots. Keep it up to date as items land.
-
 ## Scope
 
 ### 3.0.0
 
-- **Data model** (`docs/data-model-3.0.md`): TMDb snapshot, typed meta, shared taxonomies, new namespaces
+- **Data model**: TMDb snapshot, typed meta, shared taxonomies, new namespaces
 - **Migration 2.1 → 3.0**: automatic, local, non-destructive; TMDb enrichment of migrated movies started by hand
 - **Movie editor**: Gutenberg block `wpmovielibrary/movie`, built on the v3 snapshot editor concepts (search prefilled from the title, preview card, "synced n days ago · Refresh", per-field "from TMDb / edited" status, image picker)
 - **Bulk importer**: first-class, the feature lost in every rewrite (paste a list, drafts, auto-match, bulk matching modal, sequential queue)
@@ -37,7 +35,7 @@ Other branches:
 - **3.3** — TV series (`tv_show`), reusing the shared taxonomies
 - Later: Interactivity API filters, TMDb collections (franchises), crew taxonomies beyond directors
 
-### Dropped for good (never reintroduce unless Charlie asks)
+### Dropped for good (never reintroduce unless the maintainer asks)
 
 - A custom editor page or metaboxes (the block editor is the editor)
 - Grid custom post type
@@ -50,8 +48,6 @@ Other branches:
 New ideas go to a later version, not into 3.0.
 
 ## Data model (summary)
-
-Full specification: `docs/data-model-3.0.md`.
 
 | | 3.0 | 2.1 (read only, for migration) |
 |---|---|---|
@@ -72,8 +68,6 @@ Rules:
 - Taxonomy names are prefixed; rewrite slugs are not (`wpmoly_actor` served at `/actor/…`, slug from the 2.1 setting when present).
 
 ## Migration (summary)
-
-Full specification: `docs/data-model-3.0.md` section 5.
 
 - Triggered by a version check at boot (`wpmovielibrary_version`), **not** by the activation hook (updates do not fire it).
 - Unit of work = one movie, idempotent; done when `_wpmovielibrary_schema` ≥ 1. No TMDb call.
@@ -118,7 +112,6 @@ src/
   importer/          # Importer React app
   shared/            # Shared hooks, components, utilities
 languages/
-docs/                # data-model-3.0.md, roadmap-3.0.md
 ```
 
 New directories (migration, formatter, shortcode and widget shells, WP-CLI) follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
@@ -238,9 +231,9 @@ Cross-namespace consumers import via `use` (`use function WPMovieLibrary\Support
 Plugin data is defined in `config/` as plain PHP arrays:
 
 - `config/post-types.php`, `config/post-statuses.php` — the movie rewrite slug comes from the `permalinks.movie` setting, set by `Post_Types`.
-- `config/settings.php` — the settings schema: `group → key → { type, default, sanitize, legacy }` (`legacy` = the 2.1 key it is seeded from). Only the settings agreed in `docs/settings-3.0.md`; every other 2.1 setting is a decision with a `wpmovielibrary/{area}/{name}` filter.
+- `config/settings.php` — the settings schema: `group → key → { type, default, sanitize, legacy }` (`legacy` = the 2.1 key it is seeded from). Keep it short ("decisions, not options"): every other 2.1 setting is a decision with a `wpmovielibrary/{area}/{name}` filter.
 - `config/taxonomies.php` — see below
-- `config/post-meta.php` — `post_type → key → register_post_meta args`; `Post_Meta` stores `_wpmovielibrary_{key}`, sets `single` and a default `auth_callback`. Must match `docs/data-model-3.0.md` 3.3. Never hardcode a meta key: `Post_Meta::key( 'rating' )`.
+- `config/post-meta.php` — `post_type → key → register_post_meta args`; `Post_Meta` stores `_wpmovielibrary_{key}`, sets `single` and a default `auth_callback`. Must match the data model above. Never hardcode a meta key: `Post_Meta::key( 'rating' )`.
 - `config/term-meta.php` — `key → args + taxonomies` (taxonomy keys); stored as `_wpmovielibrary_{key}` (`tmdb_id` on genre, actor and director terms)
 - `config/defaults.php` — default detail terms (status, media, format, language, subtitles), slug → translated label, matching the 2.1 values. Seeded on install and on migration.
 - `config/l10n.php` — ISO country and language tables, for the formatter and settings.
@@ -281,12 +274,12 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 A single text domain, `wpmovielibrary`, for every string including ISO country and language names (the `wpmovielibrary-iso` domain was merged in 2.1.5 and must not come back). Translations load at `init`. Reuse 2.1 wordings where possible so existing translations apply.
 
-## Instructions for Claude Code
+## Instructions for agents
 
 ### General behavior
 
 - Analyze existing code before writing new code; follow the patterns
-- Anything that stores data: check it against `docs/data-model-3.0.md` first. Never write a 2.1 key.
+- Anything that stores data: check it against the data model above first. Never write a 2.1 key.
 - Guard the 3.0 scope: items listed for 3.1+, later or dropped are not implemented without an explicit request
 - When in doubt about a design decision, ask before implementing
 - No new dependencies (Composer, npm) without explicit approval
@@ -303,9 +296,8 @@ A single text domain, `wpmovielibrary`, for every string including ISO country a
 
 ### Testing
 
-- The local site's database (`~/Dev/www.wpmovielibrary.local`) is **not** a clean 2.1 library: v6 development runs changed it (`wpmoly_version` 6.0.0, nested keys in `wpmoly_settings`, `wpmoly_movie_*` terms, v6 meta on queued posts). Do not use it to validate the migration.
-- Migration and downgrade are tested against a 2.1.5 fixture (fresh WordPress + 2.1.5 + movies imported by 2.1.5, details, images, a shortcode page, widgets), dumped as SQL with an uploads archive. `bash ~/Dev/wpmovielibrary-fixture/reset.sh 3.x` restores it and runs this worktree; `reset.sh` alone puts the 2.1.5 tag back. Never test on the dev site (its database holds v6 runs).
+- Migration and downgrade are tested against a 2.1.5 fixture: a fresh WordPress + 2.1.5 with movies imported by 2.1.5, details, images, a shortcode page and widgets. Never test them on a development database.
 
 ### Language
 
-- All code, comments, docblocks, variable names, `CLAUDE.md`, `docs/` and commit messages in English, whatever the language of the conversation
+- All code, comments, docblocks, variable names, `AGENTS.md` and commit messages in English, whatever the language of the conversation
