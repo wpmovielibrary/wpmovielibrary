@@ -11,6 +11,7 @@ namespace WPMovieLibrary;
 use WPMovieLibrary\Admin\Dashboard;
 use WPMovieLibrary\Admin\Settings as SettingsPage;
 use WPMovieLibrary\Admin\Importer;
+use WPMovieLibrary\Admin\Permalinks;
 use WPMovieLibrary\Support\Template;
 
 /**
@@ -114,6 +115,7 @@ class Backstage {
 		add_filter( 'dashboard_glance_items', [ $this, 'dashboard_glance_items' ] );
 		add_filter( 'admin_body_class',       [ $this, 'body_class' ] );
 		add_action( 'all_admin_notices',      [ $this, 'indexes' ], 9999 );
+		add_action( 'load-options-permalink.php', [ $this, 'permalinks' ] );
 	}
 
 	/**
@@ -129,6 +131,7 @@ class Backstage {
 		require_once WPMOLY_PATH . 'admin/pages/class-dashboard.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-settings.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-importer.php';
+		require_once WPMOLY_PATH . 'admin/pages/class-permalinks.php';
 	}
 
 	/**
@@ -252,6 +255,18 @@ class Backstage {
 	public function importer() {
 
 		( new Importer )();
+	}
+
+	/**
+	 * Settings → Permalinks screen callback: the plugin's URL bases.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function permalinks() {
+
+		( new Permalinks )();
 	}
 
 	/**

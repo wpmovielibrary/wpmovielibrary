@@ -4,6 +4,10 @@
 	'tmdb_api_key'  => '',
 	'tmdb_language' => 'en',
 	'tmdb_country'  => 'US',
+	'display_card'   => 'before',
+	'display_home'   => false,
+	'display_search' => true,
+	'delete_data'    => false,
 	'saved'         => false,
 ])
 
@@ -23,7 +27,7 @@
 							<div class="wpmovielibrary-settings-field">
 								<div class="wpmovielibrary-settings-field-label">
 									<label for="wpmoly-tmdb-api-key">{{ esc_html__( 'API Key', 'wpmovielibrary' ) }}</label>
-									<p class="description">{{ esc_html__( 'Your TMDb API key. Required to search and import movie metadata.', 'wpmovielibrary' ) }}</p>
+									<p class="description">{{ esc_html__( 'Optional. Without a key, TMDb requests go through the wpMovieLibrary relay.', 'wpmovielibrary' ) }}</p>
 								</div>
 								<div class="wpmovielibrary-settings-field-input">
 									<input type="password" id="wpmoly-tmdb-api-key" name="wpmovielibrary_settings[tmdb][api_key]" value="{{ $tmdb_api_key }}" class="regular-text" autocomplete="off">
@@ -57,6 +61,63 @@
 											@endforeach
 										</select>
 									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="wpmovielibrary-settings-section">
+						<div class="wpmovielibrary-settings-section-header">
+							{{ esc_html__( 'Display', 'wpmovielibrary' ) }}
+						</div>
+						<div class="wpmovielibrary-settings-section-fields">
+							<div class="wpmovielibrary-settings-field">
+								<div class="wpmovielibrary-settings-field-label">
+									<label for="wpmoly-display-card">{{ esc_html__( 'Movie card', 'wpmovielibrary' ) }}</label>
+									<p class="description">{{ esc_html__( 'Where the movie card goes in the movie page, with classic themes. Block themes use the movie template.', 'wpmovielibrary' ) }}</p>
+								</div>
+								<div class="wpmovielibrary-settings-field-input">
+									<select id="wpmoly-display-card" name="wpmovielibrary_settings[display][card]">
+										<option value="before"{!! selected( $display_card, 'before', false ) !!}>{{ esc_html__( 'Before the content', 'wpmovielibrary' ) }}</option>
+										<option value="after"{!! selected( $display_card, 'after', false ) !!}>{{ esc_html__( 'After the content', 'wpmovielibrary' ) }}</option>
+										<option value="none"{!! selected( $display_card, 'none', false ) !!}>{{ esc_html__( 'Hidden', 'wpmovielibrary' ) }}</option>
+									</select>
+								</div>
+							</div>
+							<div class="wpmovielibrary-settings-field">
+								<div class="wpmovielibrary-settings-field-label">
+									<label for="wpmoly-display-home">{{ esc_html__( 'Home page', 'wpmovielibrary' ) }}</label>
+									<p class="description">{{ esc_html__( 'Show movies with the latest posts on the home page.', 'wpmovielibrary' ) }}</p>
+								</div>
+								<div class="wpmovielibrary-settings-field-input">
+									<input type="hidden" name="wpmovielibrary_settings[display][home]" value="0">
+									<input type="checkbox" id="wpmoly-display-home" name="wpmovielibrary_settings[display][home]" value="1"{!! checked( $display_home, true, false ) !!}>
+								</div>
+							</div>
+							<div class="wpmovielibrary-settings-field">
+								<div class="wpmovielibrary-settings-field-label">
+									<label for="wpmoly-display-search">{{ esc_html__( 'Search', 'wpmovielibrary' ) }}</label>
+									<p class="description">{{ esc_html__( 'Include movies in the site search results.', 'wpmovielibrary' ) }}</p>
+								</div>
+								<div class="wpmovielibrary-settings-field-input">
+									<input type="hidden" name="wpmovielibrary_settings[display][search]" value="0">
+									<input type="checkbox" id="wpmoly-display-search" name="wpmovielibrary_settings[display][search]" value="1"{!! checked( $display_search, true, false ) !!}>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="wpmovielibrary-settings-section">
+						<div class="wpmovielibrary-settings-section-header">
+							{{ esc_html__( 'Uninstall', 'wpmovielibrary' ) }}
+						</div>
+						<div class="wpmovielibrary-settings-section-fields">
+							<div class="wpmovielibrary-settings-field">
+								<div class="wpmovielibrary-settings-field-label">
+									<label for="wpmoly-uninstall-delete-data">{{ esc_html__( 'Delete the library', 'wpmovielibrary' ) }}</label>
+									<p class="description">{{ esc_html__( 'Delete movies, their terms and images when the plugin is uninstalled. Otherwise only settings and caches are removed.', 'wpmovielibrary' ) }}</p>
+								</div>
+								<div class="wpmovielibrary-settings-field-input">
+									<input type="hidden" name="wpmovielibrary_settings[uninstall][delete_data]" value="0">
+									<input type="checkbox" id="wpmoly-uninstall-delete-data" name="wpmovielibrary_settings[uninstall][delete_data]" value="1"{!! checked( $delete_data, true, false ) !!}>
 								</div>
 							</div>
 						</div>

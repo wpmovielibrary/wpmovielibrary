@@ -255,6 +255,10 @@ class Settings {
 
 		$value = isset( $definition['sanitize'] ) ? call_user_func( $definition['sanitize'], $value ) : sanitize_text_field( (string) $value );
 
+		if ( isset( $definition['choices'] ) && ! in_array( $value, $definition['choices'], true ) ) {
+			return $this->default( $key );
+		}
+
 		// An empty API key is meaningful (use the relay); anything else
 		// empty means the input was not valid.
 		if ( '' === $value && '' !== $this->default( $key ) ) {
@@ -286,7 +290,9 @@ class Settings {
 
 		$values = [];
 		foreach ( $raw as $group => $settings ) {
-			if ( ! is_array( $settings ) ) {
+			// Permalinks are saved from Settings → Permalinks, which
+			// flushes the rewrite rules.
+			if ( 'permalinks' === $group || ! is_array( $settings ) ) {
 				continue;
 			}
 			foreach ( $settings as $name => $value ) {

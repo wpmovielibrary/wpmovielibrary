@@ -1,6 +1,6 @@
 <?php
 /**
- * WPMovieLibrary - A WordPress Plugin to manage a personal library of movies.
+ * wpMovieLibrary - A WordPress Plugin to manage a personal library of movies.
  *
  * @package   WPMovieLibrary
  * @author    Charlie MERLAND <charlie@caercam.org>
@@ -9,7 +9,7 @@
  * @copyright 2013-2026 Charlie MERLAND
  *
  * @wordpress-plugin
- * Plugin Name: WPMovieLibrary
+ * Plugin Name: wpMovieLibrary
  * Plugin URI:  https://wplibraries.com
  * Description: A WordPress Plugin to manage a personal library of movies.
  * Version:     3.0.0

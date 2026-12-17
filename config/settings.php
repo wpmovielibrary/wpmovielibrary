@@ -7,11 +7,17 @@
  * through `WPMovieLibrary\Settings::get()`. Definitions:
  *
  * - `type`:     `string` or `bool`.
+ * - `choices`:  for a string, the accepted values (anything else falls back
+ *               to the default).
  * - `default`:  default value, or a closure returning it.
  * - `sanitize`: callable applied to submitted values; an empty result falls
  *               back to the default.
  * - `legacy`:   the 2.1 key (in `wpmoly_settings`, without its `wpmoly-`
- *               prefix) the setting is seeded from on migration.
+ *               prefix) the setting is seeded from on migration; several
+ *               keys when the 2.1 value is derived from them.
+ *
+ * Permalinks are saved from Settings → Permalinks only (`Permalinks`
+ * admin class), so that rewrite rules are flushed.
  *
  * Only the settings agreed in `docs/settings-3.0.md` belong here; every other
  * 2.1 setting is a decision with a filter.
@@ -21,7 +27,7 @@ $slug = static fn( $value ) => sanitize_title( (string) $value );
 
 return [
 	'tmdb' => [
-		// Empty: requests go through the WPMovieLibrary relay.
+		// Empty: requests go through the wpMovieLibrary relay.
 		'api_key'  => [
 			'type'     => 'string',
 			'default'  => '',
@@ -40,6 +46,24 @@ return [
 			'sanitize' => static fn( $value ) => preg_match( '/^[A-Z]{2}$/', (string) $value ) ? (string) $value : '',
 			'legacy'   => 'api-country',
 		],
+	],
+	'display' => [
+		// Classic themes: where the movie card goes in the content. Block
+		// themes use the single-movie template instead.
+		'card'   => [
+			'type'    => 'string',
+			'default' => 'before',
+			'choices' => [ 'before', 'after', 'none' ],
+			'legacy'  => [ 'headbox-enable', 'headbox-position' ],
+		],
+		// Movies in the blog's home page loop.
+		'home'   => [ 'type' => 'bool', 'default' => false, 'legacy' => 'frontpage' ],
+		// Movies in the site search results.
+		'search' => [ 'type' => 'bool', 'default' => true, 'legacy' => 'search' ],
+	],
+	'uninstall' => [
+		// Off: uninstall removes settings and caches, movies and terms stay.
+		'delete_data' => [ 'type' => 'bool', 'default' => false ],
 	],
 	'permalinks' => [
 		'movie'      => [ 'type' => 'string', 'default' => 'movies', 'sanitize' => $slug, 'legacy' => 'rewrite-movie' ],

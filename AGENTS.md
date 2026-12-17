@@ -2,7 +2,7 @@
 
 ## Project context
 
-wpMovieLibrary is a WordPress plugin to manage a personal movie library, published on WordPress.org (slug `wpmovielibrary`). Version 2.1.5 is the current public release (December 2026, 100+ active installs, after nearly ten dormant years). This branch (`master`) is **3.x**, the successor of 2.1.x.
+wpMovieLibrary (written so, lowercase `wp`; PHP namespace `WPMovieLibrary` unchanged) is a WordPress plugin to manage a personal movie library, published on WordPress.org (slug `wpmovielibrary`). Version 2.1.5 is the current public release (December 2026, 100+ active installs, after nearly ten dormant years). This branch (`master`) is **3.x**, the successor of 2.1.x.
 
 3.x is built on the "v6" rewrite (branch `resurrection`, May–December 2026), the last of several abandoned rewrites (v3 2017-19, v4 React, Watchrd spinoffs). Every previous rewrite died from scope creep and from having no real user. 3.x has real users.
 
@@ -25,7 +25,7 @@ Other branches:
 - **Dashboard**: from v6, including the marketing panels (discover, documentation, rating, support) and migration/enrichment status
 - **Minimal settings**
 - **Limited public display — a migrating 2.1 user loses nothing**: single movie (block template for block themes, card injected in the content for classic themes), archives, the 13 2.1 shortcodes and the 4 widgets, redirects for 2.1 URLs that disappear
-- **TMDb through the WPMovieLibrary relay** by default, personal key optional
+- **TMDb through the wpMovieLibrary relay** by default, personal key optional
 - **Security audit** before release (WPCS security sniffs and Plugin Check at zero, as for 2.1.5)
 
 ### Next (tentative numbering) — do not implement in 3.0
@@ -83,7 +83,7 @@ Rules:
 - **Dashboard** — admin page (`/wp-admin/admin.php?page=wpmovielibrary`), server-side rendered HTML, Alpine.js for interactivity
 - **Importer** — admin page, React app (input, drafts manager, matching modal, queue)
 - **Movie editor** — Gutenberg block `wpmovielibrary/movie`, default block of the `movie` post type
-- **Settings** — admin page, server-side rendered
+- **Settings** — admin page, server-side rendered; the URL bases are on the core Settings → Permalinks screen (`Admin\Permalinks`, invoked on `load-options-permalink.php`, saved with the core nonce before core redirects and flushes)
 - **Front end** — block templates (block themes), content injection (classic themes), shortcodes and widgets
 
 ### Directory structure
@@ -217,7 +217,7 @@ Note: in v6 the collections panel shows directors (2.1's meaning of `collection`
 | Namespace | Directory | Members |
 |---|---|---|
 | `WPMovieLibrary` | `includes/`, `admin/`, `public/` | `WPMovieLibrary` (main), `Backstage`, `Frontstage`, `Settings` |
-| `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer` (single-action page classes) |
+| `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer`, `Permalinks` (single-action page classes) |
 | `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta` |
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
@@ -231,7 +231,7 @@ Cross-namespace consumers import via `use` (`use function WPMovieLibrary\Support
 Plugin data is defined in `config/` as plain PHP arrays:
 
 - `config/post-types.php`, `config/post-statuses.php` — the movie rewrite slug comes from the `permalinks.movie` setting, set by `Post_Types`.
-- `config/settings.php` — the settings schema: `group → key → { type, default, sanitize, legacy }` (`legacy` = the 2.1 key it is seeded from). Keep it short ("decisions, not options"): every other 2.1 setting is a decision with a `wpmovielibrary/{area}/{name}` filter.
+- `config/settings.php` — the settings schema: `group → key → { type, default, choices, sanitize, legacy }` (`legacy` = the 2.1 key(s) it is seeded from). Groups `tmdb`, `display`, `uninstall`, `permalinks`; the plugin settings form never saves `permalinks`. Checkboxes send a hidden `0` first. Keep it short ("decisions, not options"): every other 2.1 setting is a decision with a `wpmovielibrary/{area}/{name}` filter.
 - `config/taxonomies.php` — see below
 - `config/post-meta.php` — `post_type → key → register_post_meta args`; `Post_Meta` stores `_wpmovielibrary_{key}`, sets `single` and a default `auth_callback`. Must match the data model above. Never hardcode a meta key: `Post_Meta::key( 'rating' )`.
 - `config/term-meta.php` — `key → args + taxonomies` (taxonomy keys); stored as `_wpmovielibrary_{key}` (`tmdb_id` on genre, actor and director terms)
