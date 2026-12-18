@@ -126,13 +126,32 @@ class Settings {
 			'display_card'   => (string) $settings->get( 'display.card' ),
 			'display_theme'  => (string) $settings->get( 'display.theme' ),
 			'card_themes'    => [
-				'card'       => __( 'Card', 'wpmovielibrary' ),
-				'poster'     => __( 'Poster', 'wpmovielibrary' ),
-				'tabs'       => __( 'Tabs', 'wpmovielibrary' ),
-				'tabs-boxed' => __( 'Boxed tabs', 'wpmovielibrary' ),
-				'sheet'      => __( 'Sheet', 'wpmovielibrary' ),
-				'vintage'    => __( 'Vintage', 'wpmovielibrary' ),
+				'card'       => [
+					'label'       => __( 'Card', 'wpmovielibrary' ),
+					'description' => __( 'Backdrop and poster above the main details, overview and actors. All on one card.', 'wpmovielibrary' ),
+				],
+				'poster'     => [
+					'label'       => __( 'Poster', 'wpmovielibrary' ),
+					'description' => __( 'Blurred backdrop and overlapping poster, crew beside the overview. Folded; an arrow unfolds the full credits.', 'wpmovielibrary' ),
+				],
+				'tabs'       => [
+					'label'       => __( 'Tabs', 'wpmovielibrary' ),
+					'description' => __( 'Overview, details, cast and images in tabs; poster and key facts first, more details on demand.', 'wpmovielibrary' ),
+				],
+				'tabs-boxed' => [
+					'label'       => __( 'Boxed tabs', 'wpmovielibrary' ),
+					'description' => __( 'The same tabs, drawn as boxes.', 'wpmovielibrary' ),
+				],
+				'sheet'      => [
+					'label'       => __( 'Sheet', 'wpmovielibrary' ),
+					'description' => __( 'A long database sheet: title bar, poster and backdrop, cast list, then storyline, details, box office and credits.', 'wpmovielibrary' ),
+				],
+				'vintage'    => [
+					'label'       => __( 'Vintage', 'wpmovielibrary' ),
+					'description' => __( 'Dark banner over the backdrop and compact icon tabs: overview, credits, details, images and actors.', 'wpmovielibrary' ),
+				],
 			],
+			'card_themes_url' => WPMOLY_URL . 'admin/assets/images/card-styles/',
 			'display_home'   => (bool) $settings->get( 'display.home' ),
 			'display_search' => (bool) $settings->get( 'display.search' ),
 			'delete_data'    => (bool) $settings->get( 'uninstall.delete_data' ),

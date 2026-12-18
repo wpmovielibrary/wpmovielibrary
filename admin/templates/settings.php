@@ -71,17 +71,22 @@
 									</select>
 								</div>
 							</div>
-							<div class="wpmovielibrary-settings-field">
+							<div class="wpmovielibrary-settings-field is-card-styles">
 								<div class="wpmovielibrary-settings-field-label">
-									<label for="wpmoly-display-theme">{{ __( 'Card style', 'wpmovielibrary' ) }}</label>
-									<p class="description">{{ __( 'The layout of the movie card, with classic and block themes alike. Poster, tabs, sheet and vintage come from the 2017-19 movie headboxes.', 'wpmovielibrary' ) }}</p>
+									<span class="wpmovielibrary-settings-field-title" id="wpmoly-display-theme">{{ __( 'Card style', 'wpmovielibrary' ) }}</span>
+									<p class="description">{{ __( 'The layout of the movie card, with classic and block themes alike. Poster, tabs, sheet and vintage come from the 2017-19 movie headboxes. Colours and fonts follow your theme.', 'wpmovielibrary' ) }}</p>
 								</div>
 								<div class="wpmovielibrary-settings-field-input">
-									<select id="wpmoly-display-theme" name="wpmovielibrary_settings[display][theme]">
-										@foreach ( $card_themes as $theme_key => $theme_label )
-										<option value="{{ $theme_key }}"{!! selected( $display_theme, $theme_key, false ) !!}>{{ $theme_label }}</option>
+									<div class="wpmovielibrary-card-styles" role="radiogroup" aria-labelledby="wpmoly-display-theme">
+										@foreach ( $card_themes as $theme_key => $theme )
+										<label class="wpmovielibrary-card-style">
+											<input type="radio" name="wpmovielibrary_settings[display][theme]" value="{{ $theme_key }}"{!! checked( $display_theme, $theme_key, false ) !!}>
+											<img src="{{ esc_url( $card_themes_url . $theme_key . '.svg' ) }}" alt="" width="200" height="130">
+											<span class="wpmovielibrary-card-style-label">{{ $theme['label'] }}</span>
+											<span class="wpmovielibrary-card-style-description">{{ $theme['description'] }}</span>
+										</label>
 										@endforeach
-									</select>
+									</div>
 								</div>
 							</div>
 							<div class="wpmovielibrary-settings-field">

@@ -626,34 +626,37 @@
    collapsed until "Show details" (2017-19 default and extended). */
 
 .wpmovielibrary-card.is-theme-poster {
-	--wpmovielibrary-poster: clamp(7rem, 24%, 10rem);
+	--wpmovielibrary-poster: 9rem;
+	--wpmovielibrary-header: 13rem;
 	padding-bottom: 2.25rem;
 }
 
+/* The slant clips the backdrop only: the poster overlaps the content. */
 .is-theme-poster .wpmovielibrary-headbox-header {
 	position: relative;
+	z-index: 1;
 	display: flex;
 	align-items: flex-end;
 	gap: var(--wpmovielibrary-gap);
-	min-height: 13rem;
+	min-height: var(--wpmovielibrary-header);
 	padding: var(--wpmovielibrary-gap);
 	padding-left: calc(var(--wpmovielibrary-poster) + var(--wpmovielibrary-gap) * 2);
-	overflow: hidden;
 	color: #fff;
-	background: #222;
-	clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 0 100%);
 }
 
 .is-theme-poster .wpmovielibrary-headbox-backdrop {
 	position: absolute;
-	inset: -1.5rem;
+	inset: 0;
+	overflow: hidden;
+	background: #222;
+	clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 0 100%);
 }
 
 .is-theme-poster .wpmovielibrary-headbox-backdrop img {
 	width: 100%;
-	height: 100%;
 	object-fit: cover;
 	filter: blur(6px) brightness(0.6);
+	transform: scale(1.15);
 }
 
 .is-theme-poster .wpmovielibrary-headbox-poster {
@@ -694,7 +697,8 @@
 }
 
 .is-theme-poster .wpmovielibrary-headbox-crew {
-	padding-top: calc(var(--wpmovielibrary-poster) * 1.5 - 9rem);
+	/* Below the poster, which overhangs the header. */
+	padding-top: max(0rem, calc(1.25rem + var(--wpmovielibrary-poster) * 1.5 - var(--wpmovielibrary-header) + 0.75rem));
 	font-size: 0.9em;
 }
 
@@ -1176,6 +1180,11 @@
 }
 
 @media (max-width: 600px) {
+	.wpmovielibrary-card.is-theme-poster {
+		--wpmovielibrary-poster: 6rem;
+		--wpmovielibrary-header: 10rem;
+	}
+
 	.is-theme-poster .wpmovielibrary-headbox-content {
 		grid-template-columns: 1fr;
 	}
