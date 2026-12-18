@@ -422,7 +422,7 @@
 	align-items: center;
 	border-radius: 4px;
 	box-sizing: border-box;
-	color: var(--wpmovielibrary-accent-darker-10);
+	color: var(--wpmovielibrary-accent);
 	display: flex;
 	flex-direction: column;
 	font-size: 11px;
@@ -437,7 +437,7 @@
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.shortcuts-widget ul li a:hover {
-	background: var(--wpmovielibrary-accent-darker-10);
+	background: var(--wpmovielibrary-accent);
 	color: #fff;
 }
 
@@ -498,8 +498,9 @@
 /* Rating Widget */
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget {
-	background-color: rgb(223,83,0);
-	background-image: linear-gradient(45deg, rgba(77,48,96,1) 0%, rgba(223,83,0,1) 100%);
+	background-color: var(--wpmovielibrary-night);
+	background-image: linear-gradient(45deg, var(--wpmovielibrary-night) 0%, var(--wpmovielibrary-accent-darker-10) 100%), radial-gradient( ellipse at 100% 100%, rgba(var(--wpmovielibrary-glow--rgb), .35) 0%, rgba(var(--wpmovielibrary-glow--rgb), 0) 60% );
+	background-blend-mode: screen;
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-header {
@@ -536,11 +537,11 @@
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-content a:hover {
 	background: #fff;
 	border-color: #fff;
-	color: var(--wpmovielibrary-orange);
+	color: var(--wpmovielibrary-accent-darker-10);
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-content a:hover svg {
-	fill: var(--wpmovielibrary-orange);
+	fill: var(--wpmovielibrary-accent-darker-10);
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-footer {
