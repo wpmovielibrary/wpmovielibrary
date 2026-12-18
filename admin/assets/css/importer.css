@@ -239,9 +239,13 @@
 
 .wpmovielibrary-importer .wpmovielibrary-queue-items {
 	list-style: none;
-	margin: -5px 0;
+	margin: -5px -12px -5px 0;
 	max-height: 420px;
 	overflow-y: auto;
+	/* Room for the scrollbar, so it never covers the remove buttons. */
+	padding-right: 12px;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
 }
 
 .wpmovielibrary-importer .wpmovielibrary-queue-item {
