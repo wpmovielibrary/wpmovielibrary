@@ -8,8 +8,20 @@
 
 namespace WPMovieLibrary;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use WP_Post;
+use WP_Query;
+use WPMovieLibrary\Display\Card;
+use WPMovieLibrary\Display\Formatter;
+use WPMovieLibrary\Registrars\Taxonomies;
+
 /**
- * Load the plugin's public features.
+ * Load the plugin's public features: the movie card (block, or injected in
+ * the content of movies without the block), block templates, excerpts,
+ * movies on the home page and in search results, archive queries.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
@@ -49,7 +61,7 @@ class Frontstage {
 	private function __construct() {}
 
 	/**
-	 * Get the instance of this class, insantiating it if it doesn't exist
+	 * Get the instance of this class, instantiating it if it doesn't exist
 	 * yet.
 	 *
 	 * @since 3.0.0
@@ -80,12 +92,16 @@ class Frontstage {
 
 		$this->load_dependencies();
 
-		add_action( 'wp_enqueue_scripts',  [ $this, 'enqueue_styles' ] );
-		add_action( 'wp_enqueue_scripts',  [ $this, 'enqueue_scripts' ] );
+		add_action( 'init', [ $this, 'register_styles' ] );
+		add_action( 'init', [ $this, 'register_templates' ], 20 );
+		add_action( 'pre_get_posts', [ $this, 'filter_main_query' ] );
+
+		add_filter( 'the_content', [ $this, 'inject_card' ], 20 );
+		add_filter( 'get_the_excerpt', [ $this, 'excerpt' ], 5, 2 );
 	}
 
 	/**
-	 * Load plugin's public requirements.
+	 * Load the display classes.
 	 *
 	 * @since 3.0.0
 	 *
@@ -93,48 +109,210 @@ class Frontstage {
 	 */
 	public function load_dependencies() {
 
-		//
+		require_once WPMOLY_PATH . 'includes/display/class-formatter.php';
+		require_once WPMOLY_PATH . 'includes/display/class-card.php';
 	}
 
 	/**
-	 * Enqueue public-side styles.
+	 * Register the public stylesheet, enqueued by whatever renders a card,
+	 * a list or a widget.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
-	public function enqueue_styles() {
+	public function register_styles() {
 
-		$this->register_styles();
+		wp_register_style( 'wpmovielibrary', WPMOLY_URL . 'public/assets/css/public.css', [], $this->version );
 	}
 
 	/**
-	 * Enqueue public-side scripts.
+	 * Register block templates for block themes: the single movie (the
+	 * card, then the content and comments) and the movie archives (a
+	 * poster grid). A theme's own template of the same name wins.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
-	public function enqueue_scripts() {
+	public function register_templates() {
 
-		$this->register_scripts();
+		if ( ! function_exists( 'register_block_template' ) ) {
+			return;
+		}
+
+		register_block_template( 'wpmovielibrary//single-movie', [
+			'title'       => __( 'Single Movie', 'wpmovielibrary' ),
+			'description' => __( 'Displays a movie: its card, then its content and comments.', 'wpmovielibrary' ),
+			'post_types'  => [ 'movie' ],
+			'content'     => Card::get_instance()->template( 'block-single', [] ),
+		] );
+
+		$archive = Card::get_instance()->template( 'block-archive', [] );
+
+		register_block_template( 'wpmovielibrary//archive-movie', [
+			'title'       => __( 'Movie Archives', 'wpmovielibrary' ),
+			'description' => __( 'Displays the movies as a poster grid.', 'wpmovielibrary' ),
+			'content'     => $archive,
+		] );
+
+		foreach ( [ 'genre', 'director', 'actor', 'collection' ] as $key ) {
+			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
+			if ( ! $taxonomy || ! $taxonomy->public ) {
+				continue;
+			}
+			register_block_template( 'wpmovielibrary//taxonomy-' . $taxonomy->name, [
+				/* translators: %s: taxonomy name, such as Genres */
+				'title'       => sprintf( __( 'Movie %s', 'wpmovielibrary' ), $taxonomy->labels->name ),
+				'description' => __( 'Displays the movies as a poster grid.', 'wpmovielibrary' ),
+				'content'     => $archive,
+			] );
+		}
 	}
 
 	/**
-	 * Register public-side styles.
+	 * Movies on the home page and in search results, as set; order and
+	 * count of the movie archives.
 	 *
 	 * @since 3.0.0
 	 *
-	 * @access private
+	 * @access public
+	 *
+	 * @param WP_Query $query Query.
 	 */
-	private function register_styles() {}
+	public function filter_main_query( $query ) {
+
+		if ( is_admin() || ! $query instanceof WP_Query || ! $query->is_main_query() ) {
+			return;
+		}
+
+		$settings = Settings::get_instance();
+
+		if ( $query->is_home() && $settings->get( 'display.home' ) && ! $query->get( 'post_type' ) ) {
+			$query->set( 'post_type', [ 'post', 'movie' ] );
+			return;
+		}
+
+		if ( $query->is_search() && ! $settings->get( 'display.search' ) && ! $query->get( 'post_type' ) ) {
+			$types = array_diff( get_post_types( [ 'exclude_from_search' => false ] ), [ 'movie' ] );
+			$query->set( 'post_type', array_values( $types ) );
+			return;
+		}
+
+		if ( $query->is_post_type_archive( 'movie' ) || $query->is_tax( Taxonomies::names() ) ) {
+			/**
+			 * Filters the order and count of the movie archives (the movie
+			 * archive and the movie taxonomy archives).
+			 *
+			 * @since 3.0.0
+			 *
+			 * @param array $args `orderby`, `order`, `posts_per_page`, and any
+			 *                    other WP_Query argument.
+			 */
+			$args = (array) apply_filters( 'wpmovielibrary/archive/query', [
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+				'posts_per_page' => (int) get_option( 'posts_per_page' ),
+			] );
+			foreach ( $args as $key => $value ) {
+				$query->set( $key, $value );
+			}
+		}
+	}
 
 	/**
-	 * Register public-side scripts.
+	 * Inject the card in the content of a movie without the movie block
+	 * (migrated movies never opened in the editor), as 2.1's headbox.
+	 *
+	 * Classic themes follow the `display.card` setting; block themes always
+	 * put it first, their template having no other title.
 	 *
 	 * @since 3.0.0
 	 *
-	 * @access private
+	 * @access public
+	 *
+	 * @param string $content Post content.
+	 *
+	 * @return string
 	 */
-	private function register_scripts() {}
+	public function inject_card( $content ) {
+
+		$post = get_post();
+		if ( ! $post instanceof WP_Post || 'movie' !== $post->post_type || ! is_singular( 'movie' ) || get_queried_object_id() !== $post->ID ) {
+			return $content;
+		}
+
+		// Not for meta descriptions and excerpts built from the content.
+		if ( doing_action( 'wp_head' ) || doing_filter( 'get_the_excerpt' ) || has_block( 'wpmovielibrary/movie', $post ) ) {
+			return $content;
+		}
+
+		$position = wp_is_block_theme() ? 'before' : (string) Settings::get_instance()->get( 'display.card' );
+		if ( 'none' === $position ) {
+			return $content;
+		}
+
+		$card = Card::get_instance()->render( $post->ID, [ 'heading' => $this->heading_level( $post->ID ), 'attributes' => 'class="wpmovielibrary-card alignwide"' ] );
+
+		return 'after' === $position ? $content . $card : $card . $content;
+	}
+
+	/**
+	 * Heading level of a card's title: 1 on a movie page of a block theme,
+	 * whose template has no other title; 2 elsewhere.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 *
+	 * @return int
+	 */
+	public function heading_level( int $post_id ) : int {
+
+		return wp_is_block_theme() && is_singular( 'movie' ) && get_queried_object_id() === $post_id ? 1 : 2;
+	}
+
+	/**
+	 * A movie without an excerpt shows its overview, cut as WordPress cuts
+	 * excerpts.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string       $excerpt Excerpt.
+	 * @param WP_Post|null $post    Post.
+	 *
+	 * @return string
+	 */
+	public function excerpt( $excerpt, $post = null ) {
+
+		$post = get_post( $post );
+		if ( ! $post instanceof WP_Post || 'movie' !== $post->post_type ) {
+			return $excerpt;
+		}
+
+		if ( '' === trim( (string) $excerpt ) ) {
+			$overview = Formatter::get_instance()->text( $post->ID, 'overview' );
+			if ( '' !== $overview ) {
+				/** This filter is documented in wp-includes/formatting.php */
+				$length = (int) apply_filters( 'excerpt_length', 55 );
+				/** This filter is documented in wp-includes/formatting.php */
+				$more    = (string) apply_filters( 'excerpt_more', ' [&hellip;]' );
+				$excerpt = wp_trim_words( $overview, $length, $more );
+			}
+		}
+
+		/**
+		 * Filters a movie's excerpt.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $excerpt  Excerpt: the movie's own, else its overview.
+		 * @param int    $movie_id Movie post ID.
+		 */
+		return (string) apply_filters( 'wpmovielibrary/movie/excerpt', $excerpt, $post->ID );
+	}
 }

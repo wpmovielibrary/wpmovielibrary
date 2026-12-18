@@ -22,7 +22,7 @@ Other branches:
 - **Migration 2.1 → 3.0**: automatic, local, non-destructive; TMDb enrichment of migrated movies started by hand
 - **Movie editor**: Gutenberg block `wpmovielibrary/movie`, built on the v3 snapshot editor concepts (search prefilled from the title, preview card, "synced n days ago · Refresh", per-field "from TMDb / edited" status, image picker)
 - **Bulk importer**: first-class, the feature lost in every rewrite (paste a list, drafts, auto-match, bulk matching modal, sequential queue)
-- **Dashboard**: from v6, including the marketing panels (discover, documentation, rating, support) and migration/enrichment status
+- **Dashboard**: from v6, including the marketing panels (documentation, rating, support; the 2017-19 "Discover" block lives on as the library widget and the empty-library welcome panel) and migration/enrichment status
 - **Minimal settings**
 - **Limited public display — a migrating 2.1 user loses nothing**: single movie (block template for block themes, card injected in the content for classic themes), archives, the 13 2.1 shortcodes and the 4 widgets, redirects for 2.1 URLs that disappear
 - **TMDb through the wpMovieLibrary relay** by default, personal key optional
