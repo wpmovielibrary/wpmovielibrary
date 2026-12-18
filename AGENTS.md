@@ -108,6 +108,8 @@ includes/
   migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
   cli/               # WP-CLI commands (`wp wpmoly migrate`)
   support/           # Stateless infrastructure: Activator, Template, helpers.php
+  display/           # Front end: Formatter, Card, Shortcodes, Redirects
+  widgets/           # The 2.1 widgets: Widget (base), Details, Movies, Statistics, Taxonomies
 config/              # Plain-PHP arrays defining post types, taxonomies, meta, statuses, defaults, l10n
 admin/
   class-backstage.php
@@ -115,8 +117,6 @@ admin/
   traits/
   templates/         # Server-side PHP templates (Blade-inspired engine)
   assets/
-  display/           # Front end: Formatter, Card, Shortcodes, Redirects
-  widgets/           # The 2.1 widgets: Widget (base), Details, Movies, Statistics, Taxonomies
 public/
   class-frontstage.php
   templates/         # Plain PHP: card, movies (lists), block-single / block-archive (block template markup)
