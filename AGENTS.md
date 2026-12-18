@@ -93,7 +93,7 @@ Implementation (`includes/migration/`):
 - **Importer** — admin page, server-side HTML + Alpine.js (`admin/templates/importer.php`, `admin/assets/js/importer.js`), the 4.0-alpha1 logic in two columns: titles input and drafts manager (auto-match, matching dialog, bulk actions) on the left; counters, queue and log on the right. Drafts are `import-draft` movies holding the movie block; matching runs the editor's import (snapshot, meta, terms) and takes TMDb's title; queued movies (`import-queued`, `menu_order`) are completed step by step by the page (`data` when there is no snapshot, `poster`, `backdrop`, `publish`) and published directly. 2.1 drafts and queued movies are taken over as they are. `Import\Manager` holds the logic; every write suspends the dashboard stats invalidation and flushes once.
 - **Movie editor** — `MovieEditor` (`blocks/movie/editor/`), everything about a movie in one place after the 3.0.0-beta editor: headbox (backdrop, poster, title, directors, rating), details (read/edit, per-field TMDb status and revert), cast (snapshot cast, toggles the actor taxonomy), posters and backdrops (pick from the snapshot). It needs only a movie id and core-data — never a block editor API — so it can be mounted elsewhere (a classic-editor metabox, if asked for). Mounted by the Gutenberg block `wpmovielibrary/movie` (`blocks/movie`), dynamic: the movie editor in the editor, the movie card on the site (`render.php`, lot 8). It is the `template` of the `movie` post type; an editor plugin (`registerPlugin`, so it runs inside the block editor provider, after its sync) inserts it at the top of movies without it, not persisted. The classic-theme card injection only serves movies without the block. The editor edits the meta (`_wpmovielibrary_` keys in REST, unprefixed in the editor; prefix and taxonomy names/REST bases from `window.wpmovielibraryMovieEditor`, printed by `Registrars\Blocks`); choosing a poster or backdrop downloads it if needed (immediate) and edits `featured_media` / `backdrop_id` (saved with the movie); after `/import` or `/images` the block receives the record again and keeps the user's unsaved meta edits; after an import it downloads the poster and backdrop the movie lacks.
 - **Settings** — admin page, server-side rendered; the URL bases are on the core Settings → Permalinks screen (`Admin\Permalinks`, invoked on `load-options-permalink.php`, saved with the core nonce before core redirects and flushes)
-- **Front end** — block templates (block themes), content injection (classic themes), shortcodes and widgets
+- **Front end** — `Frontstage` wires it; everything reads movies through `Display\Formatter` (2.1 keys → 3.0 meta, taxonomies or snapshot; 2.1 list meta as fallback for unenriched movies; `movie()` migrates an unmigrated movie on read). The movie card (`Display\Card`, `public/templates/card.php`) is the block's `render.php` and is injected in the content of movies without the block (`display.card` on classic themes, always first on block themes). Block themes get `single-movie`, `archive-movie` and taxonomy archive templates (`public/templates/block-*.php`, `register_block_template`). `Display\Shortcodes`: the 13 2.1 shortcodes and aliases with their 2.1 attributes. `includes/widgets/`: the 4 2.1 widgets under their 2.1 ids (WordPress drops placed widgets whose class is missing). `Display\Redirects`: 301 for 2.1 meta/detail URLs and grid views, only on 404s. One stylesheet, `public/assets/css/public.css` (handle `wpmovielibrary`, enqueued by what renders), colours from the theme; `public/assets/js/widgets.js` for the widget menus.
 
 ### Directory structure
 
@@ -115,15 +115,17 @@ admin/
   traits/
   templates/         # Server-side PHP templates (Blade-inspired engine)
   assets/
+  display/           # Front end: Formatter, Card, Shortcodes, Redirects
+  widgets/           # The 2.1 widgets: Widget (base), Details, Movies, Statistics, Taxonomies
 public/
   class-frontstage.php
-  templates/
+  templates/         # Plain PHP: card, movies (lists), block-single / block-archive (block template markup)
   assets/
 blocks/              # Gutenberg blocks — built by @wordpress/scripts
 languages/
 ```
 
-New directories (formatter, shortcode and widget shells) follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
+New directories follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
 
 ### REST API
 
@@ -230,6 +232,7 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 - Every PHP file starts with an `ABSPATH` guard. Output escaped, input sanitized, nonces and capabilities checked on every write: zero errors on the WPCS security sniffs and Plugin Check.
 - **Exception:** `config()` in `includes/support/helpers.php` (namespace `WPMovieLibrary\Support\Helpers`) — the only permitted procedural helper. Do not add others.
 - **Exception:** admin page classes under `admin/pages/` (`Dashboard`, `Settings`, `Importer`, namespace `WPMovieLibrary\Admin`) are **single-action classes**: one public `__invoke()` that collects data and renders the matching template, instantiated on demand by `Backstage` (`( new Dashboard )()`). Template wiring lives in the `Renderable` trait (`admin/traits/trait-renderable.php`), `protected render( string $template, array $data = [] ) : void`. `WPMovieLibrary\Admin\Settings` (the page) imports the business class as `use WPMovieLibrary\Settings as SettingsManager;`.
+- **Exception:** widgets (`includes/widgets/`) extend `WP_Widget` and are instantiated by WordPress: no singleton. Their fields are declared once in `fields()` (form, saving, defaults).
 - **Exception:** `Activator` (`includes/support/class-activator.php`) is fully static, registered with `register_activation_hook()`. Activation does **not** run on updates: anything an update needs (migration, new defaults) runs from the version check at boot, never from `Activator`.
 
 ### Namespaces
@@ -245,6 +248,8 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
 | `WPMovieLibrary\Migration` | `includes/migration/` | `Legacy`, `Settings_Migrator`, `Movie_Migrator`, `Migration` |
 | `WPMovieLibrary\CLI` | `includes/cli/` | `Command` |
+| `WPMovieLibrary\Display` | `includes/display/` | `Formatter`, `Card`, `Shortcodes`, `Redirects` |
+| `WPMovieLibrary\Widgets` | `includes/widgets/` | `Widget` (abstract), `Details_Widget`, `Movies_Widget`, `Statistics_Widget`, `Taxonomies_Widget` |
 | `WPMovieLibrary\Support\Helpers` | `includes/support/helpers.php` | `config()` (function) |
 
 Cross-namespace consumers import via `use` (`use function WPMovieLibrary\Support\Helpers\config;`). Add new classes to the sub-namespace matching their role; new sub-namespaces (e.g. `Migration`) only for a new role.
