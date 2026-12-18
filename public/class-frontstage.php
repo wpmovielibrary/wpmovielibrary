@@ -113,8 +113,10 @@ class Frontstage {
 		require_once WPMOLY_PATH . 'includes/display/class-formatter.php';
 		require_once WPMOLY_PATH . 'includes/display/class-card.php';
 		require_once WPMOLY_PATH . 'includes/display/class-shortcodes.php';
+		require_once WPMOLY_PATH . 'includes/display/class-redirects.php';
 
 		Display\Shortcodes::get_instance();
+		Display\Redirects::get_instance();
 
 		require_once WPMOLY_PATH . 'includes/widgets/class-widget.php';
 		require_once WPMOLY_PATH . 'includes/widgets/class-details-widget.php';
