@@ -81,7 +81,7 @@ Rules:
 ### Pages & interfaces
 
 - **Dashboard** — admin page (`/wp-admin/admin.php?page=wpmovielibrary`), server-side rendered HTML, Alpine.js for interactivity
-- **Importer** — admin page, React app (input, drafts manager, matching modal, queue)
+- **Importer** — admin page, server-side HTML + Alpine.js (input, drafts manager, matching modal, queue), like the dashboard. React is only for the editor block.
 - **Movie editor** — Gutenberg block `wpmovielibrary/movie`, default block of the `movie` post type
 - **Settings** — admin page, server-side rendered; the URL bases are on the core Settings → Permalinks screen (`Admin\Permalinks`, invoked on `load-options-permalink.php`, saved with the core nonce before core redirects and flushes)
 - **Front end** — block templates (block themes), content injection (classic themes), shortcodes and widgets
@@ -108,9 +108,6 @@ public/
   templates/
   assets/
 blocks/              # Gutenberg blocks — built by @wordpress/scripts
-src/
-  importer/          # Importer React app
-  shared/            # Shared hooks, components, utilities
 languages/
 ```
 
@@ -248,22 +245,24 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 ### Tooling
 
-- `@wordpress/scripts` (Webpack), not Vite. `npm run build` / `npm run start` run `wp-scripts` with `--webpack-src-dir=blocks`: blocks are discovered from their `block.json` and built to `build/{block}/`. `webpack.config.js` adds the importer as an explicit entry (`src/importer/index.js` → `build/importer/index.js`). Each output has an `index.asset.php` for registering/enqueueing.
+- `@wordpress/scripts` (Webpack), not Vite. `npm run build` / `npm run start` run `wp-scripts` with `--webpack-src-dir=blocks`: blocks are discovered from their `block.json` and built to `build/{block}/`. Each output has an `index.asset.php` for registering/enqueueing.
 - `@wordpress/scripts` is the only npm dependency; `@wordpress/*` packages are externalized to `wp.*` and must not be installed.
 - Alpine.js enqueued from a copy shipped in the plugin (WordPress.org forbids CDN scripts), not bundled.
 - `build/` is not committed; the release package includes it along with the sources.
 
-### React (importer & blocks)
+### React (blocks only)
 
 - Functional components and hooks only
 - `@wordpress/components` and `@wordpress/dataviews` where appropriate; no external UI libraries
-- TMDb data only through the plugin's REST endpoints, via hooks in `src/shared/hooks/`
-- WordPress REST calls via `@wordpress/api-fetch` / `@wordpress/core-data`; create drafts in chunks (core batch limit is 25 requests) or through a dedicated route
+- TMDb data only through the plugin's REST endpoints
+- WordPress REST calls via `@wordpress/api-fetch` / `@wordpress/core-data`
 - No inline styles
 
-### Dashboard
+### Admin pages (dashboard, importer, settings)
 
 - Server-side HTML, Alpine.js, no React
+- REST calls through `wp.apiFetch` (script dependency `wp-api-fetch`), which carries the nonce
+- Importer: create drafts in chunks (core batch limit is 25 requests) or through a dedicated route
 
 ### General
 
@@ -292,7 +291,7 @@ A single text domain, `wpmovielibrary`, for every string including ISO country a
 
 ### JavaScript
 
-- No jQuery, no `fetch()`, no React on the dashboard, no inline styles, functional components only
+- No jQuery, no `fetch()`, no React outside blocks, no inline styles, functional components only
 
 ### Testing
 
