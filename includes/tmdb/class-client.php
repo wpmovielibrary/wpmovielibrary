@@ -292,7 +292,14 @@ class Client {
 			);
 		}
 
-		set_transient( $cache_key, $body, self::CACHE_TTL );
+		/**
+		 * Filters how long TMDb responses are cached, in seconds.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param int $seconds Cache expiration. Default a day.
+		 */
+		set_transient( $cache_key, $body, max( 0, (int) apply_filters( 'wpmovielibrary/cache/expiration', self::CACHE_TTL ) ) );
 
 		return $body;
 	}

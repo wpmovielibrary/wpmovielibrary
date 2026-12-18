@@ -102,6 +102,18 @@ class Post_Types {
 				// Same URLs as 2.1, which kept the permalink front.
 				$args['rewrite'] = [ 'slug' => $settings->get( "permalinks.{$slug}" ) ];
 			}
+			if ( 'movie' === $slug ) {
+				/**
+				 * Filters the taxonomies attached to movies besides the
+				 * plugin's own, such as categories and tags (none by
+				 * default).
+				 *
+				 * @since 3.0.0
+				 *
+				 * @param string[] $taxonomies Taxonomy names.
+				 */
+				$args['taxonomies'] = (array) apply_filters( 'wpmovielibrary/movie/taxonomies', (array) ( $args['taxonomies'] ?? [] ) );
+			}
 			register_post_type( $slug, $args );
 		}
 	}

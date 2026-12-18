@@ -11,6 +11,7 @@ namespace WPMovieLibrary\TMDb;
 use WPMovieLibrary\Registrars\Post_Meta;
 
 use WP_Error;
+use WP_Post;
 
 /**
  * Download TMDb posters and backdrops into the media library.
@@ -119,7 +120,55 @@ class Images {
 	 *
 	 * @access private
 	 */
-	private function init() {}
+	private function init() {
+
+		add_action( 'before_delete_post', [ $this, 'delete_movie_images' ], 10, 2 );
+	}
+
+	/**
+	 * Delete a movie's images with the movie, when asked for. By default
+	 * they stay in the media library, as WordPress keeps the attachments of
+	 * a deleted post.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int          $post_id Post ID.
+	 * @param WP_Post|null $post    Post.
+	 */
+	public function delete_movie_images( $post_id, $post = null ) {
+
+		if ( 'movie' !== get_post_type( $post_id ) ) {
+			return;
+		}
+
+		/**
+		 * Filters whether a deleted movie's images are deleted too.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param bool $delete   Delete the images. Default false.
+		 * @param int  $movie_id Movie post ID.
+		 */
+		if ( ! apply_filters( 'wpmovielibrary/movie/delete_images', false, (int) $post_id ) ) {
+			return;
+		}
+
+		$ids = get_posts( [
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'post_parent'    => (int) $post_id,
+			'meta_key'       => self::TYPE_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- images of one movie
+			'fields'         => 'ids',
+			'posts_per_page' => -1,
+			'no_found_rows'  => true,
+		] );
+
+		foreach ( $ids as $id ) {
+			wp_delete_attachment( (int) $id, true );
+		}
+	}
 
 	/**
 	 * Whether a string is a valid TMDb image path, e.g. `/abc123.jpg`.

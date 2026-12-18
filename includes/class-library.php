@@ -172,6 +172,7 @@ class Library {
 		require_once WPMOLY_PATH . 'includes/rest/class-controller.php';
 
 		REST\Controller::get_instance();
+		TMDb\Images::get_instance();
 
 		// Register the dashboard taxonomy statistics cache invalidation. Done
 		// here — always, not just in the admin — so movie saves and term changes
