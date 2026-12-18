@@ -109,7 +109,7 @@ class Controller {
 		register_rest_field( 'movie', 'tmdb_snapshot', [
 			'get_callback' => fn( $movie ) => Movie_Importer::get_instance()->snapshot( (int) $movie['id'] ) ?: null,
 			'schema'       => [
-				'description' => __( 'TMDb snapshot: the raw TMDb response and its `_fetched` envelope.', 'wpmovielibrary' ),
+				'description' => __( 'TMDb snapshot: the trimmed TMDb response and its `_fetched` envelope.', 'wpmovielibrary' ),
 				'type'        => [ 'object', 'null' ],
 				'context'     => [ 'edit' ],
 				'readonly'    => true,

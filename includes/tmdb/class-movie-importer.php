@@ -21,9 +21,9 @@ use WP_Error;
  * `wpmovielibrary/v1/movies/{id}/import` REST route. Images are handled
  * separately by `Images`, so that metadata imports stay fast.
  *
- * The raw TMDb response is stored as the snapshot (`_wpmovielibrary_snapshot`,
- * `docs/data-model-3.0.md` 3.2); meta and terms hold effective values derived
- * from it. On a refresh, the refresh rule applies: a field whose effective
+ * The TMDb response, trimmed by `trim()`, is stored as the snapshot
+ * (`_wpmovielibrary_snapshot`, `docs/data-model-3.0.md` 3.2); meta and terms
+ * hold effective values derived from it. On a refresh, the refresh rule applies: a field whose effective
  * value still equals what the previous snapshot gave is updated; a field that
  * differs was edited by the user and is kept. Without a previous snapshot of
  * the same TMDb movie (first import, or another movie picked), every field is
@@ -137,6 +137,9 @@ class Movie_Importer {
 			return new WP_Error( 'wpmoly_tmdb_invalid_response', __( 'TMDb returned an invalid response.', 'wpmovielibrary' ), [ 'status' => 502 ] );
 		}
 
+		// Map from the trimmed response, so that the next refresh compares
+		// against exactly what the stored snapshot gives.
+		$response = $this->trim( $response );
 		$mapper   = Mapper::get_instance();
 		$previous = $this->snapshot( $post_id );
 		if ( $tmdb_id !== (int) ( $previous['id'] ?? 0 ) ) {
@@ -221,6 +224,95 @@ class Movie_Importer {
 	}
 
 	/**
+	 * Trim a TMDb response before it is stored and mapped.
+	 *
+	 * Keeps every image but only the crew jobs worth displaying, and drops
+	 * fields the plugin never uses from people and images. The full crew
+	 * of a well-known movie runs to hundreds of entries, most of the
+	 * response's weight.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $response TMDb `movie/{id}` response.
+	 *
+	 * @return array
+	 */
+	private function trim( array $response ) : array {
+
+		/**
+		 * Filter the crew jobs kept in the snapshot.
+		 *
+		 * A job left out cannot be displayed later without refreshing
+		 * the movie.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string[] $jobs TMDb job names.
+		 */
+		$jobs = (array) apply_filters( 'wpmovielibrary/snapshot/crew_jobs', [
+			'Director',
+			'Screenplay',
+			'Writer',
+			'Story',
+			'Novel',
+			'Characters',
+			'Producer',
+			'Executive Producer',
+			'Original Music Composer',
+			'Director of Photography',
+			'Editor',
+			'Casting',
+			'Production Design',
+			'Art Direction',
+			'Costume Design',
+		] );
+
+		$people = [ 'adult', 'gender', 'popularity', 'credit_id', 'known_for_department', 'original_name' ];
+
+		if ( isset( $response['credits']['crew'] ) && is_array( $response['credits']['crew'] ) ) {
+			$response['credits']['crew'] = array_values( array_filter(
+				$response['credits']['crew'],
+				fn( $person ) => in_array( $person['job'] ?? '', $jobs, true )
+			) );
+		}
+
+		foreach ( [ 'cast', 'crew' ] as $list ) {
+			foreach ( (array) ( $response['credits'][ $list ] ?? [] ) as $i => $person ) {
+				$response['credits'][ $list ][ $i ] = array_diff_key( (array) $person, array_flip( $people ) );
+			}
+		}
+
+		/**
+		 * Filter the number of images of each type kept in the snapshot.
+		 *
+		 * TMDb sorts images by vote, so a limit keeps the best ones.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param int $limit Images per type (posters, backdrops, logos);
+		 *                   0 keeps them all.
+		 */
+		$limit = max( 0, (int) apply_filters( 'wpmovielibrary/snapshot/image_limit', 0 ) );
+
+		foreach ( (array) ( $response['images'] ?? [] ) as $type => $images ) {
+			if ( ! is_array( $images ) ) {
+				continue;
+			}
+			if ( $limit ) {
+				$images = array_slice( $images, 0, $limit );
+			}
+			$response['images'][ $type ] = array_map(
+				fn( $image ) => array_diff_key( (array) $image, array_flip( [ 'aspect_ratio', 'vote_average', 'vote_count' ] ) ),
+				$images
+			);
+		}
+
+		return $response;
+	}
+
+	/**
 	 * Read a movie's stored snapshot.
 	 *
 	 * @since 3.0.0
@@ -248,7 +340,7 @@ class Movie_Importer {
 	 * @access private
 	 *
 	 * @param array $data     Mapped movie, from `Mapper::movie()`.
-	 * @param array $snapshot Raw TMDb response the data was mapped from.
+	 * @param array $snapshot Trimmed TMDb response the data was mapped from.
 	 *
 	 * @return array Mapped movie with filtered terms.
 	 */
@@ -265,7 +357,7 @@ class Movie_Importer {
 			 *
 			 * @param array  $terms    List of `name` and `tmdb_id`, in order.
 			 * @param string $taxonomy Unprefixed taxonomy key: `genre`, `actor`, `director`.
-			 * @param array  $snapshot Raw TMDb response.
+			 * @param array  $snapshot Trimmed TMDb response.
 			 */
 			$data['terms'][ $taxonomy ] = array_values( (array) apply_filters( 'wpmovielibrary/import/terms', $terms, $taxonomy, $snapshot ) );
 		}

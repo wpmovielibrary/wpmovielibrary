@@ -53,7 +53,7 @@ New ideas go to a later version, not into 3.0.
 |---|---|---|
 | Post type | `movie`, rewrite slug from the 2.1 setting (default `movies`) | `movie` |
 | Post meta | `_wpmovielibrary_{key}` — no post-type segment, the same key serves `movie` and later `tv_show`/`person` | `_wpmoly_movie_{key}` (comma strings, entities, serialized details) |
-| TMDb data | `_wpmovielibrary_snapshot`: raw TMDb JSON + `_fetched` envelope, written server-side only | none |
+| TMDb data | `_wpmovielibrary_snapshot`: TMDb JSON (trimmed: key crew jobs, unused fields dropped, all images) + `_fetched` envelope, written server-side only | none |
 | Taxonomies | `wpmoly_{key}`: `genre`, `actor`, `director`, `collection` (hand-managed), details `status`, `media`, `format`, `language`, `subtitles`; object types as arrays | `actor`, `collection` (filled with directors by the 2.1 importer), `genre` |
 | Images | attachments with `post_parent`, `_wpmovielibrary_image_type`, `_wpmovielibrary_image_tmdb_path`; poster = featured image, backdrop = `_wpmovielibrary_backdrop_id` | `_wpmoly_{poster,image}_related_tmdb_id` |
 | Settings | `wpmovielibrary_settings` (nested) | `wpmoly_settings` (flat Redux keys) |
@@ -136,7 +136,7 @@ The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the
 - TMDb is called server-side only. The key never reaches the browser.
 - The readme's "External services" section documents the relay. Keep it accurate when what is sent changes: WordPress.org requires it.
 - `TMDb\Client` caches successful responses in `wpmovielibrary_tmdb_{md5}` transients for a day (the key includes the source, relay or TMDb). A 429 becomes a `wpmoly_tmdb_rate_limited` error with `retry_after` (seconds) in its data, for the import queue.
-- The snapshot request is `movie/{id}` with `append_to_response=credits,release_dates,external_ids,alternative_titles,images,videos`.
+- The snapshot request is `movie/{id}` with `append_to_response=credits,release_dates,external_ids,alternative_titles,images,videos`. `Movie_Importer::trim()` trims it before it is stored and mapped: key crew jobs only (`wpmovielibrary/snapshot/crew_jobs`), unused people and image fields dropped, every image kept (`wpmovielibrary/snapshot/image_limit`, 0 = all). Mapping reads the trimmed response, so a refresh compares like with like.
 - Local release date and certification come from the country setting (theatrical release preferred), with the US release as fallback (`wpmovielibrary/tmdb/fallback_country`). `vote_average` → `tmdb_rating`; `rating` is personal and never written by the importer.
 - Terms are matched by TMDb id (term meta `_wpmovielibrary_tmdb_id`) when known, else by name (a term matched by name gets the id). Actors: first 20 in billing order (`wpmovielibrary/import/actor_limit`). All imported terms pass through `wpmovielibrary/import/terms`.
 - Refresh rule (`Movie_Importer`): a meta, taxonomy or the post title whose current value still equals what the previous snapshot of the same TMDb movie gave is updated; otherwise it was edited and is kept (reported in `kept`). Without a previous snapshot of that movie, everything is written.
