@@ -99,7 +99,8 @@ class Controller {
 	}
 
 	/**
-	 * Expose the TMDb snapshot on movies, read-only, in the `edit` context.
+	 * Expose the TMDb snapshot and the values mapped from it on movies,
+	 * read-only, in the `edit` context.
 	 *
 	 * The snapshot is written server-side only; it is never accepted from
 	 * an editor save.
@@ -114,6 +115,16 @@ class Controller {
 			'get_callback' => fn( $movie ) => Movie_Importer::get_instance()->snapshot( (int) $movie['id'] ) ?: null,
 			'schema'       => [
 				'description' => __( 'TMDb snapshot: the trimmed TMDb response and its `_fetched` envelope.', 'wpmovielibrary' ),
+				'type'        => [ 'object', 'null' ],
+				'context'     => [ 'edit' ],
+				'readonly'    => true,
+			],
+		] );
+
+		register_rest_field( 'movie', 'tmdb_values', [
+			'get_callback' => fn( $movie ) => Movie_Importer::get_instance()->values( (int) $movie['id'] ),
+			'schema'       => [
+				'description' => __( 'What the TMDb snapshot gives for each meta and taxonomy, to tell edited fields from TMDb ones.', 'wpmovielibrary' ),
 				'type'        => [ 'object', 'null' ],
 				'context'     => [ 'edit' ],
 				'readonly'    => true,
@@ -304,8 +315,31 @@ class Controller {
 	 */
 	public function search( WP_REST_Request $request ) {
 
-		$response = Client::get_instance()->search_movies(
-			$request['query'],
+		$query  = trim( (string) $request['query'] );
+		$client = Client::get_instance();
+		$mapper = Mapper::get_instance();
+
+		// Direct ids: `tmdb:{id}` (or a bare number) and IMDb `tt…` ids.
+		if ( preg_match( '/^(?:tmdb:)?(\d{1,10})$/i', $query, $match ) ) {
+			$movie = $client->get_movie( (int) $match[1] );
+			if ( is_wp_error( $movie ) ) {
+				// An unknown id is no result, not an error.
+				return 'wpmoly_tmdb_not_found' === $movie->get_error_code() ? rest_ensure_response( $mapper->search_results( [] ) ) : $movie;
+			}
+			return rest_ensure_response( $mapper->search_results( [ 'results' => [ $movie ], 'total_results' => 1, 'total_pages' => 1 ] ) );
+		}
+
+		if ( preg_match( '/^tt\d{5,10}$/i', $query ) ) {
+			$found = $client->find_imdb( strtolower( $query ) );
+			if ( is_wp_error( $found ) ) {
+				return $found;
+			}
+			$results = (array) ( $found['movie_results'] ?? [] );
+			return rest_ensure_response( $mapper->search_results( [ 'results' => $results, 'total_results' => count( $results ), 'total_pages' => 1 ] ) );
+		}
+
+		$response = $client->search_movies(
+			$query,
 			(int) $request['year'],
 			(int) $request['page']
 		);

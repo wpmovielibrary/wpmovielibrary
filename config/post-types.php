@@ -57,5 +57,8 @@ return [
 		'delete_with_user'      => false,
 		'show_in_rest'          => true,
 		'rest_base'             => 'movies',
+		// New movies open with the movie block (`blocks/movie`); movies
+		// without it get it when opened in the editor.
+		'template'              => [ [ 'wpmovielibrary/movie' ] ],
 	],
 ];

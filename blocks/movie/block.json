@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpmovielibrary/movie",
+	"version": "3.0.0",
+	"title": "Movie",
+	"category": "media",
+	"icon": "format-video",
+	"description": "The movie's TMDb data: search, import, refresh, images. Shows the movie card on the site.",
+	"keywords": [ "tmdb", "film" ],
+	"textdomain": "wpmovielibrary",
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"render": "file:./render.php"
+}

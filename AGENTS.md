@@ -91,7 +91,7 @@ Implementation (`includes/migration/`):
 
 - **Dashboard** — admin page (`/wp-admin/admin.php?page=wpmovielibrary`), server-side rendered HTML, Alpine.js for interactivity
 - **Importer** — admin page, server-side HTML + Alpine.js (input, drafts manager, matching modal, queue), like the dashboard. React is only for the editor block.
-- **Movie editor** — Gutenberg block `wpmovielibrary/movie`, default block of the `movie` post type
+- **Movie editor** — Gutenberg block `wpmovielibrary/movie` (`blocks/movie`), dynamic: the editor UI in the editor, the movie card on the site (`render.php`, lot 8). It is the `template` of the `movie` post type; an editor plugin (`registerPlugin`, so it runs inside the block editor provider, after its sync) inserts it at the top of movies without it, not persisted. The classic-theme card injection only serves movies without the block. Inspector fields edit the meta (`_wpmovielibrary_` keys in REST, unprefixed in the block); after `/import` or `/images` the block receives the record again and keeps the user's unsaved meta edits; after an import it downloads the poster and backdrop the movie lacks.
 - **Settings** — admin page, server-side rendered; the URL bases are on the core Settings → Permalinks screen (`Admin\Permalinks`, invoked on `load-options-permalink.php`, saved with the core nonce before core redirects and flushes)
 - **Front end** — block templates (block themes), content injection (classic themes), shortcodes and widgets
 
@@ -126,11 +126,11 @@ New directories (formatter, shortcode and widget shells) follow the same pattern
 
 ### REST API
 
-Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everything else goes through core REST endpoints (meta registered with `show_in_rest`; the snapshot as the read-only `tmdb_snapshot` field of `/wp/v2/movies`, `edit` context only).
+Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everything else goes through core REST endpoints (meta registered with `show_in_rest`; the snapshot as the read-only `tmdb_snapshot` field of `/wp/v2/movies`, and what it maps to as `tmdb_values` (`meta`, term names), both `edit` context only).
 
 | Route | Permission | Purpose |
 |---|---|---|
-| `GET /tmdb/search?query=&year=&page=` | `edit_posts` | TMDb search, normalized by `Mapper::search_results()` |
+| `GET /tmdb/search?query=&year=&page=` | `edit_posts` | TMDb search, normalized by `Mapper::search_results()`; `tt…` (IMDb, through `find`), `tmdb:{id}` or a bare number look the movie up directly |
 | `GET /tmdb/movies/{tmdb_id}` | `edit_posts` | Normalized TMDb details, preview only, nothing written |
 | `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
 | `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
@@ -154,7 +154,7 @@ The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the
 - The snapshot request is `movie/{id}` with `append_to_response=credits,release_dates,external_ids,alternative_titles,images,videos`. `Movie_Importer::trim()` trims it before it is stored and mapped: key crew jobs only (`wpmovielibrary/snapshot/crew_jobs`), unused people and image fields dropped, every image kept (`wpmovielibrary/snapshot/image_limit`, 0 = all). Mapping reads the trimmed response, so a refresh compares like with like.
 - Local release date and certification come from the country setting (theatrical release preferred), with the US release as fallback (`wpmovielibrary/tmdb/fallback_country`). `vote_average` → `tmdb_rating`; `rating` is personal and never written by the importer.
 - Terms are matched by TMDb id (term meta `_wpmovielibrary_tmdb_id`) when known, else by name (a term matched by name gets the id). Actors: first 20 in billing order (`wpmovielibrary/import/actor_limit`). All imported terms pass through `wpmovielibrary/import/terms`.
-- Refresh rule (`Movie_Importer`): a meta, taxonomy or the post title whose current value still equals what the previous snapshot of the same TMDb movie gave is updated; otherwise it was edited and is kept (reported in `kept`). Without a previous snapshot of that movie, everything is written.
+- Refresh rule (`Movie_Importer`): a meta, taxonomy or the post title whose current value still equals what the previous snapshot of the same TMDb movie gave is updated; otherwise it was edited and is kept (reported in `kept`). First sync without any snapshot (migrated or hand-typed movie, same TMDb id or none): non-empty values that differ are kept, only empty ones filled. After another TMDb id was picked, everything is written.
 
 ## Requirements
 
@@ -231,7 +231,7 @@ Note: in v6 the collections panel shows directors (2.1's meaning of `collection`
 |---|---|---|
 | `WPMovieLibrary` | `includes/`, `admin/`, `public/` | `WPMovieLibrary` (main), `Backstage`, `Frontstage`, `Settings` |
 | `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer`, `Permalinks` (single-action page classes) |
-| `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta` |
+| `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta`, `Blocks` (from `build/`, skipped when not built) |
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
@@ -267,7 +267,8 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 - `@wordpress/scripts` (Webpack), not Vite. `npm run build` / `npm run start` run `wp-scripts` with `--webpack-src-dir=blocks`: blocks are discovered from their `block.json` and built to `build/{block}/`. Each output has an `index.asset.php` for registering/enqueueing.
 - `@wordpress/scripts` is the only npm dependency; `@wordpress/*` packages are externalized to `wp.*` and must not be installed.
 - Alpine.js 3.17.6 shipped in `admin/assets/js/vendor/alpinejs/` (WordPress.org forbids CDN scripts; provenance and update steps in its README), handle `wpmovielibrary-alpine`, deferred, minified unless `SCRIPT_DEBUG`. Page scripts load before it and register their components with `Alpine.data()` on `alpine:init`; templates use `x-data="wpmovielibrary…"`.
-- `build/` is not committed; the release package includes it along with the sources.
+- `build/` is not committed (ignored); the release package includes it along with the sources. `npm run lint:js` reports `import/no-unresolved` on `@wordpress/*`: expected, they are externals.
+- `useDebounce` (`@wordpress/compose`) cancels its pending call whenever its callback changes: pass a stable (`useCallback`) callback.
 
 ### React (blocks only)
 

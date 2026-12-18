@@ -143,6 +143,22 @@ class Client {
 	}
 
 	/**
+	 * Find a movie by its IMDb id.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $imdb_id IMDb id, `tt…`.
+	 *
+	 * @return array|WP_Error Raw TMDb response (`movie_results`), or an error.
+	 */
+	public function find_imdb( string $imdb_id ) {
+
+		return $this->get( "/find/{$imdb_id}", [ 'external_source' => 'imdb_id' ] );
+	}
+
+	/**
 	 * Get a movie's full details: the response stored as the snapshot.
 	 *
 	 * Images are limited to the language setting, English and images

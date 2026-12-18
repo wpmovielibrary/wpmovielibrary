@@ -142,6 +142,7 @@ class Library {
 		require_once WPMOLY_PATH . 'includes/registrars/class-post-meta.php';
 		require_once WPMOLY_PATH . 'includes/registrars/class-taxonomies.php';
 		require_once WPMOLY_PATH . 'includes/registrars/class-term-meta.php';
+		require_once WPMOLY_PATH . 'includes/registrars/class-blocks.php';
 
 		// Taxonomies before post types: rewrite rules follow registration
 		// order, and the details archives (`/movies/media/dvd/`) must match
@@ -153,6 +154,7 @@ class Library {
 			Registrars\Post_Statuses::class,
 			Registrars\Post_Meta::class,
 			Registrars\Term_Meta::class,
+			Registrars\Blocks::class,
 		];
 
 		foreach ( $registrars as $registrar ) {

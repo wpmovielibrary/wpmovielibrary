@@ -25,9 +25,10 @@ use WP_Error;
  * (`_wpmovielibrary_snapshot`, `docs/data-model-3.0.md` 3.2); meta and terms
  * hold effective values derived from it. On a refresh, the refresh rule applies: a field whose effective
  * value still equals what the previous snapshot gave is updated; a field that
- * differs was edited by the user and is kept. Without a previous snapshot of
- * the same TMDb movie (first import, or another movie picked), every field is
- * written.
+ * differs was edited by the user and is kept. On a first sync (no snapshot at
+ * all: migrated 2.1 movie, fields typed by hand), non-empty fields are kept
+ * and only empty ones filled. After another movie was picked (snapshot of
+ * another TMDb id), every field is replaced.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
@@ -142,6 +143,13 @@ class Movie_Importer {
 		$response = $this->trim( $response );
 		$mapper   = Mapper::get_instance();
 		$previous = $this->snapshot( $post_id );
+		// First sync: no snapshot at all (migrated 2.1 movie, fields typed
+		// by hand). What the movie holds cannot be told from TMDb's values,
+		// so it is all kept and only empty fields are filled. Another TMDb
+		// id than the movie had (snapshot or meta) means the user picked
+		// another movie: everything is replaced.
+		$known = (int) get_post_meta( $post_id, Post_Meta::key( 'tmdb_id' ), true );
+		$first = ! $previous && ( ! $known || $known === $tmdb_id );
 		if ( $tmdb_id !== (int) ( $previous['id'] ?? 0 ) ) {
 			$previous = [];
 		}
@@ -155,6 +163,11 @@ class Movie_Importer {
 				continue;
 			}
 			$meta_key = Post_Meta::key( $key );
+			if ( $first && ! $this->same( get_post_meta( $post_id, $meta_key, true ), '' )
+				&& ! $this->same( get_post_meta( $post_id, $meta_key, true ), $data['meta'][ $key ] ) ) {
+				$kept[] = $key;
+				continue;
+			}
 			if ( $old && metadata_exists( 'post', $post_id, $meta_key )
 				&& ! $this->same( get_post_meta( $post_id, $meta_key, true ), $old['meta'][ $key ] ?? '' ) ) {
 				$kept[] = $key;
@@ -171,7 +184,7 @@ class Movie_Importer {
 			$previous = $old ? $this->names( $old['terms'][ $taxonomy ] ?? [] ) : [];
 			sort( $current );
 			sort( $previous );
-			if ( $old && $current !== $previous ) {
+			if ( ( $old && $current !== $previous ) || ( $first && $current && $current !== $this->sorted_names( $terms ) ) ) {
 				$kept[] = $taxonomy;
 				continue;
 			}
@@ -195,7 +208,8 @@ class Movie_Importer {
 		update_post_meta( $post_id, Post_Meta::key( 'schema' ), self::SCHEMA );
 
 		$title = $data['meta']['title'];
-		if ( $update_title && '' !== $title && ( ! $old || in_array( $post->post_title, [ '', $old['meta']['title'] ], true ) ) ) {
+		$title_free = $first ? in_array( $post->post_title, [ '', $title ], true ) : ( ! $old || in_array( $post->post_title, [ '', $old['meta']['title'] ], true ) );
+		if ( $update_title && '' !== $title && $title_free ) {
 			wp_update_post( wp_slash( [
 				'ID'         => $post_id,
 				'post_title' => $title,
@@ -310,6 +324,38 @@ class Movie_Importer {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * What the stored snapshot gives for each field, as the importer maps it.
+	 *
+	 * For the editor: a field whose effective value differs was edited, and
+	 * can be reverted to this value.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 *
+	 * @return array|null {
+	 *     @type array $meta  Mapped meta values by unprefixed key.
+	 *     @type array $terms Term names by unprefixed taxonomy key, in order.
+	 * } Or null without a snapshot.
+	 */
+	public function values( int $post_id ) {
+
+		$snapshot = $this->snapshot( $post_id );
+		if ( ! $snapshot ) {
+			return null;
+		}
+
+		$data = $this->filter_terms( Mapper::get_instance()->movie( $snapshot ), $snapshot );
+
+		return [
+			'meta'  => $data['meta'],
+			'terms' => array_map( [ $this, 'names' ], $data['terms'] ),
+		];
 	}
 
 	/**
@@ -464,6 +510,25 @@ class Movie_Importer {
 	private function names( array $terms ) : array {
 
 		return array_values( array_map( fn( $term ) => (string) $term['name'], $terms ) );
+	}
+
+	/**
+	 * Term names, sorted, for set comparisons.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $terms List of `name` and `tmdb_id`.
+	 *
+	 * @return string[]
+	 */
+	private function sorted_names( array $terms ) : array {
+
+		$names = $this->names( $terms );
+		sort( $names );
+
+		return $names;
 	}
 
 	/**
