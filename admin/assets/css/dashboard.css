@@ -275,6 +275,7 @@
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
+	flex: 1 1 auto;
 	row-gap: 6px;
 }
 
@@ -282,11 +283,16 @@
 	align-items: baseline;
 	column-gap: 12px;
 	display: flex;
+	/* A long name pushes the counts below it rather than being cut short. */
+	flex-wrap: wrap;
+	row-gap: 4px;
 	justify-content: space-between;
 	min-width: 0;
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-taxonomy-row .wpmovielibrary-taxonomy-row-name {
+	flex: 1 1 8em;
+	min-width: 0;
 	color: var(--wpmovielibrary-accent);
 	font-size: 13px;
 	font-weight: 600;
@@ -700,4 +706,23 @@
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-enrichment .wpmovielibrary-migration-progress .button {
 	margin-top: 8px;
+}
+
+/* Empty library */
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-welcome .wpmovielibrary-panel-content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 24px 25px 28px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-welcome p {
+	font-size: 14px;
+	max-width: 640px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-welcome .wpmovielibrary-welcome-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
 }

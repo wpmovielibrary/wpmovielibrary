@@ -29,6 +29,35 @@ class Dashboard {
 	use Renderable;
 
 	/**
+	 * Genre icon keys by TMDb genre id: genres named in another language
+	 * (or renamed) keep their icon once they have a TMDb id.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var array
+	 */
+	const GENRE_TMDB_IDS = [
+		28    => 'action',
+		12    => 'adventure',
+		16    => 'animation',
+		35    => 'comedy',
+		80    => 'crime',
+		99    => 'documentary',
+		18    => 'drama',
+		10751 => 'family',
+		14    => 'fantasy',
+		36    => 'history',
+		27    => 'horror',
+		10402 => 'music',
+		9648  => 'mystery',
+		10749 => 'romance',
+		878   => 'science-fiction',
+		53    => 'thriller',
+		10752 => 'war',
+		37    => 'western',
+	];
+
+	/**
 	 * Transient key holding the aggregated taxonomy statistics.
 	 *
 	 * Unlike `wpmovielibrary_dashboard_totals` — a short-lived (one minute),
@@ -101,6 +130,7 @@ class Dashboard {
 			$totals['collections'] = wp_count_terms( Taxonomies::name( 'collection' ), [ 'hide_empty' => false ] );
 			$totals['genres'] = wp_count_terms( Taxonomies::name( 'genre' ), [ 'hide_empty' => false ] );
 			$totals['actors'] = wp_count_terms( Taxonomies::name( 'actor' ), [ 'hide_empty' => false ] );
+			$totals['directors'] = wp_count_terms( Taxonomies::name( 'director' ), [ 'hide_empty' => false ] );
 			$totals = array_map( 'intval', $totals );
 
 			set_transient( 'wpmovielibrary_dashboard_totals', $totals, MINUTE_IN_SECONDS );
@@ -147,7 +177,7 @@ class Dashboard {
 		// Taxonomy panels data. Terms have their own API — no WP_Query here.
 		$top_terms  = [];
 		$max_counts = [];
-		foreach ( [ 'genre', 'collection', 'actor' ] as $taxonomy ) {
+		foreach ( [ 'genre', 'director', 'actor', 'collection' ] as $taxonomy ) {
 			$terms = get_terms( [
 				'taxonomy'   => Taxonomies::name( $taxonomy ),
 				'orderby'    => 'count',
@@ -162,11 +192,7 @@ class Dashboard {
 			$max_counts[ $taxonomy ] = empty( $top_terms[ $taxonomy ] ) ? 0 : (int) $top_terms[ $taxonomy ][0]->count;
 		}
 
-		$taxonomy_stats = $this->get_taxonomy_stats( array_merge(
-			$top_terms['genre'],
-			$top_terms['collection'],
-			$top_terms['actor']
-		) );
+		$taxonomy_stats = $this->get_taxonomy_stats( array_merge( ...array_values( $top_terms ) ) );
 
 		// Bar colors, flattened into a single map: term IDs are unique across
 		// taxonomies, so one array indexed by term ID serves the three panels.
@@ -175,7 +201,47 @@ class Dashboard {
 			$term_colors += $this->get_term_colors( $terms, $max_counts[ $taxonomy ] );
 		}
 
-		$genre_icons = require_once WPMOLY_PATH . 'admin/includes/genre-icons.php';
+		$genre_icons = require WPMOLY_PATH . 'admin/includes/genre-icons.php';
+
+		// The four leaderboards, in display order. Labels are complete
+		// strings (not assembled) so that they translate.
+		$leaderboards = [
+			'genre'      => [
+				'title'    => __( 'Most Popular Genres', 'wpmovielibrary' ),
+				'empty'    => __( 'No genres yet.', 'wpmovielibrary' ),
+				/* translators: %s: number of genres */
+				'view_all' => _n( 'View all %s genre', 'View all %s genres', $totals['genres'], 'wpmovielibrary' ),
+				'total'    => $totals['genres'],
+			],
+			'director'   => [
+				'title'    => __( 'Most Popular Directors', 'wpmovielibrary' ),
+				'empty'    => __( 'No directors yet.', 'wpmovielibrary' ),
+				/* translators: %s: number of directors */
+				'view_all' => _n( 'View all %s director', 'View all %s directors', $totals['directors'], 'wpmovielibrary' ),
+				'total'    => $totals['directors'],
+			],
+			'actor'      => [
+				'title'    => __( 'Most Popular Actors', 'wpmovielibrary' ),
+				'empty'    => __( 'No actors yet.', 'wpmovielibrary' ),
+				/* translators: %s: number of actors */
+				'view_all' => _n( 'View all %s actor', 'View all %s actors', $totals['actors'], 'wpmovielibrary' ),
+				'total'    => $totals['actors'],
+			],
+			'collection' => [
+				'title'    => __( 'Most Popular Collections', 'wpmovielibrary' ),
+				'empty'    => __( 'No collections yet. Collections are yours to make: group movies the way you like from the movie list or editor.', 'wpmovielibrary' ),
+				/* translators: %s: number of collections */
+				'view_all' => _n( 'View all %s collection', 'View all %s collections', $totals['collections'], 'wpmovielibrary' ),
+				'total'    => $totals['collections'],
+			],
+		];
+		foreach ( $leaderboards as $key => &$leaderboard ) {
+			$leaderboard['key']      = $key;
+			$leaderboard['taxonomy'] = Taxonomies::name( $key );
+			$leaderboard['terms']    = $top_terms[ $key ];
+			$leaderboard['max']      = $max_counts[ $key ];
+		}
+		unset( $leaderboard );
 
 		$this->render( 'dashboard', [
 			'plugin_page' => 'wpmovielibrary',
@@ -185,18 +251,9 @@ class Dashboard {
 			'recently_added' => $recently_added->posts,
 			'most_rated'     => $most_rated->posts,
 			'most_hated'     => $most_hated->posts,
-			'top_genres'      => $top_terms['genre'],
-			'top_collections' => $top_terms['collection'],
-			'top_actors'      => $top_terms['actor'],
-			'max_genre_count'      => $max_counts['genre'],
-			'max_collection_count' => $max_counts['collection'],
-			'max_actor_count'      => $max_counts['actor'],
-			// Library-wide term counts, reused from the totals transient rather
-			// than counted again: they are the very same wp_count_terms() calls.
-			'total_genres'      => $totals['genres'],
-			'total_collections' => $totals['collections'],
-			'total_actors'      => $totals['actors'],
+			'leaderboards'    => $leaderboards,
 			'taxonomy_stats'  => $taxonomy_stats,
+			'genre_tmdb_ids'  => self::GENRE_TMDB_IDS,
 			'term_colors'     => $term_colors,
 			'genre_icons'     => $genre_icons,
 			'migration'       => current_user_can( 'manage_options' ) ? Migration::get_instance()->summary() : null,

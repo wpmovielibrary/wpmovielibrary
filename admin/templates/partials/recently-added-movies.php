@@ -1,8 +1,8 @@
 <div id="wpmovielibrary-recently-added-movies" class="wpmovielibrary-panel">
-	<div class="wpmovielibrary-panel-header">{{ esc_html__( 'Recently Added Movies', 'wpmovielibrary' ) }}</div>
+	<div class="wpmovielibrary-panel-header">{{ __( 'Recently Added Movies', 'wpmovielibrary' ) }}</div>
 	<div class="wpmovielibrary-panel-content" x-data="wpmovielibraryCarousel" x-bind:class="{ 'is-scroll-start': atStart, 'is-scroll-end': atEnd }" x-on:resize.window="update()">
 		@if ( ! $recently_added )
-			<p class="wpmovielibrary-panel-empty">{{ esc_html__( 'No movies in your library yet.', 'wpmovielibrary' ) }}</p>
+			<p class="wpmovielibrary-panel-empty">{{ __( 'No movies in your library yet.', 'wpmovielibrary' ) }}</p>
 		@else
 			<div class="wpmovielibrary-panel-scroll-indicator wpmovielibrary-panel-scroll-indicator-left">
 				<button type="button" x-on:click="page( -1 )"><span class="dashicons dashicons-arrow-left-alt2"></span></button>

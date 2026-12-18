@@ -4,12 +4,16 @@
 	<div class="wpmovielibrary-panels">
 		@include( 'partials.migration' )
 		@include( 'partials.enrichment' )
-		@include( 'partials.recently-added-movies' )
-		@include( 'partials.most-rated-movies' )
-		@include( 'partials.most-hated-movies' )
-		@include( 'partials.my-collections' )
-		@include( 'partials.my-genres' )
-		@include( 'partials.my-actors' )
+		@if ( 0 === $totals['movies'] )
+			@include( 'partials.welcome' )
+		@else
+			@include( 'partials.recently-added-movies' )
+			@include( 'partials.most-rated-movies' )
+			@include( 'partials.most-hated-movies' )
+			@foreach ( $leaderboards as $leaderboard )
+				@include( 'partials.leaderboard', [ 'leaderboard' => $leaderboard ] )
+			@endforeach
+		@endif
 	</div>
 	<div class="wpmovielibrary-sidebar is-wide">
 		@include( 'partials.library-widget' )

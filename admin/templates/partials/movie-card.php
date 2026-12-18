@@ -8,6 +8,7 @@
 				$rating = null;
 			}
 		@endphp
-		<span class="wpmovielibrary-movie-card-rating">★ {{ $rating ?: 'N/A' }}</span>
+		{{-- The leading character is a black star. --}}
+		<span class="wpmovielibrary-movie-card-rating">★ {{ $rating ? number_format_i18n( (float) $rating, 1 ) : __( 'Not rated', 'wpmovielibrary' ) }}</span>
 	@endif
 </a>
