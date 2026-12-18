@@ -1,0 +1,338 @@
+/**
+ * The movie editor: everything about a movie in one place (headbox,
+ * details, cast, posters, backdrops), after the 3.0.0-beta editor.
+ *
+ * It only needs a movie id and core-data: no block editor API, so that it
+ * can be mounted elsewhere than in the movie block (a classic editor
+ * metabox, later, if asked for).
+ */
+import { Button, Notice } from '@wordpress/components';
+import { humanTimeDiff } from '@wordpress/date';
+import { useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+
+import Casting from './casting';
+import Details from './details';
+import Headbox from './headbox';
+import Rating from './rating';
+import Images, { LanguageFilter } from './images';
+import Search from './search';
+import Section from './section';
+import { TMDB_IMAGES } from './settings';
+import { useMovie } from './use-movie';
+
+// Labels of the fields the refresh rule kept, for the notice.
+const KEPT = () => ( {
+	post_title: __( 'post title', 'wpmovielibrary' ),
+	title: __( 'title', 'wpmovielibrary' ),
+	original_title: __( 'original title', 'wpmovielibrary' ),
+	tagline: __( 'tagline', 'wpmovielibrary' ),
+	overview: __( 'overview', 'wpmovielibrary' ),
+	release_date: __( 'release date', 'wpmovielibrary' ),
+	local_release_date: __( 'local release date', 'wpmovielibrary' ),
+	year: __( 'year', 'wpmovielibrary' ),
+	runtime: __( 'runtime', 'wpmovielibrary' ),
+	certification: __( 'certification', 'wpmovielibrary' ),
+	original_language: __( 'original language', 'wpmovielibrary' ),
+	budget: __( 'budget', 'wpmovielibrary' ),
+	revenue: __( 'revenue', 'wpmovielibrary' ),
+	homepage: __( 'homepage', 'wpmovielibrary' ),
+	imdb_id: __( 'IMDb id', 'wpmovielibrary' ),
+	genre: __( 'genres', 'wpmovielibrary' ),
+	actor: __( 'actors', 'wpmovielibrary' ),
+	director: __( 'directors', 'wpmovielibrary' ),
+} );
+
+export default function MovieEditor( { postId } ) {
+	const movie = useMovie( postId );
+	const [ searching, setSearching ] = useState( false );
+	const [ editing, setEditing ] = useState( false );
+	const [ busy, setBusy ] = useState( false );
+	const [ notice, setNotice ] = useState( null );
+	const [ posterLanguage, setPosterLanguage ] = useState( '' );
+	const [ backdropLanguage, setBackdropLanguage ] = useState( '' );
+
+	const tmdbId = Number( movie.meta.tmdb_id ) || 0;
+	const snapshot = movie.snapshot;
+
+	const run = async ( id, refresh = false ) => {
+		setBusy( true );
+		setNotice( null );
+		try {
+			const result = await movie.importMovie( id, refresh );
+			const kept = ( result.kept || [] ).map(
+				( key ) => KEPT()[ key ] || key
+			);
+			if ( result.imageError ) {
+				setNotice( {
+					status: 'warning',
+					message: sprintf(
+						/* translators: %s: error message */
+						__(
+							'The movie was imported, but its images could not be downloaded: %s',
+							'wpmovielibrary'
+						),
+						result.imageError
+					),
+				} );
+			} else if ( kept.length ) {
+				setNotice( {
+					status: 'info',
+					message: sprintf(
+						/* translators: %s: list of fields */
+						_n(
+							'Kept because you edited it: %s.',
+							'Kept because you edited them: %s.',
+							kept.length,
+							'wpmovielibrary'
+						),
+						kept.join( ', ' )
+					),
+				} );
+			} else {
+				setNotice( {
+					status: 'success',
+					message: refresh
+						? __( 'Movie refreshed from TMDb.', 'wpmovielibrary' )
+						: __( 'Movie imported from TMDb.', 'wpmovielibrary' ),
+				} );
+			}
+			setSearching( false );
+		} catch ( failure ) {
+			setNotice( { status: 'error', message: failure.message } );
+		} finally {
+			setBusy( false );
+		}
+	};
+
+	const message = notice ? (
+		<Notice status={ notice.status } onRemove={ () => setNotice( null ) }>
+			{ notice.message }
+		</Notice>
+	) : null;
+
+	if ( ! tmdbId || searching ) {
+		return (
+			<div className="wpmovielibrary-movie-editor is-searching">
+				{ message }
+				<Search
+					initialQuery={ movie.meta.title || movie.title }
+					onImport={ ( id ) => run( id ) }
+					onCancel={ tmdbId ? () => setSearching( false ) : null }
+					busy={ busy }
+				/>
+			</div>
+		);
+	}
+
+	const directors =
+		movie.directors.terms.map( ( term ) => term.name ).join( ', ' ) ||
+		( snapshot?.credits?.crew || [] )
+			.filter( ( member ) => 'Director' === member.job )
+			.map( ( member ) => member.name )
+			.join( ', ' );
+	const fetched = snapshot?._fetched || {};
+	const posters = snapshot?.images?.posters || [];
+	const backdrops = snapshot?.images?.backdrops || [];
+	const cast = snapshot?.credits?.cast || [];
+
+	return (
+		<div className="wpmovielibrary-movie-editor">
+			{ message }
+			{ ! snapshot ? (
+				<div className="wpmovielibrary-movie-editor__unsynced">
+					<p>
+						{ __(
+							'This movie comes from wpMovieLibrary 2.1 and was never synced with TMDb: cast, images and the TMDb values of its fields are missing. Syncing keeps what you entered yourself.',
+							'wpmovielibrary'
+						) }
+					</p>
+					<div className="wpmovielibrary-editor-actions">
+						<Button
+							variant="primary"
+							onClick={ () => run( tmdbId, true ) }
+							isBusy={ busy }
+							disabled={ busy }
+						>
+							{ __( 'Sync with TMDb', 'wpmovielibrary' ) }
+						</Button>
+						<Button
+							variant="tertiary"
+							onClick={ () => setSearching( true ) }
+							disabled={ busy }
+						>
+							{ __( 'Not this movie?', 'wpmovielibrary' ) }
+						</Button>
+					</div>
+				</div>
+			) : null }
+
+			<Headbox
+				backdrop={
+					movie.backdropUrl ||
+					( snapshot?.backdrop_path
+						? TMDB_IMAGES + 'w1280' + snapshot.backdrop_path
+						: '' )
+				}
+				poster={
+					movie.posterUrl ||
+					( snapshot?.poster_path
+						? TMDB_IMAGES + 'w342' + snapshot.poster_path
+						: '' )
+				}
+				title={ movie.meta.title || movie.title }
+				originalTitle={ movie.meta.original_title }
+				year={ movie.meta.year }
+				directors={ directors }
+				aside={
+					<Rating
+						value={ movie.meta.rating }
+						onChange={ ( rating ) => movie.setMeta( { rating } ) }
+					/>
+				}
+			>
+				{ movie.meta.tagline ? (
+					<p className="wpmovielibrary-headbox__tagline">
+						{ movie.meta.tagline }
+					</p>
+				) : null }
+				{ snapshot ? (
+					<p className="wpmovielibrary-headbox__sync">
+						{ fetched.date
+							? sprintf(
+									/* translators: %s: time since, e.g. "3 days ago" */
+									__(
+										'Synced with TMDb %s',
+										'wpmovielibrary'
+									),
+									humanTimeDiff( fetched.date )
+								)
+							: __( 'Synced with TMDb', 'wpmovielibrary' ) }
+						{ movie.meta.tmdb_rating ? (
+							<>
+								{ ' · ' }
+								{ sprintf(
+									/* translators: %s: TMDb rating out of 10 */
+									__( 'TMDb rating %s/10', 'wpmovielibrary' ),
+									Number( movie.meta.tmdb_rating ).toFixed(
+										1
+									)
+								) }
+							</>
+						) : null }
+						{ ' · ' }
+						<Button
+							variant="link"
+							onClick={ () => run( tmdbId, true ) }
+							isBusy={ busy }
+							disabled={ busy }
+						>
+							{ __( 'Refresh', 'wpmovielibrary' ) }
+						</Button>
+						{ ' · ' }
+						<Button
+							variant="link"
+							onClick={ () => setSearching( true ) }
+							disabled={ busy }
+						>
+							{ __( 'Change movie', 'wpmovielibrary' ) }
+						</Button>
+					</p>
+				) : null }
+			</Headbox>
+
+			<Section
+				title={ __( 'Details', 'wpmovielibrary' ) }
+				className="is-details"
+				tools={
+					<Button
+						variant={ editing ? 'primary' : 'secondary' }
+						size="compact"
+						icon={ editing ? 'yes' : 'edit' }
+						onClick={ () => setEditing( ! editing ) }
+					>
+						{ editing
+							? __( 'Done', 'wpmovielibrary' )
+							: __( 'Edit', 'wpmovielibrary' ) }
+					</Button>
+				}
+			>
+				<Details
+					meta={ movie.meta }
+					setMeta={ movie.setMeta }
+					values={ movie.values }
+					genres={ movie.genres.terms }
+					editing={ editing }
+				/>
+			</Section>
+
+			{ cast.length ? (
+				<Section
+					title={ __( 'Cast', 'wpmovielibrary' ) }
+					count={ cast.length }
+					className="is-cast"
+				>
+					<Casting
+						cast={ cast }
+						actors={ movie.actors }
+						actorTerm={ movie.actorTerm }
+					/>
+				</Section>
+			) : null }
+
+			{ snapshot ? (
+				<Section
+					title={ __( 'Posters', 'wpmovielibrary' ) }
+					count={ posters.length }
+					className="is-posters"
+					initialOpen={ false }
+					tools={
+						posters.length ? (
+							<LanguageFilter
+								list={ posters }
+								value={ posterLanguage }
+								onChange={ setPosterLanguage }
+							/>
+						) : null
+					}
+				>
+					<Images
+						type="poster"
+						list={ posters }
+						filter={ posterLanguage }
+						downloaded={ movie.images }
+						currentId={ movie.featuredId }
+						pickImage={ movie.pickImage }
+					/>
+				</Section>
+			) : null }
+
+			{ snapshot ? (
+				<Section
+					title={ __( 'Backdrops', 'wpmovielibrary' ) }
+					count={ backdrops.length }
+					className="is-backdrops"
+					initialOpen={ false }
+					tools={
+						backdrops.length ? (
+							<LanguageFilter
+								list={ backdrops }
+								value={ backdropLanguage }
+								onChange={ setBackdropLanguage }
+							/>
+						) : null
+					}
+				>
+					<Images
+						type="backdrop"
+						list={ backdrops }
+						filter={ backdropLanguage }
+						downloaded={ movie.images }
+						currentId={ movie.backdropId }
+						pickImage={ movie.pickImage }
+					/>
+				</Section>
+			) : null }
+		</div>
+	);
+}

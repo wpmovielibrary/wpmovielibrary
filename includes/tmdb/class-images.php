@@ -210,6 +210,46 @@ class Images {
 	}
 
 	/**
+	 * The TMDb images already downloaded for a movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 *
+	 * @return array Attachments by TMDb path, each `id`, `type` and `url`
+	 *               (medium size).
+	 */
+	public function attachments( int $post_id ) : array {
+
+		$ids = get_posts( [
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'post_parent'    => $post_id,
+			'meta_key'       => self::PATH_META_KEY,
+			'fields'         => 'ids',
+			'posts_per_page' => -1,
+			'no_found_rows'  => true,
+		] );
+
+		$images = [];
+		foreach ( $ids as $id ) {
+			$path = (string) get_post_meta( $id, self::PATH_META_KEY, true );
+			if ( '' === $path ) {
+				continue;
+			}
+			$images[ $path ] = [
+				'id'   => (int) $id,
+				'type' => (string) get_post_meta( $id, self::TYPE_META_KEY, true ),
+				'url'  => (string) wp_get_attachment_image_url( $id, 'medium' ),
+			];
+		}
+
+		return $images;
+	}
+
+	/**
 	 * Find an image already downloaded for a movie.
 	 *
 	 * @since 3.0.0

@@ -99,8 +99,8 @@ class Controller {
 	}
 
 	/**
-	 * Expose the TMDb snapshot and the values mapped from it on movies,
-	 * read-only, in the `edit` context.
+	 * Expose the TMDb snapshot, the values mapped from it and the images
+	 * already downloaded on movies, read-only, in the `edit` context.
 	 *
 	 * The snapshot is written server-side only; it is never accepted from
 	 * an editor save.
@@ -116,6 +116,16 @@ class Controller {
 			'schema'       => [
 				'description' => __( 'TMDb snapshot: the trimmed TMDb response and its `_fetched` envelope.', 'wpmovielibrary' ),
 				'type'        => [ 'object', 'null' ],
+				'context'     => [ 'edit' ],
+				'readonly'    => true,
+			],
+		] );
+
+		register_rest_field( 'movie', 'tmdb_images', [
+			'get_callback' => fn( $movie ) => (object) Images::get_instance()->attachments( (int) $movie['id'] ),
+			'schema'       => [
+				'description' => __( 'TMDb images already downloaded for the movie: attachment `id`, `type` and `url` by TMDb path.', 'wpmovielibrary' ),
+				'type'        => 'object',
 				'context'     => [ 'edit' ],
 				'readonly'    => true,
 			],

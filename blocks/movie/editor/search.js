@@ -1,7 +1,7 @@
 /**
  * TMDb search: prefilled from the post title, accepts direct ids
- * (`tt0137523`, `tmdb:550`), shows results to pick from, then a preview to
- * confirm.
+ * (`tt0137523`, `tmdb:550`), shows posters to pick from, then the movie's
+ * headbox to confirm.
  */
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
@@ -10,25 +10,8 @@ import { useDebounce } from '@wordpress/compose';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
-import { TMDB_IMAGES } from './use-movie';
-
-function Poster( { path, size = 'w92', alt = '' } ) {
-	return path ? (
-		<img
-			className="wpmovielibrary-movie-block__poster"
-			src={ TMDB_IMAGES + size + path }
-			alt={ alt }
-			loading="lazy"
-		/>
-	) : (
-		<span
-			className="wpmovielibrary-movie-block__poster is-empty"
-			aria-hidden="true"
-		/>
-	);
-}
-
-export { Poster };
+import Headbox from './headbox';
+import { TMDB_IMAGES } from './settings';
 
 export default function Search( { initialQuery, onImport, onCancel, busy } ) {
 	const [ query, setQuery ] = useState( initialQuery || '' );
@@ -79,32 +62,26 @@ export default function Search( { initialQuery, onImport, onCancel, busy } ) {
 
 	if ( picked ) {
 		return (
-			<div className="wpmovielibrary-movie-block__preview">
-				<Poster
-					path={ picked.poster_path }
-					size="w185"
-					alt={ picked.title }
-				/>
-				<div className="wpmovielibrary-movie-block__preview-body">
-					<h3>
-						{ picked.title }
-						{ picked.year ? (
-							<span className="wpmovielibrary-movie-block__year">
-								{ ' ' }
-								({ picked.year })
-							</span>
-						) : null }
-					</h3>
-					{ picked.original_title &&
-					picked.original_title !== picked.title ? (
-						<p className="wpmovielibrary-movie-block__original">
-							{ picked.original_title }
-						</p>
-					) : null }
-					<p className="wpmovielibrary-movie-block__overview">
+			<div className="wpmovielibrary-search is-preview">
+				<Headbox
+					backdrop={
+						picked.backdrop_path
+							? TMDB_IMAGES + 'w1280' + picked.backdrop_path
+							: ''
+					}
+					poster={
+						picked.poster_path
+							? TMDB_IMAGES + 'w342' + picked.poster_path
+							: ''
+					}
+					title={ picked.title }
+					originalTitle={ picked.original_title }
+					year={ picked.year }
+				>
+					<p className="wpmovielibrary-headbox__overview">
 						{ picked.overview }
 					</p>
-					<div className="wpmovielibrary-movie-block__actions">
+					<div className="wpmovielibrary-editor-actions">
 						<Button
 							variant="primary"
 							onClick={ () => onImport( picked.tmdb_id ) }
@@ -121,26 +98,36 @@ export default function Search( { initialQuery, onImport, onCancel, busy } ) {
 							{ __( 'Back to the results', 'wpmovielibrary' ) }
 						</Button>
 					</div>
-				</div>
+				</Headbox>
 			</div>
 		);
 	}
 
 	return (
-		<div className="wpmovielibrary-movie-block__search">
-			<SearchControl
-				__nextHasNoMarginBottom
-				label={ __( 'Search TMDb', 'wpmovielibrary' ) }
-				placeholder={ __(
-					'Title, IMDb id (tt0137523) or TMDb id (tmdb:550)',
-					'wpmovielibrary'
-				) }
-				value={ query }
-				onChange={ ( value ) => {
-					setQuery( value );
-					debounced( value );
-				} }
-			/>
+		<div className="wpmovielibrary-search">
+			<div className="wpmovielibrary-search__form">
+				<SearchControl
+					__nextHasNoMarginBottom
+					label={ __( 'Search TMDb', 'wpmovielibrary' ) }
+					placeholder={ __( 'Movie title', 'wpmovielibrary' ) }
+					value={ query }
+					onChange={ ( value ) => {
+						setQuery( value );
+						debounced( value );
+					} }
+				/>
+				<p className="wpmovielibrary-editor-hint">
+					{ __(
+						'Search by title, IMDb id (tt0137523) or TMDb id (tmdb:550).',
+						'wpmovielibrary'
+					) }
+				</p>
+				{ onCancel ? (
+					<Button variant="tertiary" onClick={ onCancel }>
+						{ __( 'Cancel', 'wpmovielibrary' ) }
+					</Button>
+				) : null }
+			</div>
 			{ loading ? <Spinner /> : null }
 			{ error ? (
 				<Notice status="error" isDismissible={ false }>
@@ -148,7 +135,7 @@ export default function Search( { initialQuery, onImport, onCancel, busy } ) {
 				</Notice>
 			) : null }
 			{ results && ! results.length ? (
-				<p className="wpmovielibrary-movie-block__empty">
+				<p className="wpmovielibrary-search__empty">
 					{ __(
 						'No movie found. Try another title, or an IMDb or TMDb id.',
 						'wpmovielibrary'
@@ -156,40 +143,39 @@ export default function Search( { initialQuery, onImport, onCancel, busy } ) {
 				</p>
 			) : null }
 			{ results?.length ? (
-				<ul className="wpmovielibrary-movie-block__results">
+				<ul className="wpmovielibrary-search__results">
 					{ results.map( ( movie ) => (
 						<li key={ movie.tmdb_id }>
 							<button
 								type="button"
+								className="wpmovielibrary-search__result"
 								onClick={ () => setPicked( movie ) }
 							>
-								<Poster path={ movie.poster_path } alt="" />
-								<span className="wpmovielibrary-movie-block__result-title">
-									{ movie.title }
-									{ movie.year ? (
-										<span className="wpmovielibrary-movie-block__year">
-											{ ' ' }
-											({ movie.year })
-										</span>
+								<span className="wpmovielibrary-search__poster">
+									{ movie.poster_path ? (
+										<img
+											src={
+												TMDB_IMAGES +
+												'w185' +
+												movie.poster_path
+											}
+											alt=""
+											loading="lazy"
+										/>
 									) : null }
 								</span>
-								{ movie.original_title &&
-								movie.original_title !== movie.title ? (
-									<span className="wpmovielibrary-movie-block__original">
-										{ movie.original_title }
-									</span>
-								) : null }
+								<span className="wpmovielibrary-search__title">
+									{ movie.title }
+								</span>
+								<span className="wpmovielibrary-search__year">
+									{ movie.year || '—' }
+								</span>
 							</button>
 						</li>
 					) ) }
 				</ul>
 			) : null }
-			{ onCancel ? (
-				<Button variant="tertiary" onClick={ onCancel }>
-					{ __( 'Cancel', 'wpmovielibrary' ) }
-				</Button>
-			) : null }
-			<p className="wpmovielibrary-movie-block__credit">
+			<p className="wpmovielibrary-editor-credit">
 				{ sprintf(
 					/* translators: %s: TMDb */
 					__( 'Data and images from %s.', 'wpmovielibrary' ),

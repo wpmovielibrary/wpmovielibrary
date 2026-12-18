@@ -1,0 +1,279 @@
+/**
+ * Movie data for the movie editor, through core-data only (no block editor
+ * API), so that the editor can be mounted outside a block later: the edited
+ * record, its meta, terms and images, the TMDb snapshot, and the plugin's
+ * import and image routes.
+ */
+import apiFetch from '@wordpress/api-fetch';
+import { useEntityProp, store as coreStore } from '@wordpress/core-data';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
+import { useCallback } from '@wordpress/element';
+
+import { META_PREFIX, TAXONOMIES } from './settings';
+
+const EMPTY = [];
+
+// Terms of one taxonomy on the edited movie: ids (edited) and their records.
+function useTerms( postId, key ) {
+	const taxonomy = TAXONOMIES[ key ] || {};
+	const [ ids, setIds ] = useEntityProp(
+		'postType',
+		'movie',
+		taxonomy.rest || `wpmoly_${ key }`,
+		postId
+	);
+	const terms = useSelect(
+		( select ) =>
+			ids?.length && taxonomy.name
+				? select( coreStore ).getEntityRecords(
+						'taxonomy',
+						taxonomy.name,
+						{ include: ids, per_page: 100, context: 'view' }
+					)
+				: EMPTY,
+		[ ids, taxonomy.name ]
+	);
+
+	// In the order of the ids: actors are sorted.
+	const ordered = ( ids || EMPTY )
+		.map( ( id ) => terms?.find( ( term ) => term.id === id ) )
+		.filter( Boolean );
+
+	return {
+		ids: ids || EMPTY,
+		terms: ordered,
+		setIds,
+		taxonomy: taxonomy.name,
+	};
+}
+
+export function useMovie( postId ) {
+	const [ rawMeta, setRawMeta ] = useEntityProp(
+		'postType',
+		'movie',
+		'meta',
+		postId
+	);
+	const [ title, setTitle ] = useEntityProp(
+		'postType',
+		'movie',
+		'title',
+		postId
+	);
+	const [ featuredId, setFeaturedId ] = useEntityProp(
+		'postType',
+		'movie',
+		'featured_media',
+		postId
+	);
+
+	const actors = useTerms( postId, 'actor' );
+	const directors = useTerms( postId, 'director' );
+	const genres = useTerms( postId, 'genre' );
+
+	// Meta are registered prefixed; the editor works with unprefixed keys,
+	// as the importer and mapper do.
+	const meta = Object.fromEntries(
+		Object.entries( rawMeta || {} )
+			.filter( ( [ key ] ) => key.startsWith( META_PREFIX ) )
+			.map( ( [ key, value ] ) => [
+				key.slice( META_PREFIX.length ),
+				value,
+			] )
+	);
+	const setMeta = ( next ) =>
+		setRawMeta( {
+			...rawMeta,
+			...Object.fromEntries(
+				Object.entries( next ).map( ( [ key, value ] ) => [
+					META_PREFIX + key,
+					value,
+				] )
+			),
+		} );
+
+	const backdropId = Number( meta.backdrop_id ) || 0;
+
+	const { record, posterUrl, backdropUrl } = useSelect(
+		( select ) => {
+			const store = select( coreStore );
+			const url = ( id, size ) => {
+				const media = id
+					? store.getEntityRecord( 'postType', 'attachment', id )
+					: null;
+				return (
+					media?.media_details?.sizes?.[ size ]?.source_url ||
+					media?.source_url ||
+					''
+				);
+			};
+			return {
+				record: store.getEntityRecord( 'postType', 'movie', postId ),
+				posterUrl: url( featuredId, 'medium_large' ),
+				backdropUrl: url( backdropId, 'large' ),
+			};
+		},
+		[ postId, featuredId, backdropId ]
+	);
+
+	const { receiveEntityRecords, editEntityRecord, saveEntityRecord } =
+		useDispatch( coreStore );
+	const registry = useRegistry();
+
+	/*
+	 * The import and image routes write meta, terms and images outside the
+	 * editor's store: load the saved record again, or the next save writes
+	 * stale values back. Meta edits made in the editor are kept, but only
+	 * the fields the user actually changed: a meta edit holds every key,
+	 * stale ones included.
+	 */
+	const reload = useCallback( async () => {
+		const before = record?.meta || {};
+		const edits = registry
+			.select( coreStore )
+			.getEntityRecordEdits( 'postType', 'movie', postId );
+		const fresh = await apiFetch( {
+			path: `/wp/v2/movies/${ postId }?context=edit`,
+		} );
+
+		receiveEntityRecords( 'postType', 'movie', fresh, undefined, true );
+
+		if ( edits?.meta ) {
+			const changed = Object.fromEntries(
+				Object.entries( edits.meta ).filter(
+					( [ key, value ] ) => value !== before[ key ]
+				)
+			);
+			editEntityRecord( 'postType', 'movie', postId, {
+				meta: { ...fresh.meta, ...changed },
+			} );
+		}
+
+		return fresh;
+	}, [ postId, record, registry, receiveEntityRecords, editEntityRecord ] );
+
+	const importMovie = useCallback(
+		async ( tmdbId, refresh = false ) => {
+			const result = await apiFetch( {
+				path: `/wpmovielibrary/v1/movies/${ postId }/import`,
+				method: 'POST',
+				data: { tmdb_id: tmdbId, refresh },
+			} );
+			const fresh = await reload();
+
+			/*
+			 * The poster is always the featured image (2.1 imported it
+			 * too); the backdrop comes along. Only what the movie lacks is
+			 * downloaded; an image that fails does not fail the import.
+			 */
+			const missing = [
+				[ 'poster', ! fresh.featured_media ],
+				[ 'backdrop', ! fresh.meta?.[ META_PREFIX + 'backdrop_id' ] ],
+			].filter( ( [ type, lacks ] ) => lacks && result.images?.[ type ] );
+			for ( const [ type ] of missing ) {
+				try {
+					await apiFetch( {
+						path: `/wpmovielibrary/v1/movies/${ postId }/images`,
+						method: 'POST',
+						data: { type, path: result.images[ type ] },
+					} );
+				} catch ( failure ) {
+					result.imageError = failure.message;
+				}
+			}
+			if ( missing.length ) {
+				await reload();
+			}
+
+			// The editor owns the post title: fill it only when empty.
+			if ( ! title && result.meta?.title ) {
+				setTitle( result.meta.title );
+			}
+			return result;
+		},
+		[ postId, reload, title, setTitle ]
+	);
+
+	/*
+	 * Use a TMDb image as the poster or the backdrop. Downloading it is
+	 * immediate (the media library); choosing it is an edit of the movie,
+	 * saved with it.
+	 */
+	const pickImage = useCallback(
+		async ( type, path ) => {
+			let id = record?.tmdb_images?.[ path ]?.id;
+			if ( ! id ) {
+				const result = await apiFetch( {
+					path: `/wpmovielibrary/v1/movies/${ postId }/images`,
+					method: 'POST',
+					data: { type, path, featured: false },
+				} );
+				id = result.attachment_id;
+				await reload();
+			}
+			if ( 'poster' === type ) {
+				setFeaturedId( id );
+			} else {
+				setMeta( { backdrop_id: id } );
+			}
+			return id;
+		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ postId, record, reload, setFeaturedId, rawMeta ]
+	);
+
+	// Find or create an actor term; created terms carry their TMDb id.
+	const actorTerm = useCallback(
+		async ( name, tmdbId ) => {
+			if ( ! actors.taxonomy ) {
+				return null;
+			}
+			const found = await apiFetch( {
+				path: `/wp/v2/${ TAXONOMIES.actor.rest }?search=${ encodeURIComponent(
+					name
+				) }&per_page=20&context=view`,
+			} );
+			const match = found.find(
+				( term ) =>
+					( tmdbId &&
+						Number( term.meta?.[ META_PREFIX + 'tmdb_id' ] ) ===
+							tmdbId ) ||
+					term.name.toLowerCase() === name.toLowerCase()
+			);
+			if ( match ) {
+				return match;
+			}
+			return saveEntityRecord(
+				'taxonomy',
+				actors.taxonomy,
+				{
+					name,
+					meta: tmdbId ? { [ META_PREFIX + 'tmdb_id' ]: tmdbId } : {},
+				},
+				{ throwOnError: true }
+			);
+		},
+		[ actors.taxonomy, saveEntityRecord ]
+	);
+
+	return {
+		record,
+		meta,
+		setMeta,
+		title,
+		setTitle,
+		snapshot: record?.tmdb_snapshot || null,
+		values: record?.tmdb_values || null,
+		images: record?.tmdb_images || {},
+		featuredId,
+		backdropId,
+		posterUrl,
+		backdropUrl,
+		actors,
+		directors,
+		genres,
+		importMovie,
+		pickImage,
+		actorTerm,
+	};
+}

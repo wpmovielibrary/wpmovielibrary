@@ -81,7 +81,8 @@ class Blocks {
 	 */
 	private function init() {
 
-		add_action( 'init', [ $this, 'register' ] );
+		// After the taxonomies, whose REST bases the editor needs.
+		add_action( 'init', [ $this, 'register' ], 20 );
 	}
 
 	/**
@@ -98,9 +99,47 @@ class Blocks {
 
 		foreach ( self::BLOCKS as $block ) {
 			$path = WPMOLY_PATH . "build/{$block}";
-			if ( file_exists( "{$path}/block.json" ) ) {
-				register_block_type( $path );
+			if ( ! file_exists( "{$path}/block.json" ) ) {
+				continue;
+			}
+			$type = register_block_type( $path );
+			if ( $type && 'movie' === $block ) {
+				foreach ( $type->editor_script_handles as $handle ) {
+					wp_add_inline_script( $handle, 'window.wpmovielibraryMovieEditor = ' . wp_json_encode( $this->editor_settings() ) . ';', 'before' );
+				}
 			}
 		}
+	}
+
+	/**
+	 * Settings of the movie editor: the names it must not hardcode.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return array {
+	 *     @type string $metaPrefix Prefix of the movie meta keys.
+	 *     @type array  $taxonomies Taxonomy `name` and REST base (`rest`) by
+	 *                              unprefixed taxonomy key.
+	 * }
+	 */
+	private function editor_settings() : array {
+
+		$taxonomies = [];
+		foreach ( [ 'actor', 'director', 'genre' ] as $key ) {
+			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
+			if ( $taxonomy ) {
+				$taxonomies[ $key ] = [
+					'name' => $taxonomy->name,
+					'rest' => $taxonomy->rest_base ?: $taxonomy->name,
+				];
+			}
+		}
+
+		return [
+			'metaPrefix' => Post_Meta::PREFIX,
+			'taxonomies' => $taxonomies,
+		];
 	}
 }

@@ -6,16 +6,32 @@
 	"title": "Movie",
 	"category": "media",
 	"icon": "format-video",
-	"description": "The movie's TMDb data: search, import, refresh, images. Shows the movie card on the site.",
-	"keywords": [ "tmdb", "film" ],
+	"description": "The movie editor: TMDb search and sync, details, cast, posters and backdrops. Shows the movie card on the site.",
+	"keywords": [
+		"tmdb",
+		"film"
+	],
 	"textdomain": "wpmovielibrary",
-	"usesContext": [ "postId", "postType" ],
+	"usesContext": [
+		"postId",
+		"postType"
+	],
 	"supports": {
 		"html": false,
 		"multiple": false,
-		"reusable": false
+		"reusable": false,
+		"align": [
+			"wide",
+			"full"
+		]
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",
-	"render": "file:./render.php"
+	"render": "file:./render.php",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "wide"
+		}
+	}
 }
