@@ -12,6 +12,7 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use WPMovieLibrary\Import\Enrichment;
 use WPMovieLibrary\Import\Manager;
 use WPMovieLibrary\Migration\Migration;
 use WPMovieLibrary\TMDb\Client;
@@ -332,6 +333,49 @@ class Controller {
 			],
 		] );
 
+		register_rest_route( self::NAMESPACE, '/enrichment', [
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => [ $this, 'enrichment' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/enrichment/movies', [
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => [ $this, 'enrichment_movies' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+			'args'                => [
+				'page'     => [
+					'type'    => 'integer',
+					'minimum' => 1,
+					'default' => 1,
+				],
+				'per_page' => [
+					'type'    => 'integer',
+					'minimum' => 1,
+					'maximum' => 500,
+					'default' => 100,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/enrichment/(?P<id>\d+)', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'enrich' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+			'args'                => [
+				'id' => [
+					'type'    => 'integer',
+					'minimum' => 1,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/enrichment/retry', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'enrichment_retry' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+		] );
+
 		register_rest_route( self::NAMESPACE, '/migration', [
 			'methods'             => WP_REST_Server::READABLE,
 			'callback'            => [ $this, 'migration' ],
@@ -641,6 +685,71 @@ class Controller {
 		}
 
 		return rest_ensure_response( $result + [ 'counts' => $manager->counts() ] );
+	}
+
+	/**
+	 * Get the enrichment state.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function enrichment() {
+
+		return rest_ensure_response( Enrichment::get_instance()->summary() );
+	}
+
+	/**
+	 * List the movies to enrich.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function enrichment_movies( WP_REST_Request $request ) {
+
+		return rest_ensure_response( Enrichment::get_instance()->movies( (int) $request['page'], (int) $request['per_page'] ) );
+	}
+
+	/**
+	 * Enrich one movie from TMDb.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function enrich( WP_REST_Request $request ) {
+
+		$result = Enrichment::get_instance()->enrich( (int) $request['id'] );
+
+		return is_wp_error( $result ) ? $result : rest_ensure_response( $result );
+	}
+
+	/**
+	 * Forget the enrichment failures.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function enrichment_retry() {
+
+		$enrichment = Enrichment::get_instance();
+		$enrichment->retry();
+
+		return rest_ensure_response( $enrichment->summary() );
 	}
 
 	/**

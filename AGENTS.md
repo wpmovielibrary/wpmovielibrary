@@ -73,7 +73,7 @@ Rules:
 - Unit of work = one movie, idempotent; done when `_wpmovielibrary_schema` ≥ 1. No TMDb call.
 - Drivers: admin batches (time-boxed), WP-Cron as backup, on-read migration of a single movie on the front end, `wp wpmoly migrate`.
 - State in `wpmovielibrary_migration`, shown on the dashboard.
-- Enrichment from TMDb (snapshot for migrated movies) is a separate job **started by hand** from the dashboard, never automatic.
+- Enrichment from TMDb (snapshot for migrated movies) is a separate job **started by hand** from the dashboard, never automatic: `Import\Enrichment`, one movie at a time (`Movie_Importer` with the first sync rule, so 2.1 values that differ from TMDb are kept; then the missing poster and backdrop). Candidates: library movies (not import drafts/queued) with a TMDb id and no snapshot. Failures in `wpmovielibrary_enrichment`, skipped until a retry. Drivers: the dashboard panel (all movies or a chosen list; pause; waits on 429) and `wp wpmoly enrich --user=<admin> [--retry] [--limit=]`.
 - Removing 2.1 data is a separate, later, confirmed action; never automatic.
 
 Implementation (`includes/migration/`):
@@ -103,7 +103,7 @@ includes/
   class-library.php  # Main plugin class (Library) — bootstraps rehearsal/background/foreground
   registrars/        # WordPress object registrars (one class per concern)
   tmdb/              # TMDb layer (server-side only): Client, Mapper, Movie_Importer, Images
-  import/            # Bulk importer: Manager (drafts, matching, queue steps)
+  import/            # Bulk importer: Manager (drafts, matching, queue steps); Enrichment (TMDb data for migrated movies)
   rest/              # REST routes (wpmovielibrary/v1)
   migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
   cli/               # WP-CLI commands (`wp wpmoly migrate`)
@@ -140,11 +140,13 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 | `POST /import/{enqueue\|dequeue\|delete}` (`ids`) | `manage_options` + `edit_post` / `delete_post` per movie | Queue matched drafts, put queued movies back, delete drafts with their images |
 | `POST /import/{id}/match` (`tmdb_id`) | `manage_options` + `edit_post` | Import the TMDb movie into the draft, TMDb title included |
 | `POST /import/{id}/step` (`step`: `data`\|`poster`\|`backdrop`\|`publish`) | `manage_options` + `edit_post` | One queue step; TMDb errors keep their status and `retry_after` |
+| `GET /enrichment` | `manage_options` | Enrichment state (`Enrichment::summary()`): `message`, `pending`, `enriched`, `without_id`, `failed` |
+| `GET /enrichment/movies?page=&per_page=` | `manage_options` | Movies to enrich (TMDb id, no snapshot, not failed), by title |
+| `POST /enrichment/{id}` | `manage_options` + `edit_post` | Enrich one movie (first sync rule, missing poster/backdrop); returns `kept` labels; a 429 is returned as is, other errors mark the movie failed |
+| `POST /enrichment/retry` | `manage_options` | Forget the failures |
 | `GET /migration` | `manage_options` | Migration state (`Migration::summary()`): progress, failed movies, settings report with labels |
 | `POST /migration/batch` (`retry`) | `manage_options` | Migrate a batch (2 s, 50 movies); `retry` clears the failures first |
 | `POST /migration/dismiss` | `manage_options` | Hide the settings report |
-
-Enrichment routes are added with lot 6.
 
 The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the editor block, the importer and enrichment. `/import` writes meta outside the editor's entity store: the block must refresh the edited record from the response, or a later editor save writes stale meta back.
 
@@ -239,7 +241,7 @@ Note: in v6 the collections panel shows directors (2.1's meaning of `collection`
 | `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta`, `Blocks` (from `build/`, skipped when not built) |
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
-| `WPMovieLibrary\Import` | `includes/import/` | `Manager` |
+| `WPMovieLibrary\Import` | `includes/import/` | `Manager`, `Enrichment` |
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
 | `WPMovieLibrary\Migration` | `includes/migration/` | `Legacy`, `Settings_Migrator`, `Movie_Migrator`, `Migration` |
 | `WPMovieLibrary\CLI` | `includes/cli/` | `Command` |

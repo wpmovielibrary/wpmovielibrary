@@ -8,6 +8,7 @@
 
 namespace WPMovieLibrary\Admin;
 
+use WPMovieLibrary\Import\Enrichment;
 use WPMovieLibrary\Migration\Migration;
 
 use WPMovieLibrary\Registrars\Post_Meta;
@@ -199,6 +200,7 @@ class Dashboard {
 			'term_colors'     => $term_colors,
 			'genre_icons'     => $genre_icons,
 			'migration'       => current_user_can( 'manage_options' ) ? Migration::get_instance()->summary() : null,
+			'enrichment'      => current_user_can( 'manage_options' ) ? Enrichment::get_instance()->summary() : null,
 		] );
 	}
 

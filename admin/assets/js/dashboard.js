@@ -107,4 +107,109 @@ document.addEventListener( 'alpine:init', () => {
 			this.$root.remove();
 		},
 	} ) );
+
+	/**
+	 * TMDb enrichment panel: enriches all movies left, or the ones chosen,
+	 * one at a time; waits when TMDb asks to slow down; pauses between
+	 * movies; lists what each movie kept and the failures.
+	 */
+	Alpine.data( 'wpmovielibraryEnrichment', ( state ) => ( {
+		i18n: state.i18n,
+		message: state.summary.message,
+		pending: state.summary.pending,
+		failed: state.summary.failed,
+		choosing: false,
+		movies: [],
+		selected: [],
+		running: false,
+		pausing: false,
+		done: 0,
+		total: 0,
+		status: '',
+		kept: [],
+
+		format( value ) {
+			return new Intl.NumberFormat( document.documentElement.lang || undefined ).format( value );
+		},
+
+		progress() {
+			return this.i18n.progress.replace( '%1$s', this.format( this.done ) ).replace( '%2$s', this.format( this.total ) );
+		},
+
+		async choose() {
+			const response = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=500' } );
+			this.movies = response.items;
+			this.selected = this.movies.map( ( movie ) => movie.id );
+			this.choosing = true;
+		},
+
+		async refresh() {
+			const summary = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment' } );
+			this.message = summary.message;
+			this.pending = summary.pending;
+			this.failed = summary.failed;
+			return summary;
+		},
+
+		// The movies to enrich: the chosen ones, else every movie left
+		// (fetched page by page as the run goes, failures excluded).
+		async start() {
+			const chosen = this.choosing ? [ ...this.selected ] : null;
+			this.running = true;
+			this.pausing = false;
+			this.done = 0;
+			this.total = chosen ? chosen.length : this.pending;
+			this.kept = [];
+			const skip = new Set();
+			while ( ! this.pausing && this.done < this.total ) {
+				let id = chosen ? chosen[ this.done ] : 0;
+				if ( ! chosen ) {
+					const page = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=' + ( skip.size + 1 ) } );
+					const next = page.items.find( ( movie ) => ! skip.has( movie.id ) );
+					if ( ! next ) {
+						break;
+					}
+					id = next.id;
+					this.status = this.i18n.current.replace( '%s', next.title );
+				} else {
+					const movie = this.movies.find( ( item ) => item.id === id );
+					this.status = this.i18n.current.replace( '%s', movie ? movie.title : id );
+				}
+				try {
+					const result = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/' + id, method: 'POST' } );
+					if ( result.kept.length ) {
+						this.kept.unshift( this.i18n.kept.replace( '%1$s', result.title ).replace( '%2$s', result.kept.join( ', ' ) ) );
+					}
+				} catch ( error ) {
+					if ( 'wpmoly_tmdb_rate_limited' === error.code ) {
+						let seconds = Math.max( 1, parseInt( error.data && error.data.retry_after, 10 ) || 10 );
+						while ( seconds > 0 ) {
+							this.status = this.i18n.waiting.replace( '%d', seconds );
+							await new Promise( ( resolve ) => setTimeout( resolve, 1000 ) );
+							seconds--;
+						}
+						continue;
+					}
+					// Failed: remembered by the server, listed below.
+					skip.add( id );
+				}
+				this.done++;
+			}
+			this.status = this.pausing ? this.i18n.paused : this.i18n.done;
+			this.running = false;
+			this.choosing = false;
+			const summary = await this.refresh();
+			// Nothing left: reload, the statistics and carousels changed.
+			if ( ! summary.pending && ! summary.failed.length ) {
+				window.location.reload();
+			}
+		},
+
+		async retry() {
+			const summary = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/retry', method: 'POST' } );
+			this.message = summary.message;
+			this.pending = summary.pending;
+			this.failed = summary.failed;
+		},
+	} ) );
 } );

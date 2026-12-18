@@ -3,6 +3,7 @@
 @section('content')
 	<div class="wpmovielibrary-panels">
 		@include( 'partials.migration' )
+		@include( 'partials.enrichment' )
 		@include( 'partials.recently-added-movies' )
 		@include( 'partials.most-rated-movies' )
 		@include( 'partials.most-hated-movies' )
