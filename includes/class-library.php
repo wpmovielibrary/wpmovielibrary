@@ -178,6 +178,22 @@ class Library {
 		require_once WPMOLY_PATH . 'admin/pages/class-dashboard.php';
 
 		Admin\Dashboard::register_cache_invalidation();
+
+		// 2.1 → 3.0 migration: the version check runs at `init` priority 1,
+		// before the registrars read the settings it seeds.
+		require_once WPMOLY_PATH . 'includes/migration/class-legacy.php';
+		require_once WPMOLY_PATH . 'includes/migration/class-settings-migrator.php';
+		require_once WPMOLY_PATH . 'includes/migration/class-movie-migrator.php';
+		require_once WPMOLY_PATH . 'includes/migration/class-migration.php';
+
+		Migration\Legacy::get_instance();
+		Migration\Migration::get_instance();
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			require_once WPMOLY_PATH . 'includes/cli/class-command.php';
+
+			CLI\Command::get_instance();
+		}
 	}
 
 	/**

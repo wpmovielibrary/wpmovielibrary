@@ -8,6 +8,8 @@
 
 namespace WPMovieLibrary\Admin;
 
+use WPMovieLibrary\Migration\Migration;
+
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 
@@ -42,6 +44,18 @@ class Dashboard {
 	 * @var string
 	 */
 	private static string $stats_transient = 'wpmovielibrary_dashboard_taxonomy_stats';
+
+	/**
+	 * Whether cache invalidation is suspended (batch jobs).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access private
+	 *
+	 * @var bool
+	 */
+	private static bool $suspended = false;
 
 	/**
 	 * Progress bar shades.
@@ -184,6 +198,7 @@ class Dashboard {
 			'taxonomy_stats'  => $taxonomy_stats,
 			'term_colors'     => $term_colors,
 			'genre_icons'     => $genre_icons,
+			'migration'       => current_user_can( 'manage_options' ) ? Migration::get_instance()->summary() : null,
 		] );
 	}
 
@@ -351,9 +366,9 @@ class Dashboard {
 	 * transient. The cache is dropped whenever a movie is saved or deleted, or
 	 * whenever the genre, collection or actor terms of any object change.
 	 *
-	 * Note: each individual mutation drops the whole transient. Bulk imports
-	 * therefore thrash the cache — a known, accepted limitation for now; no
-	 * suspension mechanism is provided.
+	 * Each individual mutation drops the whole transient: batch jobs (the
+	 * migration, later the importer queue) suspend invalidation while they
+	 * run and flush once at the end (`suspend_cache_invalidation()`).
 	 *
 	 * @since 3.0.0
 	 *
@@ -368,6 +383,24 @@ class Dashboard {
 	}
 
 	/**
+	 * Suspend or resume the statistics cache invalidation.
+	 *
+	 * For batch jobs: suspend, run, resume, then call
+	 * `flush_stats_cache()` once.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @param bool $suspend Whether to suspend invalidation.
+	 */
+	public static function suspend_cache_invalidation( bool $suspend ) {
+
+		self::$suspended = $suspend;
+	}
+
+	/**
 	 * Delete the taxonomy statistics transient.
 	 *
 	 * @since 3.0.0
@@ -376,6 +409,10 @@ class Dashboard {
 	 * @access public
 	 */
 	public static function flush_stats_cache() {
+
+		if ( self::$suspended ) {
+			return;
+		}
 
 		delete_transient( self::$stats_transient );
 	}

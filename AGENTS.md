@@ -76,6 +76,15 @@ Rules:
 - Enrichment from TMDb (snapshot for migrated movies) is a separate job **started by hand** from the dashboard, never automatic.
 - Removing 2.1 data is a separate, later, confirmed action; never automatic.
 
+Implementation (`includes/migration/`):
+
+- `Migration::check_version()` runs at `init` priority 1 (translations can load, the registrars have not read the settings yet). First run of 3.x on a 2.1 site → `start()`: settings seeded (`Settings_Migrator::seed()`, a 3.0 value already set wins), settings report, default detail terms at `init` 20, `rewrite_rules` deleted (rebuilt with the 2.1 bases), WP-Cron scheduled.
+- `Legacy` only reads 2.1: detection, `setting()` with the 2.1 defaults of `config/legacy.php` (2.1 stores only saved settings), hidden registration of the 2.1 taxonomies that hold terms.
+- `Movie_Migrator::migrate( $id, $dry_run )` never overwrites 3.0 data: a 3.0 meta that exists or a 3.0 taxonomy that has terms is kept, so a movie imported or edited before its turn is safe. Images: first backdrop → `backdrop_id`, first poster → featured image when there is none.
+- `Migration::batch()`: lock (`add_option`), one transaction per movie (per-write commits make it 3× slower), `wpmovielibrary_migration_current` marks a movie a dead batch was on so it is failed instead of retried forever, term counting deferred, dashboard stats invalidation suspended.
+- Drivers: `admin_init` (2 s), WP-Cron (10 s), dashboard panel through REST, `wp wpmoly migrate [--dry-run] [--retry]`, and single movies on `the_post`, `load-post.php` and `save_post_movie` (which also marks movies created in 3.0).
+- The settings report stores rule ids, keys and snippets; labels come from `config/legacy.php` at display time.
+
 ## Architecture
 
 ### Pages & interfaces
@@ -95,6 +104,8 @@ includes/
   registrars/        # WordPress object registrars (one class per concern)
   tmdb/              # TMDb layer (server-side only): Client, Mapper, Movie_Importer, Images
   rest/              # REST routes (wpmovielibrary/v1)
+  migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
+  cli/               # WP-CLI commands (`wp wpmoly migrate`)
   support/           # Stateless infrastructure: Activator, Template, helpers.php
 config/              # Plain-PHP arrays defining post types, taxonomies, meta, statuses, defaults, l10n
 admin/
@@ -111,7 +122,7 @@ blocks/              # Gutenberg blocks — built by @wordpress/scripts
 languages/
 ```
 
-New directories (migration, formatter, shortcode and widget shells, WP-CLI) follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
+New directories (formatter, shortcode and widget shells) follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
 
 ### REST API
 
@@ -124,7 +135,11 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 | `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
 | `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
 
-Migration and enrichment routes are added with the migration lot.
+| `GET /migration` | `manage_options` | Migration state (`Migration::summary()`): progress, failed movies, settings report with labels |
+| `POST /migration/batch` (`retry`) | `manage_options` | Migrate a batch (2 s, 50 movies); `retry` clears the failures first |
+| `POST /migration/dismiss` | `manage_options` | Hide the settings report |
+
+Enrichment routes are added with lot 6.
 
 The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the editor block, the importer and enrichment. `/import` writes meta outside the editor's entity store: the block must refresh the edited record from the response, or a later editor save writes stale meta back.
 
@@ -174,7 +189,7 @@ Templates use dot or slash notation: `'dashboard'`, `'partials/recently-added-mo
 
 The stats transient is invalidated by static callbacks in `WPMovieLibrary\Admin\Dashboard`, wired once by `Dashboard::register_cache_invalidation()` from `Library::rehearsal()` (not `background()`, so REST changes from the editor and importer also bust it). Hooks: `save_post_movie`, `deleted_post` (movies), `set_object_terms` (the plugin's public taxonomies).
 
-Every mutation drops the whole transient, so bulk imports and the migration thrash it: suspend invalidation while a batch runs and bust once at the end.
+Every mutation drops the whole transient: batch jobs call `Dashboard::suspend_cache_invalidation( true )`, run, resume and call `flush_stats_cache()` once (the migration does; the importer queue must too).
 
 ## Dashboard taxonomy panels
 
@@ -220,6 +235,8 @@ Note: in v6 the collections panel shows directors (2.1's meaning of `collection`
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
+| `WPMovieLibrary\Migration` | `includes/migration/` | `Legacy`, `Settings_Migrator`, `Movie_Migrator`, `Migration` |
+| `WPMovieLibrary\CLI` | `includes/cli/` | `Command` |
 | `WPMovieLibrary\Support\Helpers` | `includes/support/helpers.php` | `config()` (function) |
 
 Cross-namespace consumers import via `use` (`use function WPMovieLibrary\Support\Helpers\config;`). Add new classes to the sub-namespace matching their role; new sub-namespaces (e.g. `Migration`) only for a new role.
@@ -235,6 +252,7 @@ Plugin data is defined in `config/` as plain PHP arrays:
 - `config/term-meta.php` — `key → args + taxonomies` (taxonomy keys); stored as `_wpmovielibrary_{key}` (`tmdb_id` on genre, actor and director terms)
 - `config/defaults.php` — default detail terms (status, media, format, language, subtitles), slug → translated label, matching the 2.1 values. Seeded on install and on migration.
 - `config/l10n.php` — ISO country and language tables, for the formatter and settings.
+- `config/legacy.php` — 2.1 setting defaults and the migration report rules (2.1 keys → label + snippet restoring the 2.1 behaviour through a filter).
 
 Taxonomies: `group → key → args`, plus the object types they attach to. Groups set visibility defaults (`general`: public; `details`: per the data model table; others private). `Taxonomies` registers each as `wpmoly_{key}`; rewrite slugs come from the `permalinks.{key}` settings (2.1 values when migrated), details taxonomies live under the movie base (`/movies/media/dvd/`, as 2.1). Never hardcode a taxonomy name in code: `Taxonomies::name( 'genre' )`, `Taxonomies::names( 'details' )`. Object types go through the `wpmovielibrary/taxonomies/object_types` filter.
 

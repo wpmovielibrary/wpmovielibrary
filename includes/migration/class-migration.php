@@ -1,0 +1,677 @@
+<?php
+/**
+ * Define the 2.1 → 3.0 migration.
+ *
+ * @link https://wplibraries.com
+ * @package WPMovieLibrary
+ */
+
+namespace WPMovieLibrary\Migration;
+
+use Throwable;
+use WP_Post;
+use WPMovieLibrary\Admin\Dashboard;
+use WPMovieLibrary\Registrars\Post_Meta;
+use WPMovieLibrary\Support\Activator;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Run the migration: version check, site-level steps, batches and drivers
+ * (`docs/data-model-3.0.md`, 5.1–5.3).
+ *
+ * Started by the version check at boot, never by activation (updates do not
+ * fire it). Movies are migrated by batches from several drivers, so that no
+ * hosting setup can leave a library half-migrated for long: admin page
+ * loads, WP-Cron, the dashboard (REST), WP-CLI, and single movies on read,
+ * edit and save.
+ *
+ * @since 3.0.0
+ * @author Charlie Merland <charlie@caercam.org>
+ */
+class Migration {
+
+	/**
+	 * Option holding the plugin version the data is in.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const VERSION = 'wpmovielibrary_version';
+
+	/**
+	 * Option holding the migration state.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const STATE = 'wpmovielibrary_migration';
+
+	/**
+	 * Lock option: one batch at a time.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const LOCK = 'wpmovielibrary_migration_lock';
+
+	/**
+	 * Option holding the movie being migrated: still set at the start of a
+	 * batch, the previous batch died on it (fatal error, timeout).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const CURRENT = 'wpmovielibrary_migration_current';
+
+	/**
+	 * WP-Cron hook.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const CRON = 'wpmovielibrary_migrate';
+
+	/**
+	 * Static instance.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access private
+	 *
+	 * @var Migration
+	 */
+	private static $_instance = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function __construct() {}
+
+	/**
+	 * Get the instance of this class, instantiating it if it doesn't exist
+	 * yet.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @return Migration
+	 */
+	public static function get_instance() {
+
+		if ( ! is_object( self::$_instance ) ) {
+			self::$_instance = new self;
+			self::$_instance->init();
+		}
+
+		return self::$_instance;
+	}
+
+	/**
+	 * Initialize.
+	 *
+	 * The version check runs at `init` priority 1: after translations can
+	 * load, before the registrars read the settings it seeds.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function init() {
+
+		add_action( 'init', [ $this, 'check_version' ], 1 );
+
+		add_action( 'admin_init', [ $this, 'admin_batch' ] );
+		add_action( self::CRON, [ $this, 'cron_batch' ] );
+
+		// Single movies, whatever the state of the batches.
+		add_action( 'the_post', [ $this, 'migrate_post' ] );
+		add_action( 'load-post.php', [ $this, 'migrate_edited' ] );
+		add_action( 'save_post_movie', [ $this, 'migrate_saved' ], 5 );
+
+		add_action( 'admin_notices', [ $this, 'notice' ] );
+	}
+
+	/**
+	 * Compare the stored version with the code and start what is due.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function check_version() {
+
+		$version = (string) get_option( self::VERSION, '' );
+		if ( WPMOLY_VERSION === $version ) {
+			return;
+		}
+
+		// First run of 3.x: a 2.1 site is migrated, a new site has nothing
+		// to migrate.
+		if ( '' === $version && false === get_option( self::STATE ) && Legacy::get_instance()->detected() ) {
+			$this->start();
+		}
+
+		update_option( self::VERSION, WPMOLY_VERSION, true );
+	}
+
+	/**
+	 * Start the migration: site-level steps, then movies by batches.
+	 *
+	 * Site-level steps are cheap and run at once: settings seeded from 2.1
+	 * and the settings report, default detail terms (once the taxonomies
+	 * are registered), rewrite rules rebuilt for the 2.1 permalink bases.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function start() {
+
+		$settings = Settings_Migrator::get_instance();
+
+		$state = [
+			'from'     => '2.1',
+			'started'  => gmdate( 'c' ),
+			'finished' => null,
+			'total'    => 0,
+			'done'     => 0,
+			'failed'   => [],
+			'settings' => array_keys( $settings->seed() ),
+			'report'   => $settings->report(),
+		];
+
+		update_option( self::STATE, $state, true );
+
+		// The 2.1 taxonomies to register hidden are looked up again.
+		delete_option( 'wpmovielibrary_legacy_taxonomies' );
+
+		// Detail taxonomies must be registered (`init` 10) first.
+		if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
+			Activator::seed_default_terms();
+		} else {
+			add_action( 'init', [ Activator::class, 'seed_default_terms' ], 20 );
+		}
+		// Rebuilt on the next request that needs them, with the 2.1 bases.
+		delete_option( 'rewrite_rules' );
+
+		$this->update_counts();
+		$this->schedule();
+	}
+
+	/**
+	 * The migration state.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return array Empty when no migration was ever started.
+	 */
+	public function state() : array {
+
+		$state = get_option( self::STATE, [] );
+
+		return is_array( $state ) ? $state : [];
+	}
+
+	/**
+	 * The migration state, shaped for the dashboard and REST.
+	 *
+	 * Report labels are resolved here, in the reader's language; failed
+	 * movies come with their title.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return array|null Null when no migration was ever started.
+	 */
+	public function summary() {
+
+		$state = $this->state();
+		if ( ! $state ) {
+			return null;
+		}
+
+		$settings = Settings_Migrator::get_instance();
+		$failed   = [];
+		foreach ( (array) $state['failed'] as $post_id => $message ) {
+			$failed[] = [
+				'id'      => (int) $post_id,
+				'title'   => get_the_title( (int) $post_id ),
+				'link'    => (string) get_edit_post_link( (int) $post_id, 'raw' ),
+				'message' => (string) $message,
+			];
+		}
+
+		return [
+			'started'   => (string) $state['started'],
+			'finished'  => $state['finished'] ? (string) $state['finished'] : null,
+			'total'     => (int) $state['total'],
+			'done'      => (int) $state['done'],
+			'failed'    => $failed,
+			'dismissed' => ! empty( $state['dismissed'] ),
+			'report'    => array_map( fn( $entry ) => $entry + [ 'label' => $settings->label( $entry['id'] ) ], (array) $state['report'] ),
+		];
+	}
+
+	/**
+	 * Whether movies remain to migrate.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return bool
+	 */
+	public function running() : bool {
+
+		$state = $this->state();
+
+		return $state && empty( $state['finished'] );
+	}
+
+	/**
+	 * Migrate a batch of movies.
+	 *
+	 * One batch at a time (lock). Each movie is written in one database
+	 * transaction: a movie is a few dozen writes, and committing each of
+	 * them separately is what makes a migration slow on most hosts. A movie
+	 * a previous batch died on is recorded as failed instead of being tried
+	 * forever. Term counting is deferred and the dashboard statistics cache
+	 * flushed once, at the end.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param float $seconds Time budget; the batch stops after the movie
+	 *                       that exceeds it.
+	 * @param int   $limit   Maximum number of movies.
+	 * @param bool  $retry   Retry the movies that failed before.
+	 *
+	 * @return array The state after the batch.
+	 */
+	public function batch( float $seconds = 2.0, int $limit = 50, bool $retry = false ) : array {
+
+		if ( ! $this->running() && ! ( $retry && $this->state() ) ) {
+			return $this->state();
+		}
+
+		if ( ! $this->lock() ) {
+			return $this->state();
+		}
+
+		$state = $this->state();
+		if ( $retry ) {
+			$state['failed']   = [];
+			$state['finished'] = null;
+		}
+
+		global $wpdb;
+
+		$start    = microtime( true );
+		$migrator = Movie_Migrator::get_instance();
+		$failed   = (array) $state['failed'];
+
+		$interrupted = (int) get_option( self::CURRENT, 0 );
+		if ( $interrupted && ! $migrator->done( $interrupted ) ) {
+			$failed[ $interrupted ] = __( 'The migration of this movie was interrupted (PHP error or timeout).', 'wpmovielibrary' );
+		}
+
+		wp_defer_term_counting( true );
+		Dashboard::suspend_cache_invalidation( true );
+
+		try {
+			foreach ( $this->pending( $limit, array_keys( $failed ) ) as $post_id ) {
+				update_option( self::CURRENT, $post_id, false );
+				$wpdb->query( 'START TRANSACTION' );
+				try {
+					$result = $migrator->migrate( $post_id );
+					if ( is_wp_error( $result ) ) {
+						$failed[ $post_id ] = $result->get_error_message();
+					}
+				} catch ( Throwable $error ) {
+					$failed[ $post_id ] = $error->getMessage();
+				}
+				// Partial writes of a failed movie are kept: the migration
+				// only adds what is missing, so a retry completes them.
+				$wpdb->query( 'COMMIT' );
+				if ( microtime( true ) - $start > $seconds ) {
+					break;
+				}
+			}
+		} finally {
+			delete_option( self::CURRENT );
+			wp_defer_term_counting( false );
+			Dashboard::suspend_cache_invalidation( false );
+			Dashboard::flush_stats_cache();
+		}
+
+		$state['failed'] = $failed;
+		update_option( self::STATE, $state, true );
+
+		$state = $this->update_counts();
+		$this->unlock();
+
+		if ( $this->running() ) {
+			$this->schedule();
+		} else {
+			wp_clear_scheduled_hook( self::CRON );
+		}
+
+		return $state;
+	}
+
+	/**
+	 * Movies not in the 3.0 format yet.
+	 *
+	 * Every movie but auto-drafts, trashed ones and 2.1 import drafts
+	 * included, oldest first.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int   $limit   Maximum number of IDs; 0 for all.
+	 * @param int[] $exclude IDs to leave out (failed movies).
+	 *
+	 * @return int[]
+	 */
+	public function pending( int $limit = 0, array $exclude = [] ) : array {
+
+		global $wpdb;
+
+		$exclude = array_filter( array_map( 'intval', $exclude ) );
+		$not_in  = $exclude ? ' AND p.ID NOT IN ( ' . implode( ', ', $exclude ) . ' )' : '';
+		$limit   = $limit > 0 ? $wpdb->prepare( ' LIMIT %d', $limit ) : '';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only.
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare(
+			"SELECT p.ID FROM {$wpdb->posts} p
+			LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
+			WHERE p.post_type = 'movie' AND p.post_status <> 'auto-draft' AND m.meta_id IS NULL{$not_in}
+			ORDER BY p.ID ASC{$limit}",
+			Post_Meta::key( 'schema' )
+		) ) );
+		// phpcs:enable
+	}
+
+	/**
+	 * Recount the migration progress and close it when nothing is left.
+	 *
+	 * Failed movies count in the total, not in the done.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return array The updated state.
+	 */
+	private function update_counts() : array {
+
+		$state = $this->state();
+		if ( ! $state ) {
+			return $state;
+		}
+
+		global $wpdb;
+
+		// Counted from the database every time: movies can be created,
+		// deleted or restored while the migration runs.
+		$failed    = count( (array) $state['failed'] );
+		$remaining = count( $this->pending( 0, array_keys( (array) $state['failed'] ) ) );
+		$done      = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->posts} p
+			INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
+			WHERE p.post_type = 'movie' AND p.post_status <> 'auto-draft'",
+			Post_Meta::key( 'schema' )
+		) );
+
+		$state['done']  = $done;
+		$state['total'] = $done + $remaining + $failed;
+
+		if ( ! $remaining && empty( $state['finished'] ) ) {
+			$state['finished'] = gmdate( 'c' );
+		}
+
+		update_option( self::STATE, $state, true );
+
+		return $state;
+	}
+
+	/**
+	 * Admin driver: each admin page load migrates a batch.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function admin_batch() {
+
+		if ( wp_doing_ajax() || ! $this->running() || ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+
+		$this->batch();
+	}
+
+	/**
+	 * WP-Cron driver, for sites nobody logs into.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function cron_batch() {
+
+		$this->batch( 10.0, 200 );
+	}
+
+	/**
+	 * On-read driver: a movie shown before its turn is migrated first.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_Post $post Current post.
+	 */
+	public function migrate_post( $post ) {
+
+		if ( $post instanceof WP_Post && 'movie' === $post->post_type && 'auto-draft' !== $post->post_status ) {
+			$this->migrate_one( $post->ID );
+		}
+	}
+
+	/**
+	 * Edit driver: a movie opened in the editor is migrated first.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function migrate_edited() {
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only, the edit screen checks capabilities.
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		if ( $post_id && 'movie' === get_post_type( $post_id ) ) {
+			$this->migrate_one( $post_id );
+		}
+	}
+
+	/**
+	 * Save driver: a movie saved before its turn is migrated first, and new
+	 * movies are marked as 3.0.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 */
+	public function migrate_saved( $post_id ) {
+
+		if ( 'auto-draft' !== get_post_status( $post_id ) && ! wp_is_post_revision( $post_id ) ) {
+			$this->migrate_one( (int) $post_id );
+		}
+	}
+
+	/**
+	 * Migrate a single movie unless it is done.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int $post_id Movie post ID.
+	 */
+	private function migrate_one( int $post_id ) {
+
+		$migrator = Movie_Migrator::get_instance();
+		if ( $migrator->done( $post_id ) ) {
+			return;
+		}
+
+		try {
+			$migrator->migrate( $post_id );
+		} catch ( Throwable $error ) {
+			// Left to the batches, which record failures.
+			return;
+		}
+	}
+
+	/**
+	 * Schedule the next WP-Cron batch.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function schedule() {
+
+		if ( ! wp_next_scheduled( self::CRON ) ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::CRON );
+		}
+	}
+
+	/**
+	 * Take the batch lock.
+	 *
+	 * `add_option()` fails when the option exists, so only one request gets
+	 * it; a lock older than five minutes is stale.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return bool
+	 */
+	private function lock() : bool {
+
+		if ( add_option( self::LOCK, time(), '', false ) ) {
+			return true;
+		}
+
+		if ( time() - (int) get_option( self::LOCK, 0 ) > 5 * MINUTE_IN_SECONDS ) {
+			delete_option( self::LOCK );
+			return add_option( self::LOCK, time(), '', false );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Release the batch lock.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function unlock() {
+
+		delete_option( self::LOCK );
+	}
+
+	/**
+	 * Hide the settings report from the admin notice.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function dismiss_report() {
+
+		$state = $this->state();
+		if ( $state ) {
+			$state['dismissed'] = true;
+			update_option( self::STATE, $state, true );
+		}
+	}
+
+	/**
+	 * Admin notice, outside the plugin dashboard: progress while movies
+	 * remain, failures, then the settings report until dismissed.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function notice() {
+
+		$state  = $this->state();
+		$screen = get_current_screen();
+		if ( ! $state || ! current_user_can( 'manage_options' ) || ( $screen && 'toplevel_page_wpmovielibrary' === $screen->id ) ) {
+			return;
+		}
+
+		$link = sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=wpmovielibrary' ) ),
+			esc_html__( 'Open the dashboard', 'wpmovielibrary' )
+		);
+
+		if ( empty( $state['finished'] ) ) {
+			$message = sprintf(
+				/* translators: 1: movies done, 2: total movies */
+				esc_html__( 'wpMovieLibrary is updating your library to version 3.0: %1$s of %2$s movies done. Your 2.1 data is left untouched.', 'wpmovielibrary' ),
+				number_format_i18n( (int) $state['done'] ),
+				number_format_i18n( (int) $state['total'] )
+			);
+			$class = 'notice-info';
+		} elseif ( ! empty( $state['failed'] ) ) {
+			$message = sprintf(
+				/* translators: %s: number of movies */
+				esc_html( _n( 'wpMovieLibrary could not update %s movie to version 3.0.', 'wpMovieLibrary could not update %s movies to version 3.0.', count( $state['failed'] ), 'wpmovielibrary' ) ),
+				number_format_i18n( count( $state['failed'] ) )
+			);
+			$class = 'notice-warning';
+		} elseif ( ! empty( $state['report'] ) && empty( $state['dismissed'] ) ) {
+			$message = sprintf(
+				/* translators: %s: number of settings */
+				esc_html( _n( 'Your library is up to date with wpMovieLibrary 3.0. %s of your 2.1 settings works differently now.', 'Your library is up to date with wpMovieLibrary 3.0. %s of your 2.1 settings work differently now.', count( $state['report'] ), 'wpmovielibrary' ) ),
+				number_format_i18n( count( $state['report'] ) )
+			);
+			$class = 'notice-info';
+		} else {
+			return;
+		}
+
+		printf( '<div class="notice %s"><p>%s %s</p></div>', esc_attr( $class ), $message, $link ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
+}

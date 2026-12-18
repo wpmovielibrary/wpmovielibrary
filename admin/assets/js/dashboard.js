@@ -54,3 +54,56 @@ document.addEventListener( 'DOMContentLoaded', function() {
 		update();
 	} );
 } );
+
+// 2.1 → 3.0 migration panel: drive batches while movies remain, retry
+// failures, hide the settings report.
+document.addEventListener( 'DOMContentLoaded', function() {
+	const panel = document.getElementById( 'wpmovielibrary-migration' );
+	if ( ! panel || ! window.wp || ! window.wp.apiFetch ) {
+		return;
+	}
+
+	const progress = panel.querySelector( 'progress' );
+	const count = panel.querySelector( '.wpmovielibrary-migration-count' );
+	const format = ( number ) => new Intl.NumberFormat( document.documentElement.lang || undefined ).format( number );
+
+	const show = ( state ) => {
+		progress.max = Math.max( 1, state.total );
+		progress.value = state.done;
+		count.textContent = count.dataset.template.replace( '%1$s', format( state.done ) ).replace( '%2$s', format( state.total ) );
+	};
+
+	// One batch after the other; the page reloads once done, to show the
+	// panels with the migrated data and what is left to read.
+	const run = async ( retry = false ) => {
+		panel.classList.add( 'is-running' );
+		let state;
+		let last = -1;
+		do {
+			state = await wp.apiFetch( {
+				path: '/wpmovielibrary/v1/migration/batch',
+				method: 'POST',
+				data: { retry },
+			} );
+			retry = false;
+			show( state );
+			// No progress: another batch holds the lock, or nothing left.
+			if ( state.done === last ) {
+				await new Promise( ( resolve ) => setTimeout( resolve, 3000 ) );
+			}
+			last = state.done;
+		} while ( ! state.finished );
+		window.location.reload();
+	};
+
+	panel.querySelector( '[data-action="retry"]' )?.addEventListener( 'click', () => run( true ) );
+
+	panel.querySelector( '[data-action="dismiss"]' )?.addEventListener( 'click', async () => {
+		await wp.apiFetch( { path: '/wpmovielibrary/v1/migration/dismiss', method: 'POST' } );
+		panel.remove();
+	} );
+
+	if ( '1' === panel.dataset.running ) {
+		run().catch( () => panel.classList.remove( 'is-running' ) );
+	}
+} );

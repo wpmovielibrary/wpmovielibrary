@@ -12,6 +12,7 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use WPMovieLibrary\Migration\Migration;
 use WPMovieLibrary\TMDb\Client;
 use WPMovieLibrary\TMDb\Images;
 use WPMovieLibrary\TMDb\Mapper;
@@ -24,6 +25,9 @@ use WPMovieLibrary\TMDb\Movie_Importer;
  * - `GET  /tmdb/movies/{id}`    — normalized TMDb details, for preview.
  * - `POST /movies/{id}/import`  — import TMDb meta and terms into a movie.
  * - `POST /movies/{id}/images`  — download a poster or backdrop.
+ * - `GET  /migration`           — 2.1 migration state and settings report.
+ * - `POST /migration/batch`     — migrate a batch of movies.
+ * - `POST /migration/dismiss`   — hide the settings report notice.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
@@ -212,6 +216,79 @@ class Controller {
 				],
 			],
 		] );
+
+		register_rest_route( self::NAMESPACE, '/migration', [
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => [ $this, 'migration' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/migration/batch', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'migration_batch' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+			'args'                => [
+				'retry' => [
+					'type'    => 'boolean',
+					'default' => false,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/migration/dismiss', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'migration_dismiss' ],
+			'permission_callback' => [ $this, 'can_migrate' ],
+		] );
+	}
+
+	/**
+	 * Get the migration state.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function migration() {
+
+		return rest_ensure_response( Migration::get_instance()->summary() );
+	}
+
+	/**
+	 * Migrate a batch of movies.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function migration_batch( WP_REST_Request $request ) {
+
+		$migration = Migration::get_instance();
+		$migration->batch( 2.0, 50, (bool) $request->get_param( 'retry' ) );
+
+		return rest_ensure_response( $migration->summary() );
+	}
+
+	/**
+	 * Hide the settings report from the admin notice.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function migration_dismiss() {
+
+		Migration::get_instance()->dismiss_report();
+
+		return $this->migration();
 	}
 
 	/**
@@ -330,6 +407,20 @@ class Controller {
 	public function can_search() : bool {
 
 		return current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Permission callback for the migration routes.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return bool
+	 */
+	public function can_migrate() : bool {
+
+		return current_user_can( 'manage_options' );
 	}
 
 	/**
