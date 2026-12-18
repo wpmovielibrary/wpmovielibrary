@@ -13,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WPMovieLibrary\Registrars\Post_Meta;
+use WPMovieLibrary\Settings;
+use WPMovieLibrary\TMDb\Images;
 
 /**
  * The movie card: the front-end rendering of the movie block, injected
@@ -26,6 +28,15 @@ use WPMovieLibrary\Registrars\Post_Meta;
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Card {
+
+	/**
+	 * Card themes: the 3.0 card, then the 2017-19 headbox layouts.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string[]
+	 */
+	const THEMES = [ 'card', 'poster', 'tabs', 'tabs-boxed', 'sheet', 'vintage' ];
 
 	/**
 	 * Static instance.
@@ -165,9 +176,156 @@ class Card {
 			'details'     => $details,
 		];
 
+		$theme = $this->theme();
+
+		// Everything the other themes show besides the card's own data.
+		if ( 'card' !== $theme ) {
+			$id    = $post->ID;
+			$data += [
+				'field'        => static fn( string $key, array $field_args = [] ) : string => $formatter->html( $id, $key, $field_args ),
+				'label'        => static fn( string $key ) : string => $formatter->label( $key ),
+				'row'          => fn( string $key, string $label = '', array $field_args = [] ) : string => $this->row( $id, $key, $label, $field_args ),
+				'icon'         => [ $this, 'icon' ],
+				'rating_value' => $rating ? number_format_i18n( $rating, 1 ) : '',
+				'full_cast'    => $formatter->cast( $post->ID ),
+				'backdrops'    => $this->images( $post->ID, 'backdrop' ),
+				'posters'      => $this->images( $post->ID, 'poster' ),
+				'link'         => (string) get_permalink( $post ),
+			];
+			wp_enqueue_script( 'wpmovielibrary-card' );
+		}
+
+		$data['attributes'] = preg_replace( '/class="/', 'class="is-theme-' . esc_attr( $theme ) . ' ', $data['attributes'], 1 );
+
 		wp_enqueue_style( 'wpmovielibrary' );
 
-		return $this->template( 'card', $data );
+		$templates = [ 'card' => 'card', 'tabs-boxed' => 'card-tabs' ];
+
+		return $this->template( $templates[ $theme ] ?? 'card-' . $theme, $data );
+	}
+
+	/**
+	 * The card theme: the `display.theme` setting, filtered.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return string One of `THEMES`.
+	 */
+	public function theme() : string {
+
+		/**
+		 * Filters the movie card theme.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $theme card, poster, tabs, tabs-boxed, sheet or
+		 *                      vintage.
+		 */
+		$theme = (string) apply_filters( 'wpmovielibrary/card/theme', (string) Settings::get_instance()->get( 'display.theme' ) );
+
+		return in_array( $theme, self::THEMES, true ) ? $theme : 'card';
+	}
+
+	/**
+	 * A movie's images of a type, as thumbnails linked to their full size.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id Movie post ID.
+	 * @param string $type    poster or backdrop.
+	 *
+	 * @return array[] `thumbnail` (HTML), `url`.
+	 */
+	private function images( int $post_id, string $type ) : array {
+
+		$ids = get_posts( [
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'post_parent'    => $post_id,
+			'meta_key'       => Images::TYPE_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- images of one movie
+			'meta_value'     => $type, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- images of one movie
+			'fields'         => 'ids',
+			'posts_per_page' => 24,
+			'orderby'        => 'menu_order ID',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		] );
+
+		$images = [];
+		foreach ( $ids as $id ) {
+			$images[] = [
+				'thumbnail' => wp_get_attachment_image( (int) $id, 'thumbnail', false, [ 'alt' => '', 'loading' => 'lazy' ] ),
+				'url'       => (string) wp_get_attachment_image_url( (int) $id, 'full' ),
+			];
+		}
+
+		return $images;
+	}
+
+	/**
+	 * A labelled value, empty when the movie has none.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int    $post_id    Movie post ID.
+	 * @param string $key        Formatter key.
+	 * @param string $label      Label, default the key's.
+	 * @param array  $field_args Formatter arguments.
+	 *
+	 * @return string HTML.
+	 */
+	public function row( int $post_id, string $key, string $label = '', array $field_args = [] ) : string {
+
+		$formatter = Formatter::get_instance();
+		$value     = $formatter->html( $post_id, $key, $field_args );
+		if ( '' === $value ) {
+			return '';
+		}
+
+		return sprintf(
+			'<div class="wpmovielibrary-field is-%1$s"><span class="wpmovielibrary-field-label">%2$s</span> <span class="wpmovielibrary-field-value">%3$s</span></div>',
+			esc_attr( sanitize_html_class( $key ) ),
+			esc_html( '' !== $label ? $label : $formatter->label( $key ) ),
+			wp_kses_post( $value )
+		);
+	}
+
+	/**
+	 * An inline SVG icon, decorative.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $name home, details, cast, images, overview, meta, star,
+	 *                     chevron.
+	 *
+	 * @return string
+	 */
+	public function icon( string $name ) : string {
+
+		$paths = [
+			'home'     => '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/>',
+			'details'  => '<path d="M4 7h16v10H4z"/><path d="M8 7v10M4 10.5h4M4 13.5h4"/><path d="M11 11h6M11 14h4"/>',
+			'cast'     => '<path d="M4 5c3 1 6 1 9 0v6c0 3-2 5-4.5 5S4 14 4 11z"/><path d="M7 9h.01M10 9h.01M6.8 12.2c1 .8 2.4.8 3.4 0"/><path d="M14 8c2 .6 4 .6 6 0v6c0 3-2 5-4.5 5-1 0-1.9-.3-2.6-.9"/><path d="M15.5 12h.01M18.5 12h.01M15.8 15.6c.9-.6 2-.6 2.9 0"/>',
+			'images'   => '<path d="M3 6h14v11H3z"/><path d="M7 3h14v11"/><path d="m3 15 4-4 3 3 2-2 5 5"/>',
+			'overview' => '<path d="M5 17c0-4 1-7 5-9M5 17h4v-4H5M14 17c0-4 1-7 5-9M14 17h4v-4h-4"/>',
+			'meta'     => '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/>',
+			'star'     => '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="currentColor"/>',
+			'chevron'  => '<path d="m6 9 6 6 6-6"/>',
+		];
+
+		if ( ! isset( $paths[ $name ] ) ) {
+			return '';
+		}
+
+		return '<svg class="wpmovielibrary-icon is-' . esc_attr( $name ) . '" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>';
 	}
 
 	/**

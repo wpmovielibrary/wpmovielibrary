@@ -56,6 +56,14 @@ return [
 			'choices' => [ 'before', 'after', 'none' ],
 			'legacy'  => [ 'headbox-enable', 'headbox-position' ],
 		],
+		// Look of the movie card: the 3.0 card or a 2017-19 headbox layout.
+		// 2.1 themes map to their successors (Settings_Migrator).
+		'theme'  => [
+			'type'    => 'string',
+			'default' => 'card',
+			'choices' => [ 'card', 'poster', 'tabs', 'tabs-boxed', 'sheet', 'vintage' ],
+			'legacy'  => 'headbox-theme',
+		],
 		// Movies in the blog's home page loop.
 		'home'   => [ 'type' => 'bool', 'default' => false, 'legacy' => 'frontpage' ],
 		// Movies in the site search results.

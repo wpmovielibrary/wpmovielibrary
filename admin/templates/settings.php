@@ -73,6 +73,19 @@
 							</div>
 							<div class="wpmovielibrary-settings-field">
 								<div class="wpmovielibrary-settings-field-label">
+									<label for="wpmoly-display-theme">{{ __( 'Card style', 'wpmovielibrary' ) }}</label>
+									<p class="description">{{ __( 'The layout of the movie card, with classic and block themes alike. Poster, tabs, sheet and vintage come from the 2017-19 movie headboxes.', 'wpmovielibrary' ) }}</p>
+								</div>
+								<div class="wpmovielibrary-settings-field-input">
+									<select id="wpmoly-display-theme" name="wpmovielibrary_settings[display][theme]">
+										@foreach ( $card_themes as $theme_key => $theme_label )
+										<option value="{{ $theme_key }}"{!! selected( $display_theme, $theme_key, false ) !!}>{{ $theme_label }}</option>
+										@endforeach
+									</select>
+								</div>
+							</div>
+							<div class="wpmovielibrary-settings-field">
+								<div class="wpmovielibrary-settings-field-label">
 									<label for="wpmoly-display-home">{{ esc_html__( 'Home page', 'wpmovielibrary' ) }}</label>
 									<p class="description">{{ esc_html__( 'Show movies with the latest posts on the home page.', 'wpmovielibrary' ) }}</p>
 								</div>

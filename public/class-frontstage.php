@@ -154,6 +154,7 @@ class Frontstage {
 
 		wp_register_style( 'wpmovielibrary', WPMOLY_URL . 'public/assets/css/public.css', [], $this->version );
 		wp_register_script( 'wpmovielibrary-widgets', WPMOLY_URL . 'public/assets/js/widgets.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
+		wp_register_script( 'wpmovielibrary-card', WPMOLY_URL . 'public/assets/js/card.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
 	}
 
 	/**

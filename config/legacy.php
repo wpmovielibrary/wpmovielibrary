@@ -255,8 +255,8 @@ return [
 			'snippet' => static fn( $v ) => '',
 		],
 		'card' => [
-			'keys'    => [ 'show-meta', 'meta-links', 'show-details', 'details-icons', 'headbox-theme', 'headbox-tabs' ],
-			'label'   => __( 'Movie metadata, details and headbox: 3.0 shows one movie card, its content can be changed with the wpmovielibrary/card/meta and wpmovielibrary/card/details filters.', 'wpmovielibrary' ),
+			'keys'    => [ 'show-meta', 'meta-links', 'show-details', 'details-icons', 'headbox-tabs' ],
+			'label'   => __( 'Movie metadata, details and headbox tabs: 3.0 shows a fixed set in the movie card (its theme follows your 2.1 headbox theme and can be changed in the settings); the card theme shows can be changed with the wpmovielibrary/card/meta and wpmovielibrary/card/details filters.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => '',
 		],
 		'translations' => [

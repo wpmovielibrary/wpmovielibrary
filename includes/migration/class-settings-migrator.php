@@ -113,6 +113,12 @@ class Settings_Migrator {
 					}
 					break;
 
+				// 2.1's headbox themes and their 3.0 successors.
+				case 'display.theme':
+					$themes         = [ 'wpmoly' => 'vintage', 'allocine' => 'tabs-boxed', 'imdb' => 'sheet' ];
+					$values[ $key ] = $themes[ (string) $legacy->setting( 'headbox-theme' ) ] ?? 'vintage';
+					break;
+
 				default:
 					$value = $legacy->setting( (string) $definition['legacy'] );
 					if ( null !== $value && '' !== $value ) {
