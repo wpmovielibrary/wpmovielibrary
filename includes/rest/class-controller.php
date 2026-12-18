@@ -12,6 +12,7 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use WPMovieLibrary\Import\Manager;
 use WPMovieLibrary\Migration\Migration;
 use WPMovieLibrary\TMDb\Client;
 use WPMovieLibrary\TMDb\Images;
@@ -238,6 +239,99 @@ class Controller {
 			],
 		] );
 
+		register_rest_route( self::NAMESPACE, '/import', [
+			[
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => [ $this, 'import_items' ],
+				'permission_callback' => [ $this, 'can_import' ],
+				'args'                => [
+					'status'   => [
+						'type'    => 'string',
+						'enum'    => [ Manager::DRAFT, Manager::QUEUED ],
+						'default' => Manager::DRAFT,
+					],
+					'page'     => [
+						'type'    => 'integer',
+						'minimum' => 1,
+						'default' => 1,
+					],
+					'per_page' => [
+						'type'    => 'integer',
+						'minimum' => 1,
+						'maximum' => 100,
+						'default' => 20,
+					],
+					'search'   => [
+						'type'    => 'string',
+						'default' => '',
+					],
+					'orderby'  => [
+						'type'    => 'string',
+						'enum'    => [ 'date', 'title' ],
+						'default' => 'date',
+					],
+					'order'    => [
+						'type'    => 'string',
+						'enum'    => [ 'asc', 'desc' ],
+						'default' => 'desc',
+					],
+				],
+			],
+			[
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => [ $this, 'create_drafts' ],
+				'permission_callback' => [ $this, 'can_import' ],
+				'args'                => [
+					'titles' => [
+						'type'     => 'array',
+						'required' => true,
+						'items'    => [ 'type' => 'string' ],
+						'maxItems' => Manager::MAX_DRAFTS,
+					],
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/import/(?P<action>enqueue|dequeue|delete)', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'import_action' ],
+			'permission_callback' => [ $this, 'can_import' ],
+			'args'                => [
+				'ids' => [
+					'type'     => 'array',
+					'required' => true,
+					'items'    => [ 'type' => 'integer', 'minimum' => 1 ],
+					'maxItems' => Manager::MAX_DRAFTS,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/import/(?P<id>\d+)/match', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'import_match' ],
+			'permission_callback' => [ $this, 'can_import' ],
+			'args'                => [
+				'tmdb_id' => [
+					'type'     => 'integer',
+					'required' => true,
+					'minimum'  => 1,
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/import/(?P<id>\d+)/step', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'import_step' ],
+			'permission_callback' => [ $this, 'can_import' ],
+			'args'                => [
+				'step' => [
+					'type'     => 'string',
+					'required' => true,
+					'enum'     => Manager::STEPS,
+				],
+			],
+		] );
+
 		register_rest_route( self::NAMESPACE, '/migration', [
 			'methods'             => WP_REST_Server::READABLE,
 			'callback'            => [ $this, 'migration' ],
@@ -437,6 +531,131 @@ class Controller {
 		$response->set_status( $result['existing'] ? 200 : 201 );
 
 		return $response;
+	}
+
+	/**
+	 * List import drafts or queued movies, with the importer counts.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function import_items( WP_REST_Request $request ) {
+
+		$manager = Manager::get_instance();
+		$result  = $manager->items( $request['status'], [
+			'page'     => $request['page'],
+			'per_page' => $request['per_page'],
+			'search'   => $request['search'],
+			'orderby'  => $request['orderby'],
+			'order'    => $request['order'],
+		] );
+
+		return rest_ensure_response( $result + [ 'counts' => $manager->counts() ] );
+	}
+
+	/**
+	 * Create import drafts from a list of titles.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_drafts( WP_REST_Request $request ) {
+
+		$manager = Manager::get_instance();
+		$items   = $manager->create_drafts( (array) $request['titles'] );
+		if ( is_wp_error( $items ) ) {
+			return $items;
+		}
+
+		$response = rest_ensure_response( [ 'items' => $items, 'counts' => $manager->counts() ] );
+		$response->set_status( 201 );
+
+		return $response;
+	}
+
+	/**
+	 * Queue, unqueue or delete import items.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function import_action( WP_REST_Request $request ) {
+
+		$manager = Manager::get_instance();
+		$action  = (string) $request['action'];
+		$ids     = $manager->$action( (array) $request['ids'] );
+
+		return rest_ensure_response( [ 'ids' => $ids, 'counts' => $manager->counts() ] );
+	}
+
+	/**
+	 * Match an import draft with a TMDb movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_match( WP_REST_Request $request ) {
+
+		$item = Manager::get_instance()->match( (int) $request['id'], (int) $request['tmdb_id'] );
+
+		return is_wp_error( $item ) ? $item : rest_ensure_response( $item );
+	}
+
+	/**
+	 * Run one step of a queued movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_step( WP_REST_Request $request ) {
+
+		$manager = Manager::get_instance();
+		$result  = $manager->step( (int) $request['id'], (string) $request['step'] );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return rest_ensure_response( $result + [ 'counts' => $manager->counts() ] );
+	}
+
+	/**
+	 * Permission callback for the importer routes: the importer page's
+	 * capability. Each movie is checked again by the import manager.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return bool
+	 */
+	public function can_import() : bool {
+
+		return current_user_can( 'manage_options' );
 	}
 
 	/**

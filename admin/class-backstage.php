@@ -180,7 +180,10 @@ class Backstage {
 			wp_enqueue_script( 'wpmovielibrary-common' );
 			wp_enqueue_script( 'wpmovielibrary-dashboard' );
 			wp_enqueue_script( 'wpmovielibrary-alpine' );
-		} elseif ( 'wpmovielibrary-settings' === $page ) {
+		} elseif ( 'wpmovielibrary-importer' === $page ) {
+			wp_enqueue_script( 'wpmovielibrary-importer' );
+			wp_enqueue_script( 'wpmovielibrary-alpine' );
+} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-settings' );
 			wp_enqueue_script( 'wpmovielibrary-alpine' );
 		}
@@ -220,6 +223,8 @@ class Backstage {
 
 		wp_register_script( 'wpmovielibrary-common', WPMOLY_URL . 'admin/assets/js/common.js', [], $this->version, true );
 		wp_register_script( 'wpmovielibrary-dashboard', WPMOLY_URL . 'admin/assets/js/dashboard.js', [ 'wp-api-fetch' ], $this->version, true );
+		wp_register_script( 'wpmovielibrary-importer', WPMOLY_URL . 'admin/assets/js/importer.js', [ 'wp-api-fetch', 'wp-i18n' ], $this->version, true );
+		wp_set_script_translations( 'wpmovielibrary-importer', 'wpmovielibrary', WPMOLY_PATH . 'languages' );
 		wp_register_script( 'wpmovielibrary-settings', WPMOLY_URL . 'admin/assets/js/settings.js', [], $this->version, true );
 	}
 

@@ -90,7 +90,7 @@ Implementation (`includes/migration/`):
 ### Pages & interfaces
 
 - **Dashboard** — admin page (`/wp-admin/admin.php?page=wpmovielibrary`), server-side rendered HTML, Alpine.js for interactivity
-- **Importer** — admin page, server-side HTML + Alpine.js (input, drafts manager, matching modal, queue), like the dashboard. React is only for the editor block.
+- **Importer** — admin page, server-side HTML + Alpine.js (`admin/templates/importer.php`, `admin/assets/js/importer.js`), the 4.0-alpha1 logic in two columns: titles input and drafts manager (auto-match, matching dialog, bulk actions) on the left; counters, queue and log on the right. Drafts are `import-draft` movies holding the movie block; matching runs the editor's import (snapshot, meta, terms) and takes TMDb's title; queued movies (`import-queued`, `menu_order`) are completed step by step by the page (`data` when there is no snapshot, `poster`, `backdrop`, `publish`) and published directly. 2.1 drafts and queued movies are taken over as they are. `Import\Manager` holds the logic; every write suspends the dashboard stats invalidation and flushes once.
 - **Movie editor** — `MovieEditor` (`blocks/movie/editor/`), everything about a movie in one place after the 3.0.0-beta editor: headbox (backdrop, poster, title, directors, rating), details (read/edit, per-field TMDb status and revert), cast (snapshot cast, toggles the actor taxonomy), posters and backdrops (pick from the snapshot). It needs only a movie id and core-data — never a block editor API — so it can be mounted elsewhere (a classic-editor metabox, if asked for). Mounted by the Gutenberg block `wpmovielibrary/movie` (`blocks/movie`), dynamic: the movie editor in the editor, the movie card on the site (`render.php`, lot 8). It is the `template` of the `movie` post type; an editor plugin (`registerPlugin`, so it runs inside the block editor provider, after its sync) inserts it at the top of movies without it, not persisted. The classic-theme card injection only serves movies without the block. The editor edits the meta (`_wpmovielibrary_` keys in REST, unprefixed in the editor; prefix and taxonomy names/REST bases from `window.wpmovielibraryMovieEditor`, printed by `Registrars\Blocks`); choosing a poster or backdrop downloads it if needed (immediate) and edits `featured_media` / `backdrop_id` (saved with the movie); after `/import` or `/images` the block receives the record again and keeps the user's unsaved meta edits; after an import it downloads the poster and backdrop the movie lacks.
 - **Settings** — admin page, server-side rendered; the URL bases are on the core Settings → Permalinks screen (`Admin\Permalinks`, invoked on `load-options-permalink.php`, saved with the core nonce before core redirects and flushes)
 - **Front end** — block templates (block themes), content injection (classic themes), shortcodes and widgets
@@ -103,6 +103,7 @@ includes/
   class-library.php  # Main plugin class (Library) — bootstraps rehearsal/background/foreground
   registrars/        # WordPress object registrars (one class per concern)
   tmdb/              # TMDb layer (server-side only): Client, Mapper, Movie_Importer, Images
+  import/            # Bulk importer: Manager (drafts, matching, queue steps)
   rest/              # REST routes (wpmovielibrary/v1)
   migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
   cli/               # WP-CLI commands (`wp wpmoly migrate`)
@@ -134,7 +135,11 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 | `GET /tmdb/movies/{tmdb_id}` | `edit_posts` | Normalized TMDb details, preview only, nothing written |
 | `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
 | `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
-
+| `GET /import?status=&page=&per_page=&search=&orderby=&order=` | `manage_options` | Import drafts or queued movies (`Manager::item()`: id, title, `tmdb_id`, `synced`, year, directors, poster, `duplicate`) with the importer `counts` |
+| `POST /import` (`titles`, at most 100) | `manage_options` | Create import drafts |
+| `POST /import/{enqueue\|dequeue\|delete}` (`ids`) | `manage_options` + `edit_post` / `delete_post` per movie | Queue matched drafts, put queued movies back, delete drafts with their images |
+| `POST /import/{id}/match` (`tmdb_id`) | `manage_options` + `edit_post` | Import the TMDb movie into the draft, TMDb title included |
+| `POST /import/{id}/step` (`step`: `data`\|`poster`\|`backdrop`\|`publish`) | `manage_options` + `edit_post` | One queue step; TMDb errors keep their status and `retry_after` |
 | `GET /migration` | `manage_options` | Migration state (`Migration::summary()`): progress, failed movies, settings report with labels |
 | `POST /migration/batch` (`retry`) | `manage_options` | Migrate a batch (2 s, 50 movies); `retry` clears the failures first |
 | `POST /migration/dismiss` | `manage_options` | Hide the settings report |
@@ -189,7 +194,7 @@ Templates use dot or slash notation: `'dashboard'`, `'partials/recently-added-mo
 
 The stats transient is invalidated by static callbacks in `WPMovieLibrary\Admin\Dashboard`, wired once by `Dashboard::register_cache_invalidation()` from `Library::rehearsal()` (not `background()`, so REST changes from the editor and importer also bust it). Hooks: `save_post_movie`, `deleted_post` (movies), `set_object_terms` (the plugin's public taxonomies).
 
-Every mutation drops the whole transient: batch jobs call `Dashboard::suspend_cache_invalidation( true )`, run, resume and call `flush_stats_cache()` once (the migration does; the importer queue must too).
+Every mutation drops the whole transient: batch jobs call `Dashboard::suspend_cache_invalidation( true )`, run, resume and call `flush_stats_cache()` once (the migration and every `Import\Manager` write do).
 
 ## Dashboard taxonomy panels
 
@@ -234,6 +239,7 @@ Note: in v6 the collections panel shows directors (2.1's meaning of `collection`
 | `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta`, `Blocks` (from `build/`, skipped when not built) |
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
+| `WPMovieLibrary\Import` | `includes/import/` | `Manager` |
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
 | `WPMovieLibrary\Migration` | `includes/migration/` | `Legacy`, `Settings_Migrator`, `Movie_Migrator`, `Migration` |
 | `WPMovieLibrary\CLI` | `includes/cli/` | `Command` |
@@ -283,7 +289,7 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 - Server-side HTML, Alpine.js, no React. Write `x-on:`/`x-bind:`, not `@`/`:` shorthands: the template engine owns `@` directives. Its `@if`/`@foreach` stop at the first `)`: compute nested conditions in `@php`.
 - Without JavaScript the page must still work: hide Alpine-only markup with `x-cloak`, keep native fields as the submitted ones (`partials/searchable-select`)
 - REST calls through `wp.apiFetch` (script dependency `wp-api-fetch`), which carries the nonce
-- Importer: create drafts in chunks (core batch limit is 25 requests) or through a dedicated route
+- Importer: drafts are created through `POST /import` (100 titles a request, the page chunks longer lists); TMDb lookups and queue steps run one at a time, and a `wpmoly_tmdb_rate_limited` error waits `retry_after` before retrying
 
 ### General
 
