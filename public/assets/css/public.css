@@ -452,3 +452,23 @@
 .wpmovielibrary-widget select {
 	max-width: 100%;
 }
+
+/* 2.1 taxonomy archive pages */
+
+.wpmovielibrary-terms {
+	columns: 14rem auto;
+	column-gap: var(--wpmovielibrary-gap, 1.25rem);
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.wpmovielibrary-terms li {
+	margin: 0 0 0.35em;
+	break-inside: avoid;
+}
+
+.wpmovielibrary-terms .wpmovielibrary-widget-count {
+	color: color-mix(in srgb, currentColor 62%, transparent);
+	font-size: 0.875em;
+}

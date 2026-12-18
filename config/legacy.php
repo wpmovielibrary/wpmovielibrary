@@ -97,6 +97,16 @@ return [
 		'collection-archives'       => '',
 		'genre-archives'            => '',
 		'actor-archives'            => '',
+		// 2.1 archive pages: kept as pages showing the movies or the terms.
+		'movie-archives-position'      => 'top',
+		'movie-archives-grid-columns'  => 4,
+		'movie-archives-grid-rows'     => 6,
+		'movie-archives-movies-order'  => 'ASC',
+		'movie-archives-movies-orderby' => 'title',
+		'tax-archives-position'        => 'top',
+		'tax-archives-hide-empty'      => 1,
+		'tax-archives-terms-orderby'   => 'title',
+		'tax-archives-terms-order'     => 'ASC',
 	],
 
 	'report' => [
