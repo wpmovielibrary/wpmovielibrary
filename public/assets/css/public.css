@@ -260,6 +260,41 @@
 	list-style: none;
 }
 
+@media (min-width: 600px) {
+
+	.wpmovielibrary-movies.is-grid.has-1-columns {
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-2-columns {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-3-columns {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-4-columns {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-5-columns {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-6-columns {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-7-columns {
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+
+	.wpmovielibrary-movies.is-grid.has-8-columns {
+		grid-template-columns: repeat(8, minmax(0, 1fr));
+	}
+}
+
 .wpmovielibrary-movies.is-single {
 	grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
 	align-items: start;
@@ -276,6 +311,11 @@
 
 .wpmovielibrary-movies.is-single > li {
 	display: contents;
+}
+
+.wpmovielibrary-movies.is-single .wpmovielibrary-movie-meta {
+	margin-top: 0.75em;
+	font-size: 1em;
 }
 
 .wpmovielibrary-movie-poster {
@@ -308,8 +348,11 @@
 	font-size: 0.875em;
 }
 
-.wpmovielibrary-movie-meta dt {
+.wpmovielibrary-movies .wpmovielibrary-movie-meta dt {
 	display: inline;
+	margin: 0;
+	padding: 0;
+	font-weight: 400;
 	color: var(--wpmovielibrary-muted);
 }
 
@@ -317,9 +360,10 @@
 	content: " ";
 }
 
-.wpmovielibrary-movie-meta dd {
+.wpmovielibrary-movies .wpmovielibrary-movie-meta dd {
 	display: inline;
 	margin: 0;
+	padding: 0;
 }
 
 .wpmovielibrary-movie-meta dd::after {
@@ -331,10 +375,6 @@
 	margin: 0.4em 0 0;
 	font-size: 0.875em;
 	color: var(--wpmovielibrary-muted);
-}
-
-.wpmovielibrary-pagination {
-	margin: 0 0 1.5rem;
 }
 
 /* Single values: [movie_meta], [movie_runtime]… */
@@ -358,8 +398,7 @@
 	margin: 0;
 }
 
-.wpmovielibrary-images img,
-.wpmovielibrary-poster img {
+.wpmovielibrary-images img {
 	display: block;
 	width: 100%;
 	height: auto;
@@ -367,9 +406,23 @@
 }
 
 .wpmovielibrary-poster {
-	display: inline-block;
-	max-width: 100%;
 	margin: 0 0 1.5rem;
+}
+
+.wpmovielibrary-poster img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
+}
+
+.wpmovielibrary-pagination ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 /* Widgets */

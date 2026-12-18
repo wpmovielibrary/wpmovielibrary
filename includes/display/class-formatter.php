@@ -715,6 +715,9 @@ class Formatter {
 			'writers'      => 'writer',
 			'producers'    => 'producer',
 			'composers'    => 'composer',
+			'musician'     => 'composer',
+			'resume'       => 'overview',
+			'lang'         => 'spoken_languages',
 		];
 
 		return $aliases[ $key ] ?? $key;

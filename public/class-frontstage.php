@@ -93,6 +93,7 @@ class Frontstage {
 		$this->load_dependencies();
 
 		add_action( 'init', [ $this, 'register_styles' ] );
+		add_action( 'widgets_init', [ $this, 'register_widgets' ] );
 		add_action( 'init', [ $this, 'register_templates' ], 20 );
 		add_action( 'pre_get_posts', [ $this, 'filter_main_query' ] );
 
@@ -111,11 +112,35 @@ class Frontstage {
 
 		require_once WPMOLY_PATH . 'includes/display/class-formatter.php';
 		require_once WPMOLY_PATH . 'includes/display/class-card.php';
+		require_once WPMOLY_PATH . 'includes/display/class-shortcodes.php';
+
+		Display\Shortcodes::get_instance();
+
+		require_once WPMOLY_PATH . 'includes/widgets/class-widget.php';
+		require_once WPMOLY_PATH . 'includes/widgets/class-details-widget.php';
+		require_once WPMOLY_PATH . 'includes/widgets/class-movies-widget.php';
+		require_once WPMOLY_PATH . 'includes/widgets/class-statistics-widget.php';
+		require_once WPMOLY_PATH . 'includes/widgets/class-taxonomies-widget.php';
+	}
+
+	/**
+	 * Register the 2.1 widgets.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function register_widgets() {
+
+		register_widget( Widgets\Details_Widget::class );
+		register_widget( Widgets\Movies_Widget::class );
+		register_widget( Widgets\Statistics_Widget::class );
+		register_widget( Widgets\Taxonomies_Widget::class );
 	}
 
 	/**
 	 * Register the public stylesheet, enqueued by whatever renders a card,
-	 * a list or a widget.
+	 * a list or a widget, and the script of the widget menus.
 	 *
 	 * @since 3.0.0
 	 *
@@ -124,6 +149,7 @@ class Frontstage {
 	public function register_styles() {
 
 		wp_register_style( 'wpmovielibrary', WPMOLY_URL . 'public/assets/css/public.css', [], $this->version );
+		wp_register_script( 'wpmovielibrary-widgets', WPMOLY_URL . 'public/assets/js/widgets.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
 	}
 
 	/**

@@ -1,0 +1,941 @@
+<?php
+/**
+ * Define the 2.1 shortcodes.
+ *
+ * @link https://wplibraries.com
+ * @package WPMovieLibrary
+ */
+
+namespace WPMovieLibrary\Display;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use WP_Query;
+use WPMovieLibrary\Registrars\Post_Meta;
+use WPMovieLibrary\Registrars\Taxonomies;
+use WPMovieLibrary\TMDb\Images;
+
+/**
+ * The 13 shortcodes of 2.1 and their aliases, with their 2.1 attributes,
+ * rendered from 3.0 data. Pages and posts written for 2.1 keep working.
+ *
+ * Dropped with the 2.1 archive pages: the grid menu and view switcher of
+ * `[movie_grid]` (`menu`, `view`); 2.1's ratings out of 10.
+ *
+ * @since 3.0.0
+ * @author Charlie Merland <charlie@caercam.org>
+ */
+class Shortcodes {
+
+	/**
+	 * Aliases of `[movie_meta]`: tag → key.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string[]
+	 */
+	const META_ALIASES = [ 'movie_director', 'movie_overview', 'movie_title', 'movie_original_title', 'movie_production', 'movie_country', 'movie_language', 'movie_lang', 'movie_producer', 'movie_photography', 'movie_composer', 'movie_author', 'movie_writer', 'movie_tagline', 'movie_certification', 'movie_budget', 'movie_revenue', 'movie_imdb_id', 'movie_tmdb_id', 'movie_adult', 'movie_homepage' ];
+
+	/**
+	 * Aliases of `[movie_detail]`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string[]
+	 */
+	const DETAIL_ALIASES = [ 'movie_media', 'movie_status', 'movie_languages', 'movie_subtitles', 'movie_format' ];
+
+	/**
+	 * Static instance.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access private
+	 *
+	 * @var Shortcodes
+	 */
+	private static $_instance = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function __construct() {}
+
+	/**
+	 * Get the instance of this class, instantiating it if it doesn't exist
+	 * yet.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 *
+	 * @return Shortcodes
+	 */
+	public static function get_instance() {
+
+		if ( ! is_object( self::$_instance ) ) {
+			self::$_instance = new self;
+			self::$_instance->init();
+		}
+
+		return self::$_instance;
+	}
+
+	/**
+	 * Initialize.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function init() {
+
+		add_action( 'init', [ $this, 'register' ] );
+		add_filter( 'query_vars', [ $this, 'query_vars' ] );
+	}
+
+	/**
+	 * Register the shortcodes.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function register() {
+
+		$shortcodes = [
+			'movie_grid'               => 'movie_grid',
+			'movies'                   => 'movies',
+			'movie'                    => 'movie',
+			'movie_meta'               => 'meta',
+			'movie_runtime'            => 'runtime',
+			'movie_release_date'       => 'release_date',
+			'movie_date'               => 'release_date',
+			'movie_local_release_date' => 'release_date',
+			'movie_actors'             => 'actors',
+			'movie_cast'               => 'actors',
+			'movie_casting'            => 'actors',
+			'movie_genres'             => 'genres',
+			'movie_poster'             => 'poster',
+			'movie_images'             => 'images',
+			'movie_pictures'           => 'images',
+			'movie_photos'             => 'images',
+			'movie_posters'            => 'images',
+			'movie_rating'             => 'rating',
+			'movie_detail'             => 'detail',
+		];
+
+		foreach ( self::META_ALIASES as $tag ) {
+			$shortcodes[ $tag ] = 'meta';
+		}
+		foreach ( self::DETAIL_ALIASES as $tag ) {
+			$shortcodes[ $tag ] = 'detail';
+		}
+
+		foreach ( $shortcodes as $tag => $method ) {
+			add_shortcode( $tag, [ $this, $method ] );
+		}
+	}
+
+	/**
+	 * `_page`: the page of a paginated `[movies]` list, as in 2.1.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string[] $vars Public query vars.
+	 *
+	 * @return string[]
+	 */
+	public function query_vars( $vars ) {
+
+		$vars[] = '_page';
+
+		return $vars;
+	}
+
+	/**
+	 * `[movie_grid]`: a poster grid.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function movie_grid( $atts ) {
+
+		$atts = shortcode_atts( [
+			'order'      => 'DESC',
+			'orderby'    => 'date',
+			'number'     => '',
+			'columns'    => 5,
+			'rows'       => 4,
+			'letter'     => '',
+			'category'   => '',
+			'tag'        => '',
+			'collection' => '',
+			'genre'      => '',
+			'actor'      => '',
+			'meta'       => '',
+			'detail'     => '',
+			'value'      => '',
+			'title'      => 'true',
+			'rating'     => 'false',
+		], $this->atts( $atts ), 'movie_grid' );
+
+		// 2.1 declared `genre` twice: a genre filter, then a flag showing
+		// the genres, which won. Accept both.
+		$show_genres = in_array( strtolower( (string) $atts['genre'] ), [ 'true', 'yes', '1', 'false', 'no', '0' ], true );
+		if ( $show_genres ) {
+			$show_genres   = $this->bool( $atts['genre'] );
+			$atts['genre'] = '';
+		}
+
+		$columns = max( 1, min( 8, (int) $atts['columns'] ) );
+		$number  = '' !== $atts['number'] ? (int) $atts['number'] : $columns * max( 1, (int) $atts['rows'] );
+
+		$args = $this->query_args( $atts, $number );
+
+		if ( '' !== $atts['meta'] && '' !== $atts['value'] ) {
+			$args = $this->filter_by( $args, (string) $atts['meta'], (string) $atts['value'] );
+		} elseif ( '' !== $atts['detail'] && '' !== $atts['value'] ) {
+			$args = $this->filter_by( $args, (string) $atts['detail'], (string) $atts['value'] );
+		}
+
+		$letter = strtoupper( substr( sanitize_text_field( (string) $atts['letter'] ), 0, 1 ) );
+		$where  = null;
+		if ( '' !== $letter ) {
+			$where = static function ( $sql, $query ) use ( $letter ) {
+				global $wpdb;
+				if ( $query->get( 'wpmovielibrary_letter' ) ) {
+					$sql .= $wpdb->prepare( " AND {$wpdb->posts}.post_title LIKE %s", $wpdb->esc_like( $letter ) . '%' );
+				}
+				return $sql;
+			};
+			$args['wpmovielibrary_letter'] = true;
+			add_filter( 'posts_where', $where, 10, 2 );
+		}
+
+		$query = new WP_Query( $args );
+
+		if ( $where ) {
+			remove_filter( 'posts_where', $where, 10 );
+		}
+
+		return $this->movie_list( $query, [
+			'class'   => 'is-grid has-' . $columns . '-columns',
+			'poster'  => 'medium',
+			'title'   => $this->bool( $atts['title'] ),
+			'meta'    => $show_genres ? [ 'genres' ] : [],
+			'details' => $this->bool( $atts['rating'] ) ? [ 'rating' ] : [],
+		] );
+	}
+
+	/**
+	 * `[movies]`: a list of movies.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function movies( $atts ) {
+
+		$atts = shortcode_atts( [
+			'collection' => '',
+			'genre'      => '',
+			'actor'      => '',
+			'order'      => 'desc',
+			'orderby'    => 'date',
+			'count'      => 4,
+			'poster'     => 'medium',
+			'meta'       => '',
+			'details'    => '',
+			'paginate'   => 'false',
+		], $this->atts( $atts ), 'movies' );
+
+		$count    = (int) $atts['count'];
+		$paginate = $this->bool( $atts['paginate'] );
+		$page     = $paginate ? max( 1, (int) get_query_var( '_page' ) ) : 1;
+
+		$args          = $this->query_args( $atts, $count );
+		$args['paged'] = $page;
+		if ( ! $paginate ) {
+			$args['no_found_rows'] = true;
+		}
+
+		$query  = new WP_Query( $args );
+		$output = $this->movie_list( $query, [
+			'poster'  => $this->size( (string) $atts['poster'] ),
+			'meta'    => $this->keys( (string) $atts['meta'] ),
+			'details' => $this->keys( (string) $atts['details'] ),
+		] );
+
+		if ( $paginate && 0 < $count && 1 < $query->max_num_pages ) {
+			$links = paginate_links( [
+				'base'    => add_query_arg( '_page', '%#%' ),
+				'format'  => '',
+				'current' => $page,
+				'total'   => (int) $query->max_num_pages,
+				'type'    => 'list',
+			] );
+			$output .= '<nav class="wpmovielibrary-pagination">' . wp_kses_post( (string) $links ) . '</nav>';
+		}
+
+		return $output;
+	}
+
+	/**
+	 * `[movie]`: one movie with its poster, meta and details.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function movie( $atts ) {
+
+		$atts = shortcode_atts( [
+			'id'      => null,
+			'title'   => null,
+			'poster'  => 'medium',
+			'meta'    => 'director|runtime|release_date|genres|actors|overview',
+			'details' => 'media|status|rating',
+		], $this->atts( $atts ), 'movie' );
+
+		$post = Formatter::get_instance()->movie( $atts['id'], $atts['title'] );
+		if ( ! $post ) {
+			return '';
+		}
+
+		$query = new WP_Query( [ 'post_type' => 'movie', 'p' => $post->ID, 'post_status' => 'any', 'no_found_rows' => true ] );
+
+		return $this->movie_list( $query, [
+			'class'   => 'is-single',
+			'poster'  => $this->size( (string) $atts['poster'] ),
+			'meta'    => $this->keys( (string) $atts['meta'] ),
+			'details' => $this->keys( (string) $atts['details'] ),
+		] );
+	}
+
+	/**
+	 * `[movie_meta]` and its aliases (`[movie_director]`, `[movie_title]`…).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 * @param string|null  $content Content.
+	 * @param string       $tag  Shortcode tag.
+	 *
+	 * @return string
+	 */
+	public function meta( $atts, $content = null, $tag = '' ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'key' => '', 'label' => 'true' ], $this->atts( $atts ), 'movie_meta' );
+		if ( 'movie_meta' !== $tag ) {
+			$atts['key'] = substr( $tag, 6 );
+		}
+
+		// 2.1 meta aliases: "language" is the spoken languages here.
+		$key = (string) $atts['key'];
+		if ( in_array( $key, [ 'language', 'lang' ], true ) ) {
+			$key = 'spoken_languages';
+		}
+
+		return $this->value( $atts, $key, [] );
+	}
+
+	/**
+	 * `[movie_runtime]`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function runtime( $atts ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'format' => '', 'label' => 'true' ], $this->atts( $atts ), 'movie_runtime' );
+
+		$post = Formatter::get_instance()->movie( $atts['id'], $atts['title'] );
+		if ( $post && '' !== (string) $atts['format'] ) {
+			$minutes = (int) get_post_meta( $post->ID, Post_Meta::key( 'runtime' ), true );
+			if ( ! $minutes ) {
+				return '';
+			}
+			// 2.1 formats were PHP time formats ("G \h i \m\i\n").
+			return $this->wrap( 'runtime', $this->bool( $atts['label'] ), esc_html( gmdate( (string) $atts['format'], $minutes * 60 ) ) );
+		}
+
+		return $this->value( $atts, 'runtime', [] );
+	}
+
+	/**
+	 * `[movie_release_date]`, `[movie_date]`, `[movie_local_release_date]`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 * @param string|null  $content Content.
+	 * @param string       $tag  Shortcode tag.
+	 *
+	 * @return string
+	 */
+	public function release_date( $atts, $content = null, $tag = '' ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'format' => '', 'label' => 'true' ], $this->atts( $atts ), $tag );
+		$key  = 'movie_local_release_date' === $tag ? 'local_release_date' : 'release_date';
+
+		return $this->value( $atts, $key, [ 'date_format' => (string) $atts['format'] ] );
+	}
+
+	/**
+	 * `[movie_actors]`, `[movie_cast]`, `[movie_casting]`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function actors( $atts ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'count' => 0, 'label' => 'true' ], $this->atts( $atts ), 'movie_actors' );
+
+		return $this->value( $atts, 'cast', [ 'count' => (int) $atts['count'] ] );
+	}
+
+	/**
+	 * `[movie_genres]`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function genres( $atts ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'count' => 0, 'label' => 'true' ], $this->atts( $atts ), 'movie_genres' );
+
+		return $this->value( $atts, 'genres', [ 'count' => (int) $atts['count'] ] );
+	}
+
+	/**
+	 * `[movie_poster]`: the poster, linked to its full size.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function poster( $atts ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'size' => 'medium' ], $this->atts( $atts ), 'movie_poster' );
+
+		$post = Formatter::get_instance()->movie( $atts['id'], $atts['title'] );
+		if ( ! $post || ! has_post_thumbnail( $post ) ) {
+			return '';
+		}
+
+		wp_enqueue_style( 'wpmovielibrary' );
+
+		$id = (int) get_post_thumbnail_id( $post );
+
+		return sprintf(
+			'<div class="wpmovielibrary-poster"><a href="%s">%s</a></div>',
+			esc_url( (string) wp_get_attachment_image_url( $id, 'full' ) ),
+			wp_get_attachment_image( $id, $this->size( (string) $atts['size'] ), false, [ 'alt' => get_the_title( $post ) ] )
+		);
+	}
+
+	/**
+	 * `[movie_images]` and its aliases: the movie's images.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 * @param string|null  $content Content.
+	 * @param string       $tag  Shortcode tag.
+	 *
+	 * @return string
+	 */
+	public function images( $atts, $content = null, $tag = '' ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'size' => 'thumbnail', 'type' => 'all', 'count' => -1, 'label' => 'true' ], $this->atts( $atts ), 'movie_images' );
+		if ( 'movie_images' !== $tag ) {
+			$atts['type'] = substr( $tag, 6 );
+		}
+
+		$post = Formatter::get_instance()->movie( $atts['id'], $atts['title'] );
+		if ( ! $post ) {
+			return '';
+		}
+
+		// 2.1: "images" and "backdrops" are backdrops; "all" is every image
+		// but the featured poster.
+		$type = (string) $atts['type'];
+		$args = [
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'post_parent'    => $post->ID,
+			'posts_per_page' => 0 < (int) $atts['count'] ? (int) $atts['count'] : 100,
+			'orderby'        => 'menu_order title',
+			'order'          => 'ASC',
+			'no_found_rows'  => true,
+		];
+		if ( 'posters' === $type ) {
+			$args['meta_query'] = [ [ 'key' => Images::TYPE_META_KEY, 'value' => 'poster' ] ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- images of one movie
+		} elseif ( in_array( $type, [ 'images', 'backdrops', 'pictures', 'photos' ], true ) ) {
+			$args['meta_query'] = [ [ 'key' => Images::TYPE_META_KEY, 'value' => 'backdrop' ] ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- images of one movie
+		} else {
+			$args['post__not_in'] = [ (int) get_post_thumbnail_id( $post ) ]; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- one attachment
+			$args['post_mime_type'] = 'image';
+		}
+
+		$images = get_posts( $args );
+		if ( ! $images ) {
+			return '';
+		}
+
+		wp_enqueue_style( 'wpmovielibrary' );
+
+		$items = '';
+		foreach ( $images as $image ) {
+			$items .= sprintf(
+				'<li><a href="%s">%s</a></li>',
+				esc_url( (string) wp_get_attachment_image_url( $image->ID, 'full' ) ),
+				wp_get_attachment_image( $image->ID, $this->size( (string) $atts['size'] ) )
+			);
+		}
+
+		return '<ul class="wpmovielibrary-images">' . $items . '</ul>';
+	}
+
+	/**
+	 * `[movie_rating]`: the personal rating.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 *
+	 * @return string
+	 */
+	public function rating( $atts ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'stars' => 'false', 'numbers' => 'false', 'raw' => 'true' ], $this->atts( $atts ), 'movie_rating' );
+
+		$post = Formatter::get_instance()->movie( $atts['id'], $atts['title'] );
+		if ( ! $post ) {
+			return '';
+		}
+
+		$formatter = Formatter::get_instance();
+		$rating    = (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true );
+		$stars     = $this->bool( $atts['stars'] );
+		$numbers   = $this->bool( $atts['numbers'] );
+
+		if ( ! $stars && ! $numbers ) {
+			if ( $this->bool( $atts['raw'] ) ) {
+				return esc_html( $rating ? number_format_i18n( $rating, 1 ) : '' );
+			}
+			$stars = true;
+		}
+
+		wp_enqueue_style( 'wpmovielibrary' );
+
+		$output = $stars ? $formatter->stars( $rating ) : '';
+		if ( $numbers ) {
+			$output .= ( $stars ? '&nbsp;&minus;&nbsp;' : '' ) . esc_html( $formatter->text( $post->ID, 'rating' ) );
+		}
+
+		return $output;
+	}
+
+	/**
+	 * `[movie_detail]` and its aliases (`[movie_media]`, `[movie_status]`…).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array|string $atts Attributes.
+	 * @param string|null  $content Content.
+	 * @param string       $tag  Shortcode tag.
+	 *
+	 * @return string
+	 */
+	public function detail( $atts, $content = null, $tag = '' ) {
+
+		$atts = shortcode_atts( [ 'id' => null, 'title' => null, 'key' => '', 'raw' => 'true' ], $this->atts( $atts ), 'movie_detail' );
+		if ( 'movie_detail' !== $tag ) {
+			$atts['key'] = substr( $tag, 6 );
+		}
+
+		$key = 'languages' === $atts['key'] ? 'language' : (string) $atts['key'];
+		if ( 'rating' === $key ) {
+			return $this->rating( [ 'id' => $atts['id'], 'title' => $atts['title'], 'raw' => $atts['raw'] ] );
+		}
+		if ( ! in_array( $key, [ 'status', 'media', 'format', 'language', 'subtitles' ], true ) ) {
+			return '';
+		}
+
+		$post = Formatter::get_instance()->movie( $atts['id'], $atts['title'] );
+		if ( ! $post ) {
+			return '';
+		}
+
+		return Formatter::get_instance()->html( $post->ID, $key, [ 'links' => ! $this->bool( $atts['raw'] ) ] );
+	}
+
+	/**
+	 * Render one value of a movie, with its label.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array  $atts Attributes (`id`, `title`, `label`).
+	 * @param string $key  Formatter key.
+	 * @param array  $args Formatter arguments.
+	 *
+	 * @return string
+	 */
+	private function value( array $atts, string $key, array $args ) : string {
+
+		$formatter = Formatter::get_instance();
+		if ( '' === $key || ! $formatter->supports( $key ) ) {
+			return '';
+		}
+
+		$post = $formatter->movie( $atts['id'] ?? null, $atts['title'] ?? null );
+		if ( ! $post ) {
+			return '';
+		}
+
+		$value = $formatter->html( $post->ID, $key, $args );
+		if ( '' === $value ) {
+			return '';
+		}
+
+		return $this->wrap( $key, $this->bool( $atts['label'] ?? 'true' ), $value );
+	}
+
+	/**
+	 * Wrap a value, with its label when asked for.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $key   Formatter key.
+	 * @param bool   $label Show the label.
+	 * @param string $value Escaped HTML value.
+	 *
+	 * @return string
+	 */
+	private function wrap( string $key, bool $label, string $value ) : string {
+
+		$html = '';
+		if ( $label ) {
+			/* translators: %s: a movie field label, such as Director */
+			$html = '<span class="wpmovielibrary-value-label">' . esc_html( sprintf( __( '%s:', 'wpmovielibrary' ), Formatter::get_instance()->label( $key ) ) ) . '</span> ';
+		}
+
+		// As 2.1: a labelled value is a block, a bare value is inline.
+		$tag = $label ? 'div' : 'span';
+
+		return '<' . $tag . ' class="wpmovielibrary-value is-' . esc_attr( sanitize_html_class( $key ) ) . '">' . $html . $value . '</' . $tag . '>';
+	}
+
+	/**
+	 * Render a list of movies (shortcodes and the movies widget).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_Query $query Movies.
+	 * @param array    $args {
+	 *     @type string   $class   Extra list class.
+	 *     @type string   $poster  Poster size, '' for none.
+	 *     @type bool     $title   Show titles. Default true.
+	 *     @type string[] $meta    Meta keys.
+	 *     @type string[] $details Detail keys (`rating` included).
+	 *     @type bool     $numbers Show the rating as a number after the stars.
+	 * }
+	 *
+	 * @return string
+	 */
+	public function movie_list( WP_Query $query, array $args ) : string {
+
+		if ( ! $query->have_posts() ) {
+			return '';
+		}
+
+		$args      = wp_parse_args( $args, [ 'class' => '', 'poster' => 'medium', 'title' => true, 'meta' => [], 'details' => [], 'numbers' => false ] );
+		$formatter = Formatter::get_instance();
+		$movies    = [];
+
+		foreach ( $query->posts as $post ) {
+			$formatter->movie( $post->ID );
+
+			$meta = [];
+			foreach ( $args['meta'] as $key ) {
+				$value = $formatter->html( $post->ID, $key, 'cast' === $key ? [ 'count' => 5 ] : [] );
+				if ( '' !== $value ) {
+					$meta[] = [ 'key' => $key, 'label' => $formatter->label( $key ), 'value' => $value ];
+				}
+			}
+
+			$details = [];
+			foreach ( $args['details'] as $key ) {
+				$value = 'rating' === $key ? $formatter->html( $post->ID, 'rating' ) : $formatter->html( $post->ID, $key, [ 'links' => false ] );
+				if ( 'rating' === $key && '' !== $value && $args['numbers'] ) {
+					$value .= ' <span class="wpmovielibrary-rating-number">' . esc_html( $formatter->text( $post->ID, 'rating' ) ) . '</span>';
+				}
+				if ( '' !== $value ) {
+					$details[] = $value;
+				}
+			}
+
+			$movies[] = [
+				'id'      => $post->ID,
+				'rating'  => (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true ),
+				'title'   => get_the_title( $post ),
+				'url'     => get_permalink( $post ),
+				'poster'  => $args['poster'] && has_post_thumbnail( $post ) ? get_the_post_thumbnail( $post, $args['poster'], [ 'alt' => '' ] ) : '',
+				'meta'    => $meta,
+				'details' => $details,
+			];
+		}
+
+		$class = trim( $args['class'] . ( '' === $args['poster'] ? ' has-no-poster' : '' ) );
+
+		wp_enqueue_style( 'wpmovielibrary' );
+
+		return Card::get_instance()->template( 'movies', [
+			'movies' => $movies,
+			'class'  => $class,
+			'title'  => (bool) $args['title'],
+		] );
+	}
+
+	/**
+	 * Query arguments shared by `[movies]` and `[movie_grid]`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $atts   Attributes.
+	 * @param int   $number Movies per page, 0 or less for all.
+	 *
+	 * @return array
+	 */
+	private function query_args( array $atts, int $number ) : array {
+
+		$args = [
+			'post_type'           => 'movie',
+			'post_status'         => 'publish',
+			'posts_per_page'      => 0 < $number ? $number : -1,
+			'order'               => 'ASC' === strtoupper( (string) $atts['order'] ) ? 'ASC' : 'DESC',
+			'ignore_sticky_posts' => true,
+		];
+
+		switch ( strtolower( (string) $atts['orderby'] ) ) {
+			case 'title':
+				$args['orderby'] = 'title';
+				break;
+			case 'rating':
+				$args['orderby']  = 'meta_value_num';
+				$args['meta_key'] = Post_Meta::key( 'rating' ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sorting by rating
+				break;
+			case 'localdate':
+			case 'release_date':
+			case 'year':
+				$args['orderby']  = 'meta_value';
+				$args['meta_key'] = Post_Meta::key( 'release_date' ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sorting by release date
+				break;
+			case 'rand':
+			case 'random':
+				$args['orderby'] = 'rand';
+				break;
+			default:
+				$args['orderby'] = 'date';
+		}
+
+		$tax_query = [];
+		// 2.1 collections held directors: a collection slug may now be a
+		// director's.
+		$filters = [
+			'collection' => [ 'collection', 'director' ],
+			'genre'      => [ 'genre' ],
+			'actor'      => [ 'actor' ],
+		];
+		foreach ( $filters as $attribute => $keys ) {
+			if ( empty( $atts[ $attribute ] ) ) {
+				continue;
+			}
+			$slugs = array_map( 'sanitize_title', explode( ',', (string) $atts[ $attribute ] ) );
+			$or    = [ 'relation' => 'OR' ];
+			foreach ( $keys as $key ) {
+				$or[] = [ 'taxonomy' => Taxonomies::name( $key ), 'field' => 'slug', 'terms' => $slugs ];
+			}
+			$tax_query[] = $or;
+		}
+		foreach ( [ 'category' => 'category', 'tag' => 'post_tag' ] as $attribute => $taxonomy ) {
+			if ( ! empty( $atts[ $attribute ] ) ) {
+				$tax_query[] = [ 'taxonomy' => $taxonomy, 'field' => 'slug', 'terms' => array_map( 'sanitize_title', explode( ',', (string) $atts[ $attribute ] ) ) ];
+			}
+		}
+		if ( $tax_query ) {
+			$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- filtering movies by term
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Filter a query by a 2.1 meta or detail value, as 2.1's
+	 * `/movies/{key}/{value}/` URLs did.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array  $args  Query arguments.
+	 * @param string $key   2.1 meta or detail key.
+	 * @param string $value Value.
+	 *
+	 * @return array
+	 */
+	private function filter_by( array $args, string $key, string $value ) : array {
+
+		$taxonomies = [ 'genres' => 'genre', 'genre' => 'genre', 'director' => 'director', 'cast' => 'actor', 'actors' => 'actor', 'actor' => 'actor', 'collection' => 'collection', 'status' => 'status', 'media' => 'media', 'format' => 'format', 'language' => 'language', 'subtitles' => 'subtitles' ];
+		if ( isset( $taxonomies[ $key ] ) ) {
+			$args['tax_query'][] = [ 'taxonomy' => Taxonomies::name( $taxonomies[ $key ] ), 'field' => 'slug', 'terms' => sanitize_title( $value ) ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- filtering movies by term
+			return $args;
+		}
+
+		if ( 'rating' === $key ) {
+			$args['meta_query'][] = [ 'key' => Post_Meta::key( 'rating' ), 'value' => (float) $value, 'type' => 'DECIMAL(3,1)' ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- filtering movies by rating
+			return $args;
+		}
+
+		if ( in_array( $key, [ 'year', 'release_date', 'local_release_date', 'runtime', 'certification', 'original_language' ], true ) ) {
+			$compare = in_array( $key, [ 'release_date', 'local_release_date' ], true ) ? 'LIKE' : '=';
+			$args['meta_query'][] = [ 'key' => Post_Meta::key( $key ), 'value' => sanitize_text_field( $value ), 'compare' => $compare ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- filtering movies by meta
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Attributes as an array.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param mixed $atts Attributes.
+	 *
+	 * @return array
+	 */
+	private function atts( $atts ) : array {
+
+		return is_array( $atts ) ? $atts : [];
+	}
+
+	/**
+	 * A 2.1 boolean attribute.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return bool
+	 */
+	private function bool( $value ) : bool {
+
+		return is_bool( $value ) ? $value : in_array( strtolower( (string) $value ), [ '1', 'true', 'yes', 'on' ], true );
+	}
+
+	/**
+	 * A 2.1 list attribute ("director|runtime"), with 2.1 key names.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $value Value.
+	 *
+	 * @return string[]
+	 */
+	private function keys( string $value ) : array {
+
+		$keys = array_filter( array_map( 'trim', preg_split( '/[|,]/', strtolower( $value ) ) ) );
+		$keys = array_map( fn( $key ) => [ 'actors' => 'cast', 'language' => 'spoken_languages' ][ $key ] ?? $key, $keys );
+
+		return array_values( array_unique( $keys ) );
+	}
+
+	/**
+	 * An image size from a 2.1 size name.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $size Size.
+	 *
+	 * @return string '' for "none".
+	 */
+	private function size( string $size ) : string {
+
+		$size = strtolower( trim( $size ) );
+		if ( 'none' === $size ) {
+			return '';
+		}
+
+		return 'thumb' === $size ? 'thumbnail' : ( $size ?: 'medium' );
+	}
+}

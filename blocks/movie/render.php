@@ -17,10 +17,13 @@ if ( 'movie' !== get_post_type( $wpmovielibrary_post_id ) || ! class_exists( '\W
 	return;
 }
 
-echo \WPMovieLibrary\Display\Card::get_instance()->render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the card template
+// Escaped by the card template.
+$wpmovielibrary_card = \WPMovieLibrary\Display\Card::get_instance()->render(
 	$wpmovielibrary_post_id,
 	[
 		'attributes' => get_block_wrapper_attributes( [ 'class' => 'wpmovielibrary-card' ] ),
 		'heading'    => \WPMovieLibrary\Frontstage::get_instance()->heading_level( $wpmovielibrary_post_id ),
 	]
 );
+
+echo $wpmovielibrary_card; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the card template
