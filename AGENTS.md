@@ -33,6 +33,7 @@ Other branches:
 - **3.1** — fuller front-end views: grid/card blocks with presets and patterns, gallery and statistics blocks, filters, quick details editing (DataViews)
 - **3.2** — persons: `person` post type linked to people terms through term meta `person_id`
 - **3.3** — TV series (`tv_show`), reusing the shared taxonomies
+- Removal of 2.1 data (confirmed dashboard action, `docs/data-model-3.0.md` 5.5): not in 3.0 (decided 2026-12-19), a later version
 - Later: Interactivity API filters, TMDb collections (franchises), crew taxonomies beyond directors
 
 ### Dropped for good (never reintroduce unless the maintainer asks)
