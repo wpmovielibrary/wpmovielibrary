@@ -10,23 +10,38 @@ namespace WPMovieLibrary\TMDb;
 
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
+use WPMovieLibrary\Settings;
 
 use WP_Error;
 
 /**
- * Import TMDb data into a movie post: meta and terms.
+ * Import TMDb data into a movie post: snapshot, meta and terms.
  *
  * Shared by the movie editor block and the bulk importer through the
  * `wpmovielibrary/v1/movies/{id}/import` REST route. Images are handled
  * separately by `Images`, so that metadata imports stay fast.
  *
- * An import is a sync: every TMDb-sourced meta and taxonomy is overwritten,
- * including terms added manually to those taxonomies.
+ * The raw TMDb response is stored as the snapshot (`_wpmovielibrary_snapshot`,
+ * `docs/data-model-3.0.md` 3.2); meta and terms hold effective values derived
+ * from it. On a refresh, the refresh rule applies: a field whose effective
+ * value still equals what the previous snapshot gave is updated; a field that
+ * differs was edited by the user and is kept. Without a previous snapshot of
+ * the same TMDb movie (first import, or another movie picked), every field is
+ * written.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
  */
 class Movie_Importer {
+
+	/**
+	 * Data format version written to `_wpmovielibrary_schema`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var int
+	 */
+	const SCHEMA = 1;
 
 	/**
 	 * Static instance.
@@ -89,50 +104,297 @@ class Movie_Importer {
 	 * @param int  $post_id      Movie post ID.
 	 * @param int  $tmdb_id      TMDb movie ID.
 	 * @param bool $update_title Whether to replace the post title with the
-	 *                           TMDb title. The block editor manages the title
-	 *                           itself; the bulk importer needs this.
+	 *                           TMDb title (refresh rule applies). The block
+	 *                           editor manages the title itself; the bulk
+	 *                           importer needs this.
+	 * @param bool $fresh        Bypass the TMDb response cache (refresh).
 	 *
-	 * @return array|WP_Error The normalized data that was written (`meta` and
-	 *                        `terms`), or an error.
+	 * @return array|WP_Error {
+	 *     @type array    $meta    Effective meta after the import, by key.
+	 *     @type array    $terms   Effective term names after the import, by
+	 *                             taxonomy key.
+	 *     @type array    $images  TMDb paths of the `poster` and `backdrop`.
+	 *     @type string[] $kept    Meta and taxonomy keys kept because the
+	 *                             user had edited them.
+	 *     @type array    $fetched Snapshot envelope: `date`, `language`,
+	 *                             `country`, `source`.
+	 * } Or an error.
 	 */
-	public function import( int $post_id, int $tmdb_id, bool $update_title = false ) {
+	public function import( int $post_id, int $tmdb_id, bool $update_title = false, bool $fresh = false ) {
 
 		$post = get_post( $post_id );
 		if ( ! $post || 'movie' !== $post->post_type ) {
 			return new WP_Error( 'wpmoly_invalid_movie', __( 'Invalid movie.', 'wpmovielibrary' ), [ 'status' => 404 ] );
 		}
 
-		$response = Client::get_instance()->get_movie( $tmdb_id );
+		$client   = Client::get_instance();
+		$response = $client->get_movie( $tmdb_id, $fresh );
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
 
-		$data = Mapper::get_instance()->movie( $response );
+		if ( $tmdb_id !== (int) ( $response['id'] ?? 0 ) ) {
+			return new WP_Error( 'wpmoly_tmdb_invalid_response', __( 'TMDb returned an invalid response.', 'wpmovielibrary' ), [ 'status' => 502 ] );
+		}
 
-		$keys = Post_Meta::keys( 'movie' );
-		foreach ( $data['meta'] as $key => $value ) {
-			if ( ! in_array( $key, $keys, true ) ) {
+		$mapper   = Mapper::get_instance();
+		$previous = $this->snapshot( $post_id );
+		if ( $tmdb_id !== (int) ( $previous['id'] ?? 0 ) ) {
+			$previous = [];
+		}
+
+		$data = $this->filter_terms( $mapper->movie( $response ), $response );
+		$old  = $previous ? $this->filter_terms( $mapper->movie( $previous ), $previous ) : null;
+		$kept = [];
+
+		foreach ( Post_Meta::keys( 'movie' ) as $key ) {
+			if ( ! array_key_exists( $key, $data['meta'] ) ) {
+				continue;
+			}
+			$meta_key = Post_Meta::key( $key );
+			if ( $old && metadata_exists( 'post', $post_id, $meta_key )
+				&& ! $this->same( get_post_meta( $post_id, $meta_key, true ), $old['meta'][ $key ] ?? '' ) ) {
+				$kept[] = $key;
 				continue;
 			}
 			// update_post_meta() unslashes its value; slash it first so
 			// backslashes in TMDb strings survive.
-			update_post_meta( $post_id, Post_Meta::key( $key ), wp_slash( $value ) );
+			update_post_meta( $post_id, $meta_key, wp_slash( $data['meta'][ $key ] ) );
 		}
 
-		foreach ( $data['terms'] as $taxonomy => $names ) {
-			$result = wp_set_object_terms( $post_id, $names, Taxonomies::name( $taxonomy ) );
+		foreach ( $data['terms'] as $taxonomy => $terms ) {
+			// Compared as sets: only sortable taxonomies keep an order.
+			$current  = $this->term_names( $post_id, $taxonomy );
+			$previous = $old ? $this->names( $old['terms'][ $taxonomy ] ?? [] ) : [];
+			sort( $current );
+			sort( $previous );
+			if ( $old && $current !== $previous ) {
+				$kept[] = $taxonomy;
+				continue;
+			}
+			$result = $this->set_terms( $post_id, $taxonomy, $terms );
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
 		}
 
-		if ( $update_title && '' !== $data['meta']['title'] ) {
+		$fetched = [
+			'date'     => gmdate( 'c' ),
+			'language' => $client->language(),
+			'country'  => (string) Settings::get_instance()->get( 'tmdb.country' ),
+			'source'   => $client->source(),
+		];
+
+		update_post_meta( $post_id, Post_Meta::key( 'snapshot' ), wp_slash( (string) wp_json_encode(
+			[ '_fetched' => $fetched ] + $response,
+			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+		) ) );
+		update_post_meta( $post_id, Post_Meta::key( 'schema' ), self::SCHEMA );
+
+		$title = $data['meta']['title'];
+		if ( $update_title && '' !== $title && ( ! $old || in_array( $post->post_title, [ '', $old['meta']['title'] ], true ) ) ) {
 			wp_update_post( wp_slash( [
 				'ID'         => $post_id,
-				'post_title' => $data['meta']['title'],
+				'post_title' => $title,
 			] ) );
+		} elseif ( $update_title && '' !== $title ) {
+			$kept[] = 'post_title';
+		}
+
+		$meta = [];
+		foreach ( array_keys( $data['meta'] ) as $key ) {
+			$meta[ $key ] = get_post_meta( $post_id, Post_Meta::key( $key ), true );
+		}
+
+		$terms = [];
+		foreach ( array_keys( $data['terms'] ) as $taxonomy ) {
+			$terms[ $taxonomy ] = $this->term_names( $post_id, $taxonomy );
+		}
+
+		return [
+			'meta'    => $meta,
+			'terms'   => $terms,
+			'images'  => $data['images'],
+			'kept'    => $kept,
+			'fetched' => $fetched,
+		];
+	}
+
+	/**
+	 * Read a movie's stored snapshot.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 *
+	 * @return array Decoded snapshot, `_fetched` envelope included; empty
+	 *               when the movie has none (migrated 2.1 movies, manual
+	 *               entries).
+	 */
+	public function snapshot( int $post_id ) : array {
+
+		$snapshot = json_decode( (string) get_post_meta( $post_id, Post_Meta::key( 'snapshot' ), true ), true );
+
+		return is_array( $snapshot ) ? $snapshot : [];
+	}
+
+	/**
+	 * Apply the `wpmovielibrary/import/terms` filter to mapped terms.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $data     Mapped movie, from `Mapper::movie()`.
+	 * @param array $snapshot Raw TMDb response the data was mapped from.
+	 *
+	 * @return array Mapped movie with filtered terms.
+	 */
+	private function filter_terms( array $data, array $snapshot ) : array {
+
+		foreach ( $data['terms'] as $taxonomy => $terms ) {
+			/**
+			 * Filter the terms written on import, per taxonomy.
+			 *
+			 * Genres, actors and directors are always filled; return an
+			 * empty array to leave a taxonomy alone.
+			 *
+			 * @since 3.0.0
+			 *
+			 * @param array  $terms    List of `name` and `tmdb_id`, in order.
+			 * @param string $taxonomy Unprefixed taxonomy key: `genre`, `actor`, `director`.
+			 * @param array  $snapshot Raw TMDb response.
+			 */
+			$data['terms'][ $taxonomy ] = array_values( (array) apply_filters( 'wpmovielibrary/import/terms', $terms, $taxonomy, $snapshot ) );
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Attach terms to a movie, in order, matching existing terms by TMDb id
+	 * first, then by name.
+	 *
+	 * A term matched by name gets the TMDb id when it has none. Two people
+	 * with the same name share one term, as in 2.1.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id  Movie post ID.
+	 * @param string $taxonomy Unprefixed taxonomy key.
+	 * @param array  $terms    List of `name` and `tmdb_id`.
+	 *
+	 * @return array|WP_Error Term taxonomy IDs, or an error.
+	 */
+	private function set_terms( int $post_id, string $taxonomy, array $terms ) {
+
+		$name     = Taxonomies::name( $taxonomy );
+		$meta_key = Post_Meta::key( 'tmdb_id' );
+		$ids      = [];
+
+		foreach ( $terms as $term ) {
+			$tmdb_id = (int) ( $term['tmdb_id'] ?? 0 );
+			$term_id = 0;
+
+			if ( 0 < $tmdb_id ) {
+				$found = get_terms( [
+					'taxonomy'   => $name,
+					'hide_empty' => false,
+					'fields'     => 'ids',
+					'number'     => 1,
+					'meta_key'   => $meta_key,
+					'meta_value' => $tmdb_id,
+				] );
+				$term_id = is_array( $found ) ? (int) ( $found[0] ?? 0 ) : 0;
+			}
+
+			if ( ! $term_id ) {
+				$found   = term_exists( (string) $term['name'], $name );
+				$term_id = is_array( $found ) ? (int) $found['term_id'] : 0;
+			}
+
+			if ( ! $term_id ) {
+				$inserted = wp_insert_term( wp_slash( (string) $term['name'] ), $name );
+				if ( is_wp_error( $inserted ) ) {
+					return $inserted;
+				}
+				$term_id = (int) $inserted['term_id'];
+			}
+
+			if ( 0 < $tmdb_id && ! get_term_meta( $term_id, $meta_key, true ) ) {
+				update_term_meta( $term_id, $meta_key, $tmdb_id );
+			}
+
+			$ids[] = $term_id;
+		}
+
+		// Sortable taxonomies (actors) store this order as term_order.
+		return wp_set_object_terms( $post_id, array_values( array_unique( $ids ) ), $name );
+	}
+
+	/**
+	 * Names of the terms attached to a movie, in stored order.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id  Movie post ID.
+	 * @param string $taxonomy Unprefixed taxonomy key.
+	 *
+	 * @return string[]
+	 */
+	private function term_names( int $post_id, string $taxonomy ) : array {
+
+		$terms = wp_get_object_terms( $post_id, Taxonomies::name( $taxonomy ), [
+			'fields'  => 'names',
+			'orderby' => 'term_order',
+		] );
+
+		return is_array( $terms ) ? array_map( 'strval', $terms ) : [];
+	}
+
+	/**
+	 * Names of mapped terms.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $terms List of `name` and `tmdb_id`.
+	 *
+	 * @return string[]
+	 */
+	private function names( array $terms ) : array {
+
+		return array_values( array_map( fn( $term ) => (string) $term['name'], $terms ) );
+	}
+
+	/**
+	 * Whether a stored meta value equals a mapped TMDb value.
+	 *
+	 * Meta are stored as strings; numbers are compared as numbers so that
+	 * `7.5` and `"7.50"` match.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param mixed $stored Stored meta value.
+	 * @param mixed $mapped Value the previous snapshot gave.
+	 *
+	 * @return bool
+	 */
+	private function same( $stored, $mapped ) : bool {
+
+		if ( is_int( $mapped ) || is_float( $mapped ) ) {
+			return is_numeric( $stored ) ? (float) $stored === (float) $mapped : ( '' === (string) $stored && 0 == $mapped );
+		}
+
+		return (string) $stored === (string) $mapped;
 	}
 }

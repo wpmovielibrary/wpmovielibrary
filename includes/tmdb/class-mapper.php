@@ -140,12 +140,17 @@ class Mapper {
 	 *
 	 * @access public
 	 *
+	 * Actors are limited to the first 20 in billing order; the
+	 * `wpmovielibrary/import/actor_limit` filter changes that (0 = no limit).
+	 *
 	 * @param array $movie Raw `/movie/{id}` response, with `credits` and
-	 *                     `release_dates` appended.
+	 *                     `release_dates` appended (a snapshot).
 	 *
 	 * @return array {
-	 *     @type array $meta  Meta values indexed by unprefixed meta key.
-	 *     @type array $terms  Term names indexed by unprefixed taxonomy key.
+	 *     @type array $meta   Meta values indexed by unprefixed meta key.
+	 *     @type array $terms  Terms indexed by unprefixed taxonomy key, each a
+	 *                         list of `name` and `tmdb_id` (0 when unknown),
+	 *                         in order.
 	 *     @type array $images TMDb paths of the `poster` and `backdrop`.
 	 * }
 	 */
@@ -154,11 +159,22 @@ class Mapper {
 		$release_date = (string) ( $movie['release_date'] ?? '' );
 		$release      = $this->local_release( (array) ( $movie['release_dates']['results'] ?? [] ) );
 		$cast         = $this->cast( (array) ( $movie['credits']['cast'] ?? [] ) );
-		$directors    = $this->crew_names( (array) ( $movie['credits']['crew'] ?? [] ), 'Director' );
-		$genres       = array_values( array_filter( array_map(
-			fn( $genre ) => (string) ( $genre['name'] ?? '' ),
-			(array) ( $movie['genres'] ?? [] )
-		) ) );
+		$directors    = $this->crew( (array) ( $movie['credits']['crew'] ?? [] ), 'Director' );
+		$genres       = $this->terms( (array) ( $movie['genres'] ?? [] ) );
+
+		/**
+		 * Filter the number of actors written on import, in billing order.
+		 *
+		 * 2.1 had no limit; 0 removes it.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param int $limit Number of actors. Default 20.
+		 */
+		$actor_limit = (int) apply_filters( 'wpmovielibrary/import/actor_limit', 20 );
+		if ( 0 < $actor_limit ) {
+			$cast = array_slice( $cast, 0, $actor_limit );
+		}
 
 		return [
 			'meta' => [
@@ -181,7 +197,7 @@ class Mapper {
 			],
 			'terms' => [
 				'genre'    => $genres,
-				'actor'    => array_column( $cast, 'name' ),
+				'actor'    => $this->terms( $cast ),
 				'director' => $directors,
 			],
 			'images' => [
@@ -242,7 +258,38 @@ class Mapper {
 	}
 
 	/**
-	 * Get the unique names of the crew members holding a given job.
+	 * Normalize a TMDb list (genres, people) to term names and TMDb ids.
+	 *
+	 * Entries without a name are dropped, duplicates (same name) removed,
+	 * order kept.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $items Raw TMDb items, each with `id` and `name`.
+	 *
+	 * @return array List of `name` and `tmdb_id`.
+	 */
+	private function terms( array $items ) : array {
+
+		$terms = [];
+		foreach ( $items as $item ) {
+			$name = trim( (string) ( $item['name'] ?? '' ) );
+			if ( '' === $name || isset( $terms[ $name ] ) ) {
+				continue;
+			}
+			$terms[ $name ] = [
+				'name'    => $name,
+				'tmdb_id' => (int) ( $item['id'] ?? 0 ),
+			];
+		}
+
+		return array_values( $terms );
+	}
+
+	/**
+	 * Get the crew members holding a given job, as terms.
 	 *
 	 * @since 3.0.0
 	 *
@@ -251,18 +298,11 @@ class Mapper {
 	 * @param array  $crew Raw `credits.crew` list.
 	 * @param string $job  TMDb job name, e.g. `Director`.
 	 *
-	 * @return string[]
+	 * @return array List of `name` and `tmdb_id`.
 	 */
-	private function crew_names( array $crew, string $job ) : array {
+	private function crew( array $crew, string $job ) : array {
 
-		$names = [];
-		foreach ( $crew as $person ) {
-			if ( $job === ( $person['job'] ?? '' ) && '' !== trim( (string) ( $person['name'] ?? '' ) ) ) {
-				$names[] = trim( $person['name'] );
-			}
-		}
-
-		return array_values( array_unique( $names ) );
+		return $this->terms( array_filter( $crew, fn( $person ) => $job === ( $person['job'] ?? '' ) ) );
 	}
 
 	/**
@@ -270,6 +310,9 @@ class Mapper {
 	 *
 	 * Prefers the theatrical release; otherwise falls back to the first
 	 * release carrying a certification, then to the first release at all.
+	 * When the country has no release, the US release is used instead
+	 * (`wpmovielibrary/tmdb/fallback_country`; an empty string disables
+	 * the fallback).
 	 *
 	 * @since 3.0.0
 	 *
@@ -284,13 +327,21 @@ class Mapper {
 	 */
 	private function local_release( array $countries ) : array {
 
-		$country  = strtoupper( (string) Settings::get_instance()->get( 'tmdb.country' ) );
-		$releases = [];
-		foreach ( $countries as $entry ) {
-			if ( $country === ( $entry['iso_3166_1'] ?? '' ) ) {
-				$releases = (array) ( $entry['release_dates'] ?? [] );
-				break;
-			}
+		$country = strtoupper( (string) Settings::get_instance()->get( 'tmdb.country' ) );
+
+		/**
+		 * Filter the country whose release is used when the country setting
+		 * has none.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $country ISO 3166-1 code; empty for no fallback. Default `US`.
+		 */
+		$fallback = strtoupper( (string) apply_filters( 'wpmovielibrary/tmdb/fallback_country', 'US' ) );
+
+		$releases = $this->country_releases( $countries, $country );
+		if ( empty( $releases ) && '' !== $fallback && $fallback !== $country ) {
+			$releases = $this->country_releases( $countries, $fallback );
 		}
 
 		if ( empty( $releases ) ) {
@@ -320,5 +371,28 @@ class Mapper {
 			'date'          => substr( (string) ( $release['release_date'] ?? '' ), 0, 10 ),
 			'certification' => (string) ( $release['certification'] ?? '' ),
 		];
+	}
+
+	/**
+	 * Get the releases of one country from a `release_dates.results` list.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array  $countries Raw `release_dates.results` list.
+	 * @param string $country   ISO 3166-1 code.
+	 *
+	 * @return array Raw release entries, empty when the country has none.
+	 */
+	private function country_releases( array $countries, string $country ) : array {
+
+		foreach ( $countries as $entry ) {
+			if ( $country === ( $entry['iso_3166_1'] ?? '' ) ) {
+				return (array) ( $entry['release_dates'] ?? [] );
+			}
+		}
+
+		return [];
 	}
 }

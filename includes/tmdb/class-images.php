@@ -25,13 +25,23 @@ use WP_Error;
 class Images {
 
 	/**
-	 * TMDb image base URL, for original-size images.
+	 * TMDb image base URL; the size is appended (`original`, `w780`…).
 	 *
 	 * @since 3.0.0
 	 *
 	 * @var string
 	 */
-	const IMAGE_URL = 'https://image.tmdb.org/t/p/original';
+	const IMAGE_URL = 'https://image.tmdb.org/t/p/';
+
+	/**
+	 * TMDb image sizes accepted by the `wpmovielibrary/import/image_size`
+	 * filter.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string[]
+	 */
+	const SIZES = [ 'original', 'w300', 'w342', 'w500', 'w780', 'w1280' ];
 
 	/**
 	 * Supported image types.
@@ -137,15 +147,16 @@ class Images {
 	 * @param int       $post_id  Movie post ID.
 	 * @param string    $type     Image type, `poster` or `backdrop`.
 	 * @param string    $path     TMDb image path.
-	 * @param bool|null $featured Whether to set the image as the movie's
-	 *                            featured image. Null: only for a poster, and
-	 *                            only when the movie has none yet.
+	 * @param bool|null $featured Whether to make the image the movie's poster
+	 *                            (featured image) or backdrop (`backdrop_id`).
+	 *                            Null: only when the movie has none yet.
 	 *
 	 * @return array|WP_Error {
 	 *     @type int    $attachment_id Attachment ID.
 	 *     @type string $url           Attachment URL.
 	 *     @type bool   $existing      Whether the image was already downloaded.
-	 *     @type bool   $featured      Whether the image is the featured image.
+	 *     @type bool   $featured      Whether the image is the movie's poster
+	 *                                 or backdrop.
 	 * } or an error.
 	 */
 	public function download( int $post_id, string $type, string $path, ?bool $featured = null ) {
@@ -173,19 +184,28 @@ class Images {
 			}
 		}
 
+		$backdrop_key = Post_Meta::key( 'backdrop_id' );
+		$current      = 'poster' === $type
+			? (int) get_post_thumbnail_id( $post_id )
+			: (int) get_post_meta( $post_id, $backdrop_key, true );
+
 		if ( null === $featured ) {
-			$featured = 'poster' === $type && ! has_post_thumbnail( $post_id );
+			$featured = ! $current || ! wp_attachment_is_image( $current );
 		}
 
-		if ( $featured ) {
+		if ( $featured && 'poster' === $type ) {
 			set_post_thumbnail( $post_id, $attachment_id );
+			$current = $attachment_id;
+		} elseif ( $featured ) {
+			update_post_meta( $post_id, $backdrop_key, $attachment_id );
+			$current = $attachment_id;
 		}
 
 		return [
 			'attachment_id' => $attachment_id,
 			'url'           => (string) wp_get_attachment_url( $attachment_id ),
 			'existing'      => $existing,
-			'featured'      => (int) get_post_thumbnail_id( $post_id ) === $attachment_id,
+			'featured'      => $current === $attachment_id,
 		];
 	}
 
@@ -232,27 +252,79 @@ class Images {
 	 */
 	private function sideload( int $post_id, string $type, string $path ) {
 
-		// media_sideload_image() lives in admin includes, which REST requests
-		// don't load.
+		// Media functions live in admin includes, which REST requests don't
+		// load.
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 
-		$title = get_post_meta( $post_id, Post_Meta::key( 'title' ), true ) ?: get_the_title( $post_id );
-		$description = 'poster' === $type
-			/* translators: %s: movie title */
-			? sprintf( __( '%s poster', 'wpmovielibrary' ), $title )
-			/* translators: %s: movie title */
-			: sprintf( __( '%s backdrop', 'wpmovielibrary' ), $title );
+		/**
+		 * Filter the TMDb size of downloaded images.
+		 *
+		 * Images are downloaded in their original size: they can be resized
+		 * in bulk afterwards, never upscaled.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $size TMDb size: `original`, `w300`, `w342`, `w500`, `w780` or `w1280`. Default `original`.
+		 * @param string $type Image type, `poster` or `backdrop`.
+		 */
+		$size = (string) apply_filters( 'wpmovielibrary/import/image_size', 'original', $type );
+		if ( ! in_array( $size, self::SIZES, true ) ) {
+			$size = 'original';
+		}
 
-		$attachment_id = media_sideload_image( self::IMAGE_URL . $path, $post_id, $description, 'id' );
+		$file = download_url( self::IMAGE_URL . $size . $path );
+		if ( is_wp_error( $file ) ) {
+			return new WP_Error( 'wpmoly_image_download_failed', $file->get_error_message(), [ 'status' => 502 ] );
+		}
+
+		$title = get_post_meta( $post_id, Post_Meta::key( 'title' ), true ) ?: get_the_title( $post_id );
+		$year  = (int) get_post_meta( $post_id, Post_Meta::key( 'year' ), true );
+		$label = $year ? sprintf( '%s (%d)', $title, $year ) : $title;
+
+		/**
+		 * Filter the attributes of a downloaded image.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param array  $attributes {
+		 *     @type string $title       Attachment title. Default "{title} ({year}) — poster" or "— backdrop".
+		 *     @type string $description Attachment description. Default empty.
+		 *     @type string $alt         Alternative text. Default the title.
+		 * }
+		 * @param int    $post_id Movie post ID.
+		 * @param string $type    Image type, `poster` or `backdrop`.
+		 */
+		$attributes = (array) apply_filters( 'wpmovielibrary/import/image_attributes', [
+			'title'       => 'poster' === $type
+				/* translators: %s: movie title, with its year when known */
+				? sprintf( __( '%s — poster', 'wpmovielibrary' ), $label )
+				/* translators: %s: movie title, with its year when known */
+				: sprintf( __( '%s — backdrop', 'wpmovielibrary' ), $label ),
+			'description' => '',
+			'alt'         => '',
+		], $post_id, $type );
+
+		$title = (string) ( $attributes['title'] ?? '' );
+		$alt   = (string) ( $attributes['alt'] ?? '' ) ?: $title;
+
+		$attachment_id = media_handle_sideload( [
+			'name'     => wp_basename( $path ),
+			'tmp_name' => $file,
+		], $post_id, null, wp_slash( [
+			'post_title'   => $title,
+			'post_content' => (string) ( $attributes['description'] ?? '' ),
+		] ) );
+
 		if ( is_wp_error( $attachment_id ) ) {
+			wp_delete_file( $file );
 			return new WP_Error( 'wpmoly_image_download_failed', $attachment_id->get_error_message(), [ 'status' => 502 ] );
 		}
 
 		update_post_meta( $attachment_id, self::PATH_META_KEY, $path );
 		update_post_meta( $attachment_id, self::TYPE_META_KEY, $type );
-		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $description ) );
+		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $alt ) );
 
 		return (int) $attachment_id;
 	}

@@ -115,14 +115,14 @@ New directories (migration, formatter, shortcode and widget shells, WP-CLI) foll
 
 ### REST API
 
-Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everything else goes through core REST endpoints (meta registered with `show_in_rest`; the snapshot read-only, `edit` context).
+Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everything else goes through core REST endpoints (meta registered with `show_in_rest`; the snapshot as the read-only `tmdb_snapshot` field of `/wp/v2/movies`, `edit` context only).
 
 | Route | Permission | Purpose |
 |---|---|---|
 | `GET /tmdb/search?query=&year=&page=` | `edit_posts` | TMDb search, normalized by `Mapper::search_results()` |
 | `GET /tmdb/movies/{tmdb_id}` | `edit_posts` | Normalized TMDb details, preview only, nothing written |
-| `POST /movies/{id}/import` (`tmdb_id`, `update_title`) | `edit_post` | Fetch TMDb, write snapshot + effective meta + terms; returns what was written |
-| `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library; 201 when created, 200 when reused |
+| `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
+| `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
 
 Migration and enrichment routes are added with the migration lot.
 
@@ -135,10 +135,11 @@ The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the
 - A personal key is optional; with one, calls go straight to `api.themoviedb.org` (v3 key as `api_key`, v4 token as Bearer).
 - TMDb is called server-side only. The key never reaches the browser.
 - The readme's "External services" section documents the relay. Keep it accurate when what is sent changes: WordPress.org requires it.
-- `TMDb\Client` caches successful responses in `wpmovielibrary_tmdb_{md5}` transients for a day.
+- `TMDb\Client` caches successful responses in `wpmovielibrary_tmdb_{md5}` transients for a day (the key includes the source, relay or TMDb). A 429 becomes a `wpmoly_tmdb_rate_limited` error with `retry_after` (seconds) in its data, for the import queue.
 - The snapshot request is `movie/{id}` with `append_to_response=credits,release_dates,external_ids,alternative_titles,images,videos`.
-- Local release date and certification come from the country setting (theatrical release preferred). `vote_average` → `tmdb_rating`; `rating` is personal and never written by the importer.
-- Terms are matched by TMDb id (term meta `_wpmovielibrary_tmdb_id`) when known, else by name.
+- Local release date and certification come from the country setting (theatrical release preferred), with the US release as fallback (`wpmovielibrary/tmdb/fallback_country`). `vote_average` → `tmdb_rating`; `rating` is personal and never written by the importer.
+- Terms are matched by TMDb id (term meta `_wpmovielibrary_tmdb_id`) when known, else by name (a term matched by name gets the id). Actors: first 20 in billing order (`wpmovielibrary/import/actor_limit`). All imported terms pass through `wpmovielibrary/import/terms`.
+- Refresh rule (`Movie_Importer`): a meta, taxonomy or the post title whose current value still equals what the previous snapshot of the same TMDb movie gave is updated; otherwise it was edited and is kept (reported in `kept`). Without a previous snapshot of that movie, everything is written.
 
 ## Requirements
 

@@ -14,10 +14,12 @@ use WPMovieLibrary\Settings;
 /**
  * Thin, server-side client for the TMDb API v3.
  *
- * Authenticates with the key stored in the plugin settings — either a v3 API
- * key (sent as the `api_key` query arg) or a v4 read access token (sent as a
- * Bearer header) — and never exposes it to the client. Successful responses
- * are cached in transients for a day.
+ * Without a personal key, requests go through the wpMovieLibrary relay
+ * (`https://api.wplibraries.com/3/`, or `WPMOLY_API_RELAY_URL`), which
+ * forwards a whitelisted subset of TMDb v3. With a key — either a v3 API key
+ * (sent as the `api_key` query arg) or a v4 read access token (sent as a
+ * Bearer header) — requests go straight to TMDb. The key never reaches the
+ * browser. Successful responses are cached in transients for a day.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
@@ -32,6 +34,25 @@ class Client {
 	 * @var string
 	 */
 	const API_URL = 'https://api.themoviedb.org/3';
+
+	/**
+	 * Default relay base URL, used when no personal key is set.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const RELAY_URL = 'https://api.wplibraries.com/3';
+
+	/**
+	 * Sub-resources appended to a movie request to build the snapshot. All
+	 * of them are whitelisted by the relay.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const SNAPSHOT_APPEND = 'credits,release_dates,external_ids,alternative_titles,images,videos';
 
 	/**
 	 * Lifetime of cached responses, in seconds.
@@ -122,67 +143,108 @@ class Client {
 	}
 
 	/**
-	 * Get a movie's full details, including credits and release dates.
+	 * Get a movie's full details: the response stored as the snapshot.
+	 *
+	 * Images are limited to the language setting, English and images
+	 * without text, as TMDb otherwise returns every language.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
-	 * @param int $tmdb_id TMDb movie ID.
+	 * @param int  $tmdb_id TMDb movie ID.
+	 * @param bool $fresh   Skip the cache, for a refresh asked by the user.
 	 *
 	 * @return array|WP_Error Raw TMDb response, or an error.
 	 */
-	public function get_movie( int $tmdb_id ) {
+	public function get_movie( int $tmdb_id, bool $fresh = false ) {
+
+		$language = $this->language();
 
 		return $this->get( "/movie/{$tmdb_id}", [
-			'append_to_response' => 'credits,release_dates',
-		] );
+			'append_to_response'     => self::SNAPSHOT_APPEND,
+			'include_image_language' => implode( ',', array_unique( array_filter( [ $language, 'en', 'null' ] ) ) ),
+		], $fresh );
+	}
+
+	/**
+	 * Where requests go: `relay` without a personal key, `tmdb` with one.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return string
+	 */
+	public function source() : string {
+
+		return '' === $this->api_key() ? 'relay' : 'tmdb';
+	}
+
+	/**
+	 * Language sent with every request (ISO 639-1).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return string
+	 */
+	public function language() : string {
+
+		return (string) Settings::get_instance()->get( 'tmdb.language' );
 	}
 
 	/**
 	 * Perform a cached GET request against the TMDb API.
 	 *
 	 * The language setting is added to every request. Only successful
-	 * responses are cached.
+	 * responses are cached; the cache key includes the source, so adding or
+	 * removing a key never serves the other source's answers.
+	 *
+	 * The relay identifies sites by the User-Agent WordPress sends (site
+	 * URL and WordPress version) and counts plugin versions with the
+	 * `X-WPMoly-Version` header; see its privacy policy.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
-	 * @param string $path API path, with leading slash.
-	 * @param array  $args Query args.
+	 * @param string $path  API path, with leading slash.
+	 * @param array  $args  Query args.
+	 * @param bool   $fresh Skip the cached response, if any.
 	 *
 	 * @return array|WP_Error Decoded response body, or an error.
 	 */
-	private function get( string $path, array $args = [] ) {
+	private function get( string $path, array $args = [], bool $fresh = false ) {
 
-		$api_key = (string) Settings::get_instance()->get( 'tmdb.api_key' );
-		if ( '' === $api_key ) {
-			return new WP_Error(
-				'wpmoly_tmdb_missing_api_key',
-				__( 'No TMDb API key is set.', 'wpmovielibrary' ),
-				[ 'status' => 503 ]
-			);
-		}
+		$api_key = $this->api_key();
+		$source  = $this->source();
 
-		$args['language'] = (string) Settings::get_instance()->get( 'tmdb.language' );
+		$args['language'] = $this->language();
 		ksort( $args );
 
-		$cache_key = 'wpmovielibrary_tmdb_' . md5( $path . '?' . http_build_query( $args ) );
-		$cached    = get_transient( $cache_key );
+		$cache_key = 'wpmovielibrary_tmdb_' . md5( $source . $path . '?' . http_build_query( $args ) );
+		$cached    = $fresh ? false : get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
 
 		$headers = [ 'Accept' => 'application/json' ];
-		if ( $this->is_access_token( $api_key ) ) {
-			$headers['Authorization'] = 'Bearer ' . $api_key;
+		if ( 'relay' === $source ) {
+			$base = untrailingslashit( defined( 'WPMOLY_API_RELAY_URL' ) ? (string) WPMOLY_API_RELAY_URL : self::RELAY_URL );
+			$headers['X-WPMoly-Version'] = WPMOLY_VERSION;
 		} else {
-			$args['api_key'] = $api_key;
+			$base = self::API_URL;
+			if ( $this->is_access_token( $api_key ) ) {
+				$headers['Authorization'] = 'Bearer ' . $api_key;
+			} else {
+				$args['api_key'] = $api_key;
+			}
 		}
 
-		$response = wp_remote_get( add_query_arg( rawurlencode_deep( $args ), self::API_URL . $path ), [
-			'timeout' => 10,
+		$response = wp_remote_get( add_query_arg( rawurlencode_deep( $args ), $base . $path ), [
+			'timeout' => 15,
 			'headers' => $headers,
 		] );
 
@@ -198,7 +260,12 @@ class Client {
 		$body = json_decode( wp_remote_retrieve_body( $response ), true );
 
 		if ( 200 !== $code ) {
-			return $this->error( $code, is_array( $body ) ? ( $body['status_message'] ?? '' ) : '' );
+			return $this->error(
+				$code,
+				is_array( $body ) ? (string) ( $body['status_message'] ?? '' ) : '',
+				(int) wp_remote_retrieve_header( $response, 'retry-after' ),
+				$source
+			);
 		}
 
 		if ( ! is_array( $body ) ) {
@@ -212,6 +279,20 @@ class Client {
 		set_transient( $cache_key, $body, self::CACHE_TTL );
 
 		return $body;
+	}
+
+	/**
+	 * The personal TMDb key from the settings, empty when none is set.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return string
+	 */
+	private function api_key() : string {
+
+		return (string) Settings::get_instance()->get( 'tmdb.api_key' );
 	}
 
 	/**
@@ -237,26 +318,35 @@ class Client {
 	 * Build an error from a non-200 TMDb response.
 	 *
 	 * The HTTP status is forwarded when meaningful to REST consumers (401,
-	 * 404, 429); any other failure is reported as a bad gateway.
+	 * 404, 429); any other failure is reported as a bad gateway. A 429
+	 * carries `retry_after` (seconds) so that the import queue can wait and
+	 * requeue.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
-	 * @param int    $code    HTTP status returned by TMDb.
-	 * @param string $message TMDb status message, if any.
+	 * @param int    $code        HTTP status returned by TMDb or the relay.
+	 * @param string $message     TMDb status message, if any.
+	 * @param int    $retry_after Retry-After header, in seconds; 0 if absent.
+	 * @param string $source      `relay` or `tmdb`.
 	 *
 	 * @return WP_Error
 	 */
-	private function error( int $code, string $message ) : WP_Error {
+	private function error( int $code, string $message, int $retry_after, string $source ) : WP_Error {
 
 		switch ( $code ) {
 			case 401:
-				return new WP_Error( 'wpmoly_tmdb_unauthorized', __( 'TMDb rejected the API key.', 'wpmovielibrary' ), [ 'status' => 401 ] );
+				return 'relay' === $source
+					? new WP_Error( 'wpmoly_tmdb_relay_refused', __( 'The wpMovieLibrary relay refused the request. You can set your own TMDb API key in the settings.', 'wpmovielibrary' ), [ 'status' => 502 ] )
+					: new WP_Error( 'wpmoly_tmdb_unauthorized', __( 'TMDb rejected the API key.', 'wpmovielibrary' ), [ 'status' => 401 ] );
 			case 404:
 				return new WP_Error( 'wpmoly_tmdb_not_found', __( 'This movie could not be found on TMDb.', 'wpmovielibrary' ), [ 'status' => 404 ] );
 			case 429:
-				return new WP_Error( 'wpmoly_tmdb_rate_limited', __( 'Too many requests to TMDb, try again in a few seconds.', 'wpmovielibrary' ), [ 'status' => 429 ] );
+				return new WP_Error( 'wpmoly_tmdb_rate_limited', __( 'Too many requests to TMDb, try again in a few seconds.', 'wpmovielibrary' ), [
+					'status'      => 429,
+					'retry_after' => max( 1, $retry_after ),
+				] );
 		}
 
 		return new WP_Error(

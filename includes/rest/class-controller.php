@@ -91,6 +91,30 @@ class Controller {
 	private function init() {
 
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
+		add_action( 'rest_api_init', [ $this, 'register_fields' ] );
+	}
+
+	/**
+	 * Expose the TMDb snapshot on movies, read-only, in the `edit` context.
+	 *
+	 * The snapshot is written server-side only; it is never accepted from
+	 * an editor save.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function register_fields() {
+
+		register_rest_field( 'movie', 'tmdb_snapshot', [
+			'get_callback' => fn( $movie ) => Movie_Importer::get_instance()->snapshot( (int) $movie['id'] ) ?: null,
+			'schema'       => [
+				'description' => __( 'TMDb snapshot: the raw TMDb response and its `_fetched` envelope.', 'wpmovielibrary' ),
+				'type'        => [ 'object', 'null' ],
+				'context'     => [ 'edit' ],
+				'readonly'    => true,
+			],
+		] );
 	}
 
 	/**
@@ -154,6 +178,10 @@ class Controller {
 					'minimum'  => 1,
 				],
 				'update_title' => [
+					'type'    => 'boolean',
+					'default' => false,
+				],
+				'refresh' => [
 					'type'    => 'boolean',
 					'default' => false,
 				],
@@ -249,7 +277,8 @@ class Controller {
 		$result = Movie_Importer::get_instance()->import(
 			(int) $request['id'],
 			(int) $request['tmdb_id'],
-			(bool) $request['update_title']
+			(bool) $request['update_title'],
+			(bool) $request['refresh']
 		);
 
 		if ( is_wp_error( $result ) ) {
