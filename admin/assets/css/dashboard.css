@@ -519,8 +519,10 @@
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-content a {
 	align-items: center;
-	background: rgba(255,255,255,.25);
-	border: 1px solid rgba(255,255,255,.25);
+	/* Overrides the shared .button-primary colours, which are !important. */
+	background: rgba(255,255,255,.25) !important;
+	border: 1px solid rgba(255,255,255,.25) !important;
+	color: #fff !important;
 	column-gap: 5px;
 	display: inline-flex;
 	letter-spacing: 1px;
@@ -535,9 +537,9 @@
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-content a:hover {
-	background: #fff;
-	border-color: #fff;
-	color: var(--wpmovielibrary-accent-darker-10);
+	background: #fff !important;
+	border-color: #fff !important;
+	color: var(--wpmovielibrary-accent-darker-10) !important;
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.rating-widget .wpmovielibrary-widget-content a:hover svg {
