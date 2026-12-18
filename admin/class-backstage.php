@@ -179,8 +179,10 @@ class Backstage {
 		if ( 'wpmovielibrary' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-common' );
 			wp_enqueue_script( 'wpmovielibrary-dashboard' );
+			wp_enqueue_script( 'wpmovielibrary-alpine' );
 		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-settings' );
+			wp_enqueue_script( 'wpmovielibrary-alpine' );
 		}
 	}
 
@@ -208,6 +210,13 @@ class Backstage {
 	 * @access private
 	 */
 	private function register_scripts() {
+
+		// Alpine.js, shipped with the plugin (WordPress.org forbids CDN
+		// scripts). Deferred: page scripts register their components on
+		// `alpine:init` before it starts. The unminified build is used with
+		// SCRIPT_DEBUG.
+		$alpine = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? 'alpine.js' : 'alpine.min.js';
+		wp_register_script( 'wpmovielibrary-alpine', WPMOLY_URL . 'admin/assets/js/vendor/alpinejs/' . $alpine, [], '3.17.6', [ 'in_footer' => true, 'strategy' => 'defer' ] );
 
 		wp_register_script( 'wpmovielibrary-common', WPMOLY_URL . 'admin/assets/js/common.js', [], $this->version, true );
 		wp_register_script( 'wpmovielibrary-dashboard', WPMOLY_URL . 'admin/assets/js/dashboard.js', [ 'wp-api-fetch' ], $this->version, true );

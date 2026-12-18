@@ -39,13 +39,7 @@
 									<p class="description">{{ esc_html__( 'Preferred language for TMDb metadata, as an ISO 639-1 code.', 'wpmovielibrary' ) }}</p>
 								</div>
 								<div class="wpmovielibrary-settings-field-input">
-									<div class="wpmovielibrary-searchable-select" data-search-placeholder="{{ esc_attr__( 'Search languages…', 'wpmovielibrary' ) }}">
-										<select id="wpmoly-tmdb-language" name="wpmovielibrary_settings[tmdb][language]">
-											@foreach ( $languages as $code => $language )
-												<option value="{{ $code }}" data-flag="{{ $language['flag'] }}" data-name="{{ $language['name'] }}"{!! selected( $tmdb_language, $code, false ) !!}>{{ $language['flag'] }} {{ $language['name'] }} ({{ $code }})</option>
-											@endforeach
-										</select>
-									</div>
+									@include( 'partials.searchable-select', [ 'select_id' => 'wpmoly-tmdb-language', 'select_name' => 'wpmovielibrary_settings[tmdb][language]', 'select_options' => $languages, 'select_value' => $tmdb_language, 'placeholder' => __( 'Search languages…', 'wpmovielibrary' ) ] )
 								</div>
 							</div>
 							<div class="wpmovielibrary-settings-field">
@@ -54,13 +48,7 @@
 									<p class="description">{{ esc_html__( 'Preferred country for release dates and certifications, as an ISO 3166-1 code.', 'wpmovielibrary' ) }}</p>
 								</div>
 								<div class="wpmovielibrary-settings-field-input">
-									<div class="wpmovielibrary-searchable-select" data-search-placeholder="{{ esc_attr__( 'Search countries…', 'wpmovielibrary' ) }}">
-										<select id="wpmoly-tmdb-country" name="wpmovielibrary_settings[tmdb][country]">
-											@foreach ( $countries as $code => $country )
-												<option value="{{ $code }}" data-flag="{{ $country['flag'] }}" data-name="{{ $country['name'] }}"{!! selected( $tmdb_country, $code, false ) !!}>{{ $country['flag'] }} {{ $country['name'] }} ({{ $code }})</option>
-											@endforeach
-										</select>
-									</div>
+									@include( 'partials.searchable-select', [ 'select_id' => 'wpmoly-tmdb-country', 'select_name' => 'wpmovielibrary_settings[tmdb][country]', 'select_options' => $countries, 'select_value' => $tmdb_country, 'placeholder' => __( 'Search countries…', 'wpmovielibrary' ) ] )
 								</div>
 							</div>
 						</div>

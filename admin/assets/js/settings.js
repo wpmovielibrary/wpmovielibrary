@@ -1,171 +1,85 @@
 /**
- * Settings page — searchable select enhancement.
+ * Settings page — Alpine.js components.
  *
- * Progressively enhances `.wpmovielibrary-searchable-select` wrappers into
- * searchable comboboxes. The native <select> remains the submitted form
- * field — this script only ever updates its value — so the form keeps
- * working untouched when JavaScript is unavailable.
+ * Loaded before Alpine (deferred), so the components are registered when it
+ * starts. The markup lives in `partials/searchable-select`.
  */
-document.addEventListener( 'DOMContentLoaded', function() {
+document.addEventListener( 'alpine:init', () => {
 
-	document.querySelectorAll( '.wpmovielibrary-searchable-select' ).forEach( ( wrapper ) => {
+	/**
+	 * Searchable select. The native <select> stays the submitted field and
+	 * is only hidden once Alpine runs: without JavaScript the form works as
+	 * a plain select.
+	 */
+	Alpine.data( 'wpmovielibrarySearchableSelect', () => ( {
+		open: false,
+		query: '',
+		value: '',
+		active: -1,
+		options: [],
 
-		const select = wrapper.querySelector( 'select' );
-		if ( ! select ) {
-			return;
-		}
+		init() {
+			const select = this.$refs.select;
+			this.value = select.value;
+			this.options = Array.from( select.options ).map( ( option ) => ( {
+				value: option.value,
+				name: option.dataset.name || option.textContent.trim(),
+				flag: option.dataset.flag || '',
+			} ) );
+		},
 
-		const options = Array.from( select.options ).map( ( option ) => ( {
-			value: option.value,
-			name: option.dataset.name || option.textContent.trim(),
-			flag: option.dataset.flag || '',
-		} ) );
+		get current() {
+			return this.options.find( ( option ) => option.value === this.value ) || { value: '', name: '', flag: '' };
+		},
 
-		// Toggle button displaying the current selection.
-		const toggle = document.createElement( 'button' );
-		toggle.type = 'button';
-		toggle.className = 'wpmovielibrary-searchable-select-toggle';
-		toggle.setAttribute( 'aria-haspopup', 'listbox' );
-		toggle.setAttribute( 'aria-expanded', 'false' );
+		get filtered() {
+			const query = this.query.trim().toLowerCase();
+			return this.options.filter( ( option ) => ! query || option.name.toLowerCase().includes( query ) || option.value.toLowerCase().includes( query ) );
+		},
 
-		// Dropdown: search field + filtered options list.
-		const dropdown = document.createElement( 'div' );
-		dropdown.className = 'wpmovielibrary-searchable-select-dropdown';
+		toggle() {
+			return this.open ? this.close() : this.show();
+		},
 
-		const search = document.createElement( 'input' );
-		search.type = 'text';
-		search.className = 'wpmovielibrary-searchable-select-search';
-		search.placeholder = wrapper.dataset.searchPlaceholder || '';
-		search.autocomplete = 'off';
-
-		const list = document.createElement( 'ul' );
-		list.className = 'wpmovielibrary-searchable-select-options';
-		list.setAttribute( 'role', 'listbox' );
-
-		dropdown.append( search, list );
-		wrapper.append( toggle, dropdown );
-		wrapper.classList.add( 'is-enhanced' );
-
-		let filtered = options;
-		let active = -1;
-
-		const buildLabel = ( option ) => {
-			const fragment = document.createDocumentFragment();
-
-			const flag = document.createElement( 'span' );
-			flag.className = 'option-flag';
-			flag.textContent = option.flag;
-
-			const name = document.createElement( 'span' );
-			name.className = 'option-name';
-			name.textContent = option.name;
-
-			const code = document.createElement( 'span' );
-			code.className = 'option-code';
-			code.textContent = option.value;
-
-			fragment.append( flag, name, code );
-
-			return fragment;
-		};
-
-		const updateToggle = () => {
-			const current = options.find( ( option ) => option.value === select.value );
-			toggle.textContent = '';
-			if ( current ) {
-				toggle.append( buildLabel( current ) );
-			}
-		};
-
-		const renderList = () => {
-			list.textContent = '';
-			filtered.forEach( ( option, index ) => {
-				const item = document.createElement( 'li' );
-				item.setAttribute( 'role', 'option' );
-				item.setAttribute( 'aria-selected', option.value === select.value ? 'true' : 'false' );
-				item.classList.toggle( 'is-active', index === active );
-				item.append( buildLabel( option ) );
-				item.addEventListener( 'click', () => pick( option ) );
-				list.append( item );
+		show() {
+			this.open = true;
+			this.query = '';
+			this.active = this.filtered.findIndex( ( option ) => option.value === this.value );
+			this.$nextTick( () => {
+				this.$refs.search.focus();
+				this.reveal();
 			} );
+		},
 
-			const activeItem = list.querySelector( '.is-active' );
-			if ( activeItem ) {
-				activeItem.scrollIntoView( { block: 'nearest' } );
+		close( focus = false ) {
+			this.open = false;
+			if ( focus ) {
+				this.$refs.toggle.focus();
 			}
-		};
+		},
 
-		const filter = () => {
-			const query = search.value.trim().toLowerCase();
-			filtered = options.filter( ( option ) => {
-				return ! query || option.name.toLowerCase().includes( query ) || option.value.toLowerCase().includes( query );
-			} );
-			if ( query ) {
-				active = filtered.length ? 0 : -1;
-			} else {
-				active = filtered.findIndex( ( option ) => option.value === select.value );
+		search() {
+			this.active = this.query.trim() ? ( this.filtered.length ? 0 : -1 ) : this.filtered.findIndex( ( option ) => option.value === this.value );
+			this.$nextTick( () => this.reveal() );
+		},
+
+		move( step ) {
+			this.active = Math.min( Math.max( this.active + step, 0 ), this.filtered.length - 1 );
+			this.$nextTick( () => this.reveal() );
+		},
+
+		pick( option ) {
+			if ( ! option ) {
+				return;
 			}
-			renderList();
-		};
+			this.value = option.value;
+			this.$refs.select.value = option.value;
+			this.$refs.select.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			this.close( true );
+		},
 
-		const open = () => {
-			wrapper.classList.add( 'is-open' );
-			toggle.setAttribute( 'aria-expanded', 'true' );
-			search.value = '';
-			filter();
-			search.focus();
-		};
-
-		const close = () => {
-			wrapper.classList.remove( 'is-open' );
-			toggle.setAttribute( 'aria-expanded', 'false' );
-		};
-
-		const pick = ( option ) => {
-			select.value = option.value;
-			select.dispatchEvent( new Event( 'change', { bubbles: true } ) );
-			updateToggle();
-			close();
-			toggle.focus();
-		};
-
-		toggle.addEventListener( 'click', () => {
-			if ( wrapper.classList.contains( 'is-open' ) ) {
-				close();
-			} else {
-				open();
-			}
-		} );
-
-		search.addEventListener( 'input', filter );
-
-		search.addEventListener( 'keydown', ( event ) => {
-			if ( 'ArrowDown' === event.key ) {
-				event.preventDefault();
-				active = Math.min( active + 1, filtered.length - 1 );
-				renderList();
-			} else if ( 'ArrowUp' === event.key ) {
-				event.preventDefault();
-				active = Math.max( active - 1, 0 );
-				renderList();
-			} else if ( 'Enter' === event.key ) {
-				event.preventDefault();
-				if ( filtered[ active ] ) {
-					pick( filtered[ active ] );
-				}
-			} else if ( 'Escape' === event.key ) {
-				event.stopPropagation();
-				close();
-				toggle.focus();
-			}
-		} );
-
-		document.addEventListener( 'click', ( event ) => {
-			if ( ! wrapper.contains( event.target ) ) {
-				close();
-			}
-		} );
-
-		updateToggle();
-	} );
+		reveal() {
+			this.$refs.list.querySelector( '.is-active' )?.scrollIntoView( { block: 'nearest' } );
+		},
+	} ) );
 } );

@@ -266,7 +266,7 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 - `@wordpress/scripts` (Webpack), not Vite. `npm run build` / `npm run start` run `wp-scripts` with `--webpack-src-dir=blocks`: blocks are discovered from their `block.json` and built to `build/{block}/`. Each output has an `index.asset.php` for registering/enqueueing.
 - `@wordpress/scripts` is the only npm dependency; `@wordpress/*` packages are externalized to `wp.*` and must not be installed.
-- Alpine.js enqueued from a copy shipped in the plugin (WordPress.org forbids CDN scripts), not bundled.
+- Alpine.js 3.17.6 shipped in `admin/assets/js/vendor/alpinejs/` (WordPress.org forbids CDN scripts; provenance and update steps in its README), handle `wpmovielibrary-alpine`, deferred, minified unless `SCRIPT_DEBUG`. Page scripts load before it and register their components with `Alpine.data()` on `alpine:init`; templates use `x-data="wpmovielibrary…"`.
 - `build/` is not committed; the release package includes it along with the sources.
 
 ### React (blocks only)
@@ -279,7 +279,8 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 ### Admin pages (dashboard, importer, settings)
 
-- Server-side HTML, Alpine.js, no React
+- Server-side HTML, Alpine.js, no React. Write `x-on:`/`x-bind:`, not `@`/`:` shorthands: the template engine owns `@` directives. Its `@if`/`@foreach` stop at the first `)`: compute nested conditions in `@php`.
+- Without JavaScript the page must still work: hide Alpine-only markup with `x-cloak`, keep native fields as the submitted ones (`partials/searchable-select`)
 - REST calls through `wp.apiFetch` (script dependency `wp-api-fetch`), which carries the nonce
 - Importer: create drafts in chunks (core batch limit is 25 requests) or through a dedicated route
 
