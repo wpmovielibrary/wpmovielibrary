@@ -156,7 +156,8 @@ class Legacy {
 	}
 
 	/**
-	 * 2.1 taxonomies holding terms on this site.
+	 * 2.1 taxonomies holding terms of movies on this site, none when the
+	 * site has no 2.1 data (another plugin may use the same names).
 	 *
 	 * Cached in an option, refreshed when 2.1 data is removed (a later,
 	 * separate action).
@@ -176,13 +177,22 @@ class Legacy {
 			return $taxonomies;
 		}
 
-		$placeholders = implode( ', ', array_fill( 0, count( self::TAXONOMIES ), '%s' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- taxonomies not registered yet; result stored in an option.
-		$taxonomies   = $wpdb->get_col( $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
-			"SELECT DISTINCT taxonomy FROM {$wpdb->term_taxonomy} WHERE taxonomy IN ( {$placeholders} )",
-			...self::TAXONOMIES
-		) );
+		// `actor`, `collection` and `genre` are common names: only 2.1's
+		// count, on a 2.1 site and with terms on movies.
+		$taxonomies = [];
+		if ( $this->detected() ) {
+			$placeholders = implode( ', ', array_fill( 0, count( self::TAXONOMIES ), '%s' ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- taxonomies not registered yet; result stored in an option.
+			$taxonomies   = $wpdb->get_col( $wpdb->prepare(
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
+				"SELECT DISTINCT tt.taxonomy FROM {$wpdb->term_taxonomy} tt
+				INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
+				INNER JOIN {$wpdb->posts} p ON p.ID = tr.object_id
+				WHERE tt.taxonomy IN ( {$placeholders} ) AND p.post_type = %s",
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				...[ ...self::TAXONOMIES, 'movie' ]
+			) );
+		}
 
 		update_option( 'wpmovielibrary_legacy_taxonomies', $taxonomies, true );
 

@@ -76,8 +76,10 @@ class Uninstaller {
 
 		if ( $delete_data ) {
 			$legacy = get_option( 'wpmovielibrary_legacy_taxonomies' );
+			// Read before the movies go: which terms are the library's.
+			$legacy = self::legacy_terms( array_intersect( self::LEGACY_TAXONOMIES, is_array( $legacy ) ? $legacy : [] ) );
 			self::delete_movies();
-			self::delete_terms( array_intersect( self::LEGACY_TAXONOMIES, is_array( $legacy ) ? $legacy : [] ) );
+			self::delete_terms( $legacy );
 			self::delete_options( 'wpmoly_' );
 			self::delete_options( '_wpmoly_' );
 			// Placed widgets: 2.1 ids, kept by 3.0.
@@ -130,7 +132,60 @@ class Uninstaller {
 	}
 
 	/**
-	 * Delete the terms of the plugin's taxonomies and of the given 2.1 ones.
+	 * The terms of the 2.1 taxonomies that belong to the library.
+	 *
+	 * `actor`, `collection` and `genre` are common names: a term also set
+	 * on anything but a movie (2.1's `actor-posts` option, or another
+	 * plugin) is kept. When another active plugin registers the taxonomy
+	 * (this plugin is not loaded here), only terms set on movies go, its
+	 * unused terms being as likely its own.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access private
+	 *
+	 * @param string[] $taxonomies 2.1 taxonomies holding terms of movies.
+	 *
+	 * @return array Term IDs by taxonomy.
+	 */
+	private static function legacy_terms( array $taxonomies ) : array {
+
+		global $wpdb;
+
+		$terms = [];
+		foreach ( $taxonomies as $taxonomy ) {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- uninstall, taxonomies not registered.
+			$foreign = $wpdb->get_col( $wpdb->prepare(
+				"SELECT DISTINCT tt.term_id FROM {$wpdb->term_taxonomy} tt
+				INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
+				LEFT JOIN {$wpdb->posts} p ON p.ID = tr.object_id
+				WHERE tt.taxonomy = %s AND ( p.ID IS NULL OR p.post_type <> %s )",
+				$taxonomy,
+				'movie'
+			) );
+			if ( taxonomy_exists( $taxonomy ) ) {
+				$candidates = $wpdb->get_col( $wpdb->prepare(
+					"SELECT DISTINCT tt.term_id FROM {$wpdb->term_taxonomy} tt
+					INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
+					INNER JOIN {$wpdb->posts} p ON p.ID = tr.object_id
+					WHERE tt.taxonomy = %s AND p.post_type = %s",
+					$taxonomy,
+					'movie'
+				) );
+			} else {
+				$candidates = $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s", $taxonomy ) );
+			}
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery
+
+			$terms[ $taxonomy ] = array_map( 'intval', array_diff( $candidates, $foreign ) );
+		}
+
+		return $terms;
+	}
+
+	/**
+	 * Delete the terms of the plugin's taxonomies and the given 2.1 terms.
 	 *
 	 * The taxonomies are registered for the time of the deletion: the plugin
 	 * is not loaded.
@@ -140,7 +195,7 @@ class Uninstaller {
 	 * @static
 	 * @access private
 	 *
-	 * @param string[] $legacy 2.1 taxonomies holding terms.
+	 * @param array $legacy 2.1 term IDs by taxonomy, see legacy_terms().
 	 */
 	private static function delete_terms( array $legacy ) : void {
 
@@ -149,12 +204,20 @@ class Uninstaller {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, taxonomies not registered.
 		$taxonomies = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT taxonomy FROM {$wpdb->term_taxonomy} WHERE taxonomy LIKE %s", $wpdb->esc_like( 'wpmoly_' ) . '%' ) );
 
-		foreach ( array_merge( $taxonomies, $legacy ) as $taxonomy ) {
+		$terms = [];
+		foreach ( $taxonomies as $taxonomy ) {
+			$terms[ $taxonomy ] = null;
+		}
+		$terms += $legacy;
+
+		foreach ( $terms as $taxonomy => $term_ids ) {
 			if ( ! taxonomy_exists( $taxonomy ) ) {
 				register_taxonomy( $taxonomy, 'movie', [ 'public' => false, 'rewrite' => false ] );
 			}
-			$terms = get_terms( [ 'taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'ids' ] );
-			foreach ( is_array( $terms ) ? $terms : [] as $term_id ) {
+			if ( null === $term_ids ) {
+				$term_ids = get_terms( [ 'taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'ids' ] );
+			}
+			foreach ( is_array( $term_ids ) ? $term_ids : [] as $term_id ) {
 				wp_delete_term( (int) $term_id, $taxonomy );
 			}
 		}
