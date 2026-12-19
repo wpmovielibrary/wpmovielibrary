@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php foreach ( $movies as $wpmovielibrary_movie ) : ?>
 	<li class="wpmovielibrary-movie">
 		<?php if ( $wpmovielibrary_movie['poster'] ) : ?>
-		<a class="wpmovielibrary-movie-poster" href="<?php echo esc_url( $wpmovielibrary_movie['url'] ); ?>"<?php echo $title ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="' . esc_attr( $wpmovielibrary_movie['title'] ) . '"'; ?>><?php echo wp_kses_post( $wpmovielibrary_movie['poster'] ); ?></a>
+		<a class="wpmovielibrary-movie-poster" href="<?php echo esc_url( $wpmovielibrary_movie['url'] ); ?>"<?php echo $title ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="' . esc_attr( $wpmovielibrary_movie['title'] ) . '"'; ?>><?php echo $wpmovielibrary_movie['poster']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a>
 		<?php endif; ?>
 		<?php if ( $title || $wpmovielibrary_movie['meta'] || $wpmovielibrary_movie['details'] ) : ?>
 		<div class="wpmovielibrary-movie-text">

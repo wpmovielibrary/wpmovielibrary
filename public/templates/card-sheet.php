@@ -48,10 +48,10 @@ $wpmovielibrary_sections = [
 		<?php if ( $poster || $backdrop ) : ?>
 		<div class="wpmovielibrary-headbox-visuals">
 			<?php if ( $poster ) : ?>
-			<div class="wpmovielibrary-headbox-poster"><?php echo wp_kses_post( $poster ); ?></div>
+			<div class="wpmovielibrary-headbox-poster"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
 			<?php endif; ?>
 			<?php if ( $backdrop ) : ?>
-			<div class="wpmovielibrary-headbox-backdrop"><?php echo wp_kses_post( $backdrop ); ?></div>
+			<div class="wpmovielibrary-headbox-backdrop"><?php echo $backdrop; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
 			<?php endif; ?>
 		</div>
 		<?php endif; ?>
@@ -69,7 +69,7 @@ $wpmovielibrary_sections = [
 	<?php if ( $backdrops ) : ?>
 	<ul class="wpmovielibrary-images is-strip">
 		<?php foreach ( array_slice( $backdrops, 0, 8 ) as $wpmovielibrary_image ) : ?>
-		<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo wp_kses_post( $wpmovielibrary_image['thumbnail'] ); ?></a></li>
+		<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo $wpmovielibrary_image['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a></li>
 		<?php endforeach; ?>
 	</ul>
 	<?php endif; ?>

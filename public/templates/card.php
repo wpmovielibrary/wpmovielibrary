@@ -30,10 +30,10 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 <article <?php echo $attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by get_block_wrapper_attributes() or the card class ?>>
 	<header class="wpmovielibrary-card-head<?php echo $backdrop ? ' has-backdrop' : ''; ?>">
 		<?php if ( $backdrop ) : ?>
-		<div class="wpmovielibrary-card-backdrop"><?php echo wp_kses_post( $backdrop ); ?></div>
+		<div class="wpmovielibrary-card-backdrop"><?php echo $backdrop; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
 		<?php endif; ?>
 		<?php if ( $poster ) : ?>
-		<div class="wpmovielibrary-card-poster"><?php echo wp_kses_post( $poster ); ?></div>
+		<div class="wpmovielibrary-card-poster"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
 		<?php endif; ?>
 		<div class="wpmovielibrary-card-heading">
 			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title">

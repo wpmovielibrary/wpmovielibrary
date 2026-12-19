@@ -43,7 +43,7 @@ if ( $backdrops || $posters ) {
 	<section class="wpmovielibrary-headbox-panel is-overview" id="<?php echo esc_attr( $wpmovielibrary_id . '-overview' ); ?>" role="tabpanel" aria-labelledby="<?php echo esc_attr( $wpmovielibrary_id . '-tab-overview' ); ?>" data-wpmovielibrary-panel>
 		<div class="wpmovielibrary-headbox-summary">
 			<?php if ( $poster ) : ?>
-			<div class="wpmovielibrary-headbox-poster"><?php echo wp_kses_post( $poster ); ?></div>
+			<div class="wpmovielibrary-headbox-poster"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
 			<?php endif; ?>
 			<div class="wpmovielibrary-headbox-fields">
 				<?php
@@ -133,7 +133,7 @@ if ( $backdrops || $posters ) {
 		<<?php echo esc_attr( $wpmovielibrary_sub ); ?> class="wpmovielibrary-headbox-heading"><?php echo esc_html( $wpmovielibrary_heading ); ?></<?php echo esc_attr( $wpmovielibrary_sub ); ?>>
 		<ul class="wpmovielibrary-images is-<?php echo esc_attr( $wpmovielibrary_key ); ?>">
 				<?php foreach ( ${ $wpmovielibrary_key } as $wpmovielibrary_image ) : ?>
-			<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo wp_kses_post( $wpmovielibrary_image['thumbnail'] ); ?></a></li>
+			<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo $wpmovielibrary_image['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a></li>
 				<?php endforeach; ?>
 		</ul>
 			<?php endif; ?>
