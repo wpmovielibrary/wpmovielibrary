@@ -62,6 +62,16 @@ class Migration {
 	const LOCK = 'wpmovielibrary_migration_lock';
 
 	/**
+	 * Transient set while a finished migration needs no new look for
+	 * movies left behind.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const CHECKED = 'wpmovielibrary_migration_checked';
+
+	/**
 	 * Option holding the movie being migrated: still set at the start of a
 	 * batch, the previous batch died on it (fatal error, timeout).
 	 *
@@ -591,11 +601,48 @@ class Migration {
 	 */
 	public function admin_batch() {
 
-		if ( wp_doing_ajax() || ! $this->running() || ! current_user_can( 'edit_posts' ) ) {
+		if ( wp_doing_ajax() || ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+
+		$this->reopen();
+		if ( ! $this->running() ) {
 			return;
 		}
 
 		$this->batch();
+	}
+
+	/**
+	 * Reopen a finished migration when movies are left to migrate.
+	 *
+	 * After going back to 2.1.5 and up again, the version is unchanged and
+	 * the movies added in 2.1.5 would only be migrated on read: an admin
+	 * page load looks for them, once an hour. The 2.1 taxonomies are looked
+	 * up again too, 2.1.5 may have added terms.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function reopen() {
+
+		$state = $this->state();
+		if ( ! $state || empty( $state['finished'] ) || get_transient( self::CHECKED ) ) {
+			return;
+		}
+
+		set_transient( self::CHECKED, 1, HOUR_IN_SECONDS );
+		if ( ! $this->pending( 1, array_keys( (array) $state['failed'] ) ) ) {
+			return;
+		}
+
+		$state['finished'] = null;
+		update_option( self::STATE, $state, true );
+		delete_option( 'wpmovielibrary_legacy_taxonomies' );
+
+		$this->update_counts();
+		$this->schedule();
 	}
 
 	/**
