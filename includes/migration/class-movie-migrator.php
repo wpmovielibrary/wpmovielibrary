@@ -177,8 +177,10 @@ class Movie_Migrator {
 		$result['terms']  = $terms;
 		$result['images'] = $this->migrate_images( $post_id );
 
-		if ( ! $dry_run ) {
-			update_post_meta( $post_id, Post_Meta::key( 'schema' ), self::SCHEMA );
+		// Unwritten, the movie would be neither done nor failed, and every
+		// batch would stall on it.
+		if ( ! $dry_run && ! update_post_meta( $post_id, Post_Meta::key( 'schema' ), self::SCHEMA ) && ! $this->done( $post_id ) ) {
+			return new WP_Error( 'wpmoly_schema_not_saved', __( 'The movie was copied but could not be marked as migrated (database error).', 'wpmovielibrary' ) );
 		}
 
 		return $result;
