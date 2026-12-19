@@ -103,6 +103,11 @@ class Blocks {
 				continue;
 			}
 			$type = register_block_type( $path );
+			// Core already loads language packs (block.json `textdomain`);
+			// the path adds the translations shipped in `languages/`.
+			foreach ( $type ? $type->editor_script_handles : [] as $handle ) {
+				wp_set_script_translations( $handle, 'wpmovielibrary', WPMOLY_PATH . 'languages' );
+			}
 			if ( $type && 'movie' === $block ) {
 				foreach ( $type->editor_script_handles as $handle ) {
 					wp_add_inline_script( $handle, 'window.wpmovielibraryMovieEditor = ' . wp_json_encode( $this->editor_settings() ) . ';', 'before' );

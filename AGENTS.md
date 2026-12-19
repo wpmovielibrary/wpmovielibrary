@@ -124,6 +124,7 @@ public/
   assets/
 blocks/              # Gutenberg blocks — built by @wordpress/scripts
 languages/
+bin/                 # Development tools, not released: template-strings.php (template strings for make-pot)
 ```
 
 New directories follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
@@ -308,6 +309,8 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 ## Text domain & i18n
 
 A single text domain, `wpmovielibrary`, for every string including ISO country and language names (the `wpmovielibrary-iso` domain was merged in 2.1.5 and must not come back). Translations load at `init`. Reuse 2.1 wordings where possible so existing translations apply.
+
+`wp i18n make-pot` (and translate.wordpress.org, which runs it on the released code) cannot read the strings of the admin templates: `{{ }}`, `{!! !!}` and `@php` are inline HTML to the PHP tokenizer. `php bin/template-strings.php` compiles the templates and lists their gettext calls, with their translators comments, in `admin/includes/template-strings.php` (generated, never loaded, committed): run it after changing a template string, then regenerate the POT with `wp i18n make-pot . languages/wpmovielibrary.pot --exclude=node_modules,docs,vendor,bin`. `bin/` is a development folder, left out of the release package.
 
 ## Instructions for agents
 
