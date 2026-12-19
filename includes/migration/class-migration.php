@@ -193,8 +193,8 @@ class Migration {
 			return;
 		}
 
-		// First run of 3.x: a 2.1 site is migrated, a new site has nothing
-		// to migrate.
+		// First run of 3.x: a 2.1 site is migrated, a new site gets what
+		// activation sets up.
 		$migrate = '' === $version && false === get_option( self::STATE ) && Legacy::get_instance()->detected();
 
 		// Written first: a fatal error in the steps below must not run them
@@ -203,6 +203,11 @@ class Migration {
 
 		if ( $migrate ) {
 			$this->start();
+		} elseif ( '' === $version ) {
+			// A new site, whose activation may not have run here: network
+			// activation runs it on the main site only.
+			add_action( 'init', [ Activator::class, 'seed_default_terms' ], 20 );
+			delete_option( 'rewrite_rules' );
 		}
 	}
 
