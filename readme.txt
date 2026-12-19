@@ -65,7 +65,13 @@ No. By default the plugin goes through the wpMovieLibrary relay, which uses its 
 Your movies, their details, images, genres, actors, collections and settings are converted to the 3.0 format automatically, in the background, movie by movie; the dashboard shows the progress. Nothing version 2.1 stored is changed or deleted. Your shortcodes, widgets and URLs keep working (old 2.1 URLs that no longer exist are redirected). The dashboard also lists the 2.1 settings that 3.0 handles differently, with what to do to keep their behaviour.
 
 = Can I go back to version 2.1.5? =
-Yes. Install 2.1.5 again (from the plugin's page on WordPress.org, "Advanced View", "Previous versions"): it finds your library as it was before the update. 2.1.5 only reads what it stored itself: movies added or imported with 3.0 show without their details, and changes made in 3.0 do not appear.
+Yes. Install 2.1.5 again (on the plugin's page on WordPress.org, "Advanced", then "Previous versions"): it finds your movies' details, genres, actors, collections, settings and widgets as they were before the update, since 3.0 never changes them.
+
+* Titles, texts and posters are shared by both versions: a title or a poster changed with 3.0 stays changed in 2.1.5.
+* Everything else 3.0 added or changed (details, ratings, directors, backdrops, card style, settings) is not seen by 2.1.5. Movies added or imported with 3.0 show in 2.1.5 with their title and poster only.
+* Import drafts and queued movies of the 3.0 importer appear in the 2.1.5 importer, which can finish them the 2.1 way.
+
+When you update to 3.0 again, movies added in 2.1.5 in the meantime are migrated; changes made in 2.1.5 to movies that were already migrated are not taken over.
 
 = My migrated movies have fewer details than new ones =
 Version 2.1 stored less than 3.0 does. From the dashboard, the "Complete your movies with TMDb" panel fetches the missing data and images of your migrated movies. It is never automatic, and it keeps the values you entered in 2.1 when they differ from TMDb's.
