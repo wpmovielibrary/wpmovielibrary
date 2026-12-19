@@ -119,6 +119,25 @@ class Settings_Migrator {
 					$values[ $key ] = $themes[ (string) $legacy->setting( 'headbox-theme' ) ] ?? 'vintage';
 					break;
 
+				// 2.1 used its bases only with "Translate permalinks" on,
+				// else its defaults, which are 3.0's. An empty base made
+				// WordPress fall back to the object name: `movie` for the
+				// post type, the default for the taxonomies.
+				case 'permalinks.movie':
+				case 'permalinks.actor':
+				case 'permalinks.genre':
+				case 'permalinks.collection':
+					if ( '1' !== (string) $legacy->setting( 'rewrite-enable' ) ) {
+						break;
+					}
+					$value = (string) $legacy->setting( (string) $definition['legacy'] );
+					if ( '' !== $value ) {
+						$values[ $key ] = $value;
+					} elseif ( 'permalinks.movie' === $key ) {
+						$values[ $key ] = 'movie';
+					}
+					break;
+
 				default:
 					$value = $legacy->setting( (string) $definition['legacy'] );
 					if ( null !== $value && '' !== $value ) {

@@ -55,6 +55,7 @@ return [
 		'headbox-position'   => 'top',
 		'frontpage'          => 1,
 		'search'             => 0,
+		'rewrite-enable'     => 1,
 		'rewrite-movie'      => 'movies',
 		'rewrite-collection' => 'collection',
 		'rewrite-genre'      => 'genre',
