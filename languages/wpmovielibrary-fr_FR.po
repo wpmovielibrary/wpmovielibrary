@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-19T02:28:31+00:00\n"
+"POT-Creation-Date: 2026-12-19T03:55:38+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -41,30 +41,31 @@ msgstr "Charlie MERLAND"
 msgid "https://www.caercam.org/"
 msgstr "https://www.caercam.org/"
 
-#: admin/class-backstage.php:235 admin/class-backstage.php:241
-#: admin/templates/layout.php:28 admin/templates/partials/library-widget.php:83
+#: admin/class-backstage.php:243 admin/class-backstage.php:249
+#: admin/templates/layout.php:30 admin/templates/partials/library-widget.php:83
 msgid "My Movie Library"
 msgstr "Ma vidéothèque"
 
-#: admin/class-backstage.php:236
+#: admin/class-backstage.php:244 admin/templates/movies.php:247
 #: admin/templates/partials/shortcuts-widget.php:25
 msgid "Import Movies"
 msgstr "Importer des films"
 
-#: admin/class-backstage.php:237 admin/templates/layout.php:37
+#: admin/class-backstage.php:245 admin/templates/layout.php:39
 #: admin/templates/settings.php:43
 msgid "Settings"
 msgstr "Réglages"
 
-#: admin/class-backstage.php:241 admin/templates/layout.php:34
+#: admin/class-backstage.php:249 admin/templates/layout.php:36
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
 #. translators: %s: number of published movies
 #. translators: %s: number of movies
-#: admin/class-backstage.php:375 admin/templates/partials/library-widget.php:25
+#: admin/class-backstage.php:419 admin/templates/partials/library-widget.php:25
 #: admin/templates/partials/taxonomy-row.php:39
 #: includes/widgets/class-statistics-widget.php:104
+#: admin/assets/js/movies.js:96
 msgid "%s movie"
 msgid_plural "%s movies"
 msgstr[0] "%s film"
@@ -161,7 +162,7 @@ msgid "No movie found."
 msgstr "Aucun film trouvé."
 
 #. translators: 1: current page, 2: number of pages
-#: admin/pages/class-importer.php:57
+#: admin/pages/class-importer.php:57 admin/pages/class-movies.php:106
 msgid "%1$d of %2$d"
 msgstr "%1$d sur %2$d"
 
@@ -181,7 +182,8 @@ msgid "and %s more…"
 msgstr "et %s de plus…"
 
 #. translators: %d: seconds
-#: admin/pages/class-importer.php:65 admin/templates/partials/enrichment.php:29
+#: admin/pages/class-importer.php:65 admin/pages/class-movies.php:141
+#: admin/templates/partials/enrichment.php:29
 msgid "TMDb asked to slow down, resuming in %d s"
 msgstr "TMDb demande de ralentir, reprise dans %d s"
 
@@ -216,6 +218,125 @@ msgstr "Téléchargement de l’image de fond…"
 #: admin/pages/class-importer.php:74
 msgid "Publishing…"
 msgstr "Publication…"
+
+#: admin/pages/class-movies.php:104
+msgctxt "movies"
+msgid "All"
+msgstr "Tous"
+
+#: admin/pages/class-movies.php:107
+msgid "No movies yet."
+msgstr "Aucun film pour l’instant."
+
+#: admin/pages/class-movies.php:108
+msgid "No movies match these filters."
+msgstr "Aucun film ne correspond à ces filtres."
+
+#: admin/pages/class-movies.php:109 admin/templates/movies.php:118
+#: admin/templates/partials/movie-card.php:35 blocks/movie/editor/rating.js:52
+#: build/movie/index.js:5
+msgid "Not rated"
+msgstr "Aucune note"
+
+#. translators: %s: rating, e.g. "3.5"
+#. translators: %s: rating out of 5
+#: admin/pages/class-movies.php:111 includes/display/class-formatter.php:541
+msgid "Rated %s out of 5"
+msgstr "Noté %s sur 5"
+
+#. translators: %s: search words
+#: admin/pages/class-movies.php:113
+msgid "Search: %s"
+msgstr "Recherche : %s"
+
+#. translators: 1: filter label, 2: value
+#: admin/pages/class-movies.php:115
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
+#. translators: %s: lowest value
+#: admin/pages/class-movies.php:117
+msgid "from %s"
+msgstr "à partir de %s"
+
+#. translators: %s: highest value
+#: admin/pages/class-movies.php:119
+msgid "up to %s"
+msgstr "jusqu’à %s"
+
+#: admin/pages/class-movies.php:120 admin/pages/class-movies.php:163
+#: admin/templates/importer.php:176 admin/templates/importer.php:177
+#: admin/templates/movies.php:88 includes/display/class-formatter.php:746
+#: blocks/movie/editor/details.js:48 build/movie/index.js:3
+msgid "Year"
+msgstr "Année"
+
+#: admin/pages/class-movies.php:121 admin/pages/class-movies.php:168
+#: includes/display/class-formatter.php:747 blocks/movie/editor/details.js:51
+#: build/movie/index.js:3
+msgid "Runtime"
+msgstr "Durée"
+
+#: admin/pages/class-movies.php:122 admin/pages/class-movies.php:169
+#: admin/templates/movies.php:106 includes/display/class-formatter.php:754
+#: includes/widgets/class-movies-widget.php:85
+msgid "Rating"
+msgstr "Note"
+
+#: admin/pages/class-movies.php:123 admin/pages/class-movies.php:175
+#: admin/templates/movies.php:122 admin/templates/settings.php:47
+msgid "TMDb"
+msgstr "TMDb"
+
+#: admin/pages/class-movies.php:124 includes/display/class-formatter.php:759
+#: includes/widgets/class-movies-widget.php:83
+msgid "Status"
+msgstr "Statut"
+
+#. translators: 1: hours, 2: minutes
+#: admin/pages/class-movies.php:126
+msgid "%1$d h %2$02d"
+msgstr "%1$d h %2$02d"
+
+#. translators: %d: minutes
+#: admin/pages/class-movies.php:128 includes/display/class-formatter.php:419
+#: blocks/movie/editor/format.js:19 build/movie/index.js:3
+msgid "%d min"
+msgstr "%d min"
+
+#: admin/pages/class-movies.php:130
+msgid "Complete"
+msgstr "Complet"
+
+#: admin/pages/class-movies.php:131
+msgid "To complete"
+msgstr "À compléter"
+
+#: admin/pages/class-movies.php:132
+msgid "No TMDb id"
+msgstr "Sans id TMDb"
+
+#. translators: %s: number of more terms
+#: admin/pages/class-movies.php:135
+msgid "+%s"
+msgstr "+%s"
+
+#: admin/pages/class-movies.php:136
+msgid "No match."
+msgstr "Aucun résultat."
+
+#. translators: 1: done, 2: total
+#: admin/pages/class-movies.php:138
+msgid "%1$s of %2$s…"
+msgstr "%1$s sur %2$s…"
+
+#: admin/pages/class-movies.php:139
+msgid "View the trash"
+msgstr "Voir la corbeille"
+
+#: admin/pages/class-movies.php:176
+msgid "Added"
+msgstr "Ajouté le"
 
 #: admin/pages/class-permalinks.php:56
 msgid "Movie library"
@@ -378,7 +499,8 @@ msgstr "Brouillons d’import"
 msgid "Search drafts"
 msgstr "Chercher dans les brouillons"
 
-#: admin/templates/importer.php:48 admin/templates/partials/enrichment.php:53
+#: admin/templates/importer.php:48 admin/templates/movies.php:177
+#: admin/templates/partials/enrichment.php:53
 msgid "Select all"
 msgstr "Tout sélectionner"
 
@@ -410,8 +532,8 @@ msgstr "Déjà dans votre vidéothèque :"
 msgid "Yes"
 msgstr "Oui"
 
-#: admin/templates/importer.php:89 blocks/movie/editor/index.js:256
-#: build/movie/index.js:10
+#: admin/templates/importer.php:89 admin/templates/movies.php:203
+#: blocks/movie/editor/index.js:256 build/movie/index.js:10
 msgid "Edit"
 msgstr "Modifier"
 
@@ -463,12 +585,6 @@ msgstr "Fermer"
 msgid "Search TMDb"
 msgstr "Chercher sur TMDb"
 
-#: admin/templates/importer.php:176 admin/templates/importer.php:177
-#: includes/display/class-formatter.php:746 blocks/movie/editor/details.js:48
-#: build/movie/index.js:3
-msgid "Year"
-msgstr "Année"
-
 #: admin/templates/importer.php:178 admin/templates/settings.php:127
 msgid "Search"
 msgstr "Chercher"
@@ -485,15 +601,126 @@ msgstr ""
 msgid "Skip"
 msgstr "Passer"
 
-#: admin/templates/layout.php:35 includes/widgets/class-movies-widget.php:40
+#: admin/templates/layout.php:37 admin/templates/movies.php:21
+#: includes/widgets/class-movies-widget.php:40
 #: includes/widgets/class-movies-widget.php:67
 #: includes/widgets/class-movies-widget.php:71
 msgid "Movies"
 msgstr "Films"
 
-#: admin/templates/layout.php:36
+#: admin/templates/layout.php:38
 msgid "Importer"
 msgstr "Importeur"
+
+#: admin/templates/movies.php:24
+msgid "Classic list"
+msgstr "Liste classique"
+
+#: admin/templates/movies.php:25 config/post-types.php:19
+msgid "Add New Movie"
+msgstr "Ajouter un film"
+
+#: admin/templates/movies.php:33
+msgid "Search movies"
+msgstr "Rechercher des films"
+
+#: admin/templates/movies.php:34
+msgid "Search titles and original titles"
+msgstr "Rechercher dans les titres et titres originaux"
+
+#: admin/templates/movies.php:39
+msgid "Filters"
+msgstr "Filtres"
+
+#: admin/templates/movies.php:44
+msgid "Columns"
+msgstr "Colonnes"
+
+#: admin/templates/movies.php:58
+msgid "Trash"
+msgstr "Corbeille"
+
+#: admin/templates/movies.php:90
+msgid "From year"
+msgstr "À partir de l’année"
+
+#: admin/templates/movies.php:92
+msgid "To year"
+msgstr "Jusqu’à l’année"
+
+#: admin/templates/movies.php:97
+msgid "Runtime, in minutes"
+msgstr "Durée, en minutes"
+
+#: admin/templates/movies.php:99
+msgid "Shortest runtime"
+msgstr "Durée minimale"
+
+#: admin/templates/movies.php:101
+msgid "Longest runtime"
+msgstr "Durée maximale"
+
+#: admin/templates/movies.php:108
+msgid "Lowest rating"
+msgstr "Note minimale"
+
+#: admin/templates/movies.php:113
+msgid "Highest rating"
+msgstr "Note maximale"
+
+#: admin/templates/movies.php:144
+msgid "Remove this filter"
+msgstr "Retirer ce filtre"
+
+#: admin/templates/movies.php:147
+msgid "Clear all"
+msgstr "Tout effacer"
+
+#: admin/templates/movies.php:157
+msgid "Publish"
+msgstr "Publier"
+
+#: admin/templates/movies.php:158
+msgid "Complete with TMDb"
+msgstr "Compléter avec TMDb"
+
+#: admin/templates/movies.php:159
+msgid "Move to Trash"
+msgstr "Mettre à la corbeille"
+
+#: admin/templates/movies.php:160 blocks/movie/editor/search.js:127
+#: build/movie/index.js:5
+msgid "Cancel"
+msgstr "Annuler"
+
+#: admin/templates/movies.php:179 includes/display/class-formatter.php:740
+#: includes/widgets/class-details-widget.php:64
+#: includes/widgets/class-movies-widget.php:67
+#: includes/widgets/class-statistics-widget.php:58
+#: includes/widgets/class-taxonomies-widget.php:57
+#: blocks/movie/editor/details.js:18 build/movie/index.js:3
+msgid "Title"
+msgstr "Titre"
+
+#: admin/templates/movies.php:204
+msgid "View"
+msgstr "Voir"
+
+#: admin/templates/movies.php:245
+msgid "Clear all filters"
+msgstr "Effacer tous les filtres"
+
+#: admin/templates/movies.php:256
+msgid "Movies per page"
+msgstr "Films par page"
+
+#: admin/templates/movies.php:263
+msgid "Previous page"
+msgstr "Page précédente"
+
+#: admin/templates/movies.php:265
+msgid "Next page"
+msgstr "Page suivante"
 
 #. translators: 1: movies enriched, 2: movies to enrich
 #: admin/templates/partials/enrichment.php:25
@@ -664,23 +891,18 @@ msgstr ""
 msgid "Hide these notes"
 msgstr "Masquer ces remarques"
 
-#: admin/templates/partials/most-hated-movies.php:15
+#: admin/templates/partials/most-hated-movies.php:18
 msgid "Most Hated Movies"
 msgstr "Films les moins aimés"
 
-#: admin/templates/partials/most-hated-movies.php:18
-#: admin/templates/partials/most-rated-movies.php:18
+#: admin/templates/partials/most-hated-movies.php:21
+#: admin/templates/partials/most-rated-movies.php:21
 msgid "No rated movies yet."
 msgstr "Aucun film noté pour l’instant."
 
-#: admin/templates/partials/most-rated-movies.php:15
+#: admin/templates/partials/most-rated-movies.php:18
 msgid "Most Rated Movies"
 msgstr "Films les mieux notés"
-
-#: admin/templates/partials/movie-card.php:35 blocks/movie/editor/rating.js:52
-#: build/movie/index.js:5
-msgid "Not rated"
-msgstr "Aucune note"
 
 #: admin/templates/partials/rating-widget.php:13
 msgid "Use it, love it, rate it!"
@@ -702,11 +924,11 @@ msgstr "Laisser un avis"
 msgid "We're socials!"
 msgstr "Retrouvez-nous sur les réseaux !"
 
-#: admin/templates/partials/recently-added-movies.php:15
+#: admin/templates/partials/recently-added-movies.php:18
 msgid "Recently Added Movies"
 msgstr "Films ajoutés récemment"
 
-#: admin/templates/partials/recently-added-movies.php:18
+#: admin/templates/partials/recently-added-movies.php:21
 msgid "No movies in your library yet."
 msgstr "Aucun film dans votre vidéothèque pour l’instant."
 
@@ -789,10 +1011,6 @@ msgstr "Importer des films"
 #: admin/templates/partials/welcome.php:29
 msgid "Add a movie"
 msgstr "Ajouter un film"
-
-#: admin/templates/settings.php:47
-msgid "TMDb"
-msgstr "TMDb"
 
 #: admin/templates/settings.php:52
 msgid "API Key"
@@ -1539,10 +1757,6 @@ msgstr "Film"
 msgctxt "movie"
 msgid "Add New"
 msgstr "Ajouter"
-
-#: config/post-types.php:19
-msgid "Add New Movie"
-msgstr "Ajouter un film"
 
 #: config/post-types.php:20
 msgid "Edit Movie"
@@ -2365,21 +2579,10 @@ msgstr "%s/5"
 msgid "%1$d h %2$02d min"
 msgstr "%1$d h %2$02d min"
 
-#. translators: %d: minutes
-#: includes/display/class-formatter.php:419 blocks/movie/editor/format.js:19
-#: build/movie/index.js:3
-msgid "%d min"
-msgstr "%d min"
-
 #. translators: %s: amount of US dollars
 #: includes/display/class-formatter.php:446
 msgid "$%s"
 msgstr "%s $"
-
-#. translators: %s: rating out of 5
-#: includes/display/class-formatter.php:541
-msgid "Rated %s out of 5"
-msgstr "Noté %s sur 5"
 
 #: includes/display/class-formatter.php:738
 msgid "TMDb ID"
@@ -2388,15 +2591,6 @@ msgstr "Identifiant TMDb"
 #: includes/display/class-formatter.php:739
 msgid "IMDb Id"
 msgstr "Identifiant IMDb"
-
-#: includes/display/class-formatter.php:740
-#: includes/widgets/class-details-widget.php:64
-#: includes/widgets/class-movies-widget.php:67
-#: includes/widgets/class-statistics-widget.php:58
-#: includes/widgets/class-taxonomies-widget.php:57
-#: blocks/movie/editor/details.js:18 build/movie/index.js:3
-msgid "Title"
-msgstr "Titre"
 
 #: includes/display/class-formatter.php:741
 msgid "Original Title"
@@ -2422,11 +2616,6 @@ msgstr "Date de sortie"
 #: includes/display/class-formatter.php:745
 msgid "Local Release Date"
 msgstr "Date de sortie locale"
-
-#: includes/display/class-formatter.php:747 blocks/movie/editor/details.js:51
-#: build/movie/index.js:3
-msgid "Runtime"
-msgstr "Durée"
 
 #: includes/display/class-formatter.php:748
 #: includes/widgets/class-movies-widget.php:95
@@ -2458,11 +2647,6 @@ msgstr "Langue originale"
 msgid "TMDb Rating"
 msgstr "Note TMDb"
 
-#: includes/display/class-formatter.php:754
-#: includes/widgets/class-movies-widget.php:85
-msgid "Rating"
-msgstr "Note"
-
 #: includes/display/class-formatter.php:755
 #: includes/widgets/class-taxonomies-widget.php:65
 #: blocks/movie/editor/details.js:236 build/movie/index.js:3
@@ -2483,11 +2667,6 @@ msgstr "Acteurs"
 #: includes/widgets/class-taxonomies-widget.php:64
 msgid "Collections"
 msgstr "Collections"
-
-#: includes/display/class-formatter.php:759
-#: includes/widgets/class-movies-widget.php:83
-msgid "Status"
-msgstr "Statut"
 
 #: includes/display/class-formatter.php:760
 #: includes/widgets/class-movies-widget.php:84
@@ -2570,7 +2749,7 @@ msgstr[1] ""
 
 #: includes/import/class-enrichment.php:236
 #: includes/migration/class-movie-migrator.php:162
-#: includes/rest/class-controller.php:817 includes/tmdb/class-images.php:215
+#: includes/rest/class-controller.php:861 includes/tmdb/class-images.php:215
 #: includes/tmdb/class-movie-importer.php:132
 msgid "Invalid movie."
 msgstr "Film invalide."
@@ -2734,11 +2913,11 @@ msgstr[1] ""
 "Votre vidéothèque est à jour avec wpMovieLibrary 3.0. %s de vos réglages 2.1 "
 "fonctionnent autrement désormais."
 
-#: includes/rest/class-controller.php:123
+#: includes/rest/class-controller.php:125
 msgid "TMDb snapshot: the trimmed TMDb response and its `_fetched` envelope."
 msgstr "Instantané TMDb : la réponse TMDb allégée et son enveloppe `_fetched`."
 
-#: includes/rest/class-controller.php:133
+#: includes/rest/class-controller.php:135
 msgid ""
 "TMDb images already downloaded for the movie: attachment `id`, `type` and "
 "`url` by TMDb path."
@@ -2746,7 +2925,7 @@ msgstr ""
 "Images TMDb déjà téléchargées pour le film : `id` du fichier joint, `type` "
 "et `url`, par chemin TMDb."
 
-#: includes/rest/class-controller.php:143
+#: includes/rest/class-controller.php:145
 msgid ""
 "What the TMDb snapshot gives for each meta and taxonomy, to tell edited "
 "fields from TMDb ones."
@@ -3178,7 +3357,8 @@ msgstr[0] "%s brouillon créé."
 msgstr[1] "%s brouillons créés."
 
 #. translators: %s: number
-#: admin/assets/js/importer.js:226
+#. translators: %s: number of movies
+#: admin/assets/js/importer.js:226 admin/assets/js/movies.js:101
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] "%s sélectionné"
@@ -3272,6 +3452,34 @@ msgid "Import finished: %s movie published."
 msgid_plural "Import finished: %s movies published."
 msgstr[0] "Import terminé : %s film publié."
 msgstr[1] "Import terminé : %s films publiés."
+
+#. translators: %s: number of movies
+#: admin/assets/js/movies.js:429
+msgid "%s movie could not be changed."
+msgid_plural "%s movies could not be changed."
+msgstr[0] "%s film n’a pas pu être modifié."
+msgstr[1] "%s films n’ont pas pu être modifiés."
+
+#. translators: %s: number of movies
+#: admin/assets/js/movies.js:439
+msgid "%s movie published."
+msgid_plural "%s movies published."
+msgstr[0] "%s film publié."
+msgstr[1] "%s films publiés."
+
+#. translators: %s: number of movies
+#: admin/assets/js/movies.js:443
+msgid "%s movie moved to the trash."
+msgid_plural "%s movies moved to the trash."
+msgstr[0] "%s film mis à la corbeille."
+msgstr[1] "%s films mis à la corbeille."
+
+#. translators: %s: number of movies
+#: admin/assets/js/movies.js:446
+msgid "%s movie completed with TMDb."
+msgid_plural "%s movies completed with TMDb."
+msgstr[0] "%s film complété avec TMDb."
+msgstr[1] "%s films complétés avec TMDb."
 
 #: blocks/movie/edit.js:23 build/movie/index.js:10
 msgid "The movie block only works in movies."
@@ -3470,10 +3678,6 @@ msgstr "Titre du film"
 #: blocks/movie/editor/search.js:120 build/movie/index.js:5
 msgid "Search by title, IMDb id (tt0137523) or TMDb id (tmdb:550)."
 msgstr "Cherchez par titre, identifiant IMDb (tt0137523) ou TMDb (tmdb:550)."
-
-#: blocks/movie/editor/search.js:127 build/movie/index.js:5
-msgid "Cancel"
-msgstr "Annuler"
 
 #: blocks/movie/editor/search.js:139 build/movie/index.js:5
 msgid "No movie found. Try another title, or an IMDb or TMDb id."

@@ -193,6 +193,7 @@ class Library {
 		require_once WPMOLY_PATH . 'includes/tmdb/class-images.php';
 		require_once WPMOLY_PATH . 'includes/import/class-manager.php';
 		require_once WPMOLY_PATH . 'includes/import/class-enrichment.php';
+		require_once WPMOLY_PATH . 'includes/query/class-movies.php';
 		require_once WPMOLY_PATH . 'includes/rest/class-controller.php';
 
 		REST\Controller::get_instance();

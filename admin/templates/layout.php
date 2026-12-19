@@ -10,6 +10,7 @@
  * @var string $plugin_page Current plugin page slug.
  * @var string $hook_suffix Current screen id.
  * @var string $post_type   Current post type, on list screens.
+ * @var string $variant     Layout variant, as an `is-{variant}` class: `movies` covers the core movie list.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,11 +19,12 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $content ??= '';
+$variant ??= '';
 $hook_suffix ??= '';
 $plugin_page ??= '';
 $post_type ??= '';
 ?>
-<div class="wpmovielibrary-wrapper<?php echo '' === $content ? ' is-header' : ''; ?>">
+<div class="<?php echo esc_attr( implode( ' ', array_filter( [ 'wpmovielibrary-wrapper', '' === $content ? 'is-header' : '', $variant ? 'is-' . $variant : '' ] ) ) ); ?>">
 	<div class="wpmovielibrary-header">
 		<div class="wpmovielibrary-brand">
 			<span class="wpmovielibrary-name"><?php esc_html_e( 'My Movie Library', 'wpmovielibrary' ); ?></span>

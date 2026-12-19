@@ -83,15 +83,27 @@ body.edit-php.post-type-movie #screen-meta-links {
 	z-index: 1;
 }
 
+/* The movie list covers the core list table, which stays the list without
+   JavaScript: then only the header and menu show, in the flow. */
+body.js.edit-php.post-type-movie .wpmovielibrary-wrapper.is-movies + .wrap {
+	display: none;
+}
+
+body:not(.js) .wpmovielibrary-wrapper.is-movies .wpmovielibrary-content {
+	display: none;
+}
+
 /* Header and menu only, above a core screen (the movie list): in the flow. */
-.wpmovielibrary-wrapper.is-header {
+.wpmovielibrary-wrapper.is-header,
+body:not(.js) .wpmovielibrary-wrapper.is-movies {
 	left: auto;
 	margin: 0 0 10px -20px;
 	min-height: 0;
 	position: relative;
 }
 
-.wpmovielibrary-wrapper.is-header ~ #wpfooter {
+.wpmovielibrary-wrapper.is-header ~ #wpfooter,
+body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 	display: block;
 }
 

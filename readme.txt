@@ -20,6 +20,9 @@ The movie editor is a block: search TMDb right from the movie, see what came fro
 = Bulk import =
 Paste a list of titles, one per line, with the year or an IMDb id when you know them. Each becomes a draft, matched automatically when TMDb finds one obvious result; pick the right movie for the others in a few clicks, then queue them: data, poster, backdrop, published.
 
+= Find any movie =
+The movie list searches titles and original titles, filters by genre, director, actor, collection, year, runtime, rating, your own details and TMDb status, and sorts by title, year, runtime, rating or date. Click a genre, a director or a year in the list to filter by it; choose the columns you want; bookmark a search.
+
 = Your own details =
 Next to TMDb's data, keep what is yours: status (available, loaned…), media (DVD, Blu-ray, VOD…), format, language, subtitles and your rating, in half stars.
 
@@ -112,8 +115,9 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 1. The dashboard
 2. The movie editor block
 3. The importer: drafts, matching and queue
-4. A movie page with the default card
-5. The card styles, in the settings
+4. The movie list, with filters
+5. A movie page with the default card
+6. The card styles, in the settings
 
 == Changelog ==
 
@@ -121,6 +125,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * Feature - New data model: TMDb data kept with each movie, typed details, shared taxonomies with a new Directors taxonomy. Version 2.1 libraries are migrated automatically, without changing anything 2.1 stored, so going back to 2.1.5 stays possible.
 * Feature - Movie editor block: TMDb search, per-field "from TMDb / edited" status and revert, cast selection, poster and backdrop picker, half-star rating, refresh without losing your edits.
 * Feature - New importer: paste a list of titles, automatic and bulk matching, import queue, log.
+* Feature - New movie list: search, filters, sortable columns, column choice, bulk actions; the classic list stays one click away.
 * Feature - Complete migrated movies from TMDb, from the dashboard, keeping your 2.1 values.
 * Feature - New dashboard: recent, best and worst rated movies, top genres, directors, actors and collections, migration progress.
 * Feature - Movie card with six styles, including the poster, tabs, sheet and vintage layouts; templates for block themes.

@@ -22,6 +22,7 @@ Other branches:
 - **Migration 2.1 → 3.0**: automatic, local, non-destructive; TMDb enrichment of migrated movies started by hand
 - **Movie editor**: Gutenberg block `wpmovielibrary/movie`, built on the v3 snapshot editor concepts (search prefilled from the title, preview card, "synced n days ago · Refresh", per-field "from TMDb / edited" status, image picker)
 - **Bulk importer**: first-class, the feature lost in every rewrite (paste a list, drafts, auto-match, bulk matching modal, sequential queue)
+- **Movie list**: the plugin's own list over the core list table (search, filters, sortable columns, bulk actions), the core table kept behind "Classic list" and without JavaScript
 - **Dashboard**: from v6, including the marketing panels (documentation, rating, support; the 2017-19 "Discover" block lives on as the library widget and the empty-library welcome panel) and migration/enrichment status
 - **Minimal settings**
 - **Limited public display — a migrating 2.1 user loses nothing**: single movie (block template for block themes, card injected in the content for classic themes), archives, the 13 2.1 shortcodes and the 4 widgets, redirects for 2.1 URLs that disappear
@@ -41,7 +42,7 @@ Other branches:
 - A custom editor page or metaboxes (the block editor is the editor)
 - Grid custom post type
 - Custom rewrite rules and URL filters on meta (2.1's `/movies/{meta}/{value}/` URLs are redirected, not served)
-- Own REST API, except the TMDb/import endpoints and the migration endpoints
+- Own REST API, except the TMDb/import endpoints, the migration endpoints and the movie list query (`GET /movies`, decided 2026-12-19: also the base of dynamic front-end lists later)
 - License key
 - Conversion of movies to posts on uninstall (2.1's `convert`), and its reversal
 
@@ -92,6 +93,7 @@ Implementation (`includes/migration/`):
 - **Dashboard** — admin page (`/wp-admin/admin.php?page=wpmovielibrary`), server-side rendered HTML, Alpine.js for interactivity
 - **Importer** — admin page, server-side HTML + Alpine.js (`admin/templates/importer.php`, `admin/assets/js/importer.js`), the 4.0-alpha1 logic in two columns: titles input and drafts manager (auto-match, matching dialog, bulk actions) on the left; counters, queue and log on the right. Drafts are `import-draft` movies holding the movie block; matching runs the editor's import (snapshot, meta, terms) and takes TMDb's title; queued movies (`import-queued`, `menu_order`) are completed step by step by the page (`data` when there is no snapshot, `poster`, `backdrop`, `publish`) and published directly. 2.1 drafts and queued movies are taken over as they are. `Import\Manager` holds the logic; every write suspends the dashboard stats invalidation and flushes once.
 - **Movie editor** — `MovieEditor` (`blocks/movie/editor/`), everything about a movie in one place after the 3.0.0-beta editor: headbox (backdrop, poster, title, directors, rating), details (read/edit, per-field TMDb status and revert), cast (snapshot cast, toggles the actor taxonomy), posters and backdrops (pick from the snapshot). It needs only a movie id and core-data — never a block editor API — so it can be mounted elsewhere (a classic-editor metabox, if asked for). Mounted by the Gutenberg block `wpmovielibrary/movie` (`blocks/movie`), dynamic: the movie editor in the editor, the movie card on the site (`render.php`, lot 8). It is the `template` of the `movie` post type; an editor plugin (`registerPlugin`, so it runs inside the block editor provider, after its sync) inserts it at the top of movies without it, not persisted. The classic-theme card injection only serves movies without the block. The editor edits the meta (`_wpmovielibrary_` keys in REST, unprefixed in the editor; prefix and taxonomy names/REST bases from `window.wpmovielibraryMovieEditor`, printed by `Registrars\Blocks`); choosing a poster or backdrop downloads it if needed (immediate) and edits `featured_media` / `backdrop_id` (saved with the movie); after `/import` or `/images` the block receives the record again and keeps the user's unsaved meta edits; after an import it downloads the poster and backdrop the movie lacks.
+- **Movie list** — the movie list screen (`edit.php?post_type=movie`): `Backstage::indexes()` renders `Admin\Movies` (`admin/templates/movies.php`, `admin/assets/js/movies.js`) in the `movies` layout variant, which covers the core list table (`body.js … .is-movies + .wrap` hidden). Without JavaScript, or with `mode=classic` ("Classic list" link), the core table shows under the plugin header. Alpine over `GET /wpmovielibrary/v1/movies`: search (title and original title), filters (taxonomy terms: listed when a taxonomy has at most 60 terms, else searched through the core term endpoint; year, runtime and rating ranges, not rated, TMDb state), status tabs, sortable columns (chooser remembered in `localStorage`), terms, years and TMDb states in cells add their filter, removable filter chips, pages; bulk publish / trash (core REST) and TMDb enrichment (`/enrichment/{id}`, waits on 429). The query lives in the URL fragment (`#genre=12,14&year=1990-1999&orderby=year&order=desc`), so the core list query of the page is untouched and back/bookmarks work.
 - **Settings** — admin page, server-side rendered; the URL bases are on the core Settings → Permalinks screen (`Admin\Permalinks`, invoked on `load-options-permalink.php`, saved with the core nonce before core redirects and flushes)
 - **Front end** — `Frontstage` wires it; everything reads movies through `Display\Formatter` (2.1 keys → 3.0 meta, taxonomies or snapshot; 2.1 list meta as fallback for unenriched movies; `movie()` migrates an unmigrated movie on read). The movie card (`Display\Card`, `public/templates/card.php`) is the block's `render.php` and is injected in the content of movies without the block (`display.card` on classic themes, always first on block themes). Its style is the `display.theme` setting (filter `wpmovielibrary/card/theme`): `card` (3.0) or one of the 2017-19 headboxes reintroduced at the maintainer's request, `poster`, `tabs`, `tabs-boxed`, `sheet`, `vintage` (`card-{theme}.php`, `tabs-boxed` shares `card-tabs.php`; neutral names, 2.1 `headbox-theme` mapped by `Settings_Migrator`), with `public/assets/js/card.js` for tabs and "Show details" (everything visible without JavaScript) and inline SVG icons from `Card::icon()`; the settings page shows each style as a radio card with a wireframe (`admin/assets/images/card-styles/{style}.svg`) and a description. Block themes get `single-movie`, `archive-movie` and taxonomy archive templates (`public/templates/block-*.php`, `register_block_template`). `Display\Shortcodes`: the 13 2.1 shortcodes and aliases with their 2.1 attributes. `includes/widgets/`: the 4 2.1 widgets under their 2.1 ids (WordPress drops placed widgets whose class is missing). `Display\Redirects`: 301 for 2.1 meta/detail URLs and grid views, only on 404s. One stylesheet, `public/assets/css/public.css` (handle `wpmovielibrary`, enqueued by what renders), colours from the theme; `public/assets/js/widgets.js` for the widget menus.
 
@@ -106,6 +108,7 @@ includes/
   tmdb/              # TMDb layer (server-side only): Client, Mapper, Movie_Importer, Images
   import/            # Bulk importer: Manager (drafts, matching, queue steps); Enrichment (TMDb data for migrated movies)
   rest/              # REST routes (wpmovielibrary/v1)
+  query/             # Movies: search, filter, sort and page the library (admin list, later front-end lists)
   migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
   cli/               # WP-CLI commands (`wp wpmoly migrate`)
   support/           # Stateless infrastructure: Activator, Uninstaller, Template, helpers.php
@@ -137,6 +140,7 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 |---|---|---|
 | `GET /tmdb/search?query=&year=&page=` | `edit_posts` | TMDb search, normalized by `Mapper::search_results()`; `tt…` (IMDb, through `find`), `tmdb:{id}` or a bare number look the movie up directly |
 | `GET /tmdb/movies/{tmdb_id}` | `edit_posts` | Normalized TMDb details, preview only, nothing written |
+| `GET /movies?search=&{taxonomy key}=&year=&runtime=&rating=&unrated=&tmdb=&post_status=&orderby=&order=&page=&per_page=` | movie `edit_posts` | `Query\Movies`: taxonomy keys take term ids (any of them; several taxonomies all match), ranges are `min-max` with either end optional, `tmdb` is `synced`/`pending`/`none`, `post_status` among publish/future/draft/pending/private (private only with `read_private_posts`; `status` is the detail taxonomy), `orderby` `title`/`year`/`runtime`/`rating`/`date` (numeric sorts keep movies without the value, last). Returns `items` (`Movies::item()`: id, titles, year, runtime, rating, `tmdb`, status, date, poster, `terms` by taxonomy key, links), `total`, `pages`, `filters` (names of the filtered terms) and `counts` by status |
 | `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
 | `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
 | `GET /import?status=&page=&per_page=&search=&orderby=&order=` | `manage_options` | Import drafts or queued movies (`Manager::item()`: id, title, `tmdb_id`, `synced`, year, directors, poster, `duplicate`) with the importer `counts` |
@@ -185,7 +189,7 @@ echo $engine->render( 'layout', array_merge( $data, [ 'content' => $content ] ) 
 ```
 
 - `render( $name, $data )` returns a template's output; inside it, `$this->partial( 'partials/…', $data )` echoes a partial with the page data plus its own. Names are slash paths without `.php` (`[a-z0-9/-]` only).
-- The `Renderable` trait renders a page then `layout` (plugin header, menu, `$content`). `Backstage::indexes()` renders `layout` alone, without content (`is-header`, in the page flow), above the core movie list table.
+- The `Renderable` trait renders a page then `layout` (plugin header, menu, `$content`, optional `$variant` as `is-{variant}`). On the movie list, `Backstage::indexes()` renders `Admin\Movies` (variant `movies`), or with `mode=classic` `layout` alone, without content (`is-header`, in the page flow), above the core list table.
 - Each template starts with a docblock listing its variables (`@var`), the `ABSPATH` guard, then `// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound` when it assigns variables (they are local to `Template::load()`), defaults for optional data (`$x ??= …`) and what it computes, then the markup.
 - Escape at output, per context: `esc_html_e()` / `esc_attr_e()` for strings, `esc_html()`, `esc_attr()`, `esc_url()` for values; `selected()`, `checked()`, `wp_nonce_field()` echo. Raw output only for HTML built escaped (static SVG, escaped initials, `$content`, core image markup), each with a justified `phpcs:ignore`.
 
@@ -229,7 +233,7 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 - No static utility methods, no helper functions — logic belongs in dedicated classes
 - Every PHP file starts with an `ABSPATH` guard (config files and templates included), every folder holds a silence `index.php`. Output escaped, input sanitized, nonces and capabilities checked on every write: zero errors on the WPCS security sniffs and Plugin Check.
 - **Exception:** `config()` in `includes/support/helpers.php` (namespace `WPMovieLibrary\Support\Helpers`) — the only permitted procedural helper. Do not add others.
-- **Exception:** admin page classes under `admin/pages/` (`Dashboard`, `Settings`, `Importer`, namespace `WPMovieLibrary\Admin`) are **single-action classes**: one public `__invoke()` that collects data and renders the matching template, instantiated on demand by `Backstage` (`( new Dashboard )()`). Template wiring lives in the `Renderable` trait (`admin/traits/trait-renderable.php`), `protected render( string $template, array $data = [] ) : void`. `WPMovieLibrary\Admin\Settings` (the page) imports the business class as `use WPMovieLibrary\Settings as SettingsManager;`.
+- **Exception:** admin page classes under `admin/pages/` (`Dashboard`, `Settings`, `Importer`, `Movies`, namespace `WPMovieLibrary\Admin`) are **single-action classes**: one public `__invoke()` that collects data and renders the matching template, instantiated on demand by `Backstage` (`( new Dashboard )()`). Template wiring lives in the `Renderable` trait (`admin/traits/trait-renderable.php`), `protected render( string $template, array $data = [] ) : void`. `WPMovieLibrary\Admin\Settings` (the page) imports the business class as `use WPMovieLibrary\Settings as SettingsManager;`.
 - **Exception:** widgets (`includes/widgets/`) extend `WP_Widget` and are instantiated by WordPress: no singleton. Their fields are declared once in `fields()` (form, saving, defaults).
 - **Exception:** `Activator` (`includes/support/class-activator.php`) is fully static, registered with `register_activation_hook()` and `register_deactivation_hook()` (deactivation only unschedules the migration and drops the rewrite rules). Activation does **not** run on updates: anything an update needs (migration, new defaults) runs from the version check at boot, never from `Activator`.
 - **Exception:** `Uninstaller` (`includes/support/class-uninstaller.php`) is fully static and runs from `uninstall.php` without the plugin loaded (no plugin class, hook or config may be used). Always: 3.0 options and transients (`wpmovielibrary_*`), the migration cron, rewrite rules, on every site of a network. With `uninstall.delete_data` (decided 2026-12-19: the whole library), also every `movie` post with the images 3.0 or 2.1 downloaded (other attachments are kept, detached), the terms of the `wpmoly_*` taxonomies and of the 2.1 ones listed in `wpmovielibrary_legacy_taxonomies`, the 2.1 options (`wpmoly_*`, `_wpmoly_*`) and the placed widgets' options: the only place 3.x removes 2.1 data, at the user's explicit request. Without it, no 2.1 key is touched.
@@ -239,12 +243,13 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 | Namespace | Directory | Members |
 |---|---|---|
 | `WPMovieLibrary` | `includes/`, `admin/`, `public/` | `WPMovieLibrary` (main), `Backstage`, `Frontstage`, `Settings` |
-| `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer`, `Permalinks` (single-action page classes) |
+| `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer`, `Movies`, `Permalinks` (single-action page classes) |
 | `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta`, `Blocks` (from `build/`, skipped when not built) |
 | `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Uninstaller`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
 | `WPMovieLibrary\Import` | `includes/import/` | `Manager`, `Enrichment` |
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |
+| `WPMovieLibrary\Query` | `includes/query/` | `Movies` |
 | `WPMovieLibrary\Migration` | `includes/migration/` | `Legacy`, `Settings_Migrator`, `Movie_Migrator`, `Migration` |
 | `WPMovieLibrary\CLI` | `includes/cli/` | `Command` |
 | `WPMovieLibrary\Display` | `includes/display/` | `Formatter`, `Card`, `Shortcodes`, `Redirects` |
@@ -290,7 +295,7 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 - WordPress REST calls via `@wordpress/api-fetch` / `@wordpress/core-data`
 - No inline styles
 
-### Admin pages (dashboard, importer, settings)
+### Admin pages (dashboard, importer, movie list, settings)
 
 - Server-side HTML, Alpine.js, no React. Write `x-on:`/`x-bind:`, not the `@`/`:` shorthands (one spelling across the templates).
 - Without JavaScript the page must still work: hide Alpine-only markup with `x-cloak`, keep native fields as the submitted ones (`partials/searchable-select`)
@@ -306,7 +311,7 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 A single text domain, `wpmovielibrary`, for every string including ISO country and language names (the `wpmovielibrary-iso` domain was merged in 2.1.5 and must not come back). Reuse 2.1 wordings where possible so existing translations apply.
 
-Translations load at `init` 0 (`Library::load_textdomain()`): the translate.wordpress.org language pack first, then the translations shipped in `languages/`, which fill in what the pack lacks. 3.0 ships `fr_FR` (complete, decided 2026-12-19) and `de_DE` (the strings 2.1.5 had): `.po`, `.mo` and the JSON files of `build/movie/index.js` and `admin/assets/js/importer.js` (`wp_set_script_translations` with the `languages/` path).
+Translations load at `init` 0 (`Library::load_textdomain()`): the translate.wordpress.org language pack first, then the translations shipped in `languages/`, which fill in what the pack lacks. 3.0 ships `fr_FR` (complete, decided 2026-12-19) and `de_DE` (the strings 2.1.5 had): `.po`, `.mo` and the JSON files of `build/movie/index.js`, `admin/assets/js/importer.js` and `admin/assets/js/movies.js` (`wp_set_script_translations` with the `languages/` path).
 
 `bash bin/i18n.sh` regenerates the POT (make-pot, which translate.wordpress.org also runs on the released code), merges the shipped `.po` files onto it and rebuilds their `.mo` and JSON files (block strings mapped to the built script): run it after changing strings, with the block built, then translate the new French strings. `bin/` is a development folder, left out of the release package.
 

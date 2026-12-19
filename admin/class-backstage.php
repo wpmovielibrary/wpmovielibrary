@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use WPMovieLibrary\Admin\Dashboard;
 use WPMovieLibrary\Admin\Settings as SettingsPage;
 use WPMovieLibrary\Admin\Importer;
+use WPMovieLibrary\Admin\Movies as MoviesPage;
 use WPMovieLibrary\Admin\Permalinks;
 use WPMovieLibrary\Support\Template;
 
@@ -124,6 +125,7 @@ class Backstage {
 		require_once WPMOLY_PATH . 'admin/pages/class-dashboard.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-settings.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-importer.php';
+		require_once WPMOLY_PATH . 'admin/pages/class-movies.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-permalinks.php';
 	}
 
@@ -149,8 +151,8 @@ class Backstage {
 			wp_enqueue_style( 'wpmovielibrary-importer' );
 		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_style( 'wpmovielibrary-settings' );
-		} elseif ( 'edit.php' === $hook_suffix && 'movie' === get_current_screen()->post_type ) {
-			wp_enqueue_style( 'wpmovielibrary-common' );
+		} elseif ( 'edit.php' === $hook_suffix && $this->is_movie_list() ) {
+			wp_enqueue_style( $this->is_classic_list() ? 'wpmovielibrary-common' : 'wpmovielibrary-movies' );
 		}
 	}
 
@@ -176,8 +178,11 @@ class Backstage {
 		} elseif ( 'wpmovielibrary-importer' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-importer' );
 			wp_enqueue_script( 'wpmovielibrary-alpine' );
-} elseif ( 'wpmovielibrary-settings' === $page ) {
+		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-settings' );
+			wp_enqueue_script( 'wpmovielibrary-alpine' );
+		} elseif ( 'edit.php' === $hook_suffix && $this->is_movie_list() && ! $this->is_classic_list() ) {
+			wp_enqueue_script( 'wpmovielibrary-movies' );
 			wp_enqueue_script( 'wpmovielibrary-alpine' );
 		}
 	}
@@ -195,6 +200,7 @@ class Backstage {
 		wp_register_style( 'wpmovielibrary-dashboard', WPMOLY_URL . 'admin/assets/css/dashboard.css', [ 'wpmovielibrary-common' ], $this->version );
 		wp_register_style( 'wpmovielibrary-importer', WPMOLY_URL . 'admin/assets/css/importer.css',   [ 'wpmovielibrary-common' ], $this->version );
 		wp_register_style( 'wpmovielibrary-settings', WPMOLY_URL . 'admin/assets/css/settings.css',   [ 'wpmovielibrary-common' ], $this->version );
+		wp_register_style( 'wpmovielibrary-movies', WPMOLY_URL . 'admin/assets/css/movies.css',       [ 'wpmovielibrary-common' ], $this->version );
 	}
 
 	/**
@@ -218,6 +224,8 @@ class Backstage {
 		wp_register_script( 'wpmovielibrary-importer', WPMOLY_URL . 'admin/assets/js/importer.js', [ 'wp-api-fetch', 'wp-i18n' ], $this->version, true );
 		wp_set_script_translations( 'wpmovielibrary-importer', 'wpmovielibrary', WPMOLY_PATH . 'languages' );
 		wp_register_script( 'wpmovielibrary-settings', WPMOLY_URL . 'admin/assets/js/settings.js', [], $this->version, true );
+		wp_register_script( 'wpmovielibrary-movies', WPMOLY_URL . 'admin/assets/js/movies.js', [ 'wp-api-fetch', 'wp-i18n', 'wp-url' ], $this->version, true );
+		wp_set_script_translations( 'wpmovielibrary-movies', 'wpmovielibrary', WPMOLY_PATH . 'languages' );
 	}
 
 	/**
@@ -306,7 +314,39 @@ class Backstage {
 	}
 
 	/**
-	 * Plugin header and menu above the core movie list table.
+	 * Whether the current screen is the movie list (core list table of
+	 * movies).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return bool
+	 */
+	private function is_movie_list() : bool {
+
+		$screen = get_current_screen();
+
+		return $screen && 'edit' === $screen->base && 'movie' === $screen->post_type;
+	}
+
+	/**
+	 * Whether the core movie list was asked for (`mode=classic`).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return bool
+	 */
+	private function is_classic_list() : bool {
+
+		return 'classic' === sanitize_key( wp_unslash( $_GET['mode'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- view switch, no write.
+	}
+
+	/**
+	 * Movie list screen: the plugin's movie list over the core list table,
+	 * or the plugin header alone above it with `mode=classic`.
 	 *
 	 * @since 3.0.0
 	 *
@@ -314,8 +354,12 @@ class Backstage {
 	 */
 	public function indexes() {
 
-		$screen = get_current_screen();
-		if ( ! $screen || 'edit' !== $screen->base || 'movie' !== $screen->post_type ) {
+		if ( ! $this->is_movie_list() ) {
+			return;
+		}
+
+		if ( ! $this->is_classic_list() ) {
+			( new MoviesPage )();
 			return;
 		}
 
@@ -323,7 +367,7 @@ class Backstage {
 
 		$engine = new Template( WPMOLY_PATH . 'admin/templates' );
 		// Escaped inside the template.
-		echo $engine->render( 'layout', [ 'hook_suffix' => $screen->id, 'post_type' => 'movie' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $engine->render( 'layout', [ 'hook_suffix' => 'edit-movie', 'post_type' => 'movie' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**

@@ -19,6 +19,7 @@ use WP_REST_Server;
 use WPMovieLibrary\Import\Enrichment;
 use WPMovieLibrary\Import\Manager;
 use WPMovieLibrary\Migration\Migration;
+use WPMovieLibrary\Query\Movies;
 use WPMovieLibrary\TMDb\Client;
 use WPMovieLibrary\TMDb\Images;
 use WPMovieLibrary\TMDb\Mapper;
@@ -29,6 +30,7 @@ use WPMovieLibrary\TMDb\Movie_Importer;
  *
  * - `GET  /tmdb/search`         — search TMDb movies by title.
  * - `GET  /tmdb/movies/{id}`    — normalized TMDb details, for preview.
+ * - `GET  /movies`              — search, filter, sort and page the library.
  * - `POST /movies/{id}/import`  — import TMDb meta and terms into a movie.
  * - `POST /movies/{id}/images`  — download a poster or backdrop.
  * - `GET  /migration`           — 2.1 migration state and settings report.
@@ -192,6 +194,13 @@ class Controller {
 					'minimum' => 1,
 				],
 			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/movies', [
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => [ $this, 'movies' ],
+			'permission_callback' => [ $this, 'can_list_movies' ],
+			'args'                => Movies::get_instance()->schema(),
 		] );
 
 		register_rest_route( self::NAMESPACE, '/movies/(?P<id>\d+)/import', [
@@ -607,6 +616,25 @@ class Controller {
 	}
 
 	/**
+	 * Search, filter, sort and page the library's movies.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function movies( WP_REST_Request $request ) {
+
+		$query  = Movies::get_instance();
+		$result = $query->query( $request->get_params() );
+
+		return rest_ensure_response( $result + [ 'counts' => $query->counts() ] );
+	}
+
+	/**
 	 * Create import drafts from a list of titles.
 	 *
 	 * @since 3.0.0
@@ -754,6 +782,22 @@ class Controller {
 		$enrichment->retry();
 
 		return rest_ensure_response( $enrichment->summary() );
+	}
+
+	/**
+	 * Permission: list the library's movies, drafts included.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return bool
+	 */
+	public function can_list_movies() : bool {
+
+		$type = get_post_type_object( 'movie' );
+
+		return $type && current_user_can( $type->cap->edit_posts );
 	}
 
 	/**

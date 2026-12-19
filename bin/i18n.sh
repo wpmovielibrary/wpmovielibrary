@@ -22,7 +22,8 @@ trap 'rm -f "$MAP"' EXIT
 		echo "\"$f\": [\"build/movie/index.js\"],"
 	done
 	echo '"build/movie/index.js": ["build/movie/index.js"],'
-	echo '"admin/assets/js/importer.js": ["admin/assets/js/importer.js"]'
+	echo '"admin/assets/js/importer.js": ["admin/assets/js/importer.js"],'
+	echo '"admin/assets/js/movies.js": ["admin/assets/js/movies.js"]'
 	echo '}'
 } > "$MAP"
 
