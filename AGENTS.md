@@ -124,7 +124,7 @@ public/
   assets/
 blocks/              # Gutenberg blocks — built by @wordpress/scripts
 languages/
-bin/                 # Development tools, not released: template-strings.php (template strings for make-pot)
+bin/                 # Development tools, not released: i18n.sh (translation files), template-strings.php (template strings for make-pot)
 ```
 
 New directories follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
@@ -308,9 +308,11 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 ## Text domain & i18n
 
-A single text domain, `wpmovielibrary`, for every string including ISO country and language names (the `wpmovielibrary-iso` domain was merged in 2.1.5 and must not come back). Translations load at `init`. Reuse 2.1 wordings where possible so existing translations apply.
+A single text domain, `wpmovielibrary`, for every string including ISO country and language names (the `wpmovielibrary-iso` domain was merged in 2.1.5 and must not come back). Reuse 2.1 wordings where possible so existing translations apply.
 
-`wp i18n make-pot` (and translate.wordpress.org, which runs it on the released code) cannot read the strings of the admin templates: `{{ }}`, `{!! !!}` and `@php` are inline HTML to the PHP tokenizer. `php bin/template-strings.php` compiles the templates and lists their gettext calls, with their translators comments, in `admin/includes/template-strings.php` (generated, never loaded, committed): run it after changing a template string, then regenerate the POT with `wp i18n make-pot . languages/wpmovielibrary.pot --exclude=node_modules,docs,vendor,bin`. `bin/` is a development folder, left out of the release package.
+Translations load at `init` 0 (`Library::load_textdomain()`): the translate.wordpress.org language pack first, then the translations shipped in `languages/`, which fill in what the pack lacks. 3.0 ships `fr_FR` (complete, decided 2026-12-19) and `de_DE` (the strings 2.1.5 had): `.po`, `.mo` and the JSON files of `build/movie/index.js` and `admin/assets/js/importer.js` (`wp_set_script_translations` with the `languages/` path).
+
+`wp i18n make-pot` (and translate.wordpress.org, which runs it on the released code) cannot read the strings of the admin templates: `{{ }}`, `{!! !!}` and `@php` are inline HTML to the PHP tokenizer. `php bin/template-strings.php` compiles the templates and lists their gettext calls, with their translators comments, in `admin/includes/template-strings.php` (generated, never loaded, committed): `bash bin/i18n.sh` runs it, regenerates the POT, merges the shipped `.po` files onto it and rebuilds their `.mo` and JSON files (block strings mapped to the built script): run it after changing strings, with the block built, then translate the new French strings. `bin/` is a development folder, left out of the release package.
 
 ## Instructions for agents
 

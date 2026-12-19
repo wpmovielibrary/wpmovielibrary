@@ -117,10 +117,30 @@ class Library {
 
 		// Actions.
 		add_action( 'plugins_loaded', [ $this, 'run' ] );
+		add_action( 'init', [ $this, 'load_textdomain' ], 0 );
 
 		add_action( 'wpmovielibrary/run', [ $this, 'rehearsal' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'background' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'foreground' ] );
+	}
+
+	/**
+	 * Load the translations.
+	 *
+	 * A language pack from translate.wordpress.org comes first; the
+	 * translations shipped in `languages/` fill in what it lacks, or stand in
+	 * for it when there is none. Runs before the version check (`init` 1),
+	 * whose notices are translated.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function load_textdomain() {
+
+		$locale = determine_locale();
+		load_textdomain( 'wpmovielibrary', WP_LANG_DIR . "/plugins/wpmovielibrary-{$locale}.mo", $locale );
+		load_plugin_textdomain( 'wpmovielibrary', false, dirname( plugin_basename( WPMOLY_PATH . 'wpmovielibrary.php' ) ) . '/languages' );
 	}
 
 	/**
