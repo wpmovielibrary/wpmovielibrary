@@ -84,9 +84,11 @@ return [
 			'show_in_rest' => true,
 		],
 		'homepage' => [
-			'type'         => 'string',
-			'description'  => 'Official homepage URL',
-			'show_in_rest' => true,
+			'type'              => 'string',
+			'description'       => 'Official homepage URL',
+			'show_in_rest'      => true,
+			// Web addresses only: the editor and the card make it a link.
+			'sanitize_callback' => fn( $value ) => esc_url_raw( (string) $value, [ 'http', 'https' ] ),
 		],
 		'original_language' => [
 			'type'         => 'string',

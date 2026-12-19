@@ -83,7 +83,8 @@ const FIELDS = () => [
 		key: 'homepage',
 		label: __( 'Homepage', 'wpmovielibrary' ),
 		type: 'url',
-		link: ( value ) => value,
+		// Web addresses only: never a `javascript:` link.
+		link: ( value ) => ( /^https?:\/\//i.test( value ) ? value : '' ),
 		display: ( value ) => value.replace( /^https?:\/\/(www\.)?/, '' ),
 	},
 ];
@@ -118,13 +119,10 @@ function Value( { field, value } ) {
 		return <span className="wpmovielibrary-details__empty">—</span>;
 	}
 	const text = field.display ? field.display( String( value ) ) : value;
-	if ( field.link ) {
+	const href = field.link ? field.link( String( value ) ) : '';
+	if ( href ) {
 		return (
-			<a
-				href={ field.link( String( value ) ) }
-				target="_blank"
-				rel="noreferrer noopener"
-			>
+			<a href={ href } target="_blank" rel="noreferrer noopener">
 				{ text }
 			</a>
 		);
