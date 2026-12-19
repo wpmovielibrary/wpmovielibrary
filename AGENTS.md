@@ -228,6 +228,10 @@ The teal of the 3.0 identity ("Alien³") is kept for the brand only, so the plug
 - **Interface**: links, focus, selection, active tabs and sorts, toggles follow the user's admin colour scheme, `var(--wp-admin-theme-color, #3858e9)` and its `-darker-10/-20`. The plugin never overrides `--wp-admin-theme-color`. Status markers use the WordPress notice colours.
 - **Neutral**: surfaces, borders and text in WordPress greys (`#f0f0f1`, `#f6f7f7`, `#dcdcde`, `#c3c4c7`, `#1d2327`, `#50575e`), no tinted backgrounds.
 
+## Admin icons
+
+Material Symbols, Sharp, filled (Apache 2.0), inline SVG in the templates, coloured by the CSS `fill`: the square, solid look of WordPress. One set only, never mixed with another (Font Awesome Pro is not GPL-compatible; Font Awesome Free and WordPress icons were tried and rejected: rounded or outlined). The Facebook and X links keep their Font Awesome Free brand icons (CC BY 4.0, attribution comment kept in the SVG). Provenance, licence and the icon of each use in `admin/assets/icons/` (README, LICENSE); credits in the readme.
+
 ## PHP code conventions
 
 - PHP 8.1+, strict WordPress coding standards

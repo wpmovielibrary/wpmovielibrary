@@ -44,6 +44,9 @@ Version 3.0 stores movies in a new, cleaner format. Your library is migrated aut
 = Get involved =
 Developers and translators can contribute on [GitHub](https://github.com/wpmovielibrary/wpmovielibrary) and [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/wpmovielibrary/).
 
+= Credits =
+Admin icons: [Material Symbols](https://github.com/google/material-design-icons) by Google (Apache License 2.0) and [Font Awesome Free](https://fontawesome.com/) brand icons (CC BY 4.0). Admin pages use [Alpine.js](https://alpinejs.dev/) (MIT).
+
 == Installation ==
 
 = Minimum requirements =

@@ -369,7 +369,7 @@
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.library-widget ul li svg {
-	flexshrink: 0;
+	flex-shrink: 0;
 	height: 20px;
 	opacity: .5;
 	width: 20px;
@@ -473,7 +473,7 @@
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget.support-widget ul li svg {
-	flexshrink: 0;
+	flex-shrink: 0;
 	height: 20px;
 	opacity: .5;
 	width: 20px;

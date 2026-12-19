@@ -28,7 +28,7 @@ $rating      = (float) get_post_meta( $movie_id, Post_Meta::key( 'rating' ), tru
 	<?php if ( $poster ) : ?>
 		<?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup ?>
 	<?php else : ?>
-		<span class="wpmovielibrary-movie-card-poster is-placeholder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Pro 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2024 Fonticons, Inc.--><path d="M361.9 32l-1 1-127 127h92.1l1-1 127-127H361.9zM512 160V41.9L393.9 160H512zM294.1 32H201.9l-1 1L73.9 160h92.1l1-1 127-127zM0 32V160H6.1l1-1 127-127H0zM512 192H0V480H512V192z"/></svg></span>
+		<span class="wpmovielibrary-movie-card-poster is-placeholder"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="M80-160v-640h60l74 152h130l-74-152h89l74 152h130l-74-152h89l74 152h130l-74-152h172v640H80Z"/></svg></span>
 	<?php endif; ?>
 	<?php if ( $show_rating ) : ?>
 		<?php // The leading character is a black star. ?>
