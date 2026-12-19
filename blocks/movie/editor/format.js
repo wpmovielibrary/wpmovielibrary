@@ -4,8 +4,31 @@
 import { dateI18n, getSettings } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';
 
-// The site's locale (`fr_FR` → `fr-FR`), not the browser's.
-const LOCALE = ( getSettings().l10n?.locale || 'en_US' ).replace( '_', '-' );
+/**
+ * The site's locale as a BCP 47 tag (`fr_FR` → `fr-FR`), not the browser's.
+ *
+ * WordPress locales may carry a suffix that is no valid tag (`pt_PT_ao90`,
+ * `de_DE_formal`), which makes `Intl` throw: trailing parts are dropped
+ * until a tag is accepted, else the browser's locale is used.
+ *
+ * @param {string} locale WordPress locale.
+ * @return {string|undefined} Locale tag, undefined for the browser's.
+ */
+function toLanguageTag( locale ) {
+	const parts = String( locale || '' )
+		.split( /[_-]/ )
+		.filter( Boolean );
+	while ( parts.length ) {
+		try {
+			return Intl.getCanonicalLocales( parts.join( '-' ) )[ 0 ];
+		} catch {
+			parts.pop();
+		}
+	}
+	return undefined;
+}
+
+const LOCALE = toLanguageTag( getSettings().l10n?.locale );
 
 export function runtime( minutes ) {
 	const total = Number( minutes ) || 0;
