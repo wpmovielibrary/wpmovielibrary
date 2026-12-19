@@ -183,12 +183,12 @@ class Movie_Importer {
 		}
 
 		foreach ( $data['terms'] as $taxonomy => $terms ) {
-			// Compared as sets: only sortable taxonomies keep an order.
-			$current  = $this->term_names( $post_id, $taxonomy );
-			$previous = $old ? $this->names( $old['terms'][ $taxonomy ] ?? [] ) : [];
-			sort( $current );
-			sort( $previous );
-			if ( ( $old && $current !== $previous ) || ( $first && $current && $current !== $this->sorted_names( $terms ) ) ) {
+			// Compared as sets of term ids (only sortable taxonomies keep an
+			// order), so that a term renamed on the site or on TMDb, or
+			// stored with entities (`&amp;`), is still the same term.
+			$current = $this->term_ids( $post_id, $taxonomy );
+			if ( ( $old && $current !== $this->find_terms( $taxonomy, $old['terms'][ $taxonomy ] ?? [] ) )
+				|| ( $first && $current && $current !== $this->find_terms( $taxonomy, $terms ) ) ) {
 				$kept[] = $taxonomy;
 				continue;
 			}
@@ -483,24 +483,7 @@ class Movie_Importer {
 
 		foreach ( $terms as $term ) {
 			$tmdb_id = (int) ( $term['tmdb_id'] ?? 0 );
-			$term_id = 0;
-
-			if ( 0 < $tmdb_id ) {
-				$found = get_terms( [
-					'taxonomy'   => $name,
-					'hide_empty' => false,
-					'fields'     => 'ids',
-					'number'     => 1,
-					'meta_key'   => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- term by TMDb id, one result.
-					'meta_value' => $tmdb_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- term by TMDb id, one result.
-				] );
-				$term_id = is_array( $found ) ? (int) ( $found[0] ?? 0 ) : 0;
-			}
-
-			if ( ! $term_id ) {
-				$found   = term_exists( (string) $term['name'], $name );
-				$term_id = is_array( $found ) ? (int) $found['term_id'] : 0;
-			}
+			$term_id = $this->find_term( $taxonomy, $term );
 
 			if ( ! $term_id ) {
 				$inserted = wp_insert_term( wp_slash( (string) $term['name'] ), $name );
@@ -519,6 +502,88 @@ class Movie_Importer {
 
 		// Sortable taxonomies (actors) store this order as term_order.
 		return wp_set_object_terms( $post_id, array_values( array_unique( $ids ) ), $name );
+	}
+
+	/**
+	 * Find the existing term for a mapped term: by TMDb id first, then by
+	 * name.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $taxonomy Unprefixed taxonomy key.
+	 * @param array  $term     Mapped term: `name` and `tmdb_id`.
+	 *
+	 * @return int Term ID, 0 when there is none.
+	 */
+	private function find_term( string $taxonomy, array $term ) : int {
+
+		$name    = Taxonomies::name( $taxonomy );
+		$tmdb_id = (int) ( $term['tmdb_id'] ?? 0 );
+
+		if ( 0 < $tmdb_id ) {
+			$found = get_terms( [
+				'taxonomy'   => $name,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'number'     => 1,
+				'meta_key'   => Post_Meta::key( 'tmdb_id' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- term by TMDb id, one result.
+				'meta_value' => $tmdb_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- term by TMDb id, one result.
+			] );
+			if ( is_array( $found ) && ! empty( $found[0] ) ) {
+				return (int) $found[0];
+			}
+		}
+
+		$found = term_exists( (string) ( $term['name'] ?? '' ), $name );
+
+		return is_array( $found ) ? (int) $found['term_id'] : 0;
+	}
+
+	/**
+	 * Existing terms of mapped terms, as a sorted set of term IDs.
+	 *
+	 * Mapped terms without a term (never created, or deleted since) are
+	 * left out: no movie can hold them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $taxonomy Unprefixed taxonomy key.
+	 * @param array  $terms    List of `name` and `tmdb_id`.
+	 *
+	 * @return int[]
+	 */
+	private function find_terms( string $taxonomy, array $terms ) : array {
+
+		$ids = array_filter( array_map( fn( $term ) => $this->find_term( $taxonomy, (array) $term ), $terms ) );
+		$ids = array_values( array_unique( $ids ) );
+		sort( $ids );
+
+		return $ids;
+	}
+
+	/**
+	 * Terms attached to a movie, as a sorted set of term IDs.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id  Movie post ID.
+	 * @param string $taxonomy Unprefixed taxonomy key.
+	 *
+	 * @return int[]
+	 */
+	private function term_ids( int $post_id, string $taxonomy ) : array {
+
+		$ids = wp_get_object_terms( $post_id, Taxonomies::name( $taxonomy ), [ 'fields' => 'ids' ] );
+		$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : [];
+		sort( $ids );
+
+		return $ids;
 	}
 
 	/**
@@ -557,25 +622,6 @@ class Movie_Importer {
 	private function names( array $terms ) : array {
 
 		return array_values( array_map( fn( $term ) => (string) $term['name'], $terms ) );
-	}
-
-	/**
-	 * Term names, sorted, for set comparisons.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @access private
-	 *
-	 * @param array $terms List of `name` and `tmdb_id`.
-	 *
-	 * @return string[]
-	 */
-	private function sorted_names( array $terms ) : array {
-
-		$names = $this->names( $terms );
-		sort( $names );
-
-		return $names;
 	}
 
 	/**
