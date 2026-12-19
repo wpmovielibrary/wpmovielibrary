@@ -400,7 +400,6 @@ class Movie_Migrator {
 			'orderby'          => 'ID',
 			'order'            => 'ASC',
 			'fields'           => 'ids',
-			'suppress_filters' => true,
 		] );
 
 		$thumbnail = (int) get_post_thumbnail_id( $post_id );

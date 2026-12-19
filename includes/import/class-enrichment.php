@@ -425,7 +425,7 @@ class Enrichment {
 		];
 
 		if ( 'pending' === $group && $this->failures() ) {
-			$base['post__not_in'] = array_map( 'intval', array_keys( $this->failures() ) );
+			$base['post__not_in'] = array_map( 'intval', array_keys( $this->failures() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- failed movies, a short list.
 		}
 
 		return array_merge( $base, $args );

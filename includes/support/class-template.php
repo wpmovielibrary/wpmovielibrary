@@ -262,7 +262,7 @@ class Template {
 		$temp = $cache_path . '.' . wp_generate_password( 8, false ) . '.tmp';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- own cache files
 		if ( false === file_put_contents( $temp, $compiled ) || ! rename( $temp, $cache_path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
-			throw new \RuntimeException( "Template: cannot write the compiled template — {$name}" );
+			throw new \RuntimeException( esc_html( "Template: cannot write the compiled template — {$name}" ) );
 		}
 
 		if ( function_exists( 'opcache_invalidate' ) ) {
@@ -397,7 +397,9 @@ class Template {
 		$source = preg_replace( '/@while\s*\((.+?)\)/s',   '<?php while ( $1): ?>',   $source );
 		$source = preg_replace( '/@endwhile/',             '<?php endwhile; ?>',      $source );
 
-		// 6. Display — order is important: {!! before {{ to avoid conflicts
+		// 6. Display — order is important: {!! before {{ to avoid conflicts.
+		// {{ }} does not encode existing entities, as esc_html(): escaped
+		// values ({{ esc_html__( … ) }}) are not escaped twice.
 		$source = preg_replace(
 			'/\{!!\s*(.+?)\s*!!\}/s',
 			'<?php echo $1; ?>',
@@ -405,7 +407,7 @@ class Template {
 		);
 		$source = preg_replace(
 			'/\{\{\s*(.+?)\s*\}\}/s',
-			'<?php echo htmlspecialchars((string)( $1), ENT_QUOTES, \'UTF-8\' ); ?>',
+			'<?php echo htmlspecialchars((string)( $1), ENT_QUOTES, \'UTF-8\', false ); ?>',
 			$source
 		);
 
@@ -545,7 +547,7 @@ class Template {
 		$path = realpath( $this->template_dir . '/' . $name . '.php' );
 
 		if ( false === $path || ! str_starts_with( $path, $this->template_dir ) ) {
-			throw new \RuntimeException( "Template: invalid path — {$name}" );
+			throw new \RuntimeException( esc_html( "Template: invalid path — {$name}" ) );
 		}
 
 		return $path;

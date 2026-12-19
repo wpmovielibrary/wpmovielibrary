@@ -329,9 +329,9 @@ class Frontstage {
 			$overview = Formatter::get_instance()->text( $post->ID, 'overview' );
 			if ( '' !== $overview ) {
 				/** This filter is documented in wp-includes/formatting.php */
-				$length = (int) apply_filters( 'excerpt_length', 55 );
+				$length = (int) apply_filters( 'excerpt_length', 55 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, as wp_trim_excerpt().
 				/** This filter is documented in wp-includes/formatting.php */
-				$more    = (string) apply_filters( 'excerpt_more', ' [&hellip;]' );
+				$more    = (string) apply_filters( 'excerpt_more', ' [&hellip;]' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, as wp_trim_excerpt().
 				$excerpt = wp_trim_words( $overview, $length, $more );
 			}
 		}

@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$slug = static fn( $value ) => sanitize_title( (string) $value );
+$wpmovielibrary_slug = static fn( $value ) => sanitize_title( (string) $value );
 
 return [
 	'tmdb' => [
@@ -78,10 +78,10 @@ return [
 		'delete_data' => [ 'type' => 'bool', 'default' => false ],
 	],
 	'permalinks' => [
-		'movie'      => [ 'type' => 'string', 'default' => 'movies', 'sanitize' => $slug, 'legacy' => 'rewrite-movie' ],
-		'actor'      => [ 'type' => 'string', 'default' => 'actor', 'sanitize' => $slug, 'legacy' => 'rewrite-actor' ],
-		'genre'      => [ 'type' => 'string', 'default' => 'genre', 'sanitize' => $slug, 'legacy' => 'rewrite-genre' ],
-		'collection' => [ 'type' => 'string', 'default' => 'collection', 'sanitize' => $slug, 'legacy' => 'rewrite-collection' ],
-		'director'   => [ 'type' => 'string', 'default' => 'director', 'sanitize' => $slug ],
+		'movie'      => [ 'type' => 'string', 'default' => 'movies', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-movie' ],
+		'actor'      => [ 'type' => 'string', 'default' => 'actor', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-actor' ],
+		'genre'      => [ 'type' => 'string', 'default' => 'genre', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-genre' ],
+		'collection' => [ 'type' => 'string', 'default' => 'collection', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-collection' ],
+		'director'   => [ 'type' => 'string', 'default' => 'director', 'sanitize' => $wpmovielibrary_slug ],
 	],
 ];

@@ -46,6 +46,7 @@ trait Renderable {
 			cache: ! ( defined( 'WP_DEBUG' ) && WP_DEBUG )
 		);
 
-		echo $engine->render( $template, $data );
+		// Escaped inside the templates ({{ }}; {!! !!} only for HTML built escaped).
+		echo $engine->render( $template, $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }

@@ -60,9 +60,11 @@ class Statistics_Widget extends Widget {
 			'format'      => [
 				'type'    => 'textarea',
 				'label'   => __( 'Text', 'wpmovielibrary' ),
-				// phpcs:ignore WordPress.WP.I18n.UnorderedPlaceholdersText -- %token% markers replaced with str_replace(), not sprintf() placeholders
+				// %token% markers are replaced with str_replace(), not sprintf(); 2.1 wordings, kept for their translations.
+				// phpcs:disable WordPress.WP.I18n.UnorderedPlaceholdersText, WordPress.WP.I18n.MissingTranslatorsComment
 				'default' => __( 'All combined you have a total of %total% in your library, regrouped in %collections%, %genres% and %actors%.', 'wpmovielibrary' ),
 				'help'    => __( 'Markers: %total%, %collections%, %genres%, %actors%, %directors%.', 'wpmovielibrary' ),
+				// phpcs:enable
 			],
 		];
 	}

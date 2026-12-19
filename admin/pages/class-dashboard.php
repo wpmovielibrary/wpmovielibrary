@@ -131,10 +131,10 @@ class Dashboard {
 				'queued'      => $movies_count['import-queued'] ?? 0,
 				'drafts'      => $movies_count['draft'] ?? 0,
 			];
-			$totals['collections'] = wp_count_terms( Taxonomies::name( 'collection' ), [ 'hide_empty' => false ] );
-			$totals['genres'] = wp_count_terms( Taxonomies::name( 'genre' ), [ 'hide_empty' => false ] );
-			$totals['actors'] = wp_count_terms( Taxonomies::name( 'actor' ), [ 'hide_empty' => false ] );
-			$totals['directors'] = wp_count_terms( Taxonomies::name( 'director' ), [ 'hide_empty' => false ] );
+			$totals['collections'] = wp_count_terms( [ 'taxonomy' => Taxonomies::name( 'collection' ), 'hide_empty' => false ] );
+			$totals['genres'] = wp_count_terms( [ 'taxonomy' => Taxonomies::name( 'genre' ), 'hide_empty' => false ] );
+			$totals['actors'] = wp_count_terms( [ 'taxonomy' => Taxonomies::name( 'actor' ), 'hide_empty' => false ] );
+			$totals['directors'] = wp_count_terms( [ 'taxonomy' => Taxonomies::name( 'director' ), 'hide_empty' => false ] );
 			$totals = array_map( 'intval', $totals );
 
 			set_transient( 'wpmovielibrary_dashboard_totals', $totals, MINUTE_IN_SECONDS );
@@ -157,9 +157,9 @@ class Dashboard {
 		// rules out both. Without it the "Most Hated" panel, which sorts
 		// ascending, would be filled with unrated movies.
 		$rated = [
-			'meta_key'   => Post_Meta::key( 'rating' ),
+			'meta_key'   => Post_Meta::key( 'rating' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- rating panels, 10 movies.
 			'orderby'    => 'meta_value_num',
-			'meta_query' => [
+			'meta_query' => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- rating panels, 10 movies.
 				[
 					'key'     => Post_Meta::key( 'rating' ),
 					'value'   => 0,
@@ -362,7 +362,7 @@ class Dashboard {
 			'posts_per_page' => -1,
 			'no_found_rows'  => true,
 			'fields'         => 'ids',
-			'tax_query'      => [
+			'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- stats per term, cached in a transient.
 				[
 					'taxonomy' => $term->taxonomy,
 					'field'    => 'term_id',

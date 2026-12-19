@@ -448,8 +448,8 @@ class Movie_Importer {
 					'hide_empty' => false,
 					'fields'     => 'ids',
 					'number'     => 1,
-					'meta_key'   => $meta_key,
-					'meta_value' => $tmdb_id,
+					'meta_key'   => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- term by TMDb id, one result.
+					'meta_value' => $tmdb_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- term by TMDb id, one result.
 				] );
 				$term_id = is_array( $found ) ? (int) ( $found[0] ?? 0 ) : 0;
 			}

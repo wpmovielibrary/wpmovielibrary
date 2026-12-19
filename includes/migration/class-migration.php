@@ -340,7 +340,7 @@ class Migration {
 		try {
 			foreach ( $this->pending( $limit, array_keys( $failed ) ) as $post_id ) {
 				update_option( self::CURRENT, $post_id, false );
-				$wpdb->query( 'START TRANSACTION' );
+				$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one transaction per movie.
 				try {
 					$result = $migrator->migrate( $post_id );
 					if ( is_wp_error( $result ) ) {
@@ -351,7 +351,7 @@ class Migration {
 				}
 				// Partial writes of a failed movie are kept: the migration
 				// only adds what is missing, so a retry completes them.
-				$wpdb->query( 'COMMIT' );
+				$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one transaction per movie.
 				if ( microtime( true ) - $start > $seconds ) {
 					break;
 				}
@@ -401,7 +401,7 @@ class Migration {
 		$not_in  = $exclude ? ' AND p.ID NOT IN ( ' . implode( ', ', $exclude ) . ' )' : '';
 		$limit   = $limit > 0 ? $wpdb->prepare( ' LIMIT %d', $limit ) : '';
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- integers only; movies without a schema meta, which WP_Query cannot select fast.
 		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare(
 			"SELECT p.ID FROM {$wpdb->posts} p
 			LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
@@ -436,6 +436,7 @@ class Migration {
 		// deleted or restored while the migration runs.
 		$failed    = count( (array) $state['failed'] );
 		$remaining = count( $this->pending( 0, array_keys( (array) $state['failed'] ) ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- progress count on every dashboard refresh, must be fresh.
 		$done      = (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT COUNT(*) FROM {$wpdb->posts} p
 			INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s

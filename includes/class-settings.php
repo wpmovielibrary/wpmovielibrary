@@ -290,7 +290,9 @@ class Settings {
 
 		check_admin_referer( self::SAVE_ACTION );
 
-		$raw = isset( $_POST[ self::OPTION ] ) && is_array( $_POST[ self::OPTION ] ) ? wp_unslash( $_POST[ self::OPTION ] ) : [];
+		// Every value is validated against the schema by update(): unknown
+		// keys are dropped, each known key goes through its sanitizer.
+		$raw = isset( $_POST[ self::OPTION ] ) && is_array( $_POST[ self::OPTION ] ) ? wp_unslash( $_POST[ self::OPTION ] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		$values = [];
 		foreach ( $raw as $group => $settings ) {

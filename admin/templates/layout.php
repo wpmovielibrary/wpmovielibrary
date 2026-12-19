@@ -8,7 +8,7 @@
 	<div class="wpmovielibrary-header">
 		<div class="wpmovielibrary-brand">
 			<span class="wpmovielibrary-name"><?php esc_html_e( 'My Movie Library', 'wpmovielibrary' ); ?></span>
-			<span class="wpmovielibrary-version"><?php echo WPMOLY_VERSION; ?></span>
+			<span class="wpmovielibrary-version"><?php echo esc_html( WPMOLY_VERSION ); ?></span>
 		</div>
 	</div>
 	<div class="wpmovielibrary-menu">

@@ -161,7 +161,7 @@ class Settings {
 			'delete_data'    => (bool) $settings->get( 'uninstall.delete_data' ),
 			'languages'     => $languages,
 			'countries'     => $countries,
-			'saved'         => ! empty( $_GET['updated'] ),
+			'saved'         => ! empty( $_GET['updated'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, set by our own redirect.
 		] );
 	}
 

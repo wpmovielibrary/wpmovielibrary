@@ -21,10 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$export = static fn( $value ) => var_export( $value, true );
+// Values written into the report's filter snippets, as PHP code.
+$wpmovielibrary_export = static fn( $value ) => var_export( $value, true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
 
 // 2.1 image sizes → TMDb sizes accepted by `TMDb\Images`.
-$sizes = [
+$wpmovielibrary_sizes = [
 	'xx-small' => 'w342',
 	'x-small'  => 'w342',
 	'small'    => 'w342',
@@ -34,14 +35,14 @@ $sizes = [
 	'original' => 'original',
 ];
 
-$image_sizes = [
+$wpmovielibrary_image_sizes = [
 	'small'    => 'w300',
 	'medium'   => 'w780',
 	'full'     => 'w1280',
 	'original' => 'original',
 ];
 
-$taxonomies = [ 'collection', 'genre', 'actor' ];
+$wpmovielibrary_taxonomies = [ 'collection', 'genre', 'actor' ];
 
 return [
 	'defaults' => [
@@ -127,7 +128,7 @@ return [
 			'label'   => __( 'Alternative country for release dates and certifications: 3.0 falls back to the United States.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
 				"// Keep 2.1's alternative country.\nadd_filter( 'wpmovielibrary/tmdb/fallback_country', fn() => %s );",
-				$export( strtoupper( (string) $v['api-country-alt'] ) )
+				$wpmovielibrary_export( strtoupper( (string) $v['api-country-alt'] ) )
 			),
 		],
 		'image_size' => [
@@ -135,8 +136,8 @@ return [
 			'label'   => __( 'Image sizes: 3.0 downloads posters and backdrops in their original size.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
 				"// Keep 2.1's image sizes.\nadd_filter( 'wpmovielibrary/import/image_size', fn( \$size, \$type ) => 'poster' === \$type ? %s : %s, 10, 2 );",
-				$export( $sizes[ $v['poster-size'] ] ?? 'original' ),
-				$export( $image_sizes[ $v['images-size'] ] ?? 'original' )
+				$wpmovielibrary_export( $wpmovielibrary_sizes[ $v['poster-size'] ] ?? 'original' ),
+				$wpmovielibrary_export( $wpmovielibrary_image_sizes[ $v['images-size'] ] ?? 'original' )
 			),
 		],
 		'image_attributes' => [
@@ -157,10 +158,10 @@ return [
 				. "\t\$attributes['description'] = strtr( 'poster' === \$type ? %s : %s, \$tags );\n"
 				. "\treturn \$attributes;\n"
 				. "}, 10, 3 );",
-				$export( (string) $v['poster-title'] ),
-				$export( (string) $v['image-title'] ),
-				$export( (string) $v['poster-description'] ),
-				$export( (string) $v['image-description'] )
+				$wpmovielibrary_export( (string) $v['poster-title'] ),
+				$wpmovielibrary_export( (string) $v['image-title'] ),
+				$wpmovielibrary_export( (string) $v['poster-description'] ),
+				$wpmovielibrary_export( (string) $v['image-description'] )
 			),
 		],
 		'delete_images' => [
@@ -172,8 +173,8 @@ return [
 			'keys'    => [ 'enable-categories', 'enable-tags' ],
 			'label'   => __( 'Categories and tags: 3.0 does not attach them to movies.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
-				"// Keep categories and tags on movies.\nadd_filter( 'wpmovielibrary/movie/taxonomies', fn( \$taxonomies ) => array_merge( \$taxonomies, %s ) );",
-				$export( array_values( array_filter( [
+				"// Keep categories and tags on movies.\nadd_filter( 'wpmovielibrary/movie/taxonomies', fn( \$wpmovielibrary_taxonomies ) => array_merge( \$wpmovielibrary_taxonomies, %s ) );",
+				$wpmovielibrary_export( array_values( array_filter( [
 					! empty( $v['enable-categories'] ) ? 'category' : '',
 					! empty( $v['enable-tags'] ) ? 'post_tag' : '',
 				] ) ) )
@@ -184,9 +185,9 @@ return [
 			'label'   => __( 'Disabled taxonomies: 3.0 always registers collections, genres and actors.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
 				"// Hide the taxonomies 2.1 had disabled.\nadd_filter( 'register_taxonomy_args', fn( \$args, \$taxonomy ) => in_array( \$taxonomy, %s, true ) ? array_merge( \$args, [ 'public' => false, 'show_ui' => false, 'show_in_rest' => false ] ) : \$args, 10, 2 );",
-				$export( array_values( array_map(
+				$wpmovielibrary_export( array_values( array_map(
 					fn( $key ) => "wpmoly_{$key}",
-					array_filter( $taxonomies, fn( $key ) => empty( $v[ "enable-{$key}" ] ) )
+					array_filter( $wpmovielibrary_taxonomies, fn( $key ) => empty( $v[ "enable-{$key}" ] ) )
 				) ) )
 			),
 		],
@@ -197,22 +198,22 @@ return [
 			'label'   => __( 'Automatic genres and actors: 3.0 always fills them on import.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
 				"// Do not fill these taxonomies on import, as 2.1 was set.\nadd_filter( 'wpmovielibrary/import/terms', fn( \$terms, \$taxonomy ) => in_array( \$taxonomy, %s, true ) ? [] : \$terms, 10, 2 );",
-				$export( array_values( array_filter( [ 'genre', 'actor' ], fn( $key ) => empty( $v[ "{$key}-autocomplete" ] ) ) ) )
+				$wpmovielibrary_export( array_values( array_filter( [ 'genre', 'actor' ], fn( $key ) => empty( $v[ "{$key}-autocomplete" ] ) ) ) )
 			),
 		],
 		'object_types' => [
 			'keys'    => [ 'collection-posts', 'genre-posts', 'actor-posts' ],
 			'label'   => __( 'Taxonomies on other post types: 3.0 attaches collections, genres and actors to movies only.', 'wpmovielibrary' ),
-			'snippet' => static function ( $v ) use ( $export, $taxonomies ) {
+			'snippet' => static function ( $v ) use ( $wpmovielibrary_export, $wpmovielibrary_taxonomies ) {
 				$types = [];
-				foreach ( $taxonomies as $key ) {
+				foreach ( $wpmovielibrary_taxonomies as $key ) {
 					if ( ! empty( $v[ "{$key}-posts" ] ) ) {
 						$types[ $key ] = array_values( (array) $v[ "{$key}-post-types" ] );
 					}
 				}
 				return sprintf(
 					"// Keep 2.1's taxonomies on other post types.\nadd_filter( 'wpmovielibrary/taxonomies/object_types', function ( \$object_types, \$taxonomy ) {\n\t\$extra = %s;\n\treturn array_merge( \$object_types, \$extra[ \$taxonomy ] ?? [] );\n}, 10, 2 );",
-					str_replace( "\n", "\n\t", $export( $types ) )
+					str_replace( "\n", "\n\t", $wpmovielibrary_export( $types ) )
 				);
 			},
 		],
@@ -234,7 +235,7 @@ return [
 			'label'   => __( 'Date format: 3.0 uses the site date format (Settings → General).', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
 				"// Keep 2.1's release date format.\nadd_filter( 'wpmovielibrary/format/release_date', fn( \$formatted, \$date ) => wp_date( %s, strtotime( \$date ) ), 10, 2 );",
-				$export( (string) $v['format-date'] )
+				$wpmovielibrary_export( (string) $v['format-date'] )
 			),
 		],
 		'format_time' => [
@@ -242,7 +243,7 @@ return [
 			'label'   => __( 'Runtime format: 3.0 shows runtimes as "2 h 28 min".', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => sprintf(
 				"// Keep 2.1's runtime format.\nadd_filter( 'wpmovielibrary/format/runtime', fn( \$formatted, \$minutes ) => gmdate( %s, \$minutes * 60 ), 10, 2 );",
-				$export( (string) $v['format-time'] )
+				$wpmovielibrary_export( (string) $v['format-time'] )
 			),
 		],
 		'cache' => [

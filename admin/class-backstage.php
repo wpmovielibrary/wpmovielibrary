@@ -328,7 +328,7 @@ class Backstage {
 
 		global $post_type;
 
-		$mode = sanitize_key( $_GET['mode'] ?? '' );
+		$mode = sanitize_key( $_GET['mode'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- view switch, no write.
 		if ( 'classic' === $mode ) {
 			return;
 		}
@@ -343,7 +343,8 @@ class Backstage {
 				$posts_per_page = 20;
 			}
 
-			echo $this->template()->render( 'index', [
+			// Escaped inside the template ({{ }}).
+			$html = $this->template()->render( 'index', [
 				'plugin_page' => 'wpmovielibrary-index',
 				'hook_suffix' => get_current_screen()->id,
 				'post_type' => $post_type,
@@ -351,6 +352,7 @@ class Backstage {
 				'post_type_labels' => $post_type_object->labels,
 				'posts_per_page' => $posts_per_page,
 			] );
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 
@@ -396,7 +398,12 @@ class Backstage {
 
 		$movies = wp_count_posts( 'movie' );
 
-		$items[] = sprintf( '<a class="movie-count" href="%s">%s</a>', admin_url( 'edit.php?post_type=movie' ), sprintf( _n( '%d movie', '%d movies', $movies->publish, 'wpmovielibrary' ), $movies->publish ) );
+		$items[] = sprintf(
+			'<a class="movie-count" href="%s">%s</a>',
+			esc_url( admin_url( 'edit.php?post_type=movie' ) ),
+			/* translators: %s: number of published movies */
+			esc_html( sprintf( _n( '%s movie', '%s movies', $movies->publish, 'wpmovielibrary' ), number_format_i18n( $movies->publish ) ) )
+		);
 
 		return $items;
 	}

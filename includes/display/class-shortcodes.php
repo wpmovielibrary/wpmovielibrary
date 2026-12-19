@@ -214,7 +214,7 @@ class Shortcodes {
 			$args = $this->filter_by( $args, (string) $atts['detail'], (string) $atts['value'] );
 		}
 
-		$letter = strtoupper( substr( sanitize_text_field( (string) $atts['letter'] ), 0, 1 ) );
+		$letter = mb_strtoupper( mb_substr( sanitize_text_field( (string) $atts['letter'] ), 0, 1 ) );
 		$where  = null;
 		if ( '' !== $letter ) {
 			$where = static function ( $sql, $query ) use ( $letter ) {

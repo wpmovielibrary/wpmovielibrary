@@ -255,7 +255,7 @@ class Manager {
 		$ids = get_posts( [
 			'post_type'      => 'movie',
 			'post_status'    => [ 'publish', 'future', 'draft', 'pending', 'private' ],
-			'post__not_in'   => [ $post_id ],
+			'post__not_in'   => [ $post_id ], // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- the movie itself, duplicate check.
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 			'meta_key'       => Post_Meta::key( 'tmdb_id' ), // phpcs:ignore WordPress.DB.SlowDBQuery

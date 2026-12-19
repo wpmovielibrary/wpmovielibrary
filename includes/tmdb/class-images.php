@@ -276,7 +276,7 @@ class Images {
 			'post_type'      => 'attachment',
 			'post_status'    => 'inherit',
 			'post_parent'    => $post_id,
-			'meta_key'       => self::PATH_META_KEY,
+			'meta_key'       => self::PATH_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one movie's attachments (post_parent).
 			'fields'         => 'ids',
 			'posts_per_page' => -1,
 			'no_found_rows'  => true,
@@ -316,8 +316,8 @@ class Images {
 			'post_type'      => 'attachment',
 			'post_status'    => 'inherit',
 			'post_parent'    => $post_id,
-			'meta_key'       => self::PATH_META_KEY,
-			'meta_value'     => $path,
+			'meta_key'       => self::PATH_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one movie's attachments (post_parent).
+			'meta_value'     => $path, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- one movie's attachments (post_parent).
 			'fields'         => 'ids',
 			'posts_per_page' => 1,
 			'no_found_rows'  => true,

@@ -117,6 +117,7 @@ class Legacy {
 			return true;
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off existence check of 2.1 data, no API for it.
 		return (bool) $wpdb->get_var( $wpdb->prepare(
 			"SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1",
 			'_wpmoly_movie_tmdb_id'
@@ -176,8 +177,9 @@ class Legacy {
 		}
 
 		$placeholders = implode( ', ', array_fill( 0, count( self::TAXONOMIES ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- taxonomies not registered yet; result stored in an option.
 		$taxonomies   = $wpdb->get_col( $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built above.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders built above.
 			"SELECT DISTINCT taxonomy FROM {$wpdb->term_taxonomy} WHERE taxonomy IN ( {$placeholders} )",
 			...self::TAXONOMIES
 		) );
