@@ -17,6 +17,7 @@ use WPMovieLibrary\Admin\Settings as SettingsPage;
 use WPMovieLibrary\Admin\Importer;
 use WPMovieLibrary\Admin\Movies as MoviesPage;
 use WPMovieLibrary\Admin\Permalinks;
+use WPMovieLibrary\Query\Movies as MovieQuery;
 use WPMovieLibrary\Support\Template;
 
 /**
@@ -331,7 +332,8 @@ class Backstage {
 	}
 
 	/**
-	 * Whether the core movie list was asked for (`mode=classic`).
+	 * Whether the core movie list was asked for (`mode=classic`), or a
+	 * filter only it can show.
 	 *
 	 * @since 3.0.0
 	 *
@@ -341,7 +343,19 @@ class Backstage {
 	 */
 	private function is_classic_list() : bool {
 
-		return 'classic' === sanitize_key( wp_unslash( $_GET['mode'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- view switch, no write.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- view switch, no write.
+		if ( 'classic' === sanitize_key( wp_unslash( $_GET['mode'] ?? '' ) ) ) {
+			return true;
+		}
+
+		// Filters of the core list the plugin's list cannot show: the core
+		// list answers links made for it (author, month, trash and the
+		// other statuses the plugin's list leaves out).
+		$status  = sanitize_key( wp_unslash( $_GET['post_status'] ?? '' ) );
+		$classic = ! empty( $_GET['author'] ) || ! empty( $_GET['m'] ) || ( '' !== $status && ! in_array( $status, MovieQuery::get_instance()->statuses(), true ) );
+		// phpcs:enable
+
+		return $classic;
 	}
 
 	/**

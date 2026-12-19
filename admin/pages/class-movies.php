@@ -95,6 +95,7 @@ class Movies {
 					'year'    => $query->bounds( 'year' ),
 					'runtime' => $query->bounds( 'runtime' ),
 				],
+				'initial'    => $this->initial( $query->statuses() ),
 				'canEnrich'  => current_user_can( 'manage_options' ),
 				'canPublish' => $type && current_user_can( $type->cap->publish_posts ),
 				'links'      => [
@@ -142,6 +143,63 @@ class Movies {
 				],
 			],
 		] );
+	}
+
+	/**
+	 * The filters of the core list's query string, for the first load:
+	 * links made for the core list (dashboard drafts, a term's count in the
+	 * taxonomy screen, a search) keep their meaning. The fragment, when
+	 * there is one, wins.
+	 *
+	 * Filters this list cannot show (author, month, trash) open the core
+	 * list instead: `Backstage::is_classic_list()`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string[] $statuses Statuses the list shows.
+	 *
+	 * @return array `search`, `post_status`, `terms` (by taxonomy key, `id` and `name`).
+	 */
+	private function initial( array $statuses ) : array {
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list filters, read only.
+		$status = sanitize_key( wp_unslash( $_GET['post_status'] ?? '' ) );
+		$search = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) );
+
+		$slugs = [];
+		foreach ( Taxonomies::keys() as $key ) {
+			$name = Taxonomies::name( $key );
+			if ( isset( $_GET[ $name ] ) ) {
+				$slugs[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $name ] ) );
+			}
+		}
+		$taxonomy = sanitize_key( wp_unslash( $_GET['taxonomy'] ?? '' ) );
+		$term     = sanitize_text_field( wp_unslash( $_GET['term'] ?? '' ) );
+		// phpcs:enable
+		if ( $taxonomy && $term && in_array( $taxonomy, Taxonomies::names(), true ) ) {
+			$slugs[ substr( $taxonomy, strlen( Taxonomies::PREFIX ) ) ] = $term;
+		}
+
+		$terms = [];
+		foreach ( $slugs as $key => $list ) {
+			foreach ( array_filter( array_map( 'trim', preg_split( '/[,+]/', $list ) ) ) as $slug ) {
+				$found = get_term_by( 'slug', $slug, Taxonomies::name( $key ) );
+				if ( $found ) {
+					$terms[ $key ][] = [
+						'id'   => (int) $found->term_id,
+						'name' => html_entity_decode( $found->name, ENT_QUOTES, 'UTF-8' ),
+					];
+				}
+			}
+		}
+
+		return [
+			'search'      => $search,
+			'post_status' => in_array( $status, $statuses, true ) ? $status : '',
+			'terms'       => (object) $terms,
+		];
 	}
 
 	/**

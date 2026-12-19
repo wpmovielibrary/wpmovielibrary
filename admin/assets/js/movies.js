@@ -80,6 +80,19 @@ document.addEventListener( 'alpine:init', () => {
 			this.visible = Array.isArray( stored ) ? stored.filter( ( key ) => keys.includes( key ) ) : this.columns.filter( ( column ) => column.default ).map( ( column ) => column.key );
 
 			this.readHash();
+			// First load without a fragment: the filters of the query
+			// string, from a link made for the core list.
+			if ( ! location.hash && state.initial ) {
+				const initial = state.initial;
+				this.query.search = initial.search || '';
+				this.query.post_status = initial.post_status || '';
+				Object.entries( initial.terms || {} ).forEach( ( [ key, terms ] ) => {
+					if ( this.query.terms[ key ] ) {
+						this.query.terms[ key ] = terms;
+					}
+				} );
+				this.writeHash( true );
+			}
 			this.load();
 		},
 
@@ -249,7 +262,7 @@ document.addEventListener( 'alpine:init', () => {
 
 		/* URL fragment */
 
-		writeHash() {
+		writeHash( replace = false ) {
 			const query = this.query;
 			const params = new URLSearchParams();
 			if ( query.search.trim() ) {
@@ -285,7 +298,7 @@ document.addEventListener( 'alpine:init', () => {
 			const hash = params.toString();
 			if ( hash !== location.hash.replace( /^#/, '' ) ) {
 				// Not through location.hash: it would fire hashchange.
-				history.pushState( null, '', hash ? '#' + hash : location.pathname + location.search );
+				history[ replace ? 'replaceState' : 'pushState' ]( null, '', hash ? '#' + hash : location.pathname + location.search );
 			}
 		},
 
