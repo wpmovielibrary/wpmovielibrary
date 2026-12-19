@@ -382,65 +382,68 @@ class Migration {
 			return $this->state();
 		}
 
-		$state = $this->state();
-		if ( $retry ) {
-			$state['failed']   = [];
-			$state['finished'] = null;
-		}
-
-		global $wpdb;
-
-		$start    = microtime( true );
-		$migrator = Movie_Migrator::get_instance();
-		$failed   = (array) $state['failed'];
-
-		$interrupted = (int) get_option( self::CURRENT, 0 );
-		if ( $interrupted && ! $migrator->done( $interrupted ) ) {
-			$failed[ $interrupted ] = __( 'The migration of this movie was interrupted (PHP error or timeout).', 'wpmovielibrary' );
-		}
-		if ( $interrupted ) {
-			$this->recount_terms();
-		}
-
-		wp_defer_term_counting( true );
-		Dashboard::suspend_cache_invalidation( true );
-
 		try {
-			foreach ( $this->pending( $limit, array_keys( $failed ) ) as $post_id ) {
-				update_option( self::CURRENT, $post_id, false );
-				$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one transaction per movie.
-				try {
-					$result = $migrator->migrate( $post_id );
-					if ( is_wp_error( $result ) ) {
-						$failed[ $post_id ] = $result->get_error_message();
+			$state = $this->state();
+			if ( $retry ) {
+				$state['failed']   = [];
+				$state['finished'] = null;
+			}
+
+			global $wpdb;
+
+			$start    = microtime( true );
+			$migrator = Movie_Migrator::get_instance();
+			$failed   = (array) $state['failed'];
+
+			$interrupted = (int) get_option( self::CURRENT, 0 );
+			if ( $interrupted && ! $migrator->done( $interrupted ) ) {
+				$failed[ $interrupted ] = __( 'The migration of this movie was interrupted (PHP error or timeout).', 'wpmovielibrary' );
+			}
+			if ( $interrupted ) {
+				$this->recount_terms();
+			}
+
+			wp_defer_term_counting( true );
+			Dashboard::suspend_cache_invalidation( true );
+
+			try {
+				foreach ( $this->pending( $limit, array_keys( $failed ) ) as $post_id ) {
+					update_option( self::CURRENT, $post_id, false );
+					$wpdb->query( 'START TRANSACTION' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one transaction per movie.
+					try {
+						$result = $migrator->migrate( $post_id );
+						if ( is_wp_error( $result ) ) {
+							$failed[ $post_id ] = $result->get_error_message();
+						}
+					} catch ( Throwable $error ) {
+						$failed[ $post_id ] = $error->getMessage();
 					}
-				} catch ( Throwable $error ) {
-					$failed[ $post_id ] = $error->getMessage();
+					// Partial writes of a failed movie are kept: the migration
+					// only adds what is missing, so a retry completes them.
+					$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one transaction per movie.
+					if ( microtime( true ) - $start > $seconds ) {
+						break;
+					}
 				}
-				// Partial writes of a failed movie are kept: the migration
-				// only adds what is missing, so a retry completes them.
-				$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one transaction per movie.
-				if ( microtime( true ) - $start > $seconds ) {
-					break;
-				}
+			} finally {
+				delete_option( self::CURRENT );
+				wp_defer_term_counting( false );
+				Dashboard::suspend_cache_invalidation( false );
+				Dashboard::flush_stats_cache();
+			}
+
+			$state['failed'] = $failed;
+			update_option( self::STATE, $state, true );
+
+			$state = $this->update_counts();
+
+			if ( $this->running() ) {
+				$this->schedule();
+			} else {
+				wp_clear_scheduled_hook( self::CRON );
 			}
 		} finally {
-			delete_option( self::CURRENT );
-			wp_defer_term_counting( false );
-			Dashboard::suspend_cache_invalidation( false );
-			Dashboard::flush_stats_cache();
-		}
-
-		$state['failed'] = $failed;
-		update_option( self::STATE, $state, true );
-
-		$state = $this->update_counts();
-		$this->unlock();
-
-		if ( $this->running() ) {
-			$this->schedule();
-		} else {
-			wp_clear_scheduled_hook( self::CRON );
+			$this->unlock();
 		}
 
 		return $state;
@@ -716,8 +719,11 @@ class Migration {
 	/**
 	 * Take the batch lock.
 	 *
-	 * `add_option()` fails when the option exists, so only one request gets
-	 * it; a lock older than five minutes is stale.
+	 * `INSERT IGNORE` writes the lock row for one request only, where
+	 * `add_option()` (`INSERT … ON DUPLICATE KEY UPDATE`) lets two requests
+	 * both believe they took it. A lock older than five minutes is stale:
+	 * only the request that read its value deletes it, then takes it like
+	 * any other. Read and written past the options cache.
 	 *
 	 * @since 3.0.0
 	 *
@@ -727,14 +733,20 @@ class Migration {
 	 */
 	private function lock() : bool {
 
-		if ( add_option( self::LOCK, time(), '', false ) ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- atomic lock, never cached; $insert is prepared above.
+		$insert = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} ( option_name, option_value, autoload ) VALUES ( %s, %s, 'off' )", self::LOCK, (string) time() );
+		if ( $wpdb->query( $insert ) ) {
 			return true;
 		}
 
-		if ( time() - (int) get_option( self::LOCK, 0 ) > 5 * MINUTE_IN_SECONDS ) {
-			delete_option( self::LOCK );
-			return add_option( self::LOCK, time(), '', false );
+		$held = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK ) );
+		if ( '' !== $held && time() - (int) $held > 5 * MINUTE_IN_SECONDS ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", self::LOCK, $held ) );
+			return (bool) $wpdb->query( $insert );
 		}
+		// phpcs:enable
 
 		return false;
 	}
@@ -748,7 +760,10 @@ class Migration {
 	 */
 	private function unlock() {
 
-		delete_option( self::LOCK );
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- atomic lock, never cached.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", self::LOCK ) );
 	}
 
 	/**
