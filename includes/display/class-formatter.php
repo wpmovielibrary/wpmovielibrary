@@ -636,11 +636,14 @@ class Formatter {
 	 */
 	private function terms( int $post_id, string $key ) : array {
 
+		// From the object term cache, primed for a whole list by WP_Query;
+		// actors keep their billing order (the taxonomy's `args`).
 		$taxonomy = Taxonomies::name( $key );
-		$terms    = wp_get_object_terms( $post_id, $taxonomy, [ 'orderby' => 'term_order' ] );
-		if ( is_wp_error( $terms ) ) {
+		$terms    = get_the_terms( $post_id, $taxonomy );
+		if ( ! is_array( $terms ) ) {
 			return [];
 		}
+		update_termmeta_cache( wp_list_pluck( $terms, 'term_id' ) );
 
 		$public = is_taxonomy_viewable( $taxonomy );
 		$items  = [];

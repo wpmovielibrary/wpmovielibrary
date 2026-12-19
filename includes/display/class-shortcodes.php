@@ -714,6 +714,11 @@ class Shortcodes {
 		$formatter = Formatter::get_instance();
 		$movies    = [];
 
+		// Posters of the whole list in one query, not one per movie.
+		if ( $args['poster'] ) {
+			update_post_thumbnail_cache( $query );
+		}
+
 		foreach ( $query->posts as $post ) {
 			// Title and poster only for a password-protected movie, as core lists do.
 			$readable = null !== $formatter->movie( $post->ID );

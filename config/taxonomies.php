@@ -77,8 +77,10 @@ return [
 			'public'             => true,
 			'publicly_queryable' => true,
 			'hierarchical'       => false,
-			// Billing order, kept through term_order.
+			// Billing order, kept through term_order, also in the object
+			// term cache (get_the_terms()).
 			'sort'               => true,
+			'args'               => [ 'orderby' => 'term_order' ],
 			'show_ui'            => true,
 			'show_in_nav_menus'  => true,
 			'show_in_rest'       => true,

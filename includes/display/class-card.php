@@ -157,6 +157,7 @@ class Card {
 		$title       = $formatter->text( $post->ID, 'title' );
 		$original    = $formatter->text( $post->ID, 'original_title' );
 		$rating      = (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true );
+		$full_cast   = $formatter->cast( $post->ID );
 
 		$data = [
 			'post_id'     => $post->ID,
@@ -171,8 +172,8 @@ class Card {
 			'backdrop'    => $backdrop_id ? wp_get_attachment_image( $backdrop_id, 'large', false, [ 'class' => 'wpmovielibrary-card-backdrop-image', 'alt' => '', 'loading' => 'eager' ] ) : '',
 			'meta'        => $meta,
 			'overview'    => $formatter->html( $post->ID, 'overview' ),
-			'cast'        => $formatter->cast( $post->ID, (int) $args['cast'] ),
-			'cast_total'  => count( $formatter->cast( $post->ID ) ),
+			'cast'        => (int) $args['cast'] ? array_slice( $full_cast, 0, (int) $args['cast'] ) : $full_cast,
+			'cast_total'  => count( $full_cast ),
 			'details'     => $details,
 		];
 
@@ -187,7 +188,7 @@ class Card {
 				'row'          => fn( string $key, string $label = '', array $field_args = [] ) : string => $this->row( $id, $key, $label, $field_args ),
 				'icon'         => [ $this, 'icon' ],
 				'rating_value' => $rating ? number_format_i18n( $rating, 1 ) : '',
-				'full_cast'    => $formatter->cast( $post->ID ),
+				'full_cast'    => $full_cast,
 				'backdrops'    => $this->images( $post->ID, 'backdrop' ),
 				'posters'      => $this->images( $post->ID, 'poster' ),
 				'link'         => (string) get_permalink( $post ),
