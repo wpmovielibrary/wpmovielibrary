@@ -80,6 +80,28 @@ class Migration {
 	const CRON = 'wpmovielibrary_migrate';
 
 	/**
+	 * Transient prefix marking a movie migrated on read, by post ID: set
+	 * before, deleted after. Still set, another request is on it, or one
+	 * died on it (fatal error, timeout) once it is older than
+	 * `READ_TIMEOUT`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const READING = 'wpmovielibrary_migrating_';
+
+	/**
+	 * Seconds after which a movie still marked as migrated on read is
+	 * taken for a dead request, well over any PHP time limit.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var int
+	 */
+	const READ_TIMEOUT = 600;
+
+	/**
 	 * Static instance.
 	 *
 	 * @since 3.0.0
@@ -534,7 +556,12 @@ class Migration {
 	}
 
 	/**
-	 * Migrate a single movie unless it is done.
+	 * Migrate a single movie unless it is done or failed.
+	 *
+	 * A movie that fails is recorded as failed and left alone until a
+	 * retry, so that a fatal error on one movie cannot break every page
+	 * that shows it: the movie is marked while it is migrated, and a mark
+	 * a dead request left behind is a failure.
 	 *
 	 * @since 3.0.0
 	 *
@@ -545,16 +572,56 @@ class Migration {
 	private function migrate_one( int $post_id ) {
 
 		$migrator = Movie_Migrator::get_instance();
-		if ( $migrator->done( $post_id ) ) {
+		if ( $migrator->done( $post_id ) || isset( $this->state()['failed'][ $post_id ] ) ) {
 			return;
 		}
 
-		try {
-			$migrator->migrate( $post_id );
-		} catch ( Throwable $error ) {
-			// Left to the batches, which record failures.
+		$marker  = self::READING . $post_id;
+		$started = (int) get_transient( $marker );
+		if ( $started ) {
+			// Another request is on it, or a dead one was.
+			if ( time() - $started > self::READ_TIMEOUT ) {
+				$this->fail( $post_id, __( 'The migration of this movie was interrupted (PHP error or timeout).', 'wpmovielibrary' ) );
+				delete_transient( $marker );
+			}
 			return;
 		}
+
+		set_transient( $marker, time(), DAY_IN_SECONDS );
+
+		try {
+			$result = $migrator->migrate( $post_id );
+			if ( is_wp_error( $result ) ) {
+				$this->fail( $post_id, $result->get_error_message() );
+			}
+		} catch ( Throwable $error ) {
+			$this->fail( $post_id, $error->getMessage() );
+		} finally {
+			delete_transient( $marker );
+		}
+	}
+
+	/**
+	 * Record a movie as failed, as the batches do: it is left out until a
+	 * retry and listed on the dashboard.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id Movie post ID.
+	 * @param string $message Error message.
+	 */
+	private function fail( int $post_id, string $message ) {
+
+		$state = $this->state();
+		if ( ! $state ) {
+			return;
+		}
+
+		$state['failed']             = (array) ( $state['failed'] ?? [] );
+		$state['failed'][ $post_id ] = $message;
+		update_option( self::STATE, $state, true );
 	}
 
 	/**
