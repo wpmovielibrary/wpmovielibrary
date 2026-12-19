@@ -160,7 +160,9 @@ class Formatter {
 	/**
 	 * The movie to display, as 2.1 shortcodes found it: by ID, else by
 	 * title, else the current post. An unmigrated movie is migrated first,
-	 * so the site never shows an empty card.
+	 * so the site never shows an empty card; in lists, only a few a request
+	 * (`Migration::migrate_post()`), the others show their 2.1 lists until
+	 * a batch reaches them.
 	 *
 	 * @since 3.0.0
 	 *

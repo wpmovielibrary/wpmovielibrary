@@ -113,6 +113,22 @@ class Migration {
 	const READ_TIMEOUT = 600;
 
 	/**
+	 * Movies the on-read driver may still migrate in this request, besides
+	 * the movie the request is about.
+	 *
+	 * A list of unmigrated movies (archive page, `[movies count=-1]`) right
+	 * after the update would otherwise migrate them all before the page is
+	 * served; the rest show what they have until a batch reaches them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @var int
+	 */
+	private int $read_budget = 5;
+
+	/**
 	 * Static instance.
 	 *
 	 * @since 3.0.0
@@ -663,7 +679,8 @@ class Migration {
 	}
 
 	/**
-	 * On-read driver: a movie shown before its turn is migrated first.
+	 * On-read driver: a movie shown before its turn is migrated first; in
+	 * lists, a few movies a request (`$read_budget`).
 	 *
 	 * @since 3.0.0
 	 *
@@ -673,9 +690,19 @@ class Migration {
 	 */
 	public function migrate_post( $post ) {
 
-		if ( $post instanceof WP_Post && 'movie' === $post->post_type && 'auto-draft' !== $post->post_status ) {
-			$this->migrate_one( $post->ID );
+		if ( ! $post instanceof WP_Post || 'movie' !== $post->post_type || 'auto-draft' === $post->post_status ) {
+			return;
 		}
+
+		// The movie of a single movie page always; others within the budget.
+		if ( ! ( is_singular( 'movie' ) && get_queried_object_id() === $post->ID ) ) {
+			if ( $this->read_budget <= 0 || Movie_Migrator::get_instance()->done( $post->ID ) ) {
+				return;
+			}
+			--$this->read_budget;
+		}
+
+		$this->migrate_one( $post->ID );
 	}
 
 	/**
