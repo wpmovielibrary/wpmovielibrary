@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @props([
 	'hook_suffix' => '',
 	'plugin_page' => '',

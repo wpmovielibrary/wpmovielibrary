@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @props( [ 'enrichment' => null, 'migration' => null ] )
 @php
 	// Computed here: the template engine cuts conditions at the first closing parenthesis.

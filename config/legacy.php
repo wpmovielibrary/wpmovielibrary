@@ -17,6 +17,10 @@
  * the public display (lot 8), with the signatures given in the snippets.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $export = static fn( $value ) => var_export( $value, true );
 
 // 2.1 image sizes → TMDb sizes accepted by `TMDb\Images`.

@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\Registrars;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WPMovieLibrary\Settings;
 
 use function WPMovieLibrary\Support\Helpers\config;

@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div class="wpmovielibrary-widget shortcuts-widget">
 	<div class="wpmovielibrary-widget-header">{{ __( 'Quick Actions', 'wpmovielibrary' ) }}</div>
 	<div class="wpmovielibrary-widget-content">

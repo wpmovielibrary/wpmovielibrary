@@ -98,7 +98,8 @@ Implementation (`includes/migration/`):
 ### Directory structure
 
 ```
-wpmovielibrary.php   # Plugin bootstrap — defines constants, loads class-library.php and Activator, registers activation hook, instantiates the main class
+wpmovielibrary.php   # Plugin bootstrap — defines constants, loads class-library.php and Activator, registers activation/deactivation hooks, instantiates the main class
+uninstall.php        # Runs Support\Uninstaller (procedural bootstrap, like the main file)
 includes/
   class-library.php  # Main plugin class (Library) — bootstraps rehearsal/background/foreground
   registrars/        # WordPress object registrars (one class per concern)
@@ -107,7 +108,7 @@ includes/
   rest/              # REST routes (wpmovielibrary/v1)
   migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
   cli/               # WP-CLI commands (`wp wpmoly migrate`)
-  support/           # Stateless infrastructure: Activator, Template, helpers.php
+  support/           # Stateless infrastructure: Activator, Uninstaller, Template, helpers.php
   display/           # Front end: Formatter, Card, Shortcodes, Redirects
   widgets/           # The 2.1 widgets: Widget (base), Details, Movies, Statistics, Taxonomies
 config/              # Plain-PHP arrays defining post types, taxonomies, meta, statuses, defaults, l10n
@@ -176,16 +177,16 @@ Admin pages use a custom Blade-inspired template engine (`includes/support/class
 
 **Key directives supported:** `@extends`, `@section`, `@endsection`, `@yield`, `@include`, `@props`, `@if / @elseif / @else / @endif`, `@foreach / @endforeach`, `@for / @endfor`, `@while / @endwhile`, `{{ }}` (escaped output), `{!! !!}` (raw output), `{{-- --}}` (comments).
 
-**Cache behavior:**
-- `$cache = true` (production) — compiles templates to disk, executes via `include`
-- `$cache = false` (development) — compiles in memory, executes via `eval()` to avoid writing broken templates to disk
+**Cache behavior:** compiled templates are always written to disk and included, never `eval()`'d.
+- `$cache = true` (production) — a compiled file is reused until any template is newer
+- `$cache = false` (development, `WP_DEBUG`) — compiled again on every render
 
-The compiled cache lives in `wp-content/uploads/wpmovielibrary/cache`, never in the plugin folder. Both call sites currently force `cache: false`; production must use `cache: true`.
+The compiled cache lives in `wp-content/uploads/wpmovielibrary/cache/{WPMOLY_VERSION}`, never in the plugin folder: a new version folder removes the previous ones, every compiled file starts with an `ABSPATH` guard, and the folders hold `index.php` and a deny-all `.htaccess`. Writes are atomic (temporary file + rename). When uploads cannot be written, the system temporary directory is used. Admin template sources also start with `<?php defined( 'ABSPATH' ) || exit; ?>`.
 
 ```php
 use WPMovieLibrary\Support\Template;
 
-$template = new Template( WPMOLY_PATH . 'admin/templates', wp_upload_dir()['basedir'] . '/wpmovielibrary/cache', WP_DEBUG ? false : true );
+$template = new Template( WPMOLY_PATH . 'admin/templates', wp_upload_dir()['basedir'] . '/wpmovielibrary/cache/' . sanitize_file_name( WPMOLY_VERSION ), ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ) );
 echo $template->render( 'dashboard', [ 'movies' => $movies ] );
 ```
 
@@ -229,11 +230,12 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 - Constants: `WPMOLY_VERSION`, `WPMOLY_PATH`, `WPMOLY_URL`
 - Dependencies loaded explicitly via `require_once` in `load_dependencies()`, no autoloader. Feature-specific files may be required lazily at first use.
 - No static utility methods, no helper functions — logic belongs in dedicated classes
-- Every PHP file starts with an `ABSPATH` guard. Output escaped, input sanitized, nonces and capabilities checked on every write: zero errors on the WPCS security sniffs and Plugin Check.
+- Every PHP file starts with an `ABSPATH` guard (config files and templates included), every folder holds a silence `index.php`. Output escaped, input sanitized, nonces and capabilities checked on every write: zero errors on the WPCS security sniffs and Plugin Check.
 - **Exception:** `config()` in `includes/support/helpers.php` (namespace `WPMovieLibrary\Support\Helpers`) — the only permitted procedural helper. Do not add others.
 - **Exception:** admin page classes under `admin/pages/` (`Dashboard`, `Settings`, `Importer`, namespace `WPMovieLibrary\Admin`) are **single-action classes**: one public `__invoke()` that collects data and renders the matching template, instantiated on demand by `Backstage` (`( new Dashboard )()`). Template wiring lives in the `Renderable` trait (`admin/traits/trait-renderable.php`), `protected render( string $template, array $data = [] ) : void`. `WPMovieLibrary\Admin\Settings` (the page) imports the business class as `use WPMovieLibrary\Settings as SettingsManager;`.
 - **Exception:** widgets (`includes/widgets/`) extend `WP_Widget` and are instantiated by WordPress: no singleton. Their fields are declared once in `fields()` (form, saving, defaults).
-- **Exception:** `Activator` (`includes/support/class-activator.php`) is fully static, registered with `register_activation_hook()`. Activation does **not** run on updates: anything an update needs (migration, new defaults) runs from the version check at boot, never from `Activator`.
+- **Exception:** `Activator` (`includes/support/class-activator.php`) is fully static, registered with `register_activation_hook()` and `register_deactivation_hook()` (deactivation only unschedules the migration and drops the rewrite rules). Activation does **not** run on updates: anything an update needs (migration, new defaults) runs from the version check at boot, never from `Activator`.
+- **Exception:** `Uninstaller` (`includes/support/class-uninstaller.php`) is fully static and runs from `uninstall.php` without the plugin loaded (no plugin class, hook or config may be used). Always: 3.0 options and transients (`wpmovielibrary_*`), the migration cron, compiled templates, rewrite rules, on every site of a network. With `uninstall.delete_data` (decided 2026-12-19: the whole library), also every `movie` post with the images 3.0 or 2.1 downloaded (other attachments are kept, detached), the terms of the `wpmoly_*` taxonomies and of the 2.1 ones listed in `wpmovielibrary_legacy_taxonomies`, the 2.1 options (`wpmoly_*`, `_wpmoly_*`) and the placed widgets' options: the only place 3.x removes 2.1 data, at the user's explicit request. Without it, no 2.1 key is touched.
 
 ### Namespaces
 
@@ -242,7 +244,7 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 | `WPMovieLibrary` | `includes/`, `admin/`, `public/` | `WPMovieLibrary` (main), `Backstage`, `Frontstage`, `Settings` |
 | `WPMovieLibrary\Admin` | `admin/pages/` | `Dashboard`, `Settings`, `Importer`, `Permalinks` (single-action page classes) |
 | `WPMovieLibrary\Registrars` | `includes/registrars/` | `Post_Types`, `Post_Statuses`, `Post_Meta`, `Taxonomies`, `Term_Meta`, `Blocks` (from `build/`, skipped when not built) |
-| `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Template` |
+| `WPMovieLibrary\Support` | `includes/support/` | `Activator`, `Uninstaller`, `Template` |
 | `WPMovieLibrary\TMDb` | `includes/tmdb/` | `Client`, `Mapper`, `Movie_Importer`, `Images` |
 | `WPMovieLibrary\Import` | `includes/import/` | `Manager`, `Enrichment` |
 | `WPMovieLibrary\REST` | `includes/rest/` | `Controller` |

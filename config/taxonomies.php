@@ -16,6 +16,10 @@
  * Default terms of the details taxonomies are in `config/defaults.php`.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return [
 	'general' => [
 		'genre' => [

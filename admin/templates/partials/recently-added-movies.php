@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="wpmovielibrary-recently-added-movies" class="wpmovielibrary-panel">
 	<div class="wpmovielibrary-panel-header">{{ __( 'Recently Added Movies', 'wpmovielibrary' ) }}</div>
 	<div class="wpmovielibrary-panel-content" x-data="wpmovielibraryCarousel" x-bind:class="{ 'is-scroll-start': atStart, 'is-scroll-end': atEnd }" x-on:resize.window="update()">

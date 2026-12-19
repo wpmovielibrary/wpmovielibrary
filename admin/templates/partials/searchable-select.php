@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @props( [ 'select_id' => '', 'select_name' => '', 'select_options' => [], 'select_value' => '', 'placeholder' => '' ] )
 {{-- Searchable select (Alpine component wpmovielibrarySearchableSelect, settings.js). The native select is the submitted field; the toggle and dropdown stay hidden until Alpine runs. --}}
 <div class="wpmovielibrary-searchable-select" x-data="wpmovielibrarySearchableSelect" x-bind:class="{ 'is-enhanced': true, 'is-open': open }" x-on:click.outside="close()">

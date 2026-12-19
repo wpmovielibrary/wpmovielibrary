@@ -39,5 +39,6 @@ require_once WPMOLY_PATH . 'includes/class-library.php';
 require_once WPMOLY_PATH . 'includes/support/class-activator.php';
 
 register_activation_hook( __FILE__, [ 'WPMovieLibrary\Support\Activator', 'activate' ] );
+register_deactivation_hook( __FILE__, [ 'WPMovieLibrary\Support\Activator', 'deactivate' ] );
 
 Library::get_instance();

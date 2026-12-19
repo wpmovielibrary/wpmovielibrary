@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\TMDb;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WPMovieLibrary\Settings;
 
 /**

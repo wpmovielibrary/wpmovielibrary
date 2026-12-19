@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\Admin;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WPMovieLibrary\Import\Enrichment;
 use WPMovieLibrary\Migration\Migration;
 

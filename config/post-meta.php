@@ -12,6 +12,10 @@
  * the snapshot (`_wpmovielibrary_snapshot`). See `docs/data-model-3.0.md`, 3.3.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return [
 	'movie' => [
 		'tmdb_id' => [

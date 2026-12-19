@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div class="wpmovielibrary-widget rating-widget">
 	<div class="wpmovielibrary-widget-header">{{ __( 'Use it, love it, rate it!', 'wpmovielibrary' ) }}</div>
 	<div class="wpmovielibrary-widget-content">

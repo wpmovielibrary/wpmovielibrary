@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @extends('layout')
 
 @props([
@@ -119,7 +120,7 @@
 							<div class="wpmovielibrary-settings-field">
 								<div class="wpmovielibrary-settings-field-label">
 									<label for="wpmoly-uninstall-delete-data">{{ esc_html__( 'Delete the library', 'wpmovielibrary' ) }}</label>
-									<p class="description">{{ esc_html__( 'Delete movies, their terms and images when the plugin is uninstalled. Otherwise only settings and caches are removed.', 'wpmovielibrary' ) }}</p>
+									<p class="description">{{ esc_html__( 'When the plugin is deleted, delete every movie with its downloaded images, the collections, genres, actors, directors and details, and the settings, including everything version 2.1 stored: the library cannot be restored afterwards, by any version. Otherwise only the settings and caches of this version are removed and the library stays.', 'wpmovielibrary' ) }}</p>
 								</div>
 								<div class="wpmovielibrary-settings-field-input">
 									<input type="hidden" name="wpmovielibrary_settings[uninstall][delete_data]" value="0">

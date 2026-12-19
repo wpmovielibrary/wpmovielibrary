@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\REST;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;

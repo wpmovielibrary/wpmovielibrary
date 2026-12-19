@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\Support\Helpers;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Get a configuration value.
  * 

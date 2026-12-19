@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\Admin;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WPMovieLibrary\Support\Template;
 
 /**
@@ -38,8 +42,8 @@ trait Renderable {
 
 		$engine = new Template(
 			template_dir: WPMOLY_PATH . 'admin/templates',
-			cache_dir: wp_upload_dir()['basedir'] . '/wpmovielibrary/cache',
-			cache: false
+			cache_dir: wp_upload_dir()['basedir'] . '/wpmovielibrary/cache/' . sanitize_file_name( WPMOLY_VERSION ),
+			cache: ! ( defined( 'WP_DEBUG' ) && WP_DEBUG )
 		);
 
 		echo $engine->render( $template, $data );

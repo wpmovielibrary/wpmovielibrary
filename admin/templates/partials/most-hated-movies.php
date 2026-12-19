@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div id="wpmovielibrary-most-hated-movies" class="wpmovielibrary-panel col-span-6">
 	<div class="wpmovielibrary-panel-header">{{ __( 'Most Hated Movies', 'wpmovielibrary' ) }}</div>
 	<div class="wpmovielibrary-panel-content" x-data="wpmovielibraryCarousel" x-bind:class="{ 'is-scroll-start': atStart, 'is-scroll-end': atEnd }" x-on:resize.window="update()">

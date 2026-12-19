@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return [
 	'import-draft' => [
 		'label'                     => _x( 'Imported Draft', 'post import-draft status label', 'wpmovielibrary' ),

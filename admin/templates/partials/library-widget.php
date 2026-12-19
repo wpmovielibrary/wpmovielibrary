@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @php
 	// One line per count: a link when there is something to see. Labels are
 	// complete strings, so that they translate.

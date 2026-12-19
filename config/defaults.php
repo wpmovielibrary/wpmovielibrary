@@ -10,6 +10,10 @@
  * `subtitles` has no `none` term: a movie without subtitles has no term.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return [
 	'format' => [
 		'3d' => __( '3D', 'wpmovielibrary' ),

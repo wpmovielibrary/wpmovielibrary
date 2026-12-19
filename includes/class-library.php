@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Define the main plugin class.
  *

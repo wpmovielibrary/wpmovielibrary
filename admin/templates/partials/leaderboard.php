@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @props( [ 'leaderboard' => [], 'taxonomy_stats' => [], 'term_colors' => [], 'genre_icons' => [], 'genre_tmdb_ids' => [] ] )
 @php
 	// Row visuals: genres get their icon (by slug, else by TMDb genre id),

@@ -23,6 +23,10 @@
  * 2.1 setting is a decision with a filter.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $slug = static fn( $value ) => sanitize_title( (string) $value );
 
 return [

@@ -10,6 +10,10 @@
  * @package WPMovieLibrary
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return [
 	'action'          => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="currentColor"><path d="M27 4 11 27h9l-3 17 20-25H27z"/></svg>',
 	'adventure'       => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="currentColor"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 16l-5.5 10.5L16 32l5.5-10.5z"/></svg>',

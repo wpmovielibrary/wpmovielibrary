@@ -99,33 +99,100 @@ class Template {
 	/**
 	 * Constructor.
 	 *
+	 * Compiled templates are always written to disk and included, never
+	 * evaluated. With `$cache` off (development) they are compiled again on
+	 * every render; on, only when a template is newer than its compiled
+	 * file. `$cache_dir` should be versioned (a plugin update must not reuse
+	 * files compiled from older templates): its sibling folders are removed
+	 * when it is created. When it cannot be written, the system temporary
+	 * directory is used.
+	 *
 	 * @since 3.0.0
 	 *
 	 * @access public
 	 *
 	 * @param string $template_dir Directory where templates are located.
-	 * @param string $cache_dir Directory where compiled templates will be stored.
-	 * @param bool   $cache Whether to enable caching of compiled templates.
+	 * @param string $cache_dir    Directory where compiled templates are stored.
+	 * @param bool   $cache        Reuse compiled templates while they are fresh.
+	 *
+	 * @throws \RuntimeException When no directory can hold compiled templates.
 	 */
 	public function __construct( string $template_dir, string $cache_dir, bool $cache = true ) {
 
 		$this->template_dir = rtrim( $template_dir, '/' );
-		$this->cache_dir    = rtrim( $cache_dir, '/' );
 		$this->cache        = $cache;
 
-		if ( ! is_dir( $this->cache_dir ) ) {
-			$created = mkdir( $this->cache_dir, 0755, true );
-			if ( ! $created ) {
-				add_action( 'admin_notices', function() {
-					echo '<div class="notice notice-error"><p>Template cache directory is not writable: ' . esc_html( $this->cache_dir ) . '</p></div>';
-				} );
-
-				error_log( 'Template cache directory is not writable: ' . $this->cache_dir );
-
-				// Disable caching to avoid errors
-				$this->cache = false;
+		$cache_dir = rtrim( $cache_dir, '/' );
+		if ( ! $this->prepare_cache_dir( $cache_dir ) ) {
+			$cache_dir = untrailingslashit( get_temp_dir() ) . '/wpmovielibrary-' . md5( $cache_dir );
+			if ( ! $this->prepare_cache_dir( $cache_dir ) ) {
+				throw new \RuntimeException( 'Template: no writable directory for compiled templates.' );
 			}
 		}
+
+		$this->cache_dir = $cache_dir;
+	}
+
+	/**
+	 * Create the compiled templates directory if needed, closed to the web.
+	 *
+	 * A new directory replaces its siblings: compiled files of previous
+	 * plugin versions.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $dir Directory.
+	 *
+	 * @return bool Whether the directory can be written.
+	 */
+	private function prepare_cache_dir( string $dir ) : bool {
+
+		if ( is_dir( $dir ) ) {
+			return wp_is_writable( $dir );
+		}
+
+		if ( ! wp_mkdir_p( $dir ) || ! wp_is_writable( $dir ) ) {
+			return false;
+		}
+
+		$parent = dirname( $dir );
+		foreach ( [ $dir, $parent ] as $folder ) {
+			// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- own cache files
+			file_put_contents( $folder . '/index.php', "<?php\n// Silence is golden.\n" );
+			file_put_contents( $folder . '/.htaccess', "Require all denied\nDeny from all\n" );
+			// phpcs:enable
+		}
+
+		foreach ( (array) glob( $parent . '/*', GLOB_ONLYDIR ) as $sibling ) {
+			if ( $sibling && $sibling !== $dir ) {
+				$this->remove_dir( $sibling );
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Remove a directory of compiled templates.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $dir Directory.
+	 */
+	private function remove_dir( string $dir ) : void {
+
+		foreach ( array_merge( (array) glob( $dir . '/*' ), [ $dir . '/.htaccess' ] ) as $file ) {
+			if ( $file && is_file( $file ) ) {
+				wp_delete_file( $file );
+			}
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- own cache directory
+		@rmdir( $dir );
 	}
 
 	/**
@@ -179,20 +246,32 @@ class Template {
 	private function compile( string $name ) {
 
 		$source_path = $this->resolve_path( $name );
+		$cache_path  = $this->cache_path( $name );
 
-		if ( $this->cache ) {
-			$cache_path = $this->cache_path( $name );
-			// Compare the cache against the latest mtime of any template
-			// rather than just the source, so editing a partial or layout
-			// also invalidates parent caches.
-			if ( ! file_exists( $cache_path ) || $this->latest_template_mtime() > filemtime( $cache_path ) ) {
-				file_put_contents( $cache_path, $this->apply_directives( file_get_contents( $source_path ) ) );
-			}
+		// Compare the compiled file against the latest mtime of any
+		// template rather than just the source, so editing a partial or
+		// layout also invalidates parent templates.
+		if ( $this->cache && file_exists( $cache_path ) && $this->latest_template_mtime() <= filemtime( $cache_path ) ) {
 			return [ 'path' => $cache_path ];
 		}
 
-		return [ 'source' => $this->apply_directives( file_get_contents( $source_path ) ) ];
+		$compiled = "<?php defined( 'ABSPATH' ) || exit; ?>" . $this->apply_directives( (string) file_get_contents( $source_path ) );
+
+		// Write then rename, so a concurrent request never includes a
+		// half-written file.
+		$temp = $cache_path . '.' . wp_generate_password( 8, false ) . '.tmp';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- own cache files
+		if ( false === file_put_contents( $temp, $compiled ) || ! rename( $temp, $cache_path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+			throw new \RuntimeException( "Template: cannot write the compiled template — {$name}" );
+		}
+
+		if ( function_exists( 'opcache_invalidate' ) ) {
+			opcache_invalidate( $cache_path, true );
+		}
+
+		return [ 'path' => $cache_path ];
 	}
+
 
 	/**
 	 * Return the mtime of the most recently modified `*.php` in the
@@ -338,28 +417,23 @@ class Template {
 
 	/**
 	 * Executes a compiled template and returns the output.
-	 * Uses include when cache is active (compiled to disk), eval() otherwise
-	 * to avoid writing potentially broken templates to disk in development.
+	 * The compiled file is included.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
-	 * @param array|string $__compiled Compiled template — either ['path' => ...] or ['source' => ...]
+	 * @param array $__compiled Compiled template: ['path' => …].
 	 * @param array $__data	 Variables to extract into the template's scope.
 	 *
 	 * @return string The output generated by the template.
 	 */
-	private function execute( array|string $__compiled, array $__data ) {
+	private function execute( array $__compiled, array $__data ) {
 
 		extract( $__data, EXTR_SKIP );
 
 		ob_start();
-		if ( isset( $__compiled['path'] ) ) {
-			include $__compiled['path'];
-		} else {
-			eval( '?>' . $__compiled['source'] );
-		}
+		include $__compiled['path'];
 
 		return ob_get_clean();
 	}
@@ -493,6 +567,6 @@ class Template {
 		// Convert dot and slash notation to underscores, e.g., 'admin.dashboard' => 'admin_dashboard'
 		$name = str_replace( [ '.', '/' ], '_', $name );
 
-		return realpath( $this->cache_dir . '/' . $name . '.php' ) ?: realpath( $this->cache_dir . '/' . $name . '.php' );
+		return $this->cache_dir . '/' . $name . '.php';
 	}
 }

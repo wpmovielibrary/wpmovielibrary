@@ -6,6 +6,10 @@
  * comes from its `permalinks.{post_type}` setting.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return [
 	'movie' => [
 		'labels' => [

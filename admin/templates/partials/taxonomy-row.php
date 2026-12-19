@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @props([ 'term' => null, 'rank' => 1, 'visual' => '', 'variant' => 'portrait', 'movie_count' => 0, 'genre_count' => null, 'avg_rating' => null, 'bar_width' => 100, 'bar_color' => '#0a5f56' ])
 @php
 	// The meta line shares a single row with the term name, so it is kept to

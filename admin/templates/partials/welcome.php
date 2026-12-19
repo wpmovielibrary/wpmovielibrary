@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 @props( [ 'totals' => [] ] )
 <div id="wpmovielibrary-welcome" class="wpmovielibrary-panel wpmovielibrary-welcome">
 	<div class="wpmovielibrary-panel-header">{{ __( 'Welcome to your movie library', 'wpmovielibrary' ) }}</div>

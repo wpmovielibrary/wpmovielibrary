@@ -8,6 +8,10 @@
 
 namespace WPMovieLibrary\Support;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use WPMovieLibrary\Registrars;
 
 use function WPMovieLibrary\Support\Helpers\config;
@@ -76,5 +80,24 @@ class Activator {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Run the deactivation tasks: stop the scheduled migration.
+	 *
+	 * Data stays; the version check resumes the migration on the next
+	 * activation.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @static
+	 * @access public
+	 */
+	public static function deactivate() {
+
+		wp_clear_scheduled_hook( 'wpmovielibrary_migrate' );
+
+		// Rebuilt on the next request, without the plugin's rules.
+		delete_option( 'rewrite_rules' );
 	}
 }
