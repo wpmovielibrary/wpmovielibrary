@@ -222,11 +222,13 @@ class Enrichment {
 	 * @param int $post_id Movie post ID.
 	 *
 	 * @return array|WP_Error {
-	 *     @type int      $id     Post ID.
-	 *     @type string   $title  Movie title.
-	 *     @type string[] $kept   Labels of the fields kept because they differ
-	 *                            from TMDb.
-	 *     @type string[] $images Image types downloaded.
+	 *     @type int      $id      Post ID.
+	 *     @type string   $title   Movie title.
+	 *     @type string[] $kept    Labels of the fields kept because they
+	 *                             differ from TMDb.
+	 *     @type string[] $images  Image types downloaded.
+	 *     @type string   $warning Why the missing images could not be
+	 *                             downloaded; empty when they were.
 	 * } Or an error.
 	 */
 	public function enrich( int $post_id ) {
@@ -246,12 +248,22 @@ class Enrichment {
 
 		$this->suspend();
 
-		$result = Movie_Importer::get_instance()->import( $post_id, $tmdb_id );
-		$images = [];
+		$result  = Movie_Importer::get_instance()->import( $post_id, $tmdb_id );
+		$images  = [];
+		$warning = '';
 		if ( ! is_wp_error( $result ) ) {
+			// The movie is enriched once its data is written: an image that
+			// cannot be downloaded is a warning, the poster or backdrop can
+			// be picked in the editor later.
 			$images = $this->download_missing_images( $post_id );
 			if ( is_wp_error( $images ) ) {
-				$result = $images;
+				$warning = sprintf(
+					/* translators: 1: movie title, 2: error message */
+					__( '%1$s: the images could not be downloaded (%2$s).', 'wpmovielibrary' ),
+					html_entity_decode( get_the_title( $post_id ), ENT_QUOTES, 'UTF-8' ),
+					$images->get_error_message()
+				);
+				$images  = [];
 			}
 		}
 
@@ -280,7 +292,8 @@ class Enrichment {
 			'id'     => $post_id,
 			'title'  => html_entity_decode( get_the_title( $post_id ), ENT_QUOTES, 'UTF-8' ),
 			'kept'   => $this->labels( (array) ( $result['kept'] ?? [] ) ),
-			'images' => $images,
+			'images'  => $images,
+			'warning' => $warning,
 		];
 	}
 
@@ -476,9 +489,15 @@ class Enrichment {
 	 */
 	private function failures() : array {
 
-		$state = get_option( self::OPTION, [] );
+		$state  = get_option( self::OPTION, [] );
+		$failed = is_array( $state['failed'] ?? null ) ? $state['failed'] : [];
 
-		return is_array( $state['failed'] ?? null ) ? $state['failed'] : [];
+		// Movies deleted or trashed since are no failures any more.
+		return array_filter(
+			$failed,
+			fn( $post_id ) => 'movie' === get_post_type( (int) $post_id ) && in_array( get_post_status( (int) $post_id ), self::STATUSES, true ),
+			ARRAY_FILTER_USE_KEY
+		);
 	}
 
 	/**

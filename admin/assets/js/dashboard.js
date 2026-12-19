@@ -181,6 +181,9 @@ document.addEventListener( 'alpine:init', () => {
 					if ( result.kept.length ) {
 						this.kept.unshift( this.i18n.kept.replace( '%1$s', result.title ).replace( '%2$s', result.kept.join( ', ' ) ) );
 					}
+					if ( result.warning ) {
+						this.kept.unshift( result.warning );
+					}
 				} catch ( error ) {
 					if ( 'wpmoly_tmdb_rate_limited' === error.code ) {
 						let seconds = Math.max( 1, parseInt( error.data && error.data.retry_after, 10 ) || 10 );
