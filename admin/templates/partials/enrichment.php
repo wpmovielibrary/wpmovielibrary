@@ -36,7 +36,7 @@ $enrichment_i18n = [
 ];
 ?>
 <?php if ( $show_enrichment ) : ?>
-<div id="wpmovielibrary-enrichment" class="wpmovielibrary-panel wpmovielibrary-migration wpmovielibrary-enrichment col-span-12" x-data="wpmovielibraryEnrichment( <?php echo esc_attr( wp_json_encode( [ 'summary' => $enrichment, 'i18n' => $enrichment_i18n ] ) ); ?> )" x-bind:class="{ 'is-running': running }">
+<div id="wpmovielibrary-enrichment" class="wpmovielibrary-panel wpmovielibrary-migration wpmovielibrary-enrichment col-span-12" x-data="wpmovielibraryEnrichment( <?php echo esc_attr( wp_json_encode( [ 'summary' => $enrichment, 'i18n' => $enrichment_i18n ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?> )" x-bind:class="{ 'is-running': running }">
 	<div class="wpmovielibrary-panel-header"><?php esc_html_e( 'Complete your movies with TMDb', 'wpmovielibrary' ); ?></div>
 	<div class="wpmovielibrary-panel-content">
 		<p>

@@ -22,7 +22,7 @@ $show_report    = $migration && $migration['report'] && ! $migration['dismissed'
 $progress       = __( '%1$s of %2$s movies updated', 'wpmovielibrary' );
 ?>
 <?php if ( $show_migration ) : ?>
-<div id="wpmovielibrary-migration" class="wpmovielibrary-panel wpmovielibrary-migration col-span-12" x-data="wpmovielibraryMigration( <?php echo esc_attr( wp_json_encode( [ 'done' => $migration['done'], 'total' => $migration['total'], 'finished' => $migration['finished'] ] ) ); ?> )" x-bind:class="{ 'is-running': running }">
+<div id="wpmovielibrary-migration" class="wpmovielibrary-panel wpmovielibrary-migration col-span-12" x-data="wpmovielibraryMigration( <?php echo esc_attr( wp_json_encode( [ 'done' => $migration['done'], 'total' => $migration['total'], 'finished' => $migration['finished'] ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?> )" x-bind:class="{ 'is-running': running }">
 	<div class="wpmovielibrary-panel-header"><?php esc_html_e( 'Update to wpMovieLibrary 3.0', 'wpmovielibrary' ); ?></div>
 	<div class="wpmovielibrary-panel-content">
 		<div class="wpmovielibrary-migration-progress">

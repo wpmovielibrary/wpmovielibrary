@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="wpmovielibrary-movies" x-data="wpmovielibraryMovies( <?php echo esc_attr( wp_json_encode( $state ) ); ?> )" x-on:hashchange.window="readHash(); load()" x-on:keydown.window="shortcut( $event )">
+<div class="wpmovielibrary-movies" x-data="wpmovielibraryMovies( <?php echo esc_attr( wp_json_encode( $state, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?> )" x-on:hashchange.window="readHash(); load()" x-on:keydown.window="shortcut( $event )">
 	<div class="wpmovielibrary-panels">
 		<div class="wpmovielibrary-panel wpmovielibrary-movies-panel">
 

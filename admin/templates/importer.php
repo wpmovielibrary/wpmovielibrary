@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<div class="wpmovielibrary-importer" x-data="wpmovielibraryImporter( <?php echo esc_attr( wp_json_encode( $state ) ); ?> )">
+<div class="wpmovielibrary-importer" x-data="wpmovielibraryImporter( <?php echo esc_attr( wp_json_encode( $state, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) ); ?> )">
 	<noscript>
 		<div class="notice notice-error inline"><p><?php esc_html_e( 'The importer requires JavaScript. Please enable JavaScript in your browser settings.', 'wpmovielibrary' ); ?></p></div>
 	</noscript>

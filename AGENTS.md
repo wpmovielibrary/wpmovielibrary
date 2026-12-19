@@ -192,6 +192,7 @@ echo $engine->render( 'layout', array_merge( $data, [ 'content' => $content ] ) 
 - The `Renderable` trait renders a page then `layout` (plugin header, menu, `$content`, optional `$variant` as `is-{variant}`). On the movie list, `Backstage::indexes()` renders `Admin\Movies` (variant `movies`), or with `mode=classic` `layout` alone, without content (`is-header`, in the page flow), above the core list table.
 - Each template starts with a docblock listing its variables (`@var`), the `ABSPATH` guard, then `// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound` when it assigns variables (they are local to `Template::load()`), defaults for optional data (`$x ??= …`) and what it computes, then the markup.
 - Escape at output, per context: `esc_html_e()` / `esc_attr_e()` for strings, `esc_html()`, `esc_attr()`, `esc_url()` for values; `selected()`, `checked()`, `wp_nonce_field()` echo. Raw output only for HTML built escaped (static SVG, escaped initials, `$content`, core image markup), each with a justified `phpcs:ignore`.
+- JSON in an attribute (Alpine `x-data`): `esc_attr( wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) )`. Without the flags, an entity already in the data (`&quot;`) survives `esc_attr` (no double encoding) and closes the JSON string once the browser decodes the attribute.
 
 ## Dashboard caching
 
