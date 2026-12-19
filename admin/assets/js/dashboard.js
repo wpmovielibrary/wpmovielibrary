@@ -161,7 +161,8 @@ document.addEventListener( 'alpine:init', () => {
 			this.total = chosen ? chosen.length : this.pending;
 			this.kept = [];
 			const skip = new Set();
-			while ( ! this.pausing && this.done < this.total ) {
+			let stopped = '';
+			while ( ! this.pausing && ! stopped && this.done < this.total ) {
 				let id = chosen ? chosen[ this.done ] : 0;
 				if ( ! chosen ) {
 					const page = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=' + ( skip.size + 1 ) } );
@@ -190,12 +191,17 @@ document.addEventListener( 'alpine:init', () => {
 						}
 						continue;
 					}
+					// TMDb out of reach: no movie is at fault, stop.
+					if ( 'wpmoly_tmdb_unavailable' === error.code ) {
+						stopped = error.message;
+						break;
+					}
 					// Failed: remembered by the server, listed below.
 					skip.add( id );
 				}
 				this.done++;
 			}
-			this.status = this.pausing ? this.i18n.paused : this.i18n.done;
+			this.status = stopped || ( this.pausing ? this.i18n.paused : this.i18n.done );
 			this.running = false;
 			this.choosing = false;
 			const summary = await this.refresh();

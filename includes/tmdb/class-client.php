@@ -380,7 +380,10 @@ class Client {
 			'wpmoly_tmdb_error',
 			/* translators: 1: HTTP status code, 2: TMDb error message */
 			sprintf( __( 'TMDb request failed (%1$d): %2$s', 'wpmovielibrary' ), $code, $message ),
-			[ 'status' => 502 ]
+			[
+				'status'      => 502,
+				'tmdb_status' => $code,
+			]
 		);
 	}
 }

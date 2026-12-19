@@ -404,6 +404,7 @@ document.addEventListener( 'alpine:init', () => {
 			const ids = [ ...this.selected ];
 			let done = 0;
 			let failed = 0;
+			let stopped = '';
 			this.busy = true;
 			this.notice = { message: '', level: 'success', trash: false };
 
@@ -413,6 +414,11 @@ document.addEventListener( 'alpine:init', () => {
 					await this.apply( action, id );
 					done++;
 				} catch ( error ) {
+					// TMDb out of reach: no movie is at fault, stop.
+					if ( error && 'wpmoly_tmdb_unavailable' === error.code ) {
+						stopped = error.message;
+						break;
+					}
 					failed++;
 				}
 			}
@@ -428,7 +434,10 @@ document.addEventListener( 'alpine:init', () => {
 				/* translators: %s: number of movies */
 				messages.push( sprintf( _n( '%s movie could not be changed.', '%s movies could not be changed.', failed, 'wpmovielibrary' ), this.number( failed ) ) );
 			}
-			this.notice = { message: messages.join( ' ' ), level: failed ? 'warning' : 'success', trash: 'trash' === action && done > 0 };
+			if ( stopped ) {
+				messages.push( stopped );
+			}
+			this.notice = { message: messages.join( ' ' ), level: failed || stopped ? 'warning' : 'success', trash: 'trash' === action && done > 0 };
 			this.load();
 		},
 

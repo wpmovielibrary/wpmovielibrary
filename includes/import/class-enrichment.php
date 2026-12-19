@@ -258,6 +258,16 @@ class Enrichment {
 		$this->resume();
 
 		if ( is_wp_error( $result ) ) {
+			// TMDb or the relay out of reach says nothing of the movie: it
+			// is not failed, the driver stops.
+			if ( $this->unavailable( $result ) ) {
+				return new WP_Error(
+					'wpmoly_tmdb_unavailable',
+					/* translators: %s: error message */
+					sprintf( __( 'TMDb cannot be reached for now (%s). Try again later.', 'wpmovielibrary' ), $result->get_error_message() ),
+					[ 'status' => 503 ]
+				);
+			}
 			if ( 'wpmoly_tmdb_rate_limited' !== $result->get_error_code() ) {
 				$this->fail( $post_id, $result->get_error_message() );
 			}
@@ -272,6 +282,30 @@ class Enrichment {
 			'kept'   => $this->labels( (array) ( $result['kept'] ?? [] ) ),
 			'images' => $images,
 		];
+	}
+
+	/**
+	 * Whether an error is TMDb's or the relay's, not the movie's: network,
+	 * refused key or relay, server error.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param WP_Error $error Import error.
+	 *
+	 * @return bool
+	 */
+	private function unavailable( WP_Error $error ) : bool {
+
+		$code = $error->get_error_code();
+		if ( in_array( $code, [ 'wpmoly_tmdb_http_error', 'wpmoly_tmdb_relay_refused', 'wpmoly_tmdb_unauthorized' ], true ) ) {
+			return true;
+		}
+
+		$data = (array) $error->get_error_data();
+
+		return 'wpmoly_tmdb_error' === $code && (int) ( $data['tmdb_status'] ?? 0 ) >= 500;
 	}
 
 	/**

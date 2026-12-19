@@ -291,6 +291,10 @@ class Command {
 				break;
 			}
 			$result = $enrichment->enrich( $post_id );
+			if ( is_wp_error( $result ) && 'wpmoly_tmdb_unavailable' === $result->get_error_code() ) {
+				$progress->finish();
+				WP_CLI::error( $result->get_error_message() );
+			}
 			if ( is_wp_error( $result ) && 'wpmoly_tmdb_rate_limited' === $result->get_error_code() ) {
 				sleep( max( 1, (int) ( $result->get_error_data()['retry_after'] ?? 10 ) ) );
 				continue;
