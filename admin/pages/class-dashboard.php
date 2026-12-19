@@ -210,6 +210,13 @@ class Dashboard {
 		// The four leaderboards, in display order. Labels are complete
 		// strings (not assembled) so that they translate.
 		$leaderboards = [
+			'collection' => [
+				'title'    => __( 'Most Popular Collections', 'wpmovielibrary' ),
+				'empty'    => __( 'No collections yet. Collections are yours to make: group movies the way you like from the movie list or editor.', 'wpmovielibrary' ),
+				/* translators: %s: number of collections */
+				'view_all' => _n( 'View all %s collection', 'View all %s collections', $totals['collections'], 'wpmovielibrary' ),
+				'total'    => $totals['collections'],
+			],
 			'genre'      => [
 				'title'    => __( 'Most Popular Genres', 'wpmovielibrary' ),
 				'empty'    => __( 'No genres yet.', 'wpmovielibrary' ),
@@ -217,26 +224,19 @@ class Dashboard {
 				'view_all' => _n( 'View all %s genre', 'View all %s genres', $totals['genres'], 'wpmovielibrary' ),
 				'total'    => $totals['genres'],
 			],
-			'director'   => [
-				'title'    => __( 'Most Popular Directors', 'wpmovielibrary' ),
-				'empty'    => __( 'No directors yet.', 'wpmovielibrary' ),
-				/* translators: %s: number of directors */
-				'view_all' => _n( 'View all %s director', 'View all %s directors', $totals['directors'], 'wpmovielibrary' ),
-				'total'    => $totals['directors'],
-			],
+			// 'director'   => [
+			// 	'title'    => __( 'Most Popular Directors', 'wpmovielibrary' ),
+			// 	'empty'    => __( 'No directors yet.', 'wpmovielibrary' ),
+			// 	/* translators: %s: number of directors */
+			// 	'view_all' => _n( 'View all %s director', 'View all %s directors', $totals['directors'], 'wpmovielibrary' ),
+			// 	'total'    => $totals['directors'],
+			// ],
 			'actor'      => [
 				'title'    => __( 'Most Popular Actors', 'wpmovielibrary' ),
 				'empty'    => __( 'No actors yet.', 'wpmovielibrary' ),
 				/* translators: %s: number of actors */
 				'view_all' => _n( 'View all %s actor', 'View all %s actors', $totals['actors'], 'wpmovielibrary' ),
 				'total'    => $totals['actors'],
-			],
-			'collection' => [
-				'title'    => __( 'Most Popular Collections', 'wpmovielibrary' ),
-				'empty'    => __( 'No collections yet. Collections are yours to make: group movies the way you like from the movie list or editor.', 'wpmovielibrary' ),
-				/* translators: %s: number of collections */
-				'view_all' => _n( 'View all %s collection', 'View all %s collections', $totals['collections'], 'wpmovielibrary' ),
-				'total'    => $totals['collections'],
 			],
 		];
 		foreach ( $leaderboards as $key => &$leaderboard ) {

@@ -35,7 +35,7 @@ $silhouette = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width
 $stack      = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="currentColor"><rect x="8" y="20" width="32" height="20" rx="3"/><rect x="11" y="14" width="26" height="4" rx="2" opacity=".75"/><rect x="14" y="8" width="20" height="4" rx="2" opacity=".5"/></svg>';
 $edit_link  = admin_url( 'edit-tags.php?taxonomy=' . $leaderboard['taxonomy'] . '&post_type=movie' );
 ?>
-<div id="wpmovielibrary-top-<?php echo esc_attr( $key ); ?>" class="wpmovielibrary-panel wpmovielibrary-panel-leaderboard col-span-6">
+<div id="wpmovielibrary-top-<?php echo esc_attr( $key ); ?>" class="wpmovielibrary-panel wpmovielibrary-panel-leaderboard col-span-4">
 	<div class="wpmovielibrary-panel-header"><?php echo esc_html( $leaderboard['title'] ); ?></div>
 	<div class="wpmovielibrary-panel-content">
 		<?php if ( ! $leaderboard['terms'] ) : ?>
