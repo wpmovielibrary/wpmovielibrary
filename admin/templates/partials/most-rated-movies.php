@@ -1,10 +1,25 @@
-<?php defined( 'ABSPATH' ) || exit; ?>
+<?php
+/**
+ * Dashboard panel: best rated movies, as a carousel.
+ *
+ * Rendered by WPMovieLibrary\Support\Template: the variables below are its data.
+ *
+ * @package WPMovieLibrary
+ *
+ * @var int[] $most_rated Movie IDs.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// Template variables, local to Template::load().
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+?>
 <div id="wpmovielibrary-most-rated-movies" class="wpmovielibrary-panel col-span-6">
-	<div class="wpmovielibrary-panel-header">{{ __( 'Most Rated Movies', 'wpmovielibrary' ) }}</div>
+	<div class="wpmovielibrary-panel-header"><?php esc_html_e( 'Most Rated Movies', 'wpmovielibrary' ); ?></div>
 	<div class="wpmovielibrary-panel-content" x-data="wpmovielibraryCarousel" x-bind:class="{ 'is-scroll-start': atStart, 'is-scroll-end': atEnd }" x-on:resize.window="update()">
-		@if ( ! $most_rated )
-			<p class="wpmovielibrary-panel-empty">{{ __( 'No rated movies yet.', 'wpmovielibrary' ) }}</p>
-		@else
+		<?php if ( ! $most_rated ) : ?>
+			<p class="wpmovielibrary-panel-empty"><?php esc_html_e( 'No rated movies yet.', 'wpmovielibrary' ); ?></p>
+		<?php else : ?>
 			<div class="wpmovielibrary-panel-scroll-indicator wpmovielibrary-panel-scroll-indicator-left">
 				<button type="button" x-on:click="page( -1 )"><span class="dashicons dashicons-arrow-left-alt2"></span></button>
 			</div>
@@ -12,10 +27,10 @@
 				<button type="button" x-on:click="page( 1 )"><span class="dashicons dashicons-arrow-right-alt2"></span></button>
 			</div>
 			<div class="wpmovielibrary-panel-scroll-wrapper" x-ref="wrapper" x-on:scroll.passive="update()" x-on:wheel="wheel( $event )">
-				@foreach ( $most_rated as $movie_id )
-					@include( 'partials.movie-card', [ 'movie_id' => $movie_id, 'show_rating' => true ] )
-				@endforeach
+				<?php foreach ( $most_rated as $movie_id ) : ?>
+					<?php $this->partial( 'partials/movie-card', [ 'movie_id' => $movie_id, 'show_rating' => true ] ); ?>
+				<?php endforeach; ?>
 			</div>
-		@endif
+		<?php endif; ?>
 	</div>
 </div>

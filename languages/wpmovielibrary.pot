@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19T02:13:45+00:00\n"
+"POT-Creation-Date: 2026-12-19T02:28:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: wpmovielibrary\n"
@@ -39,586 +39,39 @@ msgstr ""
 msgid "https://www.caercam.org/"
 msgstr ""
 
-#: admin/class-backstage.php:247
-#: admin/class-backstage.php:253
-#: admin/includes/template-strings.php:53
-#: admin/includes/template-strings.php:103
-#: admin/templates/layout.php:10
+#: admin/class-backstage.php:235
+#: admin/class-backstage.php:241
+#: admin/templates/layout.php:28
+#: admin/templates/partials/library-widget.php:83
 msgid "My Movie Library"
 msgstr ""
 
-#: admin/class-backstage.php:248
-#: admin/includes/template-strings.php:136
+#: admin/class-backstage.php:236
+#: admin/templates/partials/shortcuts-widget.php:25
 msgid "Import Movies"
 msgstr ""
 
-#: admin/class-backstage.php:249
-#: admin/includes/template-strings.php:57
-#: admin/includes/template-strings.php:163
-#: admin/templates/layout.php:19
+#: admin/class-backstage.php:237
+#: admin/templates/layout.php:37
+#: admin/templates/settings.php:43
 msgid "Settings"
 msgstr ""
 
-#: admin/class-backstage.php:253
-#: admin/includes/template-strings.php:54
-#: admin/templates/layout.php:16
+#: admin/class-backstage.php:241
+#: admin/templates/layout.php:34
 msgid "Dashboard"
 msgstr ""
 
 #. translators: %s: number of published movies
 #. translators: %s: number of movies
-#: admin/class-backstage.php:405
-#: admin/includes/template-strings.php:82
-#: admin/includes/template-strings.php:150
+#: admin/class-backstage.php:375
+#: admin/templates/partials/library-widget.php:25
+#: admin/templates/partials/taxonomy-row.php:39
 #: includes/widgets/class-statistics-widget.php:104
 msgid "%s movie"
 msgid_plural "%s movies"
 msgstr[0] ""
 msgstr[1] ""
-
-#: admin/includes/template-strings.php:18
-msgid "The importer requires JavaScript. Please enable JavaScript in your browser settings."
-msgstr ""
-
-#: admin/includes/template-strings.php:19
-msgid "Import New Movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:20
-msgid "Write or paste a list of titles: the importer creates a draft for each and looks for it on TMDb. Check the matches below, then add the movies to the queue to download their details and images."
-msgstr ""
-
-#: admin/includes/template-strings.php:21
-msgid "Titles to import"
-msgstr ""
-
-#: admin/includes/template-strings.php:22
-msgid ""
-"Alien (1979)\n"
-"Heat\n"
-"tt0137523"
-msgstr ""
-
-#: admin/includes/template-strings.php:23
-msgid "One title per line (a single line is split at commas). Add the year in parentheses to narrow the search; IMDb ids (tt…) and TMDb ids (tmdb:…) are found directly."
-msgstr ""
-
-#: admin/includes/template-strings.php:24
-msgid "Create drafts"
-msgstr ""
-
-#: admin/includes/template-strings.php:25
-msgid "Import Drafts"
-msgstr ""
-
-#: admin/includes/template-strings.php:26
-msgid "Search drafts"
-msgstr ""
-
-#: admin/includes/template-strings.php:27
-msgid "Select all"
-msgstr ""
-
-#: admin/includes/template-strings.php:28
-msgid "Find matches"
-msgstr ""
-
-#: admin/includes/template-strings.php:29
-msgid "Match by hand"
-msgstr ""
-
-#: admin/includes/template-strings.php:30
-msgid "Add to queue"
-msgstr ""
-
-#: admin/includes/template-strings.php:31
-msgid "Delete"
-msgstr ""
-
-#: admin/includes/template-strings.php:32
-msgid "Drafts per page"
-msgstr ""
-
-#: admin/includes/template-strings.php:33
-msgid "Already in your library:"
-msgstr ""
-
-#: admin/includes/template-strings.php:34
-msgid "Yes"
-msgstr ""
-
-#: admin/includes/template-strings.php:35
-#: blocks/movie/editor/index.js:256
-#: build/movie/index.js:10
-msgid "Edit"
-msgstr ""
-
-#: admin/includes/template-strings.php:36
-msgid "Movie Importer"
-msgstr ""
-
-#: admin/includes/template-strings.php:37
-msgid "movies in your library"
-msgstr ""
-
-#: admin/includes/template-strings.php:38
-msgid "import drafts"
-msgstr ""
-
-#: admin/includes/template-strings.php:39
-msgid "movies in the queue"
-msgstr ""
-
-#: admin/includes/template-strings.php:40
-msgid "Import Queue"
-msgstr ""
-
-#: admin/includes/template-strings.php:41
-msgid "The queue is empty. Add matched drafts to the queue to import them."
-msgstr ""
-
-#: admin/includes/template-strings.php:42
-msgid "Start import"
-msgstr ""
-
-#: admin/includes/template-strings.php:43
-msgid "Import Log"
-msgstr ""
-
-#: admin/includes/template-strings.php:44
-#: blocks/movie/editor/rating.js:55
-#: build/movie/index.js:5
-msgid "Clear"
-msgstr ""
-
-#: admin/includes/template-strings.php:45
-msgid "Close"
-msgstr ""
-
-#: admin/includes/template-strings.php:46
-#: blocks/movie/editor/search.js:111
-#: build/movie/index.js:5
-msgid "Search TMDb"
-msgstr ""
-
-#: admin/includes/template-strings.php:47
-#: includes/display/class-formatter.php:746
-#: blocks/movie/editor/details.js:48
-#: build/movie/index.js:3
-msgid "Year"
-msgstr ""
-
-#: admin/includes/template-strings.php:48
-#: admin/includes/template-strings.php:183
-msgid "Search"
-msgstr ""
-
-#: admin/includes/template-strings.php:49
-msgid "Pick the right movie: its details are imported into the draft. You can also search by IMDb id (tt…) or TMDb id (tmdb:…)."
-msgstr ""
-
-#: admin/includes/template-strings.php:50
-msgid "Skip"
-msgstr ""
-
-#: admin/includes/template-strings.php:55
-#: admin/templates/layout.php:17
-#: includes/widgets/class-movies-widget.php:40
-#: includes/widgets/class-movies-widget.php:67
-#: includes/widgets/class-movies-widget.php:71
-msgid "Movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:56
-#: admin/templates/layout.php:18
-msgid "Importer"
-msgstr ""
-
-#: admin/includes/template-strings.php:58
-#: admin/includes/template-strings.php:140
-#: admin/templates/layout.php:20
-msgid "Help"
-msgstr ""
-
-#. translators: 1: movies enriched, 2: movies to enrich
-#: admin/includes/template-strings.php:62
-msgid "%1$s of %2$s movies enriched"
-msgstr ""
-
-#. translators: %s: movie title
-#: admin/includes/template-strings.php:64
-msgid "Now: %s"
-msgstr ""
-
-#. translators: %d: seconds
-#: admin/includes/template-strings.php:66
-#: admin/pages/class-importer.php:65
-msgid "TMDb asked to slow down, resuming in %d s"
-msgstr ""
-
-#. translators: 1: movie title, 2: list of fields
-#: admin/includes/template-strings.php:68
-msgid "%1$s: kept your %2$s"
-msgstr ""
-
-#: admin/includes/template-strings.php:69
-msgid "Done."
-msgstr ""
-
-#: admin/includes/template-strings.php:70
-msgid "Paused."
-msgstr ""
-
-#: admin/includes/template-strings.php:71
-msgid "Enrich all movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:72
-msgid "Enrich the selected movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:73
-msgid "Complete your movies with TMDb"
-msgstr ""
-
-#: admin/includes/template-strings.php:74
-msgid "Enrichment fetches it one movie at a time. What your movies already have is kept: only empty fields are filled, and missing posters and backdrops downloaded."
-msgstr ""
-
-#: admin/includes/template-strings.php:75
-msgid "Choose movies…"
-msgstr ""
-
-#: admin/includes/template-strings.php:76
-#: admin/pages/class-importer.php:66
-msgid "Pause"
-msgstr ""
-
-#: admin/includes/template-strings.php:77
-msgid "These movies could not be enriched:"
-msgstr ""
-
-#: admin/includes/template-strings.php:78
-msgid "Try again"
-msgstr ""
-
-#: admin/includes/template-strings.php:83
-msgid "No movies"
-msgstr ""
-
-#. translators: %s: number of draft movies
-#: admin/includes/template-strings.php:85
-msgid "%s draft"
-msgid_plural "%s drafts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/includes/template-strings.php:86
-msgid "No drafts"
-msgstr ""
-
-#. translators: %s: number of import drafts
-#: admin/includes/template-strings.php:88
-msgid "%s import draft"
-msgid_plural "%s import drafts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/includes/template-strings.php:89
-msgid "No import drafts"
-msgstr ""
-
-#. translators: %s: number of queued movies
-#: admin/includes/template-strings.php:91
-msgid "%s queued import"
-msgid_plural "%s queued imports"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/includes/template-strings.php:92
-msgid "No queued imports"
-msgstr ""
-
-#. translators: %s: number of genres
-#: admin/includes/template-strings.php:94
-#: admin/includes/template-strings.php:151
-#: includes/widgets/class-statistics-widget.php:108
-msgid "%s genre"
-msgid_plural "%s genres"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: number of directors
-#: admin/includes/template-strings.php:96
-#: includes/widgets/class-statistics-widget.php:112
-msgid "%s director"
-msgid_plural "%s directors"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: number of actors
-#: admin/includes/template-strings.php:98
-#: includes/widgets/class-statistics-widget.php:110
-msgid "%s actor"
-msgid_plural "%s actors"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: number of collections
-#: admin/includes/template-strings.php:100
-#: includes/widgets/class-statistics-widget.php:106
-msgid "%s collection"
-msgid_plural "%s collections"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: genres link, 2: directors link, 3: actors link, 4: collections link
-#: admin/includes/template-strings.php:102
-msgid "Your movies are sorted into %1$s, %2$s, %3$s and %4$s."
-msgstr ""
-
-#: admin/includes/template-strings.php:106
-msgid "Update to wpMovieLibrary 3.0"
-msgstr ""
-
-#: admin/includes/template-strings.php:107
-msgid "%1$s of %2$s movies updated"
-msgstr ""
-
-#: admin/includes/template-strings.php:108
-msgid "Your 2.1 data is left untouched: you can go back to version 2.1.5 at any time."
-msgstr ""
-
-#: admin/includes/template-strings.php:109
-msgid "These movies could not be updated:"
-msgstr ""
-
-#: admin/includes/template-strings.php:110
-msgid "Some of your 2.1 settings work differently in 3.0. To keep the 2.1 behaviour, add the matching lines to your theme's functions.php or to a small plugin."
-msgstr ""
-
-#: admin/includes/template-strings.php:111
-msgid "Hide these notes"
-msgstr ""
-
-#: admin/includes/template-strings.php:114
-msgid "Most Hated Movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:115
-msgid "No rated movies yet."
-msgstr ""
-
-#: admin/includes/template-strings.php:118
-msgid "Most Rated Movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:121
-#: blocks/movie/editor/rating.js:52
-#: build/movie/index.js:5
-msgid "Not rated"
-msgstr ""
-
-#: admin/includes/template-strings.php:124
-msgid "Use it, love it, rate it!"
-msgstr ""
-
-#: admin/includes/template-strings.php:125
-msgid "If you like wpMovieLibrary, please consider leaving a review on WordPress.org. It helps us grow and makes us happy!"
-msgstr ""
-
-#: admin/includes/template-strings.php:126
-msgid "Leave a Review"
-msgstr ""
-
-#: admin/includes/template-strings.php:127
-msgid "We're socials!"
-msgstr ""
-
-#: admin/includes/template-strings.php:130
-msgid "Recently Added Movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:131
-msgid "No movies in your library yet."
-msgstr ""
-
-#: admin/includes/template-strings.php:134
-msgid "Quick Actions"
-msgstr ""
-
-#: admin/includes/template-strings.php:135
-#: config/post-types.php:21
-msgid "New Movie"
-msgstr ""
-
-#: admin/includes/template-strings.php:137
-msgid "Manage Movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:141
-msgid "Feeling a bit lost? Here are some useful links:"
-msgstr ""
-
-#: admin/includes/template-strings.php:142
-msgid "Documentation"
-msgstr ""
-
-#: admin/includes/template-strings.php:143
-msgid "Contribute"
-msgstr ""
-
-#: admin/includes/template-strings.php:144
-msgid "Report a bug"
-msgstr ""
-
-#: admin/includes/template-strings.php:145
-msgid "Request a feature"
-msgstr ""
-
-#: admin/includes/template-strings.php:146
-msgid "Donate"
-msgstr ""
-
-#: admin/includes/template-strings.php:147
-#: public/templates/card-tabs.php:84
-msgid "Official website"
-msgstr ""
-
-#. translators: %s: average rating, e.g. "3.25". The leading character is a black star.
-#: admin/includes/template-strings.php:153
-msgid "★ %s"
-msgstr ""
-
-#: admin/includes/template-strings.php:156
-msgid "Welcome to your movie library"
-msgstr ""
-
-#: admin/includes/template-strings.php:157
-msgid "Your library is empty for now. Add movies one by one, or paste a whole list of titles into the importer: wpMovieLibrary finds them on TMDb and fills in their details, cast, posters and backdrops."
-msgstr ""
-
-#: admin/includes/template-strings.php:158
-msgid "%s movie is waiting in the importer."
-msgid_plural "%s movies are waiting in the importer."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/includes/template-strings.php:159
-msgid "Import movies"
-msgstr ""
-
-#: admin/includes/template-strings.php:160
-msgid "Add a movie"
-msgstr ""
-
-#: admin/includes/template-strings.php:164
-msgid "TMDb"
-msgstr ""
-
-#: admin/includes/template-strings.php:165
-msgid "API Key"
-msgstr ""
-
-#: admin/includes/template-strings.php:166
-msgid "Optional. Without a key, TMDb requests go through the wpMovieLibrary relay."
-msgstr ""
-
-#: admin/includes/template-strings.php:167
-#: includes/display/class-formatter.php:762
-#: blocks/movie/editor/images.js:39
-#: build/movie/index.js:5
-msgid "Language"
-msgstr ""
-
-#: admin/includes/template-strings.php:168
-msgid "Preferred language for TMDb metadata, as an ISO 639-1 code."
-msgstr ""
-
-#: admin/includes/template-strings.php:169
-msgid "Search languages…"
-msgstr ""
-
-#: admin/includes/template-strings.php:170
-#: includes/display/class-formatter.php:770
-#: includes/widgets/class-movies-widget.php:93
-#: includes/widgets/class-movies-widget.php:100
-msgid "Country"
-msgstr ""
-
-#: admin/includes/template-strings.php:171
-msgid "Preferred country for release dates and certifications, as an ISO 3166-1 code."
-msgstr ""
-
-#: admin/includes/template-strings.php:172
-msgid "Search countries…"
-msgstr ""
-
-#: admin/includes/template-strings.php:173
-msgid "Display"
-msgstr ""
-
-#: admin/includes/template-strings.php:174
-msgid "Movie card"
-msgstr ""
-
-#: admin/includes/template-strings.php:175
-msgid "Where the movie card goes in the movie page, with classic themes. Block themes use the movie template."
-msgstr ""
-
-#: admin/includes/template-strings.php:176
-msgid "Before the content"
-msgstr ""
-
-#: admin/includes/template-strings.php:177
-msgid "After the content"
-msgstr ""
-
-#: admin/includes/template-strings.php:178
-#: includes/widgets/class-movies-widget.php:106
-#: includes/widgets/class-movies-widget.php:107
-msgid "Hidden"
-msgstr ""
-
-#: admin/includes/template-strings.php:179
-msgid "Card style"
-msgstr ""
-
-#: admin/includes/template-strings.php:180
-msgid "The layout of the movie card, with classic and block themes alike. Poster, tabs, sheet and vintage come from the 2017-19 movie headboxes. Colours and fonts follow your theme."
-msgstr ""
-
-#: admin/includes/template-strings.php:181
-msgid "Home page"
-msgstr ""
-
-#: admin/includes/template-strings.php:182
-msgid "Show movies with the latest posts on the home page."
-msgstr ""
-
-#: admin/includes/template-strings.php:184
-msgid "Include movies in the site search results."
-msgstr ""
-
-#: admin/includes/template-strings.php:185
-msgid "Uninstall"
-msgstr ""
-
-#: admin/includes/template-strings.php:186
-msgid "Delete the library"
-msgstr ""
-
-#: admin/includes/template-strings.php:187
-msgid "When the plugin is deleted, delete every movie with its downloaded images, the collections, genres, actors, directors and details, and the settings, including everything version 2.1 stored: the library cannot be restored afterwards, by any version. Otherwise only the settings and caches of this version are removed and the library stays."
-msgstr ""
-
-#: admin/includes/template-strings.php:188
-msgid "Settings saved."
-msgstr ""
-
-#: admin/includes/template-strings.php:189
-msgid "Save Settings"
-msgstr ""
 
 #: admin/pages/class-dashboard.php:214
 msgid "Most Popular Genres"
@@ -722,6 +175,17 @@ msgstr ""
 #. translators: %s: number of movies
 #: admin/pages/class-importer.php:63
 msgid "and %s more…"
+msgstr ""
+
+#. translators: %d: seconds
+#: admin/pages/class-importer.php:65
+#: admin/templates/partials/enrichment.php:29
+msgid "TMDb asked to slow down, resuming in %d s"
+msgstr ""
+
+#: admin/pages/class-importer.php:66
+#: admin/templates/partials/enrichment.php:67
+msgid "Pause"
 msgstr ""
 
 #: admin/pages/class-importer.php:67
@@ -829,6 +293,545 @@ msgstr ""
 
 #: admin/pages/class-settings.php:155
 msgid "Dark banner over the backdrop and compact icon tabs: overview, credits, details, images and actors."
+msgstr ""
+
+#: admin/templates/importer.php:16
+msgid "The importer requires JavaScript. Please enable JavaScript in your browser settings."
+msgstr ""
+
+#: admin/templates/importer.php:23
+msgid "Import New Movies"
+msgstr ""
+
+#: admin/templates/importer.php:25
+msgid "Write or paste a list of titles: the importer creates a draft for each and looks for it on TMDb. Check the matches below, then add the movies to the queue to download their details and images."
+msgstr ""
+
+#: admin/templates/importer.php:26
+msgid "Titles to import"
+msgstr ""
+
+#: admin/templates/importer.php:27
+msgid ""
+"Alien (1979)\n"
+"Heat\n"
+"tt0137523"
+msgstr ""
+
+#: admin/templates/importer.php:28
+msgid "One title per line (a single line is split at commas). Add the year in parentheses to narrow the search; IMDb ids (tt…) and TMDb ids (tmdb:…) are found directly."
+msgstr ""
+
+#: admin/templates/importer.php:33
+msgid "Create drafts"
+msgstr ""
+
+#: admin/templates/importer.php:41
+msgid "Import Drafts"
+msgstr ""
+
+#: admin/templates/importer.php:43
+#: admin/templates/importer.php:44
+msgid "Search drafts"
+msgstr ""
+
+#: admin/templates/importer.php:48
+#: admin/templates/partials/enrichment.php:53
+msgid "Select all"
+msgstr ""
+
+#: admin/templates/importer.php:51
+msgid "Find matches"
+msgstr ""
+
+#: admin/templates/importer.php:52
+msgid "Match by hand"
+msgstr ""
+
+#: admin/templates/importer.php:53
+#: admin/templates/importer.php:88
+msgid "Add to queue"
+msgstr ""
+
+#: admin/templates/importer.php:54
+#: admin/templates/importer.php:90
+msgid "Delete"
+msgstr ""
+
+#: admin/templates/importer.php:56
+msgid "Drafts per page"
+msgstr ""
+
+#: admin/templates/importer.php:75
+msgid "Already in your library:"
+msgstr ""
+
+#: admin/templates/importer.php:81
+msgid "Yes"
+msgstr ""
+
+#: admin/templates/importer.php:89
+#: blocks/movie/editor/index.js:256
+#: build/movie/index.js:10
+msgid "Edit"
+msgstr ""
+
+#: admin/templates/importer.php:110
+msgid "Movie Importer"
+msgstr ""
+
+#: admin/templates/importer.php:113
+msgid "movies in your library"
+msgstr ""
+
+#: admin/templates/importer.php:114
+msgid "import drafts"
+msgstr ""
+
+#: admin/templates/importer.php:115
+msgid "movies in the queue"
+msgstr ""
+
+#: admin/templates/importer.php:122
+msgid "Import Queue"
+msgstr ""
+
+#: admin/templates/importer.php:124
+msgid "The queue is empty. Add matched drafts to the queue to import them."
+msgstr ""
+
+#: admin/templates/importer.php:142
+msgid "Start import"
+msgstr ""
+
+#: admin/templates/importer.php:151
+msgid "Import Log"
+msgstr ""
+
+#: admin/templates/importer.php:152
+#: blocks/movie/editor/rating.js:55
+#: build/movie/index.js:5
+msgid "Clear"
+msgstr ""
+
+#: admin/templates/importer.php:171
+msgid "Close"
+msgstr ""
+
+#: admin/templates/importer.php:174
+#: blocks/movie/editor/search.js:111
+#: build/movie/index.js:5
+msgid "Search TMDb"
+msgstr ""
+
+#: admin/templates/importer.php:176
+#: admin/templates/importer.php:177
+#: includes/display/class-formatter.php:746
+#: blocks/movie/editor/details.js:48
+#: build/movie/index.js:3
+msgid "Year"
+msgstr ""
+
+#: admin/templates/importer.php:178
+#: admin/templates/settings.php:127
+msgid "Search"
+msgstr ""
+
+#: admin/templates/importer.php:191
+msgid "Pick the right movie: its details are imported into the draft. You can also search by IMDb id (tt…) or TMDb id (tmdb:…)."
+msgstr ""
+
+#: admin/templates/importer.php:192
+msgid "Skip"
+msgstr ""
+
+#: admin/templates/layout.php:35
+#: includes/widgets/class-movies-widget.php:40
+#: includes/widgets/class-movies-widget.php:67
+#: includes/widgets/class-movies-widget.php:71
+msgid "Movies"
+msgstr ""
+
+#: admin/templates/layout.php:36
+msgid "Importer"
+msgstr ""
+
+#. translators: 1: movies enriched, 2: movies to enrich
+#: admin/templates/partials/enrichment.php:25
+msgid "%1$s of %2$s movies enriched"
+msgstr ""
+
+#. translators: %s: movie title
+#: admin/templates/partials/enrichment.php:27
+msgid "Now: %s"
+msgstr ""
+
+#. translators: 1: movie title, 2: list of fields
+#: admin/templates/partials/enrichment.php:31
+msgid "%1$s: kept your %2$s"
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:32
+msgid "Done."
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:33
+msgid "Paused."
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:34
+#: admin/templates/partials/enrichment.php:48
+msgid "Enrich all movies"
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:35
+msgid "Enrich the selected movies"
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:40
+msgid "Complete your movies with TMDb"
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:44
+msgid "Enrichment fetches it one movie at a time. What your movies already have is kept: only empty fields are filled, and missing posters and backdrops downloaded."
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:49
+msgid "Choose movies…"
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:77
+msgid "These movies could not be enriched:"
+msgstr ""
+
+#: admin/templates/partials/enrichment.php:83
+#: admin/templates/partials/migration.php:44
+msgid "Try again"
+msgstr ""
+
+#: admin/templates/partials/library-widget.php:26
+msgid "No movies"
+msgstr ""
+
+#. translators: %s: number of draft movies
+#: admin/templates/partials/library-widget.php:33
+msgid "%s draft"
+msgid_plural "%s drafts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/templates/partials/library-widget.php:34
+msgid "No drafts"
+msgstr ""
+
+#. translators: %s: number of import drafts
+#: admin/templates/partials/library-widget.php:41
+msgid "%s import draft"
+msgid_plural "%s import drafts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/templates/partials/library-widget.php:42
+msgid "No import drafts"
+msgstr ""
+
+#. translators: %s: number of queued movies
+#: admin/templates/partials/library-widget.php:49
+msgid "%s queued import"
+msgid_plural "%s queued imports"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/templates/partials/library-widget.php:50
+msgid "No queued imports"
+msgstr ""
+
+#. translators: %s: number of genres
+#: admin/templates/partials/library-widget.php:62
+#: admin/templates/partials/taxonomy-row.php:41
+#: includes/widgets/class-statistics-widget.php:108
+msgid "%s genre"
+msgid_plural "%s genres"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of directors
+#: admin/templates/partials/library-widget.php:64
+#: includes/widgets/class-statistics-widget.php:112
+msgid "%s director"
+msgid_plural "%s directors"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of actors
+#: admin/templates/partials/library-widget.php:66
+#: includes/widgets/class-statistics-widget.php:110
+msgid "%s actor"
+msgid_plural "%s actors"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of collections
+#: admin/templates/partials/library-widget.php:68
+#: includes/widgets/class-statistics-widget.php:106
+msgid "%s collection"
+msgid_plural "%s collections"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: genres link, 2: directors link, 3: actors link, 4: collections link
+#: admin/templates/partials/library-widget.php:75
+msgid "Your movies are sorted into %1$s, %2$s, %3$s and %4$s."
+msgstr ""
+
+#. translators: 1: movies done, 2: total movies
+#: admin/templates/partials/migration.php:22
+msgid "%1$s of %2$s movies updated"
+msgstr ""
+
+#: admin/templates/partials/migration.php:26
+msgid "Update to wpMovieLibrary 3.0"
+msgstr ""
+
+#: admin/templates/partials/migration.php:32
+msgid "Your 2.1 data is left untouched: you can go back to version 2.1.5 at any time."
+msgstr ""
+
+#: admin/templates/partials/migration.php:38
+msgid "These movies could not be updated:"
+msgstr ""
+
+#: admin/templates/partials/migration.php:50
+msgid "Some of your 2.1 settings work differently in 3.0. To keep the 2.1 behaviour, add the matching lines to your theme's functions.php or to a small plugin."
+msgstr ""
+
+#: admin/templates/partials/migration.php:59
+msgid "Hide these notes"
+msgstr ""
+
+#: admin/templates/partials/most-hated-movies.php:15
+msgid "Most Hated Movies"
+msgstr ""
+
+#: admin/templates/partials/most-hated-movies.php:18
+#: admin/templates/partials/most-rated-movies.php:18
+msgid "No rated movies yet."
+msgstr ""
+
+#: admin/templates/partials/most-rated-movies.php:15
+msgid "Most Rated Movies"
+msgstr ""
+
+#: admin/templates/partials/movie-card.php:35
+#: blocks/movie/editor/rating.js:52
+#: build/movie/index.js:5
+msgid "Not rated"
+msgstr ""
+
+#: admin/templates/partials/rating-widget.php:13
+msgid "Use it, love it, rate it!"
+msgstr ""
+
+#: admin/templates/partials/rating-widget.php:15
+msgid "If you like wpMovieLibrary, please consider leaving a review on WordPress.org. It helps us grow and makes us happy!"
+msgstr ""
+
+#: admin/templates/partials/rating-widget.php:18
+msgid "Leave a Review"
+msgstr ""
+
+#: admin/templates/partials/rating-widget.php:22
+msgid "We're socials!"
+msgstr ""
+
+#: admin/templates/partials/recently-added-movies.php:15
+msgid "Recently Added Movies"
+msgstr ""
+
+#: admin/templates/partials/recently-added-movies.php:18
+msgid "No movies in your library yet."
+msgstr ""
+
+#: admin/templates/partials/shortcuts-widget.php:13
+msgid "Quick Actions"
+msgstr ""
+
+#: admin/templates/partials/shortcuts-widget.php:19
+#: config/post-types.php:21
+msgid "New Movie"
+msgstr ""
+
+#: admin/templates/partials/shortcuts-widget.php:31
+msgid "Manage Movies"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:13
+msgid "Help"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:15
+msgid "Feeling a bit lost? Here are some useful links:"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:20
+msgid "Documentation"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:26
+msgid "Contribute"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:32
+msgid "Report a bug"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:38
+msgid "Request a feature"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:44
+msgid "Donate"
+msgstr ""
+
+#: admin/templates/partials/support-widget.php:50
+#: public/templates/card-tabs.php:84
+msgid "Official website"
+msgstr ""
+
+#. translators: %s: average rating, e.g. "3.25". The leading character is a black star.
+#: admin/templates/partials/taxonomy-row.php:43
+msgid "★ %s"
+msgstr ""
+
+#: admin/templates/partials/welcome.php:21
+msgid "Welcome to your movie library"
+msgstr ""
+
+#: admin/templates/partials/welcome.php:23
+msgid "Your library is empty for now. Add movies one by one, or paste a whole list of titles into the importer: wpMovieLibrary finds them on TMDb and fills in their details, cast, posters and backdrops."
+msgstr ""
+
+#. translators: %s: number of movies
+#: admin/templates/partials/welcome.php:25
+msgid "%s movie is waiting in the importer."
+msgid_plural "%s movies are waiting in the importer."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/templates/partials/welcome.php:28
+msgid "Import movies"
+msgstr ""
+
+#: admin/templates/partials/welcome.php:29
+msgid "Add a movie"
+msgstr ""
+
+#: admin/templates/settings.php:47
+msgid "TMDb"
+msgstr ""
+
+#: admin/templates/settings.php:52
+msgid "API Key"
+msgstr ""
+
+#: admin/templates/settings.php:53
+msgid "Optional. Without a key, TMDb requests go through the wpMovieLibrary relay."
+msgstr ""
+
+#: admin/templates/settings.php:61
+#: includes/display/class-formatter.php:762
+#: blocks/movie/editor/images.js:39
+#: build/movie/index.js:5
+msgid "Language"
+msgstr ""
+
+#: admin/templates/settings.php:62
+msgid "Preferred language for TMDb metadata, as an ISO 639-1 code."
+msgstr ""
+
+#: admin/templates/settings.php:65
+msgid "Search languages…"
+msgstr ""
+
+#: admin/templates/settings.php:70
+#: includes/display/class-formatter.php:770
+#: includes/widgets/class-movies-widget.php:93
+#: includes/widgets/class-movies-widget.php:100
+msgid "Country"
+msgstr ""
+
+#: admin/templates/settings.php:71
+msgid "Preferred country for release dates and certifications, as an ISO 3166-1 code."
+msgstr ""
+
+#: admin/templates/settings.php:74
+msgid "Search countries…"
+msgstr ""
+
+#: admin/templates/settings.php:81
+msgid "Display"
+msgstr ""
+
+#: admin/templates/settings.php:86
+msgid "Movie card"
+msgstr ""
+
+#: admin/templates/settings.php:87
+msgid "Where the movie card goes in the movie page, with classic themes. Block themes use the movie template."
+msgstr ""
+
+#: admin/templates/settings.php:91
+msgid "Before the content"
+msgstr ""
+
+#: admin/templates/settings.php:92
+msgid "After the content"
+msgstr ""
+
+#: admin/templates/settings.php:93
+#: includes/widgets/class-movies-widget.php:106
+#: includes/widgets/class-movies-widget.php:107
+msgid "Hidden"
+msgstr ""
+
+#: admin/templates/settings.php:99
+msgid "Card style"
+msgstr ""
+
+#: admin/templates/settings.php:100
+msgid "The layout of the movie card, with classic and block themes alike. Poster, tabs, sheet and vintage come from the 2017-19 movie headboxes. Colours and fonts follow your theme."
+msgstr ""
+
+#: admin/templates/settings.php:117
+msgid "Home page"
+msgstr ""
+
+#: admin/templates/settings.php:118
+msgid "Show movies with the latest posts on the home page."
+msgstr ""
+
+#: admin/templates/settings.php:128
+msgid "Include movies in the site search results."
+msgstr ""
+
+#: admin/templates/settings.php:139
+msgid "Uninstall"
+msgstr ""
+
+#: admin/templates/settings.php:144
+msgid "Delete the library"
+msgstr ""
+
+#: admin/templates/settings.php:145
+msgid "When the plugin is deleted, delete every movie with its downloaded images, the collections, genres, actors, directors and details, and the settings, including everything version 2.1 stored: the library cannot be restored afterwards, by any version. Otherwise only the settings and caches of this version are removed and the library stays."
+msgstr ""
+
+#: admin/templates/settings.php:158
+msgid "Settings saved."
+msgstr ""
+
+#: admin/templates/settings.php:162
+msgid "Save Settings"
 msgstr ""
 
 #: config/defaults.php:19

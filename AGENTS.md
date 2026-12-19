@@ -116,7 +116,7 @@ admin/
   class-backstage.php
   pages/             # Single-action page classes (one per admin page)
   traits/
-  templates/         # Server-side PHP templates (Blade-inspired engine)
+  templates/         # Plain PHP templates: layout, pages, partials/
   assets/
 public/
   class-frontstage.php
@@ -124,7 +124,7 @@ public/
   assets/
 blocks/              # Gutenberg blocks — built by @wordpress/scripts
 languages/
-bin/                 # Development tools, not released: i18n.sh (translation files), template-strings.php (template strings for make-pot)
+bin/                 # Development tools, not released: i18n.sh (translation files)
 ```
 
 New directories follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.
@@ -174,24 +174,20 @@ The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the
 
 ## Templating system
 
-Admin pages use a custom Blade-inspired template engine (`includes/support/class-template.php`, class `WPMovieLibrary\Support\Template`). It is **not** a singleton — it is instantiated explicitly with a template directory and a cache directory.
-
-**Key directives supported:** `@extends`, `@section`, `@endsection`, `@yield`, `@include`, `@props`, `@if / @elseif / @else / @endif`, `@foreach / @endforeach`, `@for / @endfor`, `@while / @endwhile`, `{{ }}` (escaped output), `{!! !!}` (raw output), `{{-- --}}` (comments).
-
-**Cache behavior:** compiled templates are always written to disk and included, never `eval()`'d.
-- `$cache = true` (production) — a compiled file is reused until any template is newer
-- `$cache = false` (development, `WP_DEBUG`) — compiled again on every render
-
-The compiled cache lives in `wp-content/uploads/wpmovielibrary/cache/{WPMOLY_VERSION}`, never in the plugin folder: a new version folder removes the previous ones, every compiled file starts with an `ABSPATH` guard, and the folders hold `index.php` and a deny-all `.htaccess`. Writes are atomic (temporary file + rename). When uploads cannot be written, the system temporary directory is used. Admin template sources also start with `<?php defined( 'ABSPATH' ) || exit; ?>`.
+Admin pages are plain PHP templates in `admin/templates/`, rendered by `WPMovieLibrary\Support\Template` (`includes/support/class-template.php`, not a singleton). It includes a template with its data as local variables (`extract`, `EXTR_SKIP`) and returns the output; nothing is compiled or cached. A plain-PHP engine replaced the Blade-like one before 3.0 was released (decided 2026-12-19): make-pot, the WPCS sniffs and Plugin Check read the templates as they are.
 
 ```php
 use WPMovieLibrary\Support\Template;
 
-$template = new Template( WPMOLY_PATH . 'admin/templates', wp_upload_dir()['basedir'] . '/wpmovielibrary/cache/' . sanitize_file_name( WPMOLY_VERSION ), ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ) );
-echo $template->render( 'dashboard', [ 'movies' => $movies ] );
+$engine  = new Template( WPMOLY_PATH . 'admin/templates' );
+$content = $engine->render( 'dashboard', $data );
+echo $engine->render( 'layout', array_merge( $data, [ 'content' => $content ] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 ```
 
-Templates use dot or slash notation: `'dashboard'`, `'partials/recently-added-movies'`. Never add `.php` extension manually.
+- `render( $name, $data )` returns a template's output; inside it, `$this->partial( 'partials/…', $data )` echoes a partial with the page data plus its own. Names are slash paths without `.php` (`[a-z0-9/-]` only).
+- The `Renderable` trait renders a page then `layout` (plugin header, menu, `$content`). `Backstage::indexes()` renders `layout` alone, without content (`is-header`, in the page flow), above the core movie list table.
+- Each template starts with a docblock listing its variables (`@var`), the `ABSPATH` guard, then `// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound` when it assigns variables (they are local to `Template::load()`), defaults for optional data (`$x ??= …`) and what it computes, then the markup.
+- Escape at output, per context: `esc_html_e()` / `esc_attr_e()` for strings, `esc_html()`, `esc_attr()`, `esc_url()` for values; `selected()`, `checked()`, `wp_nonce_field()` echo. Raw output only for HTML built escaped (static SVG, escaped initials, `$content`, core image markup), each with a justified `phpcs:ignore`.
 
 ## Dashboard caching
 
@@ -206,7 +202,7 @@ Every mutation drops the whole transient: batch jobs call `Dashboard::suspend_ca
 
 Four leaderboards, two by two (`col-span-6`): genres, directors, actors, collections. `Admin\Dashboard` builds `$leaderboards` (key → `title`, `empty`, `view_all` (an `_n()` string with `%s`), `total`, `taxonomy`, `terms` (top 12 by count), `max` (count of the leader)); `dashboard.php` loops it into the generic `partials/leaderboard`, which picks each row's visual and renders `partials/taxonomy-row`, then a footer "View all *n* …" link to `edit-tags.php?taxonomy={taxonomy}&post_type=movie`.
 
-`partials/taxonomy-row` `@props`: `term`, `rank`, `visual` (raw HTML), `variant`, `movie_count`, `genre_count`, `avg_rating`, `bar_width` (integer percentage), `bar_color` (hex). A long name pushes the counts to a second line instead of being cut.
+`partials/taxonomy-row` variables: `term`, `rank`, `visual` (raw HTML), `variant`, `movie_count`, `genre_count`, `avg_rating`, `bar_width` (integer percentage), `bar_color` (hex). A long name pushes the counts to a second line instead of being cut.
 
 `variant`, rendered as `is-{variant}` on the visual element:
 
@@ -236,7 +232,7 @@ An empty library (no published movie) shows `partials/welcome` (import or add a 
 - **Exception:** admin page classes under `admin/pages/` (`Dashboard`, `Settings`, `Importer`, namespace `WPMovieLibrary\Admin`) are **single-action classes**: one public `__invoke()` that collects data and renders the matching template, instantiated on demand by `Backstage` (`( new Dashboard )()`). Template wiring lives in the `Renderable` trait (`admin/traits/trait-renderable.php`), `protected render( string $template, array $data = [] ) : void`. `WPMovieLibrary\Admin\Settings` (the page) imports the business class as `use WPMovieLibrary\Settings as SettingsManager;`.
 - **Exception:** widgets (`includes/widgets/`) extend `WP_Widget` and are instantiated by WordPress: no singleton. Their fields are declared once in `fields()` (form, saving, defaults).
 - **Exception:** `Activator` (`includes/support/class-activator.php`) is fully static, registered with `register_activation_hook()` and `register_deactivation_hook()` (deactivation only unschedules the migration and drops the rewrite rules). Activation does **not** run on updates: anything an update needs (migration, new defaults) runs from the version check at boot, never from `Activator`.
-- **Exception:** `Uninstaller` (`includes/support/class-uninstaller.php`) is fully static and runs from `uninstall.php` without the plugin loaded (no plugin class, hook or config may be used). Always: 3.0 options and transients (`wpmovielibrary_*`), the migration cron, compiled templates, rewrite rules, on every site of a network. With `uninstall.delete_data` (decided 2026-12-19: the whole library), also every `movie` post with the images 3.0 or 2.1 downloaded (other attachments are kept, detached), the terms of the `wpmoly_*` taxonomies and of the 2.1 ones listed in `wpmovielibrary_legacy_taxonomies`, the 2.1 options (`wpmoly_*`, `_wpmoly_*`) and the placed widgets' options: the only place 3.x removes 2.1 data, at the user's explicit request. Without it, no 2.1 key is touched.
+- **Exception:** `Uninstaller` (`includes/support/class-uninstaller.php`) is fully static and runs from `uninstall.php` without the plugin loaded (no plugin class, hook or config may be used). Always: 3.0 options and transients (`wpmovielibrary_*`), the migration cron, rewrite rules, on every site of a network. With `uninstall.delete_data` (decided 2026-12-19: the whole library), also every `movie` post with the images 3.0 or 2.1 downloaded (other attachments are kept, detached), the terms of the `wpmoly_*` taxonomies and of the 2.1 ones listed in `wpmovielibrary_legacy_taxonomies`, the 2.1 options (`wpmoly_*`, `_wpmoly_*`) and the placed widgets' options: the only place 3.x removes 2.1 data, at the user's explicit request. Without it, no 2.1 key is touched.
 
 ### Namespaces
 
@@ -296,7 +292,7 @@ Registrar classes are thin: load config and loop. Each `init()` hooks `register(
 
 ### Admin pages (dashboard, importer, settings)
 
-- Server-side HTML, Alpine.js, no React. Write `x-on:`/`x-bind:`, not `@`/`:` shorthands: the template engine owns `@` directives. Its `@if`/`@foreach` stop at the first `)`: compute nested conditions in `@php`.
+- Server-side HTML, Alpine.js, no React. Write `x-on:`/`x-bind:`, not the `@`/`:` shorthands (one spelling across the templates).
 - Without JavaScript the page must still work: hide Alpine-only markup with `x-cloak`, keep native fields as the submitted ones (`partials/searchable-select`)
 - REST calls through `wp.apiFetch` (script dependency `wp-api-fetch`), which carries the nonce
 - Importer: drafts are created through `POST /import` (100 titles a request, the page chunks longer lists); TMDb lookups and queue steps run one at a time, and a `wpmoly_tmdb_rate_limited` error waits `retry_after` before retrying
@@ -312,7 +308,7 @@ A single text domain, `wpmovielibrary`, for every string including ISO country a
 
 Translations load at `init` 0 (`Library::load_textdomain()`): the translate.wordpress.org language pack first, then the translations shipped in `languages/`, which fill in what the pack lacks. 3.0 ships `fr_FR` (complete, decided 2026-12-19) and `de_DE` (the strings 2.1.5 had): `.po`, `.mo` and the JSON files of `build/movie/index.js` and `admin/assets/js/importer.js` (`wp_set_script_translations` with the `languages/` path).
 
-`wp i18n make-pot` (and translate.wordpress.org, which runs it on the released code) cannot read the strings of the admin templates: `{{ }}`, `{!! !!}` and `@php` are inline HTML to the PHP tokenizer. `php bin/template-strings.php` compiles the templates and lists their gettext calls, with their translators comments, in `admin/includes/template-strings.php` (generated, never loaded, committed): `bash bin/i18n.sh` runs it, regenerates the POT, merges the shipped `.po` files onto it and rebuilds their `.mo` and JSON files (block strings mapped to the built script): run it after changing strings, with the block built, then translate the new French strings. `bin/` is a development folder, left out of the release package.
+`bash bin/i18n.sh` regenerates the POT (make-pot, which translate.wordpress.org also runs on the released code), merges the shipped `.po` files onto it and rebuilds their `.mo` and JSON files (block strings mapped to the built script): run it after changing strings, with the block built, then translate the new French strings. `bin/` is a development folder, left out of the release package.
 
 ## Instructions for agents
 

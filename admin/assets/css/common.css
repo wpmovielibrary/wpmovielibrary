@@ -49,12 +49,6 @@
 	content: "\f12e";
 }
 
-body.js.edit-php.post-type-movie .wpmovielibrary-wrapper + .wrap,
-body.js.edit-php.post-type-person .wpmovielibrary-wrapper + .wrap,
-body.js.edit-php.post-type-series .wpmovielibrary-wrapper + .wrap {
-	display: none;
-}
-
 #wpbody-content {
 	position: relative;
 }
@@ -87,6 +81,18 @@ body.edit-php.post-type-movie #screen-meta-links {
 	right: 0;
 	top: 0px;
 	z-index: 1;
+}
+
+/* Header and menu only, above a core screen (the movie list): in the flow. */
+.wpmovielibrary-wrapper.is-header {
+	left: auto;
+	margin: 0 0 10px -20px;
+	min-height: 0;
+	position: relative;
+}
+
+.wpmovielibrary-wrapper.is-header ~ #wpfooter {
+	display: block;
 }
 
 .wpmovielibrary-wrapper ~ #wpfooter {

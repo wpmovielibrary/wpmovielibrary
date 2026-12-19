@@ -61,17 +61,6 @@ class Backstage {
 	private array $pages = [];
 
 	/**
-	 * Template engine instance.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @access private
-	 *
-	 * @var Template
-	 */
-	private Template $template_engine;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 3.0.0
@@ -158,10 +147,10 @@ class Backstage {
 			wp_enqueue_style( 'wpmovielibrary-dashboard' );
 		} elseif ( 'wpmovielibrary-importer' === $page ) {
 			wp_enqueue_style( 'wpmovielibrary-importer' );
-		} elseif ( 'edit.php' === $hook_suffix ) {
-			wp_enqueue_style( 'wpmovielibrary-index' );
 		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_style( 'wpmovielibrary-settings' );
+		} elseif ( 'edit.php' === $hook_suffix && 'movie' === get_current_screen()->post_type ) {
+			wp_enqueue_style( 'wpmovielibrary-common' );
 		}
 	}
 
@@ -205,7 +194,6 @@ class Backstage {
 		wp_register_style( 'wpmovielibrary-common', WPMOLY_URL . 'admin/assets/css/common.css', [], $this->version );
 		wp_register_style( 'wpmovielibrary-dashboard', WPMOLY_URL . 'admin/assets/css/dashboard.css', [ 'wpmovielibrary-common' ], $this->version );
 		wp_register_style( 'wpmovielibrary-importer', WPMOLY_URL . 'admin/assets/css/importer.css',   [ 'wpmovielibrary-common' ], $this->version );
-		wp_register_style( 'wpmovielibrary-index', WPMOLY_URL . 'admin/assets/css/index.css',         [ 'wpmovielibrary-common' ], $this->version );
 		wp_register_style( 'wpmovielibrary-settings', WPMOLY_URL . 'admin/assets/css/settings.css',   [ 'wpmovielibrary-common' ], $this->version );
 	}
 
@@ -318,7 +306,7 @@ class Backstage {
 	}
 
 	/**
-	 * Plugin post indexes.
+	 * Plugin header and menu above the core movie list table.
 	 *
 	 * @since 3.0.0
 	 *
@@ -326,34 +314,16 @@ class Backstage {
 	 */
 	public function indexes() {
 
-		global $post_type;
-
-		$mode = sanitize_key( $_GET['mode'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- view switch, no write.
-		if ( 'classic' === $mode ) {
+		$screen = get_current_screen();
+		if ( ! $screen || 'edit' !== $screen->base || 'movie' !== $screen->post_type ) {
 			return;
 		}
 
-		$current_screen = get_current_screen();
-		$post_type_object = get_post_type_object( $post_type );
+		require_once WPMOLY_PATH . 'includes/support/class-template.php';
 
-		if ( 'edit' === $current_screen->base && 'wpmovielibrary' === $current_screen->parent_base && in_array( $current_screen->post_type, [ 'movie' ] ) ) {
-
-			$posts_per_page = get_user_meta( get_current_user_id(), 'edit_movie_per_page', true );
-			if ( empty( $posts_per_page ) ) {
-				$posts_per_page = 20;
-			}
-
-			// Escaped inside the template ({{ }}).
-			$html = $this->template()->render( 'index', [
-				'plugin_page' => 'wpmovielibrary-index',
-				'hook_suffix' => get_current_screen()->id,
-				'post_type' => $post_type,
-				'post_type_label' => $post_type_object->label,
-				'post_type_labels' => $post_type_object->labels,
-				'posts_per_page' => $posts_per_page,
-			] );
-			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
+		$engine = new Template( WPMOLY_PATH . 'admin/templates' );
+		// Escaped inside the template.
+		echo $engine->render( 'layout', [ 'hook_suffix' => $screen->id, 'post_type' => 'movie' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -406,37 +376,5 @@ class Backstage {
 		);
 
 		return $items;
-	}
-
-	/**
-	 * Get the template engine instance.
-	 * 
-	 * Render an index view injected into a native WordPress list screen
-	 * (e.g. /wp-admin/edit.php?post_type=movie) via the all_admin_notices hook.
-	 * Unlike dashboard/settings/importer, this is not a standalone admin page —
-	 * it overrides an existing WP screen and must stay in Backstage rather than
-	 * admin/pages/.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @access private
-	 *
-	 * @return Template
-	 */
-	private function template() {
-
-		if ( isset( $this->template_engine ) ) {
-			return $this->template_engine;
-		}
-
-		require_once WPMOLY_PATH . 'includes/support/class-template.php';
-
-		$this->template_engine = new Template(
-			template_dir: WPMOLY_PATH . 'admin/templates',
-			cache_dir: wp_upload_dir()['basedir'] . '/wpmovielibrary/cache/' . sanitize_file_name( WPMOLY_VERSION ),
-			cache: ! ( defined( 'WP_DEBUG' ) && WP_DEBUG )
-		);
-
-		return $this->template_engine;
 	}
 }

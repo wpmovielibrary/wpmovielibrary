@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates the translation files: template strings, POT, then the shipped
+# Regenerates the translation files: the POT, then the shipped
 # translations (msgmerge onto the new POT), their .mo and the JSON files of
 # the scripts. Run from anywhere; needs WP-CLI and gettext. Build the block
 # first (`npm run build`): the JSON files are made for build/movie/index.js.
@@ -9,7 +9,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-php bin/template-strings.php
 wp i18n make-pot . languages/wpmovielibrary.pot \
 	--exclude=node_modules,docs,vendor,bin \
 	--headers='{"Report-Msgid-Bugs-To":"https://wordpress.org/support/plugin/wpmovielibrary"}'

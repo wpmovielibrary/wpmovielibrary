@@ -15,8 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Remove the plugin's data when it is deleted.
  *
- * Always: the 3.0 options and transients, scheduled events, compiled
- * templates and rewrite rules. With the `uninstall.delete_data` setting, the
+ * Always: the 3.0 options and transients, scheduled events and rewrite
+ * rules. With the `uninstall.delete_data` setting, the
  * whole library as well: every movie, the images downloaded for it, the
  * terms of the plugin's taxonomies and the 2.1 settings, including what 2.1
  * stored (the movies are the same posts). Without it, 2.1 data is never
@@ -87,7 +87,6 @@ class Uninstaller {
 
 		wp_clear_scheduled_hook( 'wpmovielibrary_migrate' );
 		self::delete_options( 'wpmovielibrary_' );
-		self::delete_compiled_templates();
 		delete_option( 'rewrite_rules' );
 	}
 
@@ -187,39 +186,5 @@ class Uninstaller {
 		foreach ( $names as $name ) {
 			delete_option( $name );
 		}
-	}
-
-	/**
-	 * Delete the compiled admin templates (`uploads/wpmovielibrary/cache`).
-	 *
-	 * @since 3.0.0
-	 *
-	 * @static
-	 * @access private
-	 */
-	private static function delete_compiled_templates() : void {
-
-		$root = wp_upload_dir( null, false )['basedir'] . '/wpmovielibrary';
-		if ( ! is_dir( $root . '/cache' ) ) {
-			return;
-		}
-
-		$iterator = new \RecursiveIteratorIterator(
-			new \RecursiveDirectoryIterator( $root . '/cache', \FilesystemIterator::SKIP_DOTS ),
-			\RecursiveIteratorIterator::CHILD_FIRST
-		);
-		foreach ( $iterator as $file ) {
-			if ( $file->isDir() ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- own cache directory
-				@rmdir( $file->getPathname() );
-			} else {
-				wp_delete_file( $file->getPathname() );
-			}
-		}
-
-		// phpcs:disable WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- own directories, removed only when empty
-		@rmdir( $root . '/cache' );
-		@rmdir( $root );
-		// phpcs:enable
 	}
 }

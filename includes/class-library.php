@@ -140,7 +140,7 @@ class Library {
 
 		$locale = determine_locale();
 		load_textdomain( 'wpmovielibrary', WP_LANG_DIR . "/plugins/wpmovielibrary-{$locale}.mo", $locale );
-		load_plugin_textdomain( 'wpmovielibrary', false, dirname( plugin_basename( WPMOLY_PATH . 'wpmovielibrary.php' ) ) . '/languages' );
+		load_textdomain( 'wpmovielibrary', WPMOLY_PATH . "languages/wpmovielibrary-{$locale}.mo", $locale );
 	}
 
 	/**
