@@ -159,7 +159,7 @@ class Movie_Importer {
 		}
 
 		$data = $this->filter_terms( $mapper->movie( $response ), $response );
-		$old  = $previous ? $this->filter_terms( $mapper->movie( $previous ), $previous ) : null;
+		$old  = $previous ? $this->mapped( $previous ) : null;
 		$kept = [];
 
 		foreach ( Post_Meta::keys( 'movie' ) as $key ) {
@@ -205,8 +205,19 @@ class Movie_Importer {
 			'source'   => $client->source(),
 		];
 
+		// What this snapshot gave, kept with it: the next refresh compares
+		// the movie with these values, not with the snapshot mapped again
+		// under settings, filters or code that may have changed since (a
+		// new country setting would make the local release look edited).
+		$envelope = $fetched + [
+			'values' => [
+				'meta'  => $data['meta'],
+				'terms' => $data['terms'],
+			],
+		];
+
 		update_post_meta( $post_id, Post_Meta::key( 'snapshot' ), wp_slash( (string) wp_json_encode(
-			[ '_fetched' => $fetched ] + $response,
+			[ '_fetched' => $envelope ] + $response,
 			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
 		) ) );
 		update_post_meta( $post_id, Post_Meta::key( 'schema' ), self::SCHEMA );
@@ -354,7 +365,7 @@ class Movie_Importer {
 			return null;
 		}
 
-		$data = $this->filter_terms( Mapper::get_instance()->movie( $snapshot ), $snapshot );
+		$data = $this->mapped( $snapshot );
 
 		return [
 			'meta'  => $data['meta'],
@@ -380,6 +391,38 @@ class Movie_Importer {
 		$snapshot = json_decode( (string) get_post_meta( $post_id, Post_Meta::key( 'snapshot' ), true ), true );
 
 		return is_array( $snapshot ) ? $snapshot : [];
+	}
+
+	/**
+	 * The meta and terms a stored snapshot gave when it was written.
+	 *
+	 * Kept in its `_fetched` envelope since 3.0.0; a snapshot without them
+	 * is mapped again.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $snapshot Stored snapshot, `_fetched` envelope included.
+	 *
+	 * @return array {
+	 *     @type array $meta  Mapped meta values by unprefixed key.
+	 *     @type array $terms Terms (`name`, `tmdb_id`) by unprefixed taxonomy key, in order.
+	 * }
+	 */
+	private function mapped( array $snapshot ) : array {
+
+		$values = $snapshot['_fetched']['values'] ?? null;
+		if ( is_array( $values ) && is_array( $values['meta'] ?? null ) && is_array( $values['terms'] ?? null ) ) {
+			return $values;
+		}
+
+		$data = $this->filter_terms( Mapper::get_instance()->movie( $snapshot ), $snapshot );
+
+		return [
+			'meta'  => $data['meta'],
+			'terms' => $data['terms'],
+		];
 	}
 
 	/**
