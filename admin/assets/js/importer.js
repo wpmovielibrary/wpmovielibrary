@@ -532,7 +532,15 @@ document.addEventListener( 'alpine:init', () => {
 			this.addLog( __( 'Import started.', 'wpmovielibrary' ) );
 			while ( ! this.pausing ) {
 				await this.loadQueue();
-				const item = this.queue.items.find( ( queued ) => ! this.failed.includes( queued.id ) );
+				// The next movie that has not failed, wherever it is in the
+				// queue: the page shows only the first ones.
+				let item;
+				try {
+					const next = await this.request( '/import?' + new URLSearchParams( { status: 'import-queued', per_page: 1, exclude: this.failed.join( ',' ) } ) );
+					item = next.items[ 0 ];
+				} catch ( error ) {
+					this.addLog( errorMessage( error ), 'error' );
+				}
 				if ( ! item ) {
 					break;
 				}

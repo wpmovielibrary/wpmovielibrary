@@ -158,6 +158,8 @@ class Manager {
 	 *     @type int    $page     Page, from 1.
 	 *     @type int    $per_page Items per page.
 	 *     @type string $search   Title search (drafts).
+	 *     @type int[]  $exclude  Movies to leave out (the queue runner skips
+	 *                            the ones that failed).
 	 *     @type string $orderby  `date` or `title` (drafts; the queue is
 	 *                            always in queue order).
 	 *     @type string $order    `asc` or `desc`.
@@ -182,6 +184,11 @@ class Manager {
 			if ( '' !== (string) ( $args['search'] ?? '' ) ) {
 				$query_args['s'] = (string) $args['search'];
 			}
+		}
+
+		$exclude = array_filter( array_map( 'intval', (array) ( $args['exclude'] ?? [] ) ) );
+		if ( $exclude ) {
+			$query_args['post__not_in'] = $exclude; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- movies that failed in this run, a short list.
 		}
 
 		$query = new WP_Query( $query_args );

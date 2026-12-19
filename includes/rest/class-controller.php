@@ -279,6 +279,11 @@ class Controller {
 						'type'    => 'string',
 						'default' => '',
 					],
+					'exclude'  => [
+						'type'    => 'array',
+						'items'   => [ 'type' => 'integer' ],
+						'default' => [],
+					],
 					'orderby'  => [
 						'type'    => 'string',
 						'enum'    => [ 'date', 'title' ],
@@ -608,6 +613,7 @@ class Controller {
 			'page'     => $request['page'],
 			'per_page' => $request['per_page'],
 			'search'   => $request['search'],
+			'exclude'  => $request['exclude'],
 			'orderby'  => $request['orderby'],
 			'order'    => $request['order'],
 		] );
