@@ -193,11 +193,17 @@ class Enrichment {
 	 *
 	 * @access public
 	 *
+	 * @param int[] $skip Movies to leave out, besides the failed ones.
+	 *
 	 * @return int Post ID, 0 when none is left.
 	 */
-	public function next() : int {
+	public function next( array $skip = [] ) : int {
 
-		$ids = get_posts( $this->query_args( 'pending', [
+		$args = $this->query_args( 'pending' );
+		$skip = array_merge( (array) ( $args['post__not_in'] ?? [] ), array_map( 'intval', $skip ) );
+
+		$ids = get_posts( array_merge( $args, [
+			'post__not_in'   => $skip, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- failed and skipped movies, a short list.
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 			'orderby'        => 'ID',

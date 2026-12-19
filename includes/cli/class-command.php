@@ -284,20 +284,35 @@ class Command {
 
 		$progress = WP_CLI\Utils\make_progress_bar( 'Enriching movies', $total );
 		$done     = 0;
+		$skipped  = [];
+		$waits    = 0;
 
 		while ( $done < $total ) {
-			$post_id = $enrichment->next();
+			$post_id = $enrichment->next( $skipped );
 			if ( ! $post_id ) {
 				break;
 			}
 			$result = $enrichment->enrich( $post_id );
-			if ( is_wp_error( $result ) && 'wpmoly_tmdb_unavailable' === $result->get_error_code() ) {
+			$code   = is_wp_error( $result ) ? $result->get_error_code() : '';
+			if ( 'wpmoly_tmdb_unavailable' === $code ) {
 				$progress->finish();
 				WP_CLI::error( $result->get_error_message() );
 			}
-			if ( is_wp_error( $result ) && 'wpmoly_tmdb_rate_limited' === $result->get_error_code() ) {
+			if ( 'wpmoly_tmdb_rate_limited' === $code ) {
+				// TMDb keeps refusing: stop rather than wait for ever.
+				if ( ++$waits > 5 ) {
+					$progress->finish();
+					WP_CLI::error( $result->get_error_message() );
+				}
 				sleep( max( 1, (int) ( $result->get_error_data()['retry_after'] ?? 10 ) ) );
 				continue;
+			}
+			$waits = 0;
+			// Errors that do not fail the movie (cannot edit it, invalid):
+			// it would come next again.
+			if ( $code ) {
+				$skipped[] = $post_id;
+				WP_CLI::warning( sprintf( 'Movie %d skipped: %s', $post_id, $result->get_error_message() ) );
 			}
 			if ( ! is_wp_error( $result ) && $result['kept'] ) {
 				WP_CLI::debug( sprintf( 'Movie %d kept: %s', $post_id, implode( ', ', $result['kept'] ) ), 'wpmoly' );
