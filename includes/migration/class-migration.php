@@ -12,6 +12,7 @@ use Throwable;
 use WP_Post;
 use WPMovieLibrary\Admin\Dashboard;
 use WPMovieLibrary\Registrars\Post_Meta;
+use WPMovieLibrary\Registrars\Taxonomies;
 use WPMovieLibrary\Support\Activator;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -316,7 +317,8 @@ class Migration {
 	 * them separately is what makes a migration slow on most hosts. A movie
 	 * a previous batch died on is recorded as failed instead of being tried
 	 * forever. Term counting is deferred and the dashboard statistics cache
-	 * flushed once, at the end.
+	 * flushed once, at the end; after a batch that died, whose deferred
+	 * counts were lost, every term is recounted.
 	 *
 	 * @since 3.0.0
 	 *
@@ -354,6 +356,9 @@ class Migration {
 		$interrupted = (int) get_option( self::CURRENT, 0 );
 		if ( $interrupted && ! $migrator->done( $interrupted ) ) {
 			$failed[ $interrupted ] = __( 'The migration of this movie was interrupted (PHP error or timeout).', 'wpmovielibrary' );
+		}
+		if ( $interrupted ) {
+			$this->recount_terms();
 		}
 
 		wp_defer_term_counting( true );
@@ -471,11 +476,40 @@ class Migration {
 
 		if ( ! $remaining && empty( $state['finished'] ) ) {
 			$state['finished'] = gmdate( 'c' );
+			// Counts deferred by a batch that died are right at the end.
+			$this->recount_terms();
 		}
 
 		update_option( self::STATE, $state, true );
 
 		return $state;
+	}
+
+	/**
+	 * Recount every term of the plugin taxonomies.
+	 *
+	 * Batches defer term counting; a batch that dies loses the counts it
+	 * deferred.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function recount_terms() {
+
+		foreach ( Taxonomies::names() as $taxonomy ) {
+			if ( ! taxonomy_exists( $taxonomy ) ) {
+				continue;
+			}
+			$ids = get_terms( [
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'fields'     => 'tt_ids',
+			] );
+			if ( is_array( $ids ) && $ids ) {
+				wp_update_term_count_now( array_map( 'intval', $ids ), $taxonomy );
+			}
+		}
 	}
 
 	/**
