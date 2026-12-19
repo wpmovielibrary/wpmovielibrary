@@ -17,6 +17,12 @@ if ( 'movie' !== get_post_type( $wpmovielibrary_post_id ) || ! class_exists( '\W
 	return;
 }
 
+// Classic themes: no card (`display.card` none), or the card goes after
+// the content, added by Frontstage::inject_card().
+if ( 'before' !== \WPMovieLibrary\Frontstage::get_instance()->card_position( $wpmovielibrary_post_id ) ) {
+	return;
+}
+
 // Escaped by the card template.
 $wpmovielibrary_card = \WPMovieLibrary\Display\Card::get_instance()->render(
 	$wpmovielibrary_post_id,

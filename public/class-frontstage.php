@@ -253,7 +253,8 @@ class Frontstage {
 
 	/**
 	 * Inject the card in the content of a movie without the movie block
-	 * (migrated movies never opened in the editor), as 2.1's headbox.
+	 * (migrated movies never opened in the editor), as 2.1's headbox, or
+	 * after the content of any movie when the setting says so.
 	 *
 	 * Classic themes follow the `display.card` setting; block themes always
 	 * put it first, their template having no other title.
@@ -274,18 +275,47 @@ class Frontstage {
 		}
 
 		// Not for meta descriptions and excerpts built from the content.
-		if ( doing_action( 'wp_head' ) || doing_filter( 'get_the_excerpt' ) || has_block( 'wpmovielibrary/movie', $post ) ) {
+		if ( doing_action( 'wp_head' ) || doing_filter( 'get_the_excerpt' ) ) {
 			return $content;
 		}
 
-		$position = wp_is_block_theme() ? 'before' : (string) Settings::get_instance()->get( 'display.card' );
-		if ( 'none' === $position ) {
+		$position = $this->card_position( $post->ID );
+		// A movie holding the block shows it where it is, unless the card
+		// goes after the content: the block then prints nothing.
+		if ( 'none' === $position || ( 'before' === $position && has_block( 'wpmovielibrary/movie', $post ) ) ) {
 			return $content;
 		}
 
 		$card = Card::get_instance()->render( $post->ID, [ 'heading' => $this->heading_level( $post->ID ), 'attributes' => 'class="wpmovielibrary-card alignwide"' ] );
 
 		return 'after' === $position ? $content . $card : $card . $content;
+	}
+
+	/**
+	 * Where the card of a movie goes on its own page: `before` or `after`
+	 * the content, or `none`.
+	 *
+	 * Block themes always put it first, their template having no other
+	 * title; classic themes follow the `display.card` setting. Elsewhere
+	 * (lists, other pages), `before`: the block shows where it is.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 *
+	 * @return string
+	 */
+	public function card_position( int $post_id ) : string {
+
+		if ( wp_is_block_theme() || ! is_singular( 'movie' ) || get_queried_object_id() !== $post_id ) {
+			return 'before';
+		}
+
+		$position = (string) Settings::get_instance()->get( 'display.card' );
+
+		return in_array( $position, [ 'after', 'none' ], true ) ? $position : 'before';
 	}
 
 	/**
