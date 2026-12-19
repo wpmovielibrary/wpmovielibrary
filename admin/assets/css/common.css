@@ -121,10 +121,23 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-brand {
+	align-items: center;
+	display: flex;
+	gap: 14px;
+	translate: 180px -12px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-logo {
+	filter: drop-shadow(0 0 6px rgba(var(--wpmovielibrary-glow--rgb), .45));
+	height: auto;
+	position: relative;
+	width: 52px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-brand-text {
 	align-items: flex-end;
 	display: flex;
 	flex-direction: column;
-	translate: 180px -12px;
 }
 
 /*.wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-brand::before {

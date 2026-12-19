@@ -27,8 +27,11 @@ $post_type ??= '';
 <div class="<?php echo esc_attr( implode( ' ', array_filter( [ 'wpmovielibrary-wrapper', '' === $content ? 'is-header' : '', $variant ? 'is-' . $variant : '' ] ) ) ); ?>">
 	<div class="wpmovielibrary-header">
 		<div class="wpmovielibrary-brand">
-			<span class="wpmovielibrary-name"><?php esc_html_e( 'My Movie Library', 'wpmovielibrary' ); ?></span>
-			<span class="wpmovielibrary-version"><?php echo esc_html( WPMOLY_VERSION ); ?></span>
+			<img class="wpmovielibrary-logo" src="<?php echo esc_url( WPMOLY_URL . 'admin/assets/images/logo-mark.svg' ); ?>" width="543" height="403" alt="" />
+			<span class="wpmovielibrary-brand-text">
+				<span class="wpmovielibrary-name"><?php esc_html_e( 'My Movie Library', 'wpmovielibrary' ); ?></span>
+				<span class="wpmovielibrary-version"><?php echo esc_html( WPMOLY_VERSION ); ?></span>
+			</span>
 		</div>
 	</div>
 	<div class="wpmovielibrary-menu">

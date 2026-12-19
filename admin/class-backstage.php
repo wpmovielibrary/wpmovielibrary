@@ -238,10 +238,14 @@ class Backstage {
 	 */
 	public function menu() {
 
+		// Menu icon: the logo mark, black, as a data URI that WordPress
+		// recolours to match the admin colour scheme.
+		$icon = 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( WPMOLY_PATH . 'admin/assets/images/menu-icon.svg' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+
 		// Hook suffixes depend on the translated menu title: keep the
 		// ones WordPress returns, by page slug, and compare against them.
 		$this->pages = array_filter( [
-			'wpmovielibrary'          => add_menu_page( __( 'My Movie Library', 'wpmovielibrary' ), __( 'My Movie Library', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary', [ $this, 'dashboard' ], 'dashicons-video-alt3', 30 ),
+			'wpmovielibrary'          => add_menu_page( __( 'My Movie Library', 'wpmovielibrary' ), __( 'My Movie Library', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary', [ $this, 'dashboard' ], $icon, 30 ),
 			'wpmovielibrary-importer' => add_submenu_page( 'wpmovielibrary', __( 'Import Movies', 'wpmovielibrary' ), __( 'Import Movies', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary-importer', [ $this, 'importer' ], 50 ),
 			'wpmovielibrary-settings' => add_submenu_page( 'wpmovielibrary', __( 'Settings', 'wpmovielibrary' ), __( 'Settings', 'wpmovielibrary' ), 'manage_options', 'wpmovielibrary-settings', [ $this, 'settings' ], 100 ),
 		] );
