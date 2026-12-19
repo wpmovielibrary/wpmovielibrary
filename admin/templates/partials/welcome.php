@@ -25,7 +25,7 @@ $pending = (int) ( $totals['imported'] ?? 0 ) + (int) ( $totals['queued'] ?? 0 )
 			<p><?php /* translators: %s: number of movies */ echo esc_html( sprintf( _n( '%s movie is waiting in the importer.', '%s movies are waiting in the importer.', $pending, 'wpmovielibrary' ), number_format_i18n( $pending ) ) ); ?></p>
 		<?php endif; ?>
 		<div class="wpmovielibrary-welcome-actions">
-			<a class="button button-primary button-hero" href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-importer' ) ); ?>"><?php esc_html_e( 'Import movies', 'wpmovielibrary' ); ?></a>
+			<a class="button button-primary button-hero is-brand" href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-importer' ) ); ?>"><?php esc_html_e( 'Import movies', 'wpmovielibrary' ); ?></a>
 			<a class="button button-hero" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=movie' ) ); ?>"><?php esc_html_e( 'Add a movie', 'wpmovielibrary' ); ?></a>
 		</div>
 	</div>

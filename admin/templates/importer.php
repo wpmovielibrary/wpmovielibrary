@@ -139,7 +139,7 @@ defined( 'ABSPATH' ) || exit;
 			<div class="wpmovielibrary-widget-footer">
 				<span class="counter" x-text="waiting ? sprintf( i18n.waiting, waiting ) : ''"></span>
 				<div class="submit-action">
-					<button type="button" class="button button-primary" x-show="! running" x-on:click="start()" x-bind:disabled="! counts.queued"><?php esc_html_e( 'Start import', 'wpmovielibrary' ); ?></button>
+					<button type="button" class="button button-primary is-brand" x-show="! running" x-on:click="start()" x-bind:disabled="! counts.queued"><?php esc_html_e( 'Start import', 'wpmovielibrary' ); ?></button>
 					<button type="button" class="button" x-show="running" x-cloak x-on:click="pause()" x-bind:disabled="pausing" x-text="pausing ? i18n.pausing : i18n.pause"></button>
 				</div>
 			</div>

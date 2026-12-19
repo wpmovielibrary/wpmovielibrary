@@ -2,8 +2,8 @@
 :root {
 	--wpmovielibrary-blue: #4083eb;
 	--wpmovielibrary-blue--rgb: 64, 131, 235;
-	--wpmovielibrary-gray: #f6f6fa;
-	--wpmovielibrary-gray--rgb: 246, 246, 250;
+	--wpmovielibrary-gray: #f0f0f1;
+	--wpmovielibrary-gray--rgb: 240, 240, 241;
 	--wpmovielibrary-green: #2ed200;
 	--wpmovielibrary-green--rgb: 46, 210, 0;
 	--wpmovielibrary-orange: #fd6f38;
@@ -68,12 +68,6 @@ body.edit-php.post-type-movie #screen-meta-links {
 }
 
 .wpmovielibrary-wrapper {
-	--wp-admin-theme-color: var(--wpmovielibrary-accent, #3858e9);
-	--wp-admin-theme-color--rgb: var(--wpmovielibrary-accent--rgb, 56, 88, 233);
-	--wp-admin-theme-color-darker-10: var(--wpmovielibrary-accent-darker-10, #2145e6);
-	--wp-admin-theme-color-darker-10--rgb: var(--wpmovielibrary-accent-darker-10--rgb, 33, 69, 230);
-	--wp-admin-theme-color-darker-20: var(--wpmovielibrary-accent-darker-20, #183ad6);
-	--wp-admin-theme-color-darker-20--rgb: var(--wpmovielibrary-accent-darker-20--rgb, 24, 58, 214);
 	background: var(--wpmovielibrary-gray);
 	left: -20px;
 	min-height: calc( 100vh - var(--wp-admin--admin-bar--height, 32px));
@@ -279,7 +273,7 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-panel-footer {
 	align-items: center;
 	border-bottom: 1px solid #e5e5e5;
-	color: var(--wpmovielibrary-accent-darker-20);
+	color: #1d2327;
 	display: flex;
 	flex-shrink: 0;
 	font-size: 14px;
@@ -352,7 +346,7 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget-header button svg,
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-panel-header button svg {
-	fill: var(--wpmovielibrary-accent-darker-20);
+	fill: #50575e;
 	flex-shrink: 0;
 	height: 20px;
 	width: 20px;
@@ -374,12 +368,12 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-panel-header button:hover svg,
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget .wpmovielibrary-widget-header button.is-pressed svg,
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-panel .wpmovielibrary-panel-header button.is-pressed svg {
-	fill: var(--wpmovielibrary-accent-darker-10);
+	fill: var(--wp-admin-theme-color, #3858e9);
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-sidebar .wpmovielibrary-widget-help,
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-panel-help {
-	background-color: var(--wpmovielibrary-accent-darker-10);
+	background-color: #1d2327;
 	color: #fff;
 	font-weight: 500;
 	margin-top: -1px;
@@ -392,7 +386,7 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 	content: '';
 	border-left: 8px solid transparent;
 	border-right: 8px solid transparent;
-	border-bottom: 8px solid var(--wpmovielibrary-accent-darker-10);
+	border-bottom: 8px solid #1d2327;
 	height: 0;
 	right: 32px;
 	position: absolute;
@@ -421,8 +415,8 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
  */
 
 .wpmovielibrary-wrapper .components-form-toggle.is-checked .components-form-toggle__track {
-	background-color: var(--wpmovielibrary-accent, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9)));
-	border-color: var(--wpmovielibrary-accent, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9)));
+	background-color: var(--wp-admin-theme-color, #3858e9);
+	border-color: var(--wp-admin-theme-color, #3858e9);
 }
 
 .wpmovielibrary-wrapper .components-button-group {
@@ -441,32 +435,31 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 	opacity: 0.75;
 }
 
-.wpmovielibrary-wrapper .button.button-primary,
-.wpmovielibrary-wrapper .components-button.is-primary {
-	background: var(--wpmovielibrary-accent-darker-10, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9))) !important;
-	border-color: var(--wpmovielibrary-accent-darker-10, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9))) !important;
+/* Brand buttons: the calls to action of the plugin's features (import,
+   enrichment, rating). Other primary buttons follow the admin colour scheme. */
+.wpmovielibrary-wrapper .button.button-primary.is-brand {
+	background: var(--wpmovielibrary-accent-darker-10) !important;
+	border-color: var(--wpmovielibrary-accent-darker-10) !important;
 	color: #fff !important;
 }
 
-.wpmovielibrary-wrapper .button.button-primary:hover:not(:disabled),
-.wpmovielibrary-wrapper .components-button.is-primary:hover:not(:disabled) {
-	background: var(--wpmovielibrary-accent-darker-20, var(--wp-components-color-accent-darker-10, var(--wp-admin-theme-color-darker-10, #2145e6))) !important;
-	border-color: var(--wpmovielibrary-accent-darker-20, var(--wp-components-color-accent-darker-10, var(--wp-admin-theme-color-darker-10, #2145e6))) !important;
+.wpmovielibrary-wrapper .button.button-primary.is-brand:hover:not(:disabled) {
+	background: var(--wpmovielibrary-accent-darker-20) !important;
+	border-color: var(--wpmovielibrary-accent-darker-20) !important;
 }
 
-.wpmovielibrary-wrapper .button.button-primary:focus:not(:disabled),
-.wpmovielibrary-wrapper .components-button.is-primary:focus:not(:disabled) {
-	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wpmovielibrary-accent-darker-20, var(--wp-components-color-accent-darker-10, var(--wp-admin-theme-color-darker-10, #2145e6))) !important;
+.wpmovielibrary-wrapper .button.button-primary.is-brand:focus:not(:disabled) {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--wpmovielibrary-accent-darker-20) !important;
 }
 
 .wpmovielibrary-wrapper .button.button-secondary,
 .wpmovielibrary-wrapper .components-button.is-secondary {
-	border: 1px solid var(--wpmovielibrary-accent-darker-10, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9))) !important;
+	border: 1px solid var(--wp-admin-theme-color, #3858e9) !important;
 }
 
 .wpmovielibrary-wrapper .button.button-secondary:hover:not(:disabled),
 .wpmovielibrary-wrapper .components-button.is-secondary:hover:not(:disabled) {
-	border-color: var(--wpmovielibrary-accent-darker-20, var(--wp-components-color-accent-darker-10, var(--wp-admin-theme-color-darker-10, #2145e6))) !important;
+	border-color: var(--wp-admin-theme-color-darker-10, #2145e6) !important;
 }
 
 .wpmovielibrary-wrapper .button.button-secondary:focus:not(:disabled),
@@ -475,8 +468,8 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 }
 
 .components-form-token-field__input-container:focus {
-	border-color: var(--wpmovielibrary-accent, var(--wp-admin-theme-color)) !important;
-	box-shadow: 0 0 0 .5px var(--wpmovielibrary-accent, var(--wp-admin-theme-color)) !important;
+	border-color: var(--wp-admin-theme-color, #3858e9) !important;
+	box-shadow: 0 0 0 .5px var(--wp-admin-theme-color, #3858e9) !important;
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-tag-input-wrapper {
@@ -494,8 +487,8 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 
 .wpmovielibrary-wrapper .wpmovielibrary-tag-input-wrapper .tag-input-item {
 	align-items: center;
-	background: var(--wpmovielibrary-accent-darker-10, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9))) !important;
-	border-color: var(--wpmovielibrary-accent-darker-10, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9))) !important;
+	background: var(--wp-admin-theme-color-darker-10, #2145e6) !important;
+	border-color: var(--wp-admin-theme-color-darker-10, #2145e6) !important;
 	border-radius: 4px;
 	color: #fff;
 	display: inline-flex;
@@ -571,7 +564,7 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-tag-input-wrapper .wpmovielibrary-tag-input ul li:hover div {
-	background: var(--wpmovielibrary-accent-darker-10, var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9)));
+	background: var(--wp-admin-theme-color-darker-10, #2145e6);
 	border-radius: 4px;
 	color: #fff;
 }

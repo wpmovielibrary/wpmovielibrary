@@ -204,7 +204,7 @@ Every mutation drops the whole transient: batch jobs call `Dashboard::suspend_ca
 
 ## Dashboard taxonomy panels
 
-Four leaderboards, two by two (`col-span-6`): genres, directors, actors, collections. `Admin\Dashboard` builds `$leaderboards` (key → `title`, `empty`, `view_all` (an `_n()` string with `%s`), `total`, `taxonomy`, `terms` (top 12 by count), `max` (count of the leader)); `dashboard.php` loops it into the generic `partials/leaderboard`, which picks each row's visual and renders `partials/taxonomy-row`, then a footer "View all *n* …" link to `edit-tags.php?taxonomy={taxonomy}&post_type=movie`.
+Three leaderboards side by side (`col-span-4`, as in 2.1: less scrolling): collections, genres, actors. The directors leaderboard is commented out in `Admin\Dashboard`, to come back with persons (3.2). `Admin\Dashboard` builds `$leaderboards` (key → `title`, `empty`, `view_all` (an `_n()` string with `%s`), `total`, `taxonomy`, `terms` (top 12 by count), `max` (count of the leader)); `dashboard.php` loops it into the generic `partials/leaderboard`, which picks each row's visual and renders `partials/taxonomy-row`, then a footer "View all *n* …" link to `edit-tags.php?taxonomy={taxonomy}&post_type=movie`.
 
 `partials/taxonomy-row` variables: `term`, `rank`, `visual` (raw HTML), `variant`, `movie_count`, `genre_count`, `avg_rating`, `bar_width` (integer percentage), `bar_color` (hex). A long name pushes the counts to a second line instead of being cut.
 
@@ -213,11 +213,19 @@ Four leaderboards, two by two (`col-span-6`): genres, directors, actors, collect
 - `portrait` — hatched disc standing in for a person photo: directors with monospace initials (`wpmovielibrary-taxonomy-row-initials`, first and last meaningful words), actors with a shared silhouette SVG.
 - `icon` — solid rounded tile holding a monochrome glyph: genres from `admin/includes/genre-icons.php`, by slug, else by the term's TMDb genre id (`Dashboard::GENRE_TMDB_IDS`, so translated or renamed genres keep their icon); collections share a stack glyph.
 
-`taxonomy_stats` (per-term aggregation, see Dashboard caching) and `term_colors` (bar color by term ID, `Dashboard::get_term_colors()` on the eight-step `Dashboard::$bar_shades` ramp) are shared by the four panels.
+`taxonomy_stats` (per-term aggregation, see Dashboard caching) and `term_colors` (bar color by term ID, `Dashboard::get_term_colors()` on the eight-step `Dashboard::$bar_shades` ramp) are shared by the panels.
 
 Bar width and color are passed as `--wpmovielibrary-bar-width` / `--wpmovielibrary-bar-color` custom properties; every style rule stays in `dashboard.css`. No other inline styles.
 
 An empty library (no published movie) shows `partials/welcome` (import or add a movie, movies waiting in the importer) instead of the movie panels and leaderboards. The sidebar's library widget counts movies, drafts, import drafts and queued imports, and links the four taxonomies; every label is a complete translatable string.
+
+## Admin colours
+
+The teal of the 3.0 identity ("Alien³") is kept for the brand only, so the plugin does not stand out of wp-admin:
+
+- **Brand** (`--wpmovielibrary-accent*`, `-night`, `-glow`): plugin header and menu, night surfaces (rating widget, matcher dialog, editor headbox), leaderboard icons and bars, migration progress, and the calls to action of the plugin's features: `button-primary is-brand` (start import, enrich, import from the welcome panel or the empty movie list, rate the plugin). Other primary buttons stay WordPress primary buttons.
+- **Interface**: links, focus, selection, active tabs and sorts, toggles follow the user's admin colour scheme, `var(--wp-admin-theme-color, #3858e9)` and its `-darker-10/-20`. The plugin never overrides `--wp-admin-theme-color`. Status markers use the WordPress notice colours.
+- **Neutral**: surfaces, borders and text in WordPress greys (`#f0f0f1`, `#f6f7f7`, `#dcdcde`, `#c3c4c7`, `#1d2327`, `#50575e`), no tinted backgrounds.
 
 ## PHP code conventions
 

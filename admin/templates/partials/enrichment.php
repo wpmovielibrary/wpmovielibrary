@@ -45,7 +45,7 @@ $enrichment_i18n = [
 		</p>
 
 		<div class="wpmovielibrary-enrichment-actions" x-show="! running && pending">
-			<button type="button" class="button button-primary" x-on:click="start()" x-text="choosing ? i18n.selected : i18n.all" x-bind:disabled="choosing && ! selected.length"><?php esc_html_e( 'Enrich all movies', 'wpmovielibrary' ); ?></button>
+			<button type="button" class="button button-primary is-brand" x-on:click="start()" x-text="choosing ? i18n.selected : i18n.all" x-bind:disabled="choosing && ! selected.length"><?php esc_html_e( 'Enrich all movies', 'wpmovielibrary' ); ?></button>
 			<button type="button" class="button" x-show="! choosing" x-cloak x-on:click="choose()"><?php esc_html_e( 'Choose movies…', 'wpmovielibrary' ); ?></button>
 		</div>
 

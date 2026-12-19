@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 				<span class="wpmovielibrary-movies-total" x-text="number( total )" x-cloak></span>
 				<div class="actions">
 					<a class="wpmovielibrary-movies-classic" href="<?php echo esc_url( admin_url( 'edit.php?post_type=movie&mode=classic' ) ); ?>"><?php esc_html_e( 'Classic list', 'wpmovielibrary' ); ?></a>
-					<a class="button button-primary" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=movie' ) ); ?>"><?php esc_html_e( 'Add New Movie', 'wpmovielibrary' ); ?></a>
+					<a class="button button-primary button-compact" href="<?php echo esc_url( admin_url( 'post-new.php?post_type=movie' ) ); ?>"><?php esc_html_e( 'Add New Movie', 'wpmovielibrary' ); ?></a>
 				</div>
 			</div>
 
@@ -244,7 +244,7 @@ defined( 'ABSPATH' ) || exit;
 					<p x-text="chips().length || query.post_status ? i18n.noResults : i18n.noMovies"></p>
 					<button type="button" class="button" x-show="chips().length" x-on:click="clear()"><?php esc_html_e( 'Clear all filters', 'wpmovielibrary' ); ?></button>
 					<p x-show="! chips().length && ! query.post_status">
-						<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-importer' ) ); ?>"><?php esc_html_e( 'Import Movies', 'wpmovielibrary' ); ?></a>
+						<a class="button button-primary is-brand" href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-importer' ) ); ?>"><?php esc_html_e( 'Import Movies', 'wpmovielibrary' ); ?></a>
 					</p>
 				</div>
 			</div>

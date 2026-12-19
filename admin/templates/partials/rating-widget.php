@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 	<div class="wpmovielibrary-widget-header"><?php esc_html_e( 'Use it, love it, rate it!', 'wpmovielibrary' ); ?></div>
 	<div class="wpmovielibrary-widget-content">
 		<p><?php esc_html_e( 'If you like wpMovieLibrary, please consider leaving a review on WordPress.org. It helps us grow and makes us happy!', 'wpmovielibrary' ); ?></p>
-		<a href="https://wordpress.org/support/plugin/wpmovielibrary/reviews/#new-post" target="_blank" rel="noopener noreferrer" class="button button-primary">
+		<a href="https://wordpress.org/support/plugin/wpmovielibrary/reviews/#new-post" target="_blank" rel="noopener noreferrer" class="button button-primary is-brand">
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--!Font Awesome Pro 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2024 Fonticons, Inc.--><path d="M288.1 0l86.5 164 182.7 31.6L428 328.5 454.4 512 288.1 430.2 121.7 512l26.4-183.5L18.9 195.6 201.5 164 288.1 0z"/></svg>
 			<?php esc_html_e( 'Leave a Review', 'wpmovielibrary' ); ?>
 		</a>
