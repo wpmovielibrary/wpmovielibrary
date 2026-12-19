@@ -169,13 +169,7 @@ class Movies_Widget extends Widget {
 				if ( in_array( $key, [ 'release_date', 'certification' ], true ) ) {
 					$args['meta_query'] = [ [ 'key' => Post_Meta::key( $key ), 'value' => $value, 'compare' => 'LIKE' ] ];
 				} elseif ( in_array( $key, [ 'production_companies', 'production_countries', 'spoken_languages' ], true ) ) {
-					// Lists live in the snapshot, or in the 2.1 meta of
-					// movies not enriched yet.
-					$args['meta_query'] = [
-						'relation' => 'OR',
-						[ 'key' => Post_Meta::key( 'snapshot' ), 'value' => $value, 'compare' => 'LIKE' ],
-						[ 'key' => '_wpmoly_movie_' . $key, 'value' => $value, 'compare' => 'LIKE' ],
-					];
+					$args['post__in'] = $this->listed( $key, $value ) ?: [ 0 ];
 				}
 				break;
 		}
@@ -194,6 +188,76 @@ class Movies_Widget extends Widget {
 		] );
 
 		return '' === $list ? '<p>' . esc_html__( 'Nothing to display.', 'wpmovielibrary' ) . '</p>' : $list;
+	}
+
+	/**
+	 * Movies whose list (production companies, countries or spoken
+	 * languages) holds a value, by name or code, case ignored.
+	 *
+	 * Lists live in the snapshot, or in the 2.1 meta of movies not
+	 * enriched yet. The database narrows the candidates with the JSON
+	 * pieces an entry would hold (a plain `LIKE` on the snapshot matched
+	 * `FR` in nearly every movie, through its release dates); each
+	 * candidate is then checked.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $key   `production_companies`, `production_countries` or `spoken_languages`.
+	 * @param string $value Name or code.
+	 *
+	 * @return int[] Movie IDs.
+	 */
+	private function listed( string $key, string $value ) : array {
+
+		$snapshot = Post_Meta::key( 'snapshot' );
+		$json     = fn( $name, $text ) => '"' . $name . '":' . wp_json_encode( $text, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		$pieces   = [ $json( 'name', $value ) ];
+		if ( 'production_countries' === $key ) {
+			$pieces[] = $json( 'iso_3166_1', strtoupper( $value ) ) . ',"name"';
+		} elseif ( 'spoken_languages' === $key ) {
+			$pieces[] = $json( 'iso_639_1', strtolower( $value ) ) . ',"name"';
+			$pieces[] = $json( 'english_name', $value );
+		}
+
+		$meta_query = [
+			'relation' => 'OR',
+			[ 'key' => '_wpmoly_movie_' . $key, 'value' => $value, 'compare' => 'LIKE' ],
+		];
+		foreach ( $pieces as $piece ) {
+			$meta_query[] = [ 'key' => $snapshot, 'value' => $piece, 'compare' => 'LIKE' ];
+		}
+
+		$candidates = get_posts( [
+			'post_type'      => 'movie',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => $meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- 2.1 widget filter, narrowed then checked.
+		] );
+		update_meta_cache( 'post', $candidates );
+
+		$needle = mb_strtolower( $value );
+		$fields = [ 'name', 'iso_3166_1', 'iso_639_1', 'english_name' ];
+
+		return array_values( array_filter( array_map( 'intval', $candidates ), function ( $post_id ) use ( $key, $snapshot, $needle, $fields ) {
+			$data = json_decode( (string) get_post_meta( $post_id, $snapshot, true ), true );
+			if ( is_array( $data ) ) {
+				foreach ( (array) ( $data[ $key ] ?? [] ) as $entry ) {
+					foreach ( $fields as $field ) {
+						if ( isset( $entry[ $field ] ) && mb_strtolower( (string) $entry[ $field ] ) === $needle ) {
+							return true;
+						}
+					}
+				}
+				return false;
+			}
+			$legacy = array_map( 'trim', explode( ',', html_entity_decode( (string) get_post_meta( $post_id, '_wpmoly_movie_' . $key, true ), ENT_QUOTES, 'UTF-8' ) ) );
+
+			return in_array( $needle, array_map( 'mb_strtolower', $legacy ), true );
+		} ) );
 	}
 
 	/**
