@@ -714,10 +714,11 @@ class Shortcodes {
 		$movies    = [];
 
 		foreach ( $query->posts as $post ) {
-			$formatter->movie( $post->ID );
+			// Title and poster only for a password-protected movie, as core lists do.
+			$readable = null !== $formatter->movie( $post->ID );
 
 			$meta = [];
-			foreach ( $args['meta'] as $key ) {
+			foreach ( $readable ? $args['meta'] : [] as $key ) {
 				$value = $formatter->html( $post->ID, $key, 'cast' === $key ? [ 'count' => 5 ] : [] );
 				if ( '' !== $value ) {
 					$meta[] = [ 'key' => $key, 'label' => $formatter->label( $key ), 'value' => $value ];
@@ -725,7 +726,7 @@ class Shortcodes {
 			}
 
 			$details = [];
-			foreach ( $args['details'] as $key ) {
+			foreach ( $readable ? $args['details'] : [] as $key ) {
 				$value = 'rating' === $key ? $formatter->html( $post->ID, 'rating' ) : $formatter->html( $post->ID, $key, [ 'links' => false ] );
 				if ( 'rating' === $key && '' !== $value && $args['numbers'] ) {
 					$value .= ' <span class="wpmovielibrary-rating-number">' . esc_html( $formatter->text( $post->ID, 'rating' ) ) . '</span>';
@@ -737,7 +738,7 @@ class Shortcodes {
 
 			$movies[] = [
 				'id'      => $post->ID,
-				'rating'  => (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true ),
+				'rating'  => $readable ? (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true ) : 0.0,
 				'title'   => get_the_title( $post ),
 				'url'     => get_permalink( $post ),
 				'poster'  => $args['poster'] && has_post_thumbnail( $post ) ? get_the_post_thumbnail( $post, $args['poster'], [ 'alt' => '' ] ) : '',

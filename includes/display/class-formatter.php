@@ -169,8 +169,9 @@ class Formatter {
 	 * @param mixed $id    Movie ID, or null.
 	 * @param mixed $title Movie title, or null.
 	 *
-	 * @return WP_Post|null Null when there is no such movie, or when the
-	 *                      visitor cannot read it.
+	 * @return WP_Post|null Null when there is no such movie, when the
+	 *                      visitor cannot read it, or when it is
+	 *                      password-protected and the password was not given.
 	 */
 	public function movie( $id = null, $title = null ) : ?WP_Post {
 
@@ -196,6 +197,12 @@ class Formatter {
 
 		// Do not disclose unpublished movies.
 		if ( 'publish' !== $post->post_status && ! current_user_can( 'read_post', $post->ID ) ) {
+			return null;
+		}
+
+		// Nor password-protected ones until the password is given: the card
+		// and the shortcodes would print what the content form hides.
+		if ( post_password_required( $post ) ) {
 			return null;
 		}
 
