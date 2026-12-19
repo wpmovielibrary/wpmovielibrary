@@ -43,7 +43,16 @@ const KEPT = () => ( {
 	director: __( 'directors', 'wpmovielibrary' ),
 } );
 
-export default function MovieEditor( { postId } ) {
+/**
+ * @param {Object}   props
+ * @param {number}   props.postId Movie id.
+ * @param {function(boolean): void} props.onBusy Called with true while the movie is written
+ *                                outside the editor's store (import, image
+ *                                download), false after: whoever mounts the
+ *                                editor stops saves meanwhile, or a save
+ *                                would write the stale values back.
+ */
+export default function MovieEditor( { postId, onBusy } ) {
 	const movie = useMovie( postId );
 	const [ searching, setSearching ] = useState( false );
 	const [ editing, setEditing ] = useState( false );
@@ -55,8 +64,18 @@ export default function MovieEditor( { postId } ) {
 	const tmdbId = Number( movie.meta.tmdb_id ) || 0;
 	const snapshot = movie.snapshot;
 
+	const pickImage = async ( type, path ) => {
+		onBusy?.( true );
+		try {
+			return await movie.pickImage( type, path );
+		} finally {
+			onBusy?.( false );
+		}
+	};
+
 	const run = async ( id, refresh = false ) => {
 		setBusy( true );
+		onBusy?.( true );
 		setNotice( null );
 		try {
 			const result = await movie.importMovie( id, refresh );
@@ -102,6 +121,7 @@ export default function MovieEditor( { postId } ) {
 			setNotice( { status: 'error', message: failure.message } );
 		} finally {
 			setBusy( false );
+			onBusy?.( false );
 		}
 	};
 
@@ -302,7 +322,7 @@ export default function MovieEditor( { postId } ) {
 						filter={ posterLanguage }
 						downloaded={ movie.images }
 						currentId={ movie.featuredId }
-						pickImage={ movie.pickImage }
+						pickImage={ pickImage }
 					/>
 				</Section>
 			) : null }
@@ -329,7 +349,7 @@ export default function MovieEditor( { postId } ) {
 						filter={ backdropLanguage }
 						downloaded={ movie.images }
 						currentId={ movie.backdropId }
-						pickImage={ movie.pickImage }
+						pickImage={ pickImage }
 					/>
 				</Section>
 			) : null }
