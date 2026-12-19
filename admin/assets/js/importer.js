@@ -77,7 +77,7 @@ document.addEventListener( 'alpine:init', () => {
 		failed: [],
 		waiting: 0,
 
-		matcher: { items: [], index: 0, item: null, query: '', year: '', results: [], loading: false, saving: false, error: '' },
+		matcher: { items: [], index: 0, item: null, query: '', year: '', results: [], loading: false, saving: false, error: '', token: 0 },
 
 		log: [],
 		logId: 0,
@@ -427,21 +427,31 @@ document.addEventListener( 'alpine:init', () => {
 			this.$nextTick( () => this.$refs.query && this.$refs.query.focus() );
 		},
 
+		// Only the latest search lands: a slow answer for a previous draft
+		// or query must not show (and be picked) under the current one.
 		async search() {
 			const query = this.matcher.query.trim();
+			const token = ++this.matcher.token;
 			if ( ! query ) {
+				this.matcher.loading = false;
 				return;
 			}
 			this.matcher.loading = true;
 			this.matcher.error = '';
 			try {
 				const response = await this.request( '/tmdb/search?' + new URLSearchParams( { query, ...( this.matcher.year ? { year: this.matcher.year } : {} ) } ) );
-				this.matcher.results = response.results;
+				if ( token === this.matcher.token ) {
+					this.matcher.results = response.results;
+				}
 			} catch ( error ) {
-				this.matcher.results = [];
-				this.matcher.error = errorMessage( error );
+				if ( token === this.matcher.token ) {
+					this.matcher.results = [];
+					this.matcher.error = errorMessage( error );
+				}
 			}
-			this.matcher.loading = false;
+			if ( token === this.matcher.token ) {
+				this.matcher.loading = false;
+			}
 		},
 
 		async pick( result ) {
