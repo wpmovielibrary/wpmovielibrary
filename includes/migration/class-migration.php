@@ -185,11 +185,15 @@ class Migration {
 
 		// First run of 3.x: a 2.1 site is migrated, a new site has nothing
 		// to migrate.
-		if ( '' === $version && false === get_option( self::STATE ) && Legacy::get_instance()->detected() ) {
+		$migrate = '' === $version && false === get_option( self::STATE ) && Legacy::get_instance()->detected();
+
+		// Written first: a fatal error in the steps below must not run them
+		// again on every request.
+		update_option( self::VERSION, WPMOLY_VERSION, true );
+
+		if ( $migrate ) {
 			$this->start();
 		}
-
-		update_option( self::VERSION, WPMOLY_VERSION, true );
 	}
 
 	/**
@@ -198,14 +202,15 @@ class Migration {
 	 * Site-level steps are cheap and run at once: settings seeded from 2.1
 	 * and the settings report, default detail terms (once the taxonomies
 	 * are registered), rewrite rules rebuilt for the 2.1 permalink bases.
+	 * The state is written first, so that the batches run whatever happens
+	 * to these steps; a step that throws is recorded in the state and
+	 * shown on the dashboard.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
 	public function start() {
-
-		$settings = Settings_Migrator::get_instance();
 
 		$state = [
 			'from'     => '2.1',
@@ -214,21 +219,42 @@ class Migration {
 			'total'    => 0,
 			'done'     => 0,
 			'failed'   => [],
-			'settings' => array_keys( $settings->seed() ),
-			'report'   => $settings->report(),
+			'settings' => [],
+			'report'   => [],
+			'errors'   => [],
 		];
+
+		update_option( self::STATE, $state, true );
+
+		$settings = Settings_Migrator::get_instance();
+		$steps    = [
+			'settings' => function () use ( $settings, &$state ) {
+				$state['settings'] = array_keys( $settings->seed() );
+			},
+			'report'   => function () use ( $settings, &$state ) {
+				$state['report'] = $settings->report();
+			},
+			'terms'    => function () {
+				// Detail taxonomies must be registered (`init` 10) first.
+				if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
+					Activator::seed_default_terms();
+				} else {
+					add_action( 'init', [ Activator::class, 'seed_default_terms' ], 20 );
+				}
+			},
+		];
+		foreach ( $steps as $step => $callback ) {
+			try {
+				$callback();
+			} catch ( Throwable $error ) {
+				$state['errors'][ $step ] = $error->getMessage();
+			}
+		}
 
 		update_option( self::STATE, $state, true );
 
 		// The 2.1 taxonomies to register hidden are looked up again.
 		delete_option( 'wpmovielibrary_legacy_taxonomies' );
-
-		// Detail taxonomies must be registered (`init` 10) first.
-		if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
-			Activator::seed_default_terms();
-		} else {
-			add_action( 'init', [ Activator::class, 'seed_default_terms' ], 20 );
-		}
 		// Rebuilt on the next request that needs them, with the 2.1 bases.
 		delete_option( 'rewrite_rules' );
 
@@ -256,7 +282,8 @@ class Migration {
 	 * The migration state, shaped for the dashboard and REST.
 	 *
 	 * Report labels are resolved here, in the reader's language; failed
-	 * movies come with their title.
+	 * movies come with their title, site-level steps that failed with what
+	 * they would have done.
 	 *
 	 * @since 3.0.0
 	 *
@@ -282,12 +309,26 @@ class Migration {
 			];
 		}
 
+		$steps  = [
+			'settings' => __( 'Your 2.1 settings could not be copied: check the plugin settings.', 'wpmovielibrary' ),
+			'report'   => __( 'The 2.1 settings that work differently in 3.0 could not be listed.', 'wpmovielibrary' ),
+			'terms'    => __( 'The default detail terms could not be created.', 'wpmovielibrary' ),
+		];
+		$errors = [];
+		foreach ( (array) ( $state['errors'] ?? [] ) as $step => $message ) {
+			$errors[] = [
+				'label'   => $steps[ $step ] ?? (string) $step,
+				'message' => (string) $message,
+			];
+		}
+
 		return [
 			'started'   => (string) $state['started'],
 			'finished'  => $state['finished'] ? (string) $state['finished'] : null,
 			'total'     => (int) $state['total'],
 			'done'      => (int) $state['done'],
 			'failed'    => $failed,
+			'errors'    => $errors,
 			'dismissed' => ! empty( $state['dismissed'] ),
 			'report'    => array_map( fn( $entry ) => $entry + [ 'label' => $settings->label( $entry['id'] ) ], (array) $state['report'] ),
 		];

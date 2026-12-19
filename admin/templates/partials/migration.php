@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 $migration ??= null;
 
-$show_migration = $migration && ( ! $migration['finished'] || $migration['failed'] || ( $migration['report'] && ! $migration['dismissed'] ) );
-$show_report    = $migration && $migration['report'] && ! $migration['dismissed'];
+$show_report    = $migration && ( $migration['report'] || $migration['errors'] ) && ! $migration['dismissed'];
+$show_migration = $migration && ( ! $migration['finished'] || $migration['failed'] || $show_report );
 /* translators: 1: movies done, 2: total movies */
 $progress       = __( '%1$s of %2$s movies updated', 'wpmovielibrary' );
 ?>
@@ -47,15 +47,20 @@ $progress       = __( '%1$s of %2$s movies updated', 'wpmovielibrary' );
 
 		<?php if ( $show_report ) : ?>
 			<div class="wpmovielibrary-migration-report">
-				<p><?php esc_html_e( 'Some of your 2.1 settings work differently in 3.0. To keep the 2.1 behaviour, add the matching lines to your theme\'s functions.php or to a small plugin.', 'wpmovielibrary' ); ?></p>
-				<?php foreach ( $migration['report'] as $entry ) : ?>
-					<div class="wpmovielibrary-migration-report-entry">
-						<p><?php echo esc_html( $entry['label'] ); ?></p>
-						<?php if ( '' !== $entry['snippet'] ) : ?>
-							<pre><code><?php echo esc_html( $entry['snippet'] ); ?></code></pre>
-						<?php endif; ?>
-					</div>
+				<?php foreach ( $migration['errors'] as $error ) : ?>
+					<p><?php echo esc_html( $error['label'] ); ?> <code><?php echo esc_html( $error['message'] ); ?></code></p>
 				<?php endforeach; ?>
+				<?php if ( $migration['report'] ) : ?>
+					<p><?php esc_html_e( 'Some of your 2.1 settings work differently in 3.0. To keep the 2.1 behaviour, add the matching lines to your theme\'s functions.php or to a small plugin.', 'wpmovielibrary' ); ?></p>
+					<?php foreach ( $migration['report'] as $entry ) : ?>
+						<div class="wpmovielibrary-migration-report-entry">
+							<p><?php echo esc_html( $entry['label'] ); ?></p>
+							<?php if ( '' !== $entry['snippet'] ) : ?>
+								<pre><code><?php echo esc_html( $entry['snippet'] ); ?></code></pre>
+							<?php endif; ?>
+						</div>
+					<?php endforeach; ?>
+				<?php endif; ?>
 				<button type="button" class="button" x-on:click="dismiss()"><?php esc_html_e( 'Hide these notes', 'wpmovielibrary' ); ?></button>
 			</div>
 		<?php endif; ?>
