@@ -125,7 +125,8 @@ export function useMovie( postId ) {
 	 * editor's store: load the saved record again, or the next save writes
 	 * stale values back. Meta edits made in the editor are kept, but only
 	 * the fields the user actually changed: a meta edit holds every key,
-	 * stale ones included.
+	 * stale ones included. Term edits, whole lists too, are replayed on the
+	 * fresh terms: what the user added or removed, nothing else.
 	 */
 	const reload = useCallback( async () => {
 		const before = record?.meta || {};
@@ -138,15 +139,30 @@ export function useMovie( postId ) {
 
 		receiveEntityRecords( 'postType', 'movie', fresh, undefined, true );
 
+		const rebased = {};
 		if ( edits?.meta ) {
 			const changed = Object.fromEntries(
 				Object.entries( edits.meta ).filter(
 					( [ key, value ] ) => value !== before[ key ]
 				)
 			);
-			editEntityRecord( 'postType', 'movie', postId, {
-				meta: { ...fresh.meta, ...changed },
-			} );
+			rebased.meta = { ...fresh.meta, ...changed };
+		}
+		for ( const { rest } of Object.values( TAXONOMIES ) ) {
+			if ( ! rest || ! Array.isArray( edits?.[ rest ] ) ) {
+				continue;
+			}
+			const was = record?.[ rest ] || [];
+			const now = fresh[ rest ] || [];
+			const added = edits[ rest ].filter( ( id ) => ! was.includes( id ) );
+			const removed = was.filter( ( id ) => ! edits[ rest ].includes( id ) );
+			rebased[ rest ] = [
+				...now.filter( ( id ) => ! removed.includes( id ) ),
+				...added.filter( ( id ) => ! now.includes( id ) ),
+			];
+		}
+		if ( Object.keys( rebased ).length ) {
+			editEntityRecord( 'postType', 'movie', postId, rebased );
 		}
 
 		return fresh;
