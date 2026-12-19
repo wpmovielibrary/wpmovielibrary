@@ -772,6 +772,12 @@
 	padding: 0 var(--wpmovielibrary-gap) var(--wpmovielibrary-gap);
 }
 
+.wpmovielibrary-card.is-theme-tabs > .wpmovielibrary-card-title,
+.wpmovielibrary-card.is-theme-tabs-boxed > .wpmovielibrary-card-title {
+	margin: 0;
+	padding: 0.35em 0 0.25em;
+}
+
 .is-theme-tabs .wpmovielibrary-headbox-menu,
 .is-theme-tabs-boxed .wpmovielibrary-headbox-menu {
 	margin: 0 calc(var(--wpmovielibrary-gap) * -1) var(--wpmovielibrary-gap);
