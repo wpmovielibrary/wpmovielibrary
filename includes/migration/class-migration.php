@@ -396,11 +396,12 @@ class Migration {
 			$failed   = (array) $state['failed'];
 
 			$interrupted = (int) get_option( self::CURRENT, 0 );
+			if ( $interrupted ) {
+				$this->forget( $interrupted );
+				$this->recount_terms();
+			}
 			if ( $interrupted && ! $migrator->done( $interrupted ) ) {
 				$failed[ $interrupted ] = __( 'The migration of this movie was interrupted (PHP error or timeout).', 'wpmovielibrary' );
-			}
-			if ( $interrupted ) {
-				$this->recount_terms();
 			}
 
 			wp_defer_term_counting( true );
@@ -527,6 +528,31 @@ class Migration {
 		update_option( self::STATE, $state, true );
 
 		return $state;
+	}
+
+	/**
+	 * Drop the cached data of a movie a batch died on.
+	 *
+	 * The database rolled back the open transaction of that movie, but a
+	 * persistent object cache may still hold what it wrote: a retry would
+	 * take that meta or those terms for done and skip them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int $post_id Movie post ID.
+	 */
+	private function forget( int $post_id ) {
+
+		// Post, meta and object terms.
+		clean_post_cache( $post_id );
+		// Terms the movie may have created.
+		foreach ( Taxonomies::names() as $taxonomy ) {
+			if ( taxonomy_exists( $taxonomy ) ) {
+				clean_taxonomy_cache( $taxonomy );
+			}
+		}
 	}
 
 	/**
