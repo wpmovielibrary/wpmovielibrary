@@ -154,8 +154,12 @@ export function useMovie( postId ) {
 			}
 			const was = record?.[ rest ] || [];
 			const now = fresh[ rest ] || [];
-			const added = edits[ rest ].filter( ( id ) => ! was.includes( id ) );
-			const removed = was.filter( ( id ) => ! edits[ rest ].includes( id ) );
+			const added = edits[ rest ].filter(
+				( id ) => ! was.includes( id )
+			);
+			const removed = was.filter(
+				( id ) => ! edits[ rest ].includes( id )
+			);
 			rebased[ rest ] = [
 				...now.filter( ( id ) => ! removed.includes( id ) ),
 				...added.filter( ( id ) => ! now.includes( id ) ),
@@ -170,6 +174,7 @@ export function useMovie( postId ) {
 
 	const importMovie = useCallback(
 		async ( tmdbId, refresh = false ) => {
+			const previousId = Number( meta.tmdb_id ) || 0;
 			const result = await apiFetch( {
 				path: `/wpmovielibrary/v1/movies/${ postId }/import`,
 				method: 'POST',
@@ -180,18 +185,28 @@ export function useMovie( postId ) {
 			/*
 			 * The poster is always the featured image (2.1 imported it
 			 * too); the backdrop comes along. Only what the movie lacks is
-			 * downloaded; an image that fails does not fail the import.
+			 * downloaded, unless another movie was picked: its images then
+			 * replace the previous movie's. An image that fails does not
+			 * fail the import.
 			 */
+			const changed = previousId > 0 && previousId !== tmdbId;
 			const missing = [
-				[ 'poster', ! fresh.featured_media ],
-				[ 'backdrop', ! fresh.meta?.[ META_PREFIX + 'backdrop_id' ] ],
+				[ 'poster', changed || ! fresh.featured_media ],
+				[
+					'backdrop',
+					changed || ! fresh.meta?.[ META_PREFIX + 'backdrop_id' ],
+				],
 			].filter( ( [ type, lacks ] ) => lacks && result.images?.[ type ] );
 			for ( const [ type ] of missing ) {
 				try {
 					await apiFetch( {
 						path: `/wpmovielibrary/v1/movies/${ postId }/images`,
 						method: 'POST',
-						data: { type, path: result.images[ type ] },
+						data: {
+							type,
+							path: result.images[ type ],
+							featured: true,
+						},
 					} );
 				} catch ( failure ) {
 					result.imageError = failure.message;
@@ -207,7 +222,7 @@ export function useMovie( postId ) {
 			}
 			return result;
 		},
-		[ postId, reload, title, setTitle ]
+		[ postId, reload, title, setTitle, meta.tmdb_id ]
 	);
 
 	/*
