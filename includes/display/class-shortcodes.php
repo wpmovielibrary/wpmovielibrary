@@ -100,6 +100,7 @@ class Shortcodes {
 
 		add_action( 'init', [ $this, 'register' ] );
 		add_filter( 'query_vars', [ $this, 'query_vars' ] );
+		add_filter( 'posts_clauses', [ $this, 'sort_clauses' ], 10, 2 );
 	}
 
 	/**
@@ -759,6 +760,64 @@ class Shortcodes {
 	}
 
 	/**
+	 * Sort a movie query by a meta, keeping the movies without it.
+	 *
+	 * A `meta_key` sort is an inner join: unrated movies (every 2.1 movie
+	 * never rated) or movies without a release date left the list. The
+	 * query is marked here and sorted by `sort_clauses()`, with a left join
+	 * on that meta; movies without it come last.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array  $args WP_Query arguments, `order` set.
+	 * @param string $key  Unprefixed meta key.
+	 * @param string $type `numeric` or `text`.
+	 *
+	 * @return array
+	 */
+	public function sort_by_meta( array $args, string $key, string $type ) : array {
+
+		$args['wpmovielibrary_meta_sort'] = [ Post_Meta::key( $key ), 'numeric' === $type ? 'numeric' : 'text' ];
+		unset( $args['orderby'], $args['meta_key'] );
+
+		return $args;
+	}
+
+	/**
+	 * Sort clauses of a query marked by `sort_by_meta()`, for
+	 * `posts_clauses`.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string[] $clauses Query clauses.
+	 * @param WP_Query $query   Query.
+	 *
+	 * @return string[]
+	 */
+	public function sort_clauses( $clauses, $query ) {
+
+		$sort = $query->get( 'wpmovielibrary_meta_sort' );
+		if ( ! is_array( $sort ) || 2 !== count( $sort ) ) {
+			return $clauses;
+		}
+
+		global $wpdb;
+
+		[ $key, $type ] = $sort;
+		$order          = 'ASC' === strtoupper( (string) $query->get( 'order' ) ) ? 'ASC' : 'DESC';
+		$value          = 'numeric' === $type ? 'CAST( wpmovielibrary_meta_sort.meta_value AS DECIMAL(10,1) )' : 'wpmovielibrary_meta_sort.meta_value';
+
+		$clauses['join']   .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} AS wpmovielibrary_meta_sort ON ( wpmovielibrary_meta_sort.post_id = {$wpdb->posts}.ID AND wpmovielibrary_meta_sort.meta_key = %s )", (string) $key );
+		$clauses['orderby'] = "COALESCE( wpmovielibrary_meta_sort.meta_value, '' ) = '', {$value} {$order}, {$wpdb->posts}.post_title ASC";
+
+		return $clauses;
+	}
+
+	/**
 	 * Query arguments shared by `[movies]` and `[movie_grid]`.
 	 *
 	 * @since 3.0.0
@@ -785,14 +844,12 @@ class Shortcodes {
 				$args['orderby'] = 'title';
 				break;
 			case 'rating':
-				$args['orderby']  = 'meta_value_num';
-				$args['meta_key'] = Post_Meta::key( 'rating' ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sorting by rating
+				$args = $this->sort_by_meta( $args, 'rating', 'numeric' );
 				break;
 			case 'localdate':
 			case 'release_date':
 			case 'year':
-				$args['orderby']  = 'meta_value';
-				$args['meta_key'] = Post_Meta::key( 'release_date' ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sorting by release date
+				$args = $this->sort_by_meta( $args, 'release_date', 'text' );
 				break;
 			case 'rand':
 			case 'random':

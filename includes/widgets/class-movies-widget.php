@@ -144,10 +144,9 @@ class Movies_Widget extends Widget {
 				}
 				break;
 			case 'rating':
-				$args['orderby']  = 'meta_value_num';
-				$args['meta_key'] = Post_Meta::key( 'rating' );
+				$args = Shortcodes::get_instance()->sort_by_meta( $args, 'rating', 'numeric' );
 				if ( 'all' !== $instance['select_rating'] ) {
-					$args['meta_query'] = [ [ 'key' => Post_Meta::key( 'rating' ), 'value' => (float) $instance['select_rating'], 'type' => 'DECIMAL(3,1)' ] ];
+					$args['meta_query'][] = [ 'key' => Post_Meta::key( 'rating' ), 'value' => (float) $instance['select_rating'], 'type' => 'DECIMAL(3,1)' ];
 				}
 				break;
 			case 'status':
