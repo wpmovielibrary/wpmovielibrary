@@ -114,7 +114,11 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 .wpmovielibrary-wrapper .wpmovielibrary-header {
 	align-items: flex-end;
 	background-color: var(--wpmovielibrary-night);
-	background-image: radial-gradient( ellipse at 85% 120%, rgba(var(--wpmovielibrary-glow--rgb), .28) 0%, rgba(var(--wpmovielibrary-accent--rgb), .18) 40%, rgba(var(--wpmovielibrary-night--rgb), 0) 70% );
+	/* Header art (reels and tentacles, 2x): left of the brand, fading into the bottom border. */
+	background-image: url(../images/header-art.png), radial-gradient( ellipse at 85% 120%, rgba(var(--wpmovielibrary-glow--rgb), .28) 0%, rgba(var(--wpmovielibrary-accent--rgb), .18) 40%, rgba(var(--wpmovielibrary-night--rgb), 0) 70% );
+	background-position: left 20px bottom -22px, 0 0;
+	background-repeat: no-repeat;
+	background-size: auto 100%, auto;
 	border-bottom: 1px solid var(--wpmovielibrary-accent);
 	display: flex;
 	height: 120px;
@@ -126,6 +130,7 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 	align-items: flex-end;
 	display: flex;
 	flex-direction: column;
+	translate: 180px -12px;
 }
 
 /*.wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-brand::before {
