@@ -58,7 +58,7 @@ $enrichment_i18n = [
 			</ul>
 		</div>
 
-		<div class="wpmovielibrary-migration-progress" x-show="running || done" x-cloak>
+		<div class="wpmovielibrary-migration-progress" x-show="running || done || status" x-cloak>
 			<progress x-bind:max="Math.max( 1, total )" x-bind:value="done"></progress>
 			<p>
 				<span class="wpmovielibrary-migration-count" x-text="progress()"></span>

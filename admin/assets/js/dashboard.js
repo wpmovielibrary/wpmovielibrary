@@ -103,8 +103,12 @@ document.addEventListener( 'alpine:init', () => {
 		},
 
 		async dismiss() {
-			await wp.apiFetch( { path: '/wpmovielibrary/v1/migration/dismiss', method: 'POST' } );
-			this.$root.remove();
+			try {
+				await wp.apiFetch( { path: '/wpmovielibrary/v1/migration/dismiss', method: 'POST' } );
+				this.$root.remove();
+			} catch ( error ) {
+				// Kept: the notes show again until dismissed.
+			}
 		},
 	} ) );
 
@@ -137,18 +141,28 @@ document.addEventListener( 'alpine:init', () => {
 		},
 
 		async choose() {
-			const response = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=500' } );
-			this.movies = response.items;
-			this.selected = this.movies.map( ( movie ) => movie.id );
-			this.choosing = true;
+			try {
+				const response = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=500' } );
+				this.movies = response.items;
+				this.selected = this.movies.map( ( movie ) => movie.id );
+				this.choosing = true;
+			} catch ( error ) {
+				this.status = error.message;
+			}
 		},
 
+		// The summary, or null when it could not be read.
 		async refresh() {
-			const summary = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment' } );
-			this.message = summary.message;
-			this.pending = summary.pending;
-			this.failed = summary.failed;
-			return summary;
+			try {
+				const summary = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment' } );
+				this.message = summary.message;
+				this.pending = summary.pending;
+				this.failed = summary.failed;
+				return summary;
+			} catch ( error ) {
+				this.status = error.message;
+				return null;
+			}
 		},
 
 		// The movies to enrich: the chosen ones, else every movie left
@@ -165,7 +179,13 @@ document.addEventListener( 'alpine:init', () => {
 			while ( ! this.pausing && ! stopped && this.done < this.total ) {
 				let id = chosen ? chosen[ this.done ] : 0;
 				if ( ! chosen ) {
-					const page = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=' + ( skip.size + 1 ) } );
+					let page;
+					try {
+						page = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=' + ( skip.size + 1 ) } );
+					} catch ( error ) {
+						stopped = error.message;
+						break;
+					}
 					const next = page.items.find( ( movie ) => ! skip.has( movie.id ) );
 					if ( ! next ) {
 						break;
@@ -209,16 +229,20 @@ document.addEventListener( 'alpine:init', () => {
 			this.choosing = false;
 			const summary = await this.refresh();
 			// Nothing left: reload, the statistics and carousels changed.
-			if ( ! summary.pending && ! summary.failed.length ) {
+			if ( summary && ! summary.pending && ! summary.failed.length ) {
 				window.location.reload();
 			}
 		},
 
 		async retry() {
-			const summary = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/retry', method: 'POST' } );
-			this.message = summary.message;
-			this.pending = summary.pending;
-			this.failed = summary.failed;
+			try {
+				const summary = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/retry', method: 'POST' } );
+				this.message = summary.message;
+				this.pending = summary.pending;
+				this.failed = summary.failed;
+			} catch ( error ) {
+				this.status = error.message;
+			}
 		},
 	} ) );
 } );
