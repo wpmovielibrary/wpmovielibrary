@@ -204,6 +204,10 @@ class API {
 	private function value( int $post_id, string $key ) {
 
 		if ( 'rating' === $key ) {
+			// 2.1 gave '' outside a movie and "0.0" for an unrated movie.
+			if ( 'movie' !== get_post_type( $post_id ) ) {
+				return '';
+			}
 			return number_format( (float) get_post_meta( $post_id, Post_Meta::key( 'rating' ), true ), 1, '.', '' );
 		}
 
@@ -403,7 +407,10 @@ class API {
 		}
 
 		if ( 'rating' === $key ) {
-			return 'raw' === $format ? esc_html( (string) $data ) : $formatter->stars( (float) $data );
+			if ( ! is_scalar( $data ) || '' === (string) $data || 'raw' === $format ) {
+				return is_scalar( $data ) ? esc_html( (string) $data ) : '';
+			}
+			return '<div class="wpmoly detail rating">' . $this->stars( $data ) . '</div>';
 		}
 
 		if ( in_array( $key, self::DETAILS, true ) ) {

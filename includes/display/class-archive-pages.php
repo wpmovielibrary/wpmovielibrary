@@ -227,14 +227,21 @@ class Archive_Pages {
 		} elseif ( 'archives' === $view ) {
 			$list = $this->cards( $query );
 		} else {
-			$list = Shortcodes::get_instance()->movie_list( $query, [ 'class' => 'is-grid has-' . $columns . '-columns' ] );
+			// 2.1 markup on the list itself, where theme styles expect it
+			// (`#wpmoly-movie-grid > .movie`).
+			$list = Shortcodes::get_instance()->movie_list( $query, [
+				'id'         => 'wpmoly-movie-grid',
+				'class'      => 'wpmoly movies grid grid-col-' . $columns . ' is-grid has-' . $columns . '-columns',
+				'item_class' => 'wpmoly movie',
+				'title'      => false,
+			] );
 		}
 
 		if ( '' === $list ) {
 			return $output . '<p class="wpmovielibrary-empty">' . esc_html__( 'No movies found.', 'wpmovielibrary' ) . '</p>';
 		}
 
-		$output .= '<div id="wpmoly-movie-grid" class="wpmoly movies ' . esc_attr( $view ) . '">' . $list . '</div>';
+		$output .= 'grid' === $view ? $list : '<div id="wpmoly-movie-grid" class="wpmoly movies ' . esc_attr( $view ) . '">' . $list . '</div>';
 
 		if ( 1 < $query->max_num_pages ) {
 			$base  = array_merge( $this->url_args( $route ), [ 'view' => $route['view'] ] );

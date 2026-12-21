@@ -789,7 +789,7 @@ class Shortcodes {
 			return '';
 		}
 
-		$args      = wp_parse_args( $args, [ 'class' => '', 'poster' => 'medium', 'title' => true, 'meta' => [], 'details' => [], 'numbers' => false ] );
+		$args      = wp_parse_args( $args, [ 'id' => '', 'class' => '', 'item_class' => '', 'poster' => 'medium', 'title' => true, 'meta' => [], 'details' => [], 'numbers' => false ] );
 		$formatter = Formatter::get_instance();
 		$movies    = [];
 
@@ -837,9 +837,11 @@ class Shortcodes {
 		wp_enqueue_style( 'wpmovielibrary' );
 
 		return Card::get_instance()->template( 'movies', [
-			'movies' => $movies,
-			'class'  => $class,
-			'title'  => (bool) $args['title'],
+			'movies'     => $movies,
+			'id'         => (string) $args['id'],
+			'class'      => $class,
+			'item_class' => (string) $args['item_class'],
+			'title'      => (bool) $args['title'],
 		] );
 	}
 

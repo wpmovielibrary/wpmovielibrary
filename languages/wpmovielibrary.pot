@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T12:21:09+00:00\n"
+"POT-Creation-Date: 2026-12-21T15:14:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: wpmovielibrary\n"
@@ -1744,7 +1744,7 @@ msgid "Search Movies"
 msgstr ""
 
 #: config/post-types.php:25
-#: includes/display/class-archive-pages.php:234
+#: includes/display/class-archive-pages.php:240
 #: public/templates/block-archive.php:34
 msgid "No movies found."
 msgstr ""
@@ -2529,83 +2529,83 @@ msgstr ""
 msgid "You are not allowed to manage settings."
 msgstr ""
 
-#: includes/display/class-archive-pages.php:295
+#: includes/display/class-archive-pages.php:301
 msgid "&laquo; Previous"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:310
+#: includes/display/class-archive-pages.php:316
 msgid "Next &raquo;"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:313
+#: includes/display/class-archive-pages.php:319
 msgid "Pages"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:379
+#: includes/display/class-archive-pages.php:385
 #: includes/widgets/class-movies-widget.php:59
 msgid "All"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:381
+#: includes/display/class-archive-pages.php:387
 msgid "First letter"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:410
+#: includes/display/class-archive-pages.php:416
 msgid "List ascendingly alphabetically"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:410
+#: includes/display/class-archive-pages.php:416
 msgid "List descendingly alphabetically"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:422
+#: includes/display/class-archive-pages.php:428
 msgid "Show movies as an extended list"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:423
+#: includes/display/class-archive-pages.php:429
 msgid "Show movies as a list of titles"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:424
+#: includes/display/class-archive-pages.php:430
 msgid "Show movies as a poster grid"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:438
+#: includes/display/class-archive-pages.php:444
 msgid "Sort the movies"
 msgstr ""
 
 #. translators: %s: collection name
-#: includes/display/class-archive-pages.php:551
+#: includes/display/class-archive-pages.php:557
 msgid "View all movies from collection &laquo; %s &raquo;"
 msgstr ""
 
 #. translators: %s: genre name
-#: includes/display/class-archive-pages.php:553
+#: includes/display/class-archive-pages.php:559
 msgid "View all &laquo; %s &raquo; movies"
 msgstr ""
 
 #. translators: %s: actor name
-#: includes/display/class-archive-pages.php:555
+#: includes/display/class-archive-pages.php:561
 msgid "View all movies staring &laquo; %s &raquo;"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:629
+#: includes/display/class-archive-pages.php:635
 msgid "List alphabetically, ascendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:630
+#: includes/display/class-archive-pages.php:636
 msgid "List alphabetically, descendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:631
+#: includes/display/class-archive-pages.php:637
 msgid "List by movies count, ascendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:632
+#: includes/display/class-archive-pages.php:638
 msgid "List by movies count, descendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:647
+#: includes/display/class-archive-pages.php:653
 msgid "Sort the list"
 msgstr ""
 
@@ -3025,7 +3025,7 @@ msgstr ""
 msgid "This movie is not in the importer."
 msgstr ""
 
-#: includes/legacy/class-api.php:514
+#: includes/legacy/class-api.php:521
 msgid "Not rated yet!"
 msgstr ""
 

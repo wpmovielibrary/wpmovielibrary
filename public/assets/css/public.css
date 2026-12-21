@@ -479,6 +479,43 @@
 	font-size: 0.875em;
 }
 
+/* 2.1 movie archive pages: letter and sort menus */
+
+.wpmovielibrary-archive-menu {
+	margin: 0 0 1.5rem;
+}
+
+.wpmovielibrary-archive-menu ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.7rem;
+	margin: 0 0 0.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.wpmovielibrary-letters li {
+	color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.wpmovielibrary-archive-menu li.active,
+.wpmovielibrary-archive-menu li.active a {
+	font-weight: 700;
+	text-decoration: none;
+}
+
+/*
+ * Lists shown in post content: themes style `.entry-content ul` (bullets,
+ * side margins) with more weight than one class. `:is()` takes its
+ * heaviest argument, enough to win without !important.
+ */
+:is(.wpmovielibrary-movies, .wpmovielibrary-terms, .wpmovielibrary-pagination ul, .wpmovielibrary-archive-menu ul):is(ul, ol) {
+	margin-top: 0;
+	margin-inline: 0;
+	padding: 0;
+	list-style: none;
+}
+
 /*
  * Card themes (display.theme): the 2017-19 headbox layouts.
  * Shared pieces first, then one block per theme.

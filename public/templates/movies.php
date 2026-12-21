@@ -6,17 +6,19 @@
  *
  * @var array[] $movies `id`, `title`, `url`, `poster` (HTML), `meta` (`key`,
  *                      `label`, `value` HTML), `details` (HTML strings).
- * @var string  $class  Extra list classes.
- * @var bool    $title  Show titles.
+ * @var string  $id         List id, if any.
+ * @var string  $class      Extra list classes.
+ * @var string  $item_class Extra item classes.
+ * @var bool    $title      Show titles.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<ul class="wpmovielibrary-movies <?php echo esc_attr( $class ); ?>">
+<ul<?php echo '' !== $id ? ' id="' . esc_attr( $id ) . '"' : ''; ?> class="wpmovielibrary-movies <?php echo esc_attr( $class ); ?>">
 	<?php foreach ( $movies as $wpmovielibrary_movie ) : ?>
-	<li class="wpmovielibrary-movie">
+	<li class="<?php echo esc_attr( trim( 'wpmovielibrary-movie ' . $item_class ) ); ?>">
 		<?php if ( $wpmovielibrary_movie['poster'] ) : ?>
 		<a class="wpmovielibrary-movie-poster" href="<?php echo esc_url( $wpmovielibrary_movie['url'] ); ?>"<?php echo $title ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="' . esc_attr( $wpmovielibrary_movie['title'] ) . '"'; ?>><?php echo $wpmovielibrary_movie['poster']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a>
 		<?php endif; ?>
