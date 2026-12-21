@@ -1129,6 +1129,12 @@ class Legacy_Archives {
 			}
 		}
 
+		// Dates, numbers and intervals as they are (`2010-07`, `90-120`);
+		// names from their slugs.
+		if ( preg_match( '/^[0-9.\-]+$/', $value ) ) {
+			return $value;
+		}
+
 		return ucwords( str_replace( '-', ' ', $value ) );
 	}
 
