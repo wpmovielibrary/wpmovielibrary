@@ -68,6 +68,16 @@ class Client {
 	const CACHE_TTL = DAY_IN_SECONDS;
 
 	/**
+	 * Lifetime of cached search results, in seconds: searches are typed
+	 * as they go and seldom repeated.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var int
+	 */
+	const SEARCH_CACHE_TTL = 10 * MINUTE_IN_SECONDS;
+
+	/**
 	 * Static instance.
 	 *
 	 * @since 3.0.0
@@ -283,7 +293,7 @@ class Client {
 			return $this->error(
 				$code,
 				is_array( $body ) ? (string) ( $body['status_message'] ?? '' ) : '',
-				(int) wp_remote_retrieve_header( $response, 'retry-after' ),
+				$this->retry_after( (string) wp_remote_retrieve_header( $response, 'retry-after' ) ),
 				$source
 			);
 		}
@@ -301,11 +311,43 @@ class Client {
 		 *
 		 * @since 3.0.0
 		 *
-		 * @param int $seconds Cache expiration. Default a day.
+		 * @param int    $seconds Cache expiration. Default a day, ten
+		 *                        minutes for searches.
+		 * @param string $path    API path.
 		 */
-		set_transient( $cache_key, $body, max( 0, (int) apply_filters( 'wpmovielibrary/cache/expiration', self::CACHE_TTL ) ) );
+		$ttl = (int) apply_filters( 'wpmovielibrary/cache/expiration', str_starts_with( $path, '/search/' ) ? self::SEARCH_CACHE_TTL : self::CACHE_TTL, $path );
+		if ( 0 < $ttl ) {
+			set_transient( $cache_key, $body, $ttl );
+		}
 
 		return $body;
+	}
+
+	/**
+	 * Seconds to wait from a `Retry-After` header, a number of seconds or
+	 * an HTTP date.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $header Header value.
+	 *
+	 * @return int Seconds; 0 when absent or unreadable.
+	 */
+	private function retry_after( string $header ) : int {
+
+		$header = trim( $header );
+		if ( '' === $header ) {
+			return 0;
+		}
+		if ( ctype_digit( $header ) ) {
+			return (int) $header;
+		}
+
+		$time = strtotime( $header );
+
+		return false === $time ? 0 : max( 0, $time - time() );
 	}
 
 	/**
