@@ -184,6 +184,7 @@ class Migration {
 
 		add_action( 'init', [ $this, 'check_version' ], 1 );
 		add_action( 'wp_loaded', [ $this, 'check_rewrite_rules' ] );
+		add_action( 'upgrader_process_complete', [ $this, 'plugin_replaced' ], 10, 2 );
 
 		add_action( 'admin_init', [ $this, 'admin_batch' ] );
 		add_action( self::CRON, [ $this, 'cron_batch' ] );
@@ -262,6 +263,38 @@ class Migration {
 		}
 
 		flush_rewrite_rules( false );
+	}
+
+	/**
+	 * Forget this version's rewrite rules once the plugin is replaced.
+	 *
+	 * Going back to 2.1.5 (or updating) replaces the files while this
+	 * request still runs 3.0: the version installed rebuilds its own rules
+	 * on its first request, instead of running with 3.0's, under which
+	 * 2.1's filtered URLs answer 404.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param mixed $upgrader   Upgrader.
+	 * @param mixed $hook_extra Type, action, plugins of the operation.
+	 */
+	public function plugin_replaced( $upgrader, $hook_extra ) {
+
+		if ( ! is_array( $hook_extra ) || 'plugin' !== ( $hook_extra['type'] ?? '' ) ) {
+			return;
+		}
+
+		$basename = plugin_basename( WPMOLY_PATH . 'wpmovielibrary.php' );
+		$plugins  = array_merge( (array) ( $hook_extra['plugins'] ?? [] ), (array) ( $hook_extra['plugin'] ?? [] ) );
+
+		// An uploaded package names its destination, not the plugin.
+		$destination = is_object( $upgrader ) && isset( $upgrader->result['destination'] ) ? (string) $upgrader->result['destination'] : '';
+
+		if ( in_array( $basename, $plugins, true ) || ( '' !== $destination && trailingslashit( wp_normalize_path( $destination ) ) === wp_normalize_path( WPMOLY_PATH ) ) ) {
+			delete_option( 'rewrite_rules' );
+		}
 	}
 
 	/**
