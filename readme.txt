@@ -70,6 +70,8 @@ No. By default the plugin goes through the wpMovieLibrary relay, which uses its 
 = I am updating from version 2.1. What happens to my library? =
 Your movies, their details, images, genres, actors, collections and settings are converted to the 3.0 format automatically, in the background, movie by movie; the dashboard shows the progress. Nothing version 2.1 stored is changed or deleted. Your shortcodes, widgets and URLs keep working (old 2.1 URLs that no longer exist are redirected). The dashboard also lists the 2.1 settings that 3.0 handles differently, with what to do to keep their behaviour.
 
+Templates your theme overrides in a `wpmovielibrary` folder are not used by 3.0, which has new templates: the movie card and lists show in the 3.0 layout, styled after your 2.1 headbox theme.
+
 = Can I go back to version 2.1.5? =
 Yes. Install 2.1.5 again (on the plugin's page on WordPress.org, "Advanced", then "Previous versions"): it finds your movies' details, genres, actors, collections, settings and widgets as they were before the update, since 3.0 never changes them.
 
@@ -442,7 +444,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 == Upgrade Notice ==
 
 = 3.0.0 =
-Major update: new movie editor, importer, dashboard and data format. Your 2.1 library is migrated automatically and left untouched, so you can go back to 2.1.5. Requires WordPress 6.7 and PHP 8.1. Back up your site first.
+Major update: new movie editor, importer, dashboard and data format. Your 2.1 library is migrated automatically and left untouched, so you can go back to 2.1.5. Theme template overrides are not used. Requires WordPress 6.7 and PHP 8.1. Back up your site first.
 
 = 2.1.5.1 =
 Security release, also fixing PHP 8 errors and warnings. Please update as soon as possible.
