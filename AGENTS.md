@@ -127,7 +127,7 @@ public/
   assets/
 blocks/              # Gutenberg blocks — built by @wordpress/scripts
 languages/
-bin/                 # Development tools, not released: i18n.sh (translation files)
+bin/                 # Development tools, not released: i18n.sh (translation files), package.sh (release zip in dist/, files listed in .distignore left out)
 ```
 
 New directories follow the same pattern: one class per file, namespace matching the directory. Add them to this tree when they are created.

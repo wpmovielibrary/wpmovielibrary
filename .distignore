@@ -1,0 +1,15 @@
+# Files left out of the release package (bin/package.sh, and the
+# WordPress.org deploy tools that read .distignore).
+/.git
+/.gitignore
+/.distignore
+/AGENTS.md
+/CLAUDE.md
+/bin
+/dist
+/docs
+/node_modules
+/package.json
+/package-lock.json
+.DS_Store
+*.log
