@@ -62,6 +62,11 @@ document.addEventListener( 'alpine:init', () => {
 		loading: false,
 		loaded: false,
 		requestId: 0,
+		// Last term lookup sent, by taxonomy: an older answer is dropped.
+		lookups: {},
+		// Whether the last change was typing in the search field: the next
+		// keystrokes replace its history entry instead of adding one each.
+		searching: false,
 
 		panel: '',
 		selected: [],
@@ -190,18 +195,24 @@ document.addEventListener( 'alpine:init', () => {
 			return 'asc' === this.query.order ? 'ascending' : 'descending';
 		},
 
+		// Terms matching a search; null when a later lookup of the same
+		// taxonomy was sent meanwhile (its answer wins, whatever comes first).
 		async lookup( key, search ) {
+			const id = ( this.lookups[ key ] || 0 ) + 1;
+			this.lookups[ key ] = id;
 			if ( ! search.trim() ) {
 				return [];
 			}
+			let found = [];
 			try {
 				const terms = await wp.apiFetch( {
 					path: wp.url.addQueryArgs( this.taxonomies[ key ].path, { search, per_page: 10, orderby: 'count', order: 'desc', hide_empty: true, _fields: 'id,name' } ),
 				} );
-				return terms.map( ( term ) => ( { id: term.id, name: this.decode( term.name ) } ) );
+				found = terms.map( ( term ) => ( { id: term.id, name: this.decode( term.name ) } ) );
 			} catch ( error ) {
-				return [];
+				found = [];
 			}
+			return id === this.lookups[ key ] ? found : null;
 		},
 
 		decode( text ) {
@@ -333,10 +344,18 @@ document.addEventListener( 'alpine:init', () => {
 
 		// Apply the query: a filter or sort change goes back to the first
 		// page; paging passes the page it wants.
-		go( page = 1 ) {
+		go( page = 1, replace = false ) {
 			this.query.page = page;
-			this.writeHash();
+			this.searching = false;
+			this.writeHash( replace );
 			this.load();
+		},
+
+		// Typing a search: one history entry for the whole search.
+		search() {
+			const replace = this.searching;
+			this.go( 1, replace );
+			this.searching = true;
 		},
 
 		params() {
@@ -388,11 +407,15 @@ document.addEventListener( 'alpine:init', () => {
 				Object.entries( response.filters || {} ).forEach( ( [ key, terms ] ) => {
 					this.query.terms[ key ] = this.query.terms[ key ].map( ( term ) => terms.find( ( found ) => found.id === term.id ) || term );
 				} );
+				// A failed load said so: this one worked.
+				if ( 'error' === this.notice.level ) {
+					this.notice = { message: '', level: 'success', trash: false };
+				}
 				this.selected = this.selected.filter( ( selectedId ) => this.items.some( ( item ) => item.id === selectedId ) );
 				// A page past the end after a filter change: go to the last one.
 				if ( this.query.page > 1 && this.query.page > this.pages ) {
 					this.query.page = Math.max( 1, this.pages );
-					this.writeHash();
+					this.writeHash( true );
 					this.load();
 					return;
 				}

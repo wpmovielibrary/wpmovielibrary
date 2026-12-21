@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
 				<div class="wpmovielibrary-movies-search">
 					<span class="dashicons dashicons-search" aria-hidden="true"></span>
 					<label class="screen-reader-text" for="wpmovielibrary-movies-search"><?php esc_html_e( 'Search movies', 'wpmovielibrary' ); ?></label>
-					<input type="search" id="wpmovielibrary-movies-search" x-ref="search" placeholder="<?php esc_attr_e( 'Search titles and original titles', 'wpmovielibrary' ); ?>" x-model="query.search" x-on:input.debounce.350ms="go()">
+					<input type="search" id="wpmovielibrary-movies-search" x-ref="search" placeholder="<?php esc_attr_e( 'Search titles and original titles', 'wpmovielibrary' ); ?>" x-model="query.search" x-on:input.debounce.350ms="search()">
 					<kbd aria-hidden="true">/</kbd>
 				</div>
 				<button type="button" class="button wpmovielibrary-movies-toggle" x-on:click="panel = 'filters' === panel ? '' : 'filters'" x-bind:class="{ 'is-pressed': 'filters' === panel }" x-bind:aria-expanded="'filters' === panel">
@@ -72,7 +72,7 @@ defined( 'ABSPATH' ) || exit;
 						</template>
 						<template x-if="! taxonomy.options">
 							<div class="wpmovielibrary-movies-lookup" x-data="{ search: '', results: [], open: false }" x-on:click.outside="open = false">
-								<input type="search" x-model="search" x-on:input.debounce.300ms="results = await lookup( key, search ); open = true" x-on:focus="open = !! results.length" x-on:keydown.escape="open = false" x-bind:placeholder="taxonomy.singular" x-bind:aria-label="taxonomy.label">
+								<input type="search" x-model="search" x-on:input.debounce.300ms="lookup( key, search ).then( ( found ) => { if ( found ) { results = found; open = true; } } )" x-on:focus="open = !! results.length" x-on:keydown.escape="open = false" x-bind:placeholder="taxonomy.singular" x-bind:aria-label="taxonomy.label">
 								<ul x-show="open && search" x-cloak>
 									<template x-for="term in results" x-bind:key="term.id">
 										<li><button type="button" x-on:click="addTerm( key, term ); search = ''; open = false" x-text="term.name"></button></li>
