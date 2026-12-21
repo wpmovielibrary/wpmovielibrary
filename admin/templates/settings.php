@@ -20,6 +20,8 @@
  * @var bool    $legacy_site     The site ran 2.1.
  * @var bool    $legacy_api      The 2.1 PHP API is defined.
  * @var bool    $delete_data     Delete the library on uninstall.
+ * @var array[] $archives        Archive pages: `label`, `page` (ID, 0 for none), `url` and `shadowed`, by type.
+ * @var string[] $pages          Pages to choose from, title by ID.
  * @var bool    $saved           Whether the settings were just saved.
  */
 
@@ -37,6 +39,9 @@ $display_search ??= true;
 $legacy_site ??= false;
 $legacy_api ??= true;
 $delete_data ??= false;
+$archives ??= [];
+$pages ??= [];
+$missing = array_filter( $archives, static fn( $archive ) => ! $archive['page'] );
 $saved ??= false;
 ?>
 <div class="wpmovielibrary-panels">
@@ -157,6 +162,45 @@ $saved ??= false;
 			</div>
 			<div class="wpmovielibrary-settings-section">
 				<div class="wpmovielibrary-settings-section-header">
+					<?php esc_html_e( 'Archive pages', 'wpmovielibrary' ); ?>
+					<p class="description"><?php esc_html_e( 'Pages that list your movies as a poster grid, or your collections, genres, actors and directors, with a menu to browse them by letter and sort them. The list is added to the content of the page.', 'wpmovielibrary' ); ?></p>
+				</div>
+				<div class="wpmovielibrary-settings-section-fields">
+					<?php foreach ( $archives as $archive_key => $archive ) : ?>
+					<div class="wpmovielibrary-settings-field">
+						<div class="wpmovielibrary-settings-field-label">
+							<label for="wpmoly-archives-<?php echo esc_attr( $archive_key ); ?>"><?php echo esc_html( $archive['label'] ); ?></label>
+						</div>
+						<div class="wpmovielibrary-settings-field-input">
+							<select id="wpmoly-archives-<?php echo esc_attr( $archive_key ); ?>" name="wpmovielibrary_settings[archives][<?php echo esc_attr( $archive_key ); ?>]">
+								<option value=""><?php esc_html_e( '— None —', 'wpmovielibrary' ); ?></option>
+								<?php foreach ( $pages as $page_id => $page_title ) : ?>
+								<option value="<?php echo (int) $page_id; ?>"<?php selected( $archive['page'], $page_id ); ?>><?php echo esc_html( $page_title ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<?php if ( '' !== $archive['url'] ) : ?>
+								<a href="<?php echo esc_url( $archive['url'] ); ?>"><?php esc_html_e( 'View page', 'wpmovielibrary' ); ?></a>
+							<?php endif; ?>
+							<?php if ( ! empty( $archive['shadowed'] ) ) : ?>
+								<p class="description"><?php esc_html_e( 'This page has the same address as the movie archive, which takes its place: change the page slug, or the movie base in Settings → Permalinks.', 'wpmovielibrary' ); ?></p>
+							<?php endif; ?>
+						</div>
+					</div>
+					<?php endforeach; ?>
+					<?php if ( $missing ) : ?>
+					<div class="wpmovielibrary-settings-field">
+						<div class="wpmovielibrary-settings-field-label">
+							<p class="description"><?php esc_html_e( 'Creates a published page for each list above that has none. Other changes on this screen are not saved.', 'wpmovielibrary' ); ?></p>
+						</div>
+						<div class="wpmovielibrary-settings-field-input">
+							<button type="submit" class="button" form="wpmoly-create-archives"><?php esc_html_e( 'Create the missing pages', 'wpmovielibrary' ); ?></button>
+						</div>
+					</div>
+					<?php endif; ?>
+				</div>
+			</div>
+			<div class="wpmovielibrary-settings-section">
+				<div class="wpmovielibrary-settings-section-header">
 					<?php esc_html_e( 'Uninstall', 'wpmovielibrary' ); ?>
 				</div>
 				<div class="wpmovielibrary-settings-section-fields">
@@ -184,5 +228,12 @@ $saved ??= false;
 			</div>
 		</div>
 	</form>
+	<?php if ( $missing ) : ?>
+	<form id="wpmoly-create-archives" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+		<input type="hidden" name="action" value="wpmovielibrary_save_settings">
+		<input type="hidden" name="wpmovielibrary_create_archives" value="1">
+		<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'wpmovielibrary_save_settings' ) ); ?>">
+	</form>
+	<?php endif; ?>
 </div>
 

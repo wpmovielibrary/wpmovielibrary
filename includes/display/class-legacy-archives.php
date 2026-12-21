@@ -435,11 +435,31 @@ class Legacy_Archives {
 			return null;
 		}
 
+		return $this->query_route( $pages[ $id ], $id );
+	}
+
+	/**
+	 * The route of an archive page from the query string: 2.1's arguments
+	 * (`?meta=rating&value=3.5&letter=A&orderby=title&order=DESC`), also
+	 * how the archive pages of sites that never ran 2.1 link their letters,
+	 * sorts and pages. Meta filters on 2.1 sites only.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $type Archive type.
+	 * @param int    $page Archive page ID.
+	 *
+	 * @return array Route (see `route()`).
+	 */
+	public function query_route( string $type, int $page ) : array {
+
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- public archive filters, read only.
 		$get   = wp_unslash( $_GET );
-		$route = $this->blank( $pages[ $id ], $id );
+		$route = $this->blank( $type, $page );
 		$key   = sanitize_key( (string) ( $get['meta'] ?? $get['detail'] ?? '' ) );
-		if ( 'movie' === $route['type'] && '' !== $key && isset( $get['value'] ) ) {
+		if ( $this->enabled() && 'movie' === $route['type'] && '' !== $key && isset( $get['value'] ) ) {
 			$route['key']   = $this->key( $key );
 			$route['value'] = '' === $route['key'] ? '' : $this->value( sanitize_text_field( (string) $get['value'] ) );
 		}

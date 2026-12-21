@@ -300,7 +300,7 @@ return [
 		],
 		'archives' => [
 			'keys'    => [ 'movie-archives', 'collection-archives', 'genre-archives', 'actor-archives' ],
-			'label'   => __( 'Custom archive pages: they are kept as they are for now; a later update settles how they work in 3.0.', 'wpmovielibrary' ),
+			'label'   => __( 'Archive pages: they are kept, and can be changed in the settings (Archive pages); their grids, sorts and menus follow your 2.1 settings.', 'wpmovielibrary' ),
 			'snippet' => static fn( $v ) => '',
 		],
 	],

@@ -1,6 +1,6 @@
 <?php
 /**
- * Define the 2.1 archive pages.
+ * Define the archive pages.
  *
  * @link https://wplibraries.com
  * @package WPMovieLibrary
@@ -16,14 +16,18 @@ use WP_Post;
 use WP_Query;
 use WPMovieLibrary\Migration\Legacy;
 use WPMovieLibrary\Registrars\Taxonomies;
+use WPMovieLibrary\Settings;
 
 /**
- * The pages 2.1 sites chose as movie, collection, genre and actor archives
- * keep showing them as 2.1 did: the movie page its letter and sort menu
- * and a paginated poster grid (or titles, or cards), the taxonomy pages
- * their terms with a letter and sort menu, before or after the page's own
- * content as 2.1 was set. Filters, letters, sorts and pages come from the
- * 2.1 URL (`Legacy_Archives`), defaults from the 2.1 settings.
+ * The pages chosen as movie, collection, genre, actor and director
+ * archives (`archives.*` settings, seeded from 2.1's) show them as 2.1
+ * did: the movie page its letter and sort menu and a paginated poster grid
+ * (or titles, or cards), the taxonomy pages their terms with a letter and
+ * sort menu, before or after the page's own content. On 2.1 sites,
+ * filters, letters, sorts and pages come from the 2.1 URL
+ * (`Legacy_Archives`) and the defaults from the 2.1 settings; other sites
+ * link them with query arguments (`?letter=B&orderby=count&order=DESC`)
+ * and use 2.1's defaults.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
@@ -85,8 +89,19 @@ class Archive_Pages {
 	}
 
 	/**
-	 * The archive page each 2.1 setting names: page ID → `movie` or a
-	 * taxonomy key.
+	 * Archive types, in settings order.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string[]
+	 */
+	const TYPES = [ 'movie', 'collection', 'genre', 'actor', 'director' ];
+
+	/**
+	 * The archive page of each type: page ID → `movie` or a taxonomy key.
+	 *
+	 * From the `archives.*` settings; a 2.1 site migrated before they
+	 * existed has none stored, and its 2.1 settings stand for them.
 	 *
 	 * @since 3.0.0
 	 *
@@ -96,11 +111,19 @@ class Archive_Pages {
 	 */
 	public function pages() : array {
 
-		$legacy = Legacy::get_instance();
-		$pages  = [];
-		foreach ( [ 'movie', 'collection', 'genre', 'actor' ] as $key ) {
-			$id = (int) $legacy->setting( "{$key}-archives" );
-			if ( $id && 'page' === get_post_type( $id ) ) {
+		$stored   = get_option( Settings::OPTION, [] );
+		$fallback = ! ( is_array( $stored ) && isset( $stored['archives'] ) ) && false !== get_option( Legacy::SETTINGS );
+		$settings = Settings::get_instance();
+		$legacy   = Legacy::get_instance();
+
+		$pages = [];
+		foreach ( self::TYPES as $key ) {
+			if ( $fallback ) {
+				$id = 'director' === $key ? 0 : (int) $legacy->setting( "{$key}-archives" );
+			} else {
+				$id = (int) $settings->get( "archives.{$key}" );
+			}
+			if ( $id && ! isset( $pages[ $id ] ) && 'page' === get_post_type( $id ) && 'trash' !== get_post_status( $id ) ) {
 				$pages[ $id ] = $key;
 			}
 		}
@@ -144,8 +167,8 @@ class Archive_Pages {
 	}
 
 	/**
-	 * The 2.1 archive route of this page: the request's when it is this
-	 * page's, else a blank one.
+	 * The archive route of this page: on 2.1 sites the request's when it
+	 * is this page's, else a blank one; elsewhere the query arguments.
 	 *
 	 * @since 3.0.0
 	 *
@@ -157,9 +180,14 @@ class Archive_Pages {
 	 */
 	private function route( string $type ) : array {
 
-		$route = Legacy_Archives::get_instance()->route();
+		$archives = Legacy_Archives::get_instance();
+		$route    = $archives->route();
 		if ( $route && $route['page'] === (int) get_the_ID() ) {
 			return $route;
+		}
+
+		if ( ! $archives->enabled() ) {
+			return $archives->query_route( $type, (int) get_the_ID() );
 		}
 
 		return [
@@ -247,12 +275,49 @@ class Archive_Pages {
 			$base  = array_merge( $this->url_args( $route ), [ 'view' => $route['view'] ] );
 			$pages = [];
 			for ( $n = 1; $n <= (int) $query->max_num_pages; $n++ ) {
-				$pages[ $n ] = $archives->url( array_merge( $base, [ 'paged' => $n ] ) );
+				$pages[ $n ] = $this->link( array_merge( $base, [ 'paged' => $n ] ), $var );
 			}
 			$output .= $this->pagination( $pages, $paged );
 		}
 
 		return $output;
+	}
+
+	/**
+	 * A link of an archive page: the 2.1 URL on 2.1 sites, query arguments
+	 * elsewhere (pages through the list's page variable, as shortcodes).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array  $args URL arguments (see `Legacy_Archives::url()`).
+	 * @param string $var  Page variable, for links to another page.
+	 *
+	 * @return string
+	 */
+	private function link( array $args, string $var = '' ) : string {
+
+		$archives = Legacy_Archives::get_instance();
+		if ( $archives->enabled() ) {
+			return $archives->url( $args );
+		}
+
+		$args  = wp_parse_args( $args, [ 'base' => '', 'view' => '', 'letter' => '', 'columns' => 0, 'rows' => 0, 'number' => 0, 'orderby' => '', 'order' => '', 'paged' => 1 ] );
+		$query = array_filter( [
+			'view'    => $args['view'],
+			'letter'  => $args['letter'],
+			'columns' => $args['columns'] && $args['rows'] ? (int) $args['columns'] : '',
+			'rows'    => $args['columns'] && $args['rows'] ? (int) $args['rows'] : '',
+			'number'  => (int) $args['number'] ? (int) $args['number'] : '',
+			'orderby' => $args['orderby'],
+			'order'   => $args['order'],
+		] );
+		if ( '' !== $var && 1 < (int) $args['paged'] ) {
+			$query[ $var ] = (int) $args['paged'];
+		}
+
+		return add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $query ) ), $args['base'] );
 	}
 
 	/**
@@ -374,16 +439,15 @@ class Archive_Pages {
 	 */
 	private function letters_menu( array $args, string $current, array $letters ) : string {
 
-		$archives = Legacy_Archives::get_instance();
-		$items    = '';
+		$items = '';
 		foreach ( str_split( '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ' ) as $letter ) {
 			$class  = 'wpmoly movies grid menu list item' . ( $letter === $current ? ' active' : '' );
 			$label  = in_array( $letter, $letters, true )
-				? '<a href="' . esc_url( $archives->url( array_merge( $args, [ 'letter' => $letter ] ) ) ) . '"' . ( $letter === $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $letter ) . '</a>'
+				? '<a href="' . esc_url( $this->link( array_merge( $args, [ 'letter' => $letter ] ) ) ) . '"' . ( $letter === $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $letter ) . '</a>'
 				: esc_html( $letter );
 			$items .= '<li id="wpmoly-movie-grid-menu-item-' . esc_attr( $letter ) . '" class="' . esc_attr( $class ) . '">' . $label . '</li>';
 		}
-		$items .= '<li id="wpmoly-movie-grid-menu-item-all" class="wpmoly movies grid menu list item"><a href="' . esc_url( $archives->url( array_merge( $args, [ 'letter' => '' ] ) ) ) . '">' . esc_html__( 'All', 'wpmovielibrary' ) . '</a></li>';
+		$items .= '<li id="wpmoly-movie-grid-menu-item-all" class="wpmoly movies grid menu list item"><a href="' . esc_url( $this->link( array_merge( $args, [ 'letter' => '' ] ) ) ) . '">' . esc_html__( 'All', 'wpmovielibrary' ) . '</a></li>';
 
 		return '<ul id="wpmoly-movie-grid-menu" class="wpmoly movies grid menu list wpmovielibrary-letters" aria-label="' . esc_attr__( 'First letter', 'wpmovielibrary' ) . '">' . $items . '</ul>';
 	}
@@ -404,7 +468,6 @@ class Archive_Pages {
 	private function movies_menu( array $route, string $view ) : string {
 
 		$legacy   = Legacy::get_instance();
-		$archives = Legacy_Archives::get_instance();
 		$columns  = $route['columns'] ? $route['columns'] : (int) $legacy->setting( 'movie-archives-grid-columns' );
 		$rows     = $route['rows'] ? $route['rows'] : (int) $legacy->setting( 'movie-archives-grid-rows' );
 		$orderby  = '' !== $route['orderby'] ? $route['orderby'] : (string) $legacy->setting( 'movie-archives-movies-orderby' );
@@ -419,7 +482,7 @@ class Archive_Pages {
 				'<li id="wpmoly-movie-grid-menu-item-alpha-%1$s" class="wpmoly movies grid menu list item%2$s"><a href="%3$s"%4$s>%5$s</a></li>',
 				esc_attr( strtolower( $direction ) ),
 				$direction === $order ? ' active' : '',
-				esc_url( $archives->url( array_merge( $args, [ 'order' => $direction, 'orderby' => 'title' ] ) ) ),
+				esc_url( $this->link( array_merge( $args, [ 'order' => $direction, 'orderby' => 'title' ] ) ) ),
 				$direction === $order ? ' aria-current="true"' : '',
 				esc_html( $label )
 			);
@@ -435,7 +498,7 @@ class Archive_Pages {
 					'<li id="wpmoly-movie-grid-menu-item-%1$s" class="wpmoly movies grid menu list item%2$s"><a href="%3$s"%4$s>%5$s</a></li>',
 					esc_attr( $name ),
 					$name === $view ? ' active' : '',
-					esc_url( $archives->url( array_merge( $args, [ 'view' => $name ] ) ) ),
+					esc_url( $this->link( array_merge( $args, [ 'view' => $name ] ) ) ),
 					$name === $view ? ' aria-current="true"' : '',
 					esc_html( $label )
 				);
@@ -510,7 +573,6 @@ class Archive_Pages {
 	private function terms( string $key ) : string {
 
 		$legacy   = Legacy::get_instance();
-		$archives = Legacy_Archives::get_instance();
 		$route    = $this->route( $key );
 		$taxonomy = Taxonomies::name( $key );
 
@@ -560,6 +622,8 @@ class Archive_Pages {
 			'genre'      => __( 'View all &laquo; %s &raquo; movies', 'wpmovielibrary' ),
 			/* translators: %s: actor name */
 			'actor'      => __( 'View all movies staring &laquo; %s &raquo;', 'wpmovielibrary' ),
+			/* translators: %s: director name */
+			'director'   => __( 'View all movies directed by &laquo; %s &raquo;', 'wpmovielibrary' ),
 		];
 
 		$items = '';
@@ -582,7 +646,7 @@ class Archive_Pages {
 		if ( 1 < $pages ) {
 			$urls = [];
 			for ( $n = 1; $n <= $pages; $n++ ) {
-				$urls[ $n ] = $archives->url( array_merge( $url_args, [ 'letter' => $route['letter'], 'paged' => $n ] ) );
+				$urls[ $n ] = $this->link( array_merge( $url_args, [ 'letter' => $route['letter'], 'paged' => $n ] ), $var );
 			}
 			$output .= $this->pagination( $urls, $paged );
 		}
@@ -629,7 +693,6 @@ class Archive_Pages {
 	 */
 	private function terms_menu( array $args, string $letter, string $taxonomy ) : string {
 
-		$archives = Legacy_Archives::get_instance();
 		$output   = $this->letters_menu( $args, $letter, $this->letters( $taxonomy ) );
 
 		$sorts = [
@@ -645,7 +708,7 @@ class Archive_Pages {
 				'<li id="wpmoly-movie-grid-menu-item-%1$s" class="wpmoly movies grid menu list item%2$s"><a href="%3$s"%4$s>%5$s</a></li>',
 				esc_attr( $id ),
 				$active ? ' active' : '',
-				esc_url( $archives->url( array_merge( $args, [ 'letter' => $letter, 'orderby' => $orderby, 'order' => $order ] ) ) ),
+				esc_url( $this->link( array_merge( $args, [ 'letter' => $letter, 'orderby' => $orderby, 'order' => $order ] ) ) ),
 				$active ? ' aria-current="true"' : '',
 				esc_html( $label )
 			);

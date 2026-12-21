@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-21T20:33:55+00:00\n"
+"POT-Creation-Date: 2026-12-21T21:05:19+00:00\n"
 "PO-Revision-Date: 2023-05-04 23:35+0200\n"
 "Last-Translator: Charlie MERLAND <charlie@caercam.org>\n"
 "Language-Team: \n"
@@ -53,7 +53,7 @@ msgid "Import Movies"
 msgstr "Importiere Filme"
 
 #: admin/class-backstage.php:259 admin/class-backstage.php:374
-#: admin/templates/layout.php:45 admin/templates/settings.php:47
+#: admin/templates/layout.php:45 admin/templates/settings.php:52
 #: includes/class-admin-bar.php:144
 msgid "Settings"
 msgstr "Einstellungen"
@@ -279,7 +279,7 @@ msgid "Rating"
 msgstr "Bewertung"
 
 #: admin/pages/class-movies.php:124 admin/pages/class-movies.php:233
-#: admin/templates/movies.php:122 admin/templates/settings.php:51
+#: admin/templates/movies.php:122 admin/templates/settings.php:56
 msgid "TMDb"
 msgstr ""
 
@@ -333,7 +333,8 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
-#: admin/pages/class-permalinks.php:60
+#: admin/pages/class-permalinks.php:60 config/patterns.php:24
+#: includes/class-settings.php:291
 msgid "Movie library"
 msgstr ""
 
@@ -369,63 +370,102 @@ msgid ""
 "the others."
 msgstr ""
 
-#: admin/pages/class-settings.php:136
+#: admin/pages/class-settings.php:138
 msgid "Card"
 msgstr ""
 
-#: admin/pages/class-settings.php:137
+#: admin/pages/class-settings.php:139
 msgid ""
 "Backdrop and poster above the main details, overview and actors. All on one "
 "card."
 msgstr ""
 
-#: admin/pages/class-settings.php:140 blocks/movie/editor/images.js:172
+#: admin/pages/class-settings.php:142 blocks/movie/editor/images.js:172
 #: build/movie/index.js:7
 msgid "Poster"
 msgstr "Plakat"
 
-#: admin/pages/class-settings.php:141
+#: admin/pages/class-settings.php:143
 msgid ""
 "Blurred backdrop and overlapping poster, crew beside the overview. Folded; "
 "an arrow unfolds the full credits."
 msgstr ""
 
-#: admin/pages/class-settings.php:144
+#: admin/pages/class-settings.php:146
 msgid "Tabs"
 msgstr ""
 
-#: admin/pages/class-settings.php:145
+#: admin/pages/class-settings.php:147
 msgid ""
 "Overview, details, cast and images in tabs; poster and key facts first, more "
 "details on demand."
 msgstr ""
 
-#: admin/pages/class-settings.php:148
+#: admin/pages/class-settings.php:150
 msgid "Boxed tabs"
 msgstr ""
 
-#: admin/pages/class-settings.php:149
+#: admin/pages/class-settings.php:151
 msgid "The same tabs, drawn as boxes."
 msgstr ""
 
-#: admin/pages/class-settings.php:152
+#: admin/pages/class-settings.php:154
 msgid "Sheet"
 msgstr ""
 
-#: admin/pages/class-settings.php:153
+#: admin/pages/class-settings.php:155
 msgid ""
 "A long database sheet: title bar, poster and backdrop, cast list, then "
 "storyline, details, box office and credits."
 msgstr ""
 
-#: admin/pages/class-settings.php:156
+#: admin/pages/class-settings.php:158
 msgid "Vintage"
 msgstr ""
 
-#: admin/pages/class-settings.php:157
+#: admin/pages/class-settings.php:159
 msgid ""
 "Dark banner over the backdrop and compact icon tabs: overview, credits, "
 "details, images and actors."
+msgstr ""
+
+#: admin/pages/class-settings.php:191 admin/templates/layout.php:42
+#: admin/templates/movies.php:21 includes/widgets/class-movies-widget.php:40
+#: includes/widgets/class-movies-widget.php:67
+#: includes/widgets/class-movies-widget.php:71
+msgid "Movies"
+msgstr "Filme"
+
+#: admin/pages/class-settings.php:192 includes/class-settings.php:292
+#: includes/display/class-formatter.php:902
+#: includes/widgets/class-taxonomies-widget.php:64
+#: public/patterns/movie-library.php:62
+msgid "Collections"
+msgstr "Sammlungen"
+
+#: admin/pages/class-settings.php:193 includes/class-settings.php:293
+#: includes/display/class-formatter.php:899
+#: includes/widgets/class-taxonomies-widget.php:65
+#: public/patterns/movie-library.php:56 blocks/movie/editor/details.js:236
+#: build/movie/index.js:3
+msgid "Genres"
+msgstr "Genres"
+
+#: admin/pages/class-settings.php:194 includes/class-settings.php:294
+#: includes/display/class-formatter.php:901
+#: includes/widgets/class-taxonomies-widget.php:66
+#: public/templates/card-vintage.php:27 public/templates/card.php:93
+msgid "Actors"
+msgstr "Schauspieler"
+
+#: admin/pages/class-settings.php:195 includes/class-settings.php:295
+#: includes/widgets/class-taxonomies-widget.php:67
+msgid "Directors"
+msgstr ""
+
+#. translators: %d: page ID
+#: admin/pages/class-settings.php:238
+msgid "#%d (no title)"
 msgstr ""
 
 #: admin/templates/about.php:26
@@ -798,7 +838,7 @@ msgstr "Schließen"
 msgid "Search TMDb"
 msgstr ""
 
-#: admin/templates/importer.php:178 admin/templates/settings.php:136
+#: admin/templates/importer.php:178 admin/templates/settings.php:141
 msgid "Search"
 msgstr "Suche"
 
@@ -811,13 +851,6 @@ msgstr ""
 #: admin/templates/importer.php:192
 msgid "Skip"
 msgstr ""
-
-#: admin/templates/layout.php:42 admin/templates/movies.php:21
-#: includes/widgets/class-movies-widget.php:40
-#: includes/widgets/class-movies-widget.php:67
-#: includes/widgets/class-movies-widget.php:71
-msgid "Movies"
-msgstr "Filme"
 
 #: admin/templates/layout.php:44
 msgid "Importer"
@@ -1205,124 +1238,159 @@ msgstr[1] ""
 msgid "Add a movie"
 msgstr ""
 
-#: admin/templates/settings.php:56
+#: admin/templates/settings.php:61
 msgid "API Key"
 msgstr "API-Key"
 
-#: admin/templates/settings.php:57
+#: admin/templates/settings.php:62
 msgid ""
 "Optional. Without a key, TMDb requests go through the wpMovieLibrary relay."
 msgstr ""
 
 #. translators: %s: last characters of the TMDb API key
-#: admin/templates/settings.php:61
+#: admin/templates/settings.php:66
 msgid "Key ending in %s; type another to replace it"
 msgstr ""
 
 #. translators: %s: last characters of the TMDb API key
-#: admin/templates/settings.php:62
+#: admin/templates/settings.php:67
 msgid "Remove the key (use the relay)"
 msgstr ""
 
-#: admin/templates/settings.php:70 includes/display/class-formatter.php:906
+#: admin/templates/settings.php:75 includes/display/class-formatter.php:906
 #: blocks/movie/editor/images.js:66 build/movie/index.js:7
 msgid "Language"
 msgstr "Sprachen"
 
-#: admin/templates/settings.php:71
+#: admin/templates/settings.php:76
 msgid "Preferred language for TMDb metadata, as an ISO 639-1 code."
 msgstr ""
 
-#: admin/templates/settings.php:74
+#: admin/templates/settings.php:79
 msgid "Search languages…"
 msgstr ""
 
-#: admin/templates/settings.php:79 includes/display/class-formatter.php:914
+#: admin/templates/settings.php:84 includes/display/class-formatter.php:914
 #: includes/widgets/class-movies-widget.php:93
 #: includes/widgets/class-movies-widget.php:100
 msgid "Country"
 msgstr "Land"
 
-#: admin/templates/settings.php:80
+#: admin/templates/settings.php:85
 msgid ""
 "Preferred country for release dates and certifications, as an ISO 3166-1 "
 "code."
 msgstr ""
 
-#: admin/templates/settings.php:83
+#: admin/templates/settings.php:88
 msgid "Search countries…"
 msgstr ""
 
-#: admin/templates/settings.php:90
+#: admin/templates/settings.php:95
 msgid "Display"
 msgstr ""
 
-#: admin/templates/settings.php:95
+#: admin/templates/settings.php:100
 msgid "Movie card"
 msgstr ""
 
-#: admin/templates/settings.php:96
+#: admin/templates/settings.php:101
 msgid ""
 "Where the movie card goes in the movie page, with classic themes. Block "
 "themes use the movie template."
 msgstr ""
 
-#: admin/templates/settings.php:100
+#: admin/templates/settings.php:105
 msgid "Before the content"
 msgstr ""
 
-#: admin/templates/settings.php:101
+#: admin/templates/settings.php:106
 msgid "After the content"
 msgstr ""
 
-#: admin/templates/settings.php:102
+#: admin/templates/settings.php:107
 #: includes/widgets/class-movies-widget.php:106
 #: includes/widgets/class-movies-widget.php:107
 msgid "Hidden"
 msgstr ""
 
-#: admin/templates/settings.php:108
+#: admin/templates/settings.php:113
 msgid "Card style"
 msgstr ""
 
-#: admin/templates/settings.php:109
+#: admin/templates/settings.php:114
 msgid ""
 "The layout of the movie card, with classic and block themes alike. Poster, "
 "tabs, sheet and vintage come from the 2017-19 movie headboxes. Colours and "
 "fonts follow your theme."
 msgstr ""
 
-#: admin/templates/settings.php:126
+#: admin/templates/settings.php:131
 msgid "Home page"
 msgstr ""
 
-#: admin/templates/settings.php:127
+#: admin/templates/settings.php:132
 msgid "Show movies with the latest posts on the home page."
 msgstr ""
 
-#: admin/templates/settings.php:137
+#: admin/templates/settings.php:142
 msgid "Include movies in the site search results."
 msgstr ""
 
-#: admin/templates/settings.php:147
+#: admin/templates/settings.php:152
 msgid "Compatibility mode"
 msgstr ""
 
-#: admin/templates/settings.php:148
+#: admin/templates/settings.php:153
 msgid ""
 "Keep this on so that themes and customizations made for version 2.1 keep "
 "working."
 msgstr ""
 
-#: admin/templates/settings.php:160
-msgid "Uninstall"
-msgstr "Deinstallieren"
-
 #: admin/templates/settings.php:165
-msgid "Delete the library"
+msgid "Archive pages"
 msgstr ""
 
 #: admin/templates/settings.php:166
+msgid ""
+"Pages that list your movies as a poster grid, or your collections, genres, "
+"actors and directors, with a menu to browse them by letter and sort them. "
+"The list is added to the content of the page."
+msgstr ""
+
+#: admin/templates/settings.php:176
+msgid "— None —"
+msgstr ""
+
+#: admin/templates/settings.php:182
+msgid "View page"
+msgstr ""
+
+#: admin/templates/settings.php:185
+msgid ""
+"This page has the same address as the movie archive, which takes its place: "
+"change the page slug, or the movie base in Settings → Permalinks."
+msgstr ""
+
+#: admin/templates/settings.php:193
+msgid ""
+"Creates a published page for each list above that has none. Other changes on "
+"this screen are not saved."
+msgstr ""
+
+#: admin/templates/settings.php:196
+msgid "Create the missing pages"
+msgstr ""
+
+#: admin/templates/settings.php:204
+msgid "Uninstall"
+msgstr "Deinstallieren"
+
+#: admin/templates/settings.php:209
+msgid "Delete the library"
+msgstr ""
+
+#: admin/templates/settings.php:210
 msgid ""
 "When the plugin is deleted, delete every movie with its downloaded images, "
 "the collections, genres, actors, directors and details, and the settings, "
@@ -1331,11 +1399,11 @@ msgid ""
 "version are removed and the library stays."
 msgstr ""
 
-#: admin/templates/settings.php:179
+#: admin/templates/settings.php:223
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
-#: admin/templates/settings.php:183
+#: admin/templates/settings.php:227
 msgid "Save Settings"
 msgstr ""
 
@@ -1896,8 +1964,45 @@ msgstr ""
 
 #: config/legacy.php:303
 msgid ""
-"Custom archive pages: they are kept as they are for now; a later update "
-"settles how they work in 3.0."
+"Archive pages: they are kept, and can be changed in the settings (Archive "
+"pages); their grids, sorts and menus follow your 2.1 settings."
+msgstr ""
+
+#: config/patterns.php:19 public/patterns/latest-movies.php:20
+#: public/patterns/movie-library.php:33
+msgid "Latest movies"
+msgstr ""
+
+#: config/patterns.php:20
+msgid "A heading and the six movies added last, as a poster grid."
+msgstr ""
+
+#: config/patterns.php:21 config/patterns.php:26
+msgid "movies"
+msgstr ""
+
+#: config/patterns.php:21
+msgid "posters"
+msgstr ""
+
+#: config/patterns.php:21 includes/display/class-legacy-archives.php:654
+#: includes/display/class-redirects.php:253
+msgid "grid"
+msgstr ""
+
+#: config/patterns.php:25
+msgid ""
+"A library page: introduction, the latest movies as a poster grid, and the "
+"genres and collections with their movie counts."
+msgstr ""
+
+#: config/patterns.php:26 includes/import/class-enrichment.php:363
+#: blocks/movie/editor/index.js:41 build/movie/index.js:8
+msgid "genres"
+msgstr "Genre"
+
+#: config/patterns.php:26
+msgid "collections"
 msgstr ""
 
 #: config/post-statuses.php:9
@@ -1955,7 +2060,8 @@ msgstr ""
 msgid "Search Movies"
 msgstr "Filme suchen"
 
-#: config/post-types.php:25 includes/display/class-archive-pages.php:241
+#: config/post-types.php:25 includes/display/class-archive-pages.php:269
+#: public/patterns/latest-movies.php:32 public/patterns/movie-library.php:45
 #: public/templates/block-archive.php:34
 msgid "No movies found."
 msgstr ""
@@ -2735,87 +2841,92 @@ msgstr ""
 msgid "&larr; Go to Subtitles"
 msgstr ""
 
-#: includes/class-settings.php:288
+#: includes/class-settings.php:332
 msgid "You are not allowed to manage settings."
 msgstr ""
 
-#: includes/display/class-archive-pages.php:302
+#: includes/display/class-archive-pages.php:367
 msgid "&laquo; Previous"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:317
+#: includes/display/class-archive-pages.php:382
 msgid "Next &raquo;"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:320
+#: includes/display/class-archive-pages.php:385
 msgid "Pages"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:386
+#: includes/display/class-archive-pages.php:450
 #: includes/widgets/class-movies-widget.php:59
 msgid "All"
 msgstr "Alle"
 
-#: includes/display/class-archive-pages.php:388
+#: includes/display/class-archive-pages.php:452
 msgid "First letter"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:417
+#: includes/display/class-archive-pages.php:480
 msgid "List ascendingly alphabetically"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:417
+#: includes/display/class-archive-pages.php:480
 msgid "List descendingly alphabetically"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:429
+#: includes/display/class-archive-pages.php:492
 msgid "Show movies as an extended list"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:430
+#: includes/display/class-archive-pages.php:493
 msgid "Show movies as a list of titles"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:431
+#: includes/display/class-archive-pages.php:494
 msgid "Show movies as a poster grid"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:445
+#: includes/display/class-archive-pages.php:508
 msgid "Sort the movies"
 msgstr ""
 
 #. translators: %s: collection name
-#: includes/display/class-archive-pages.php:558
+#: includes/display/class-archive-pages.php:620
 msgid "View all movies from collection &laquo; %s &raquo;"
 msgstr ""
 
 #. translators: %s: genre name
-#: includes/display/class-archive-pages.php:560
+#: includes/display/class-archive-pages.php:622
 msgid "View all &laquo; %s &raquo; movies"
 msgstr ""
 
 #. translators: %s: actor name
-#: includes/display/class-archive-pages.php:562
+#: includes/display/class-archive-pages.php:624
 msgid "View all movies staring &laquo; %s &raquo;"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:636
+#. translators: %s: director name
+#: includes/display/class-archive-pages.php:626
+msgid "View all movies directed by &laquo; %s &raquo;"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:699
 msgid "List alphabetically, ascendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:637
+#: includes/display/class-archive-pages.php:700
 msgid "List alphabetically, descendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:638
+#: includes/display/class-archive-pages.php:701
 msgid "List by movies count, ascendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:639
+#: includes/display/class-archive-pages.php:702
 msgid "List by movies count, descendingly"
 msgstr ""
 
-#: includes/display/class-archive-pages.php:654
+#: includes/display/class-archive-pages.php:717
 msgid "Sort the list"
 msgstr ""
 
@@ -2954,26 +3065,9 @@ msgstr ""
 msgid "TMDb Rating"
 msgstr ""
 
-#: includes/display/class-formatter.php:899
-#: includes/widgets/class-taxonomies-widget.php:65
-#: blocks/movie/editor/details.js:236 build/movie/index.js:3
-msgid "Genres"
-msgstr "Genres"
-
 #: includes/display/class-formatter.php:900
 msgid "Director"
 msgstr "Regisseur"
-
-#: includes/display/class-formatter.php:901
-#: includes/widgets/class-taxonomies-widget.php:66
-#: public/templates/card-vintage.php:27 public/templates/card.php:93
-msgid "Actors"
-msgstr "Schauspieler"
-
-#: includes/display/class-formatter.php:902
-#: includes/widgets/class-taxonomies-widget.php:64
-msgid "Collections"
-msgstr "Sammlungen"
 
 #: includes/display/class-formatter.php:904
 #: includes/widgets/class-movies-widget.php:84
@@ -3020,33 +3114,28 @@ msgstr "Produktion"
 msgid "Languages"
 msgstr "Sprachen"
 
-#: includes/display/class-legacy-archives.php:634
-#: includes/display/class-redirects.php:253
-msgid "grid"
-msgstr ""
-
-#: includes/display/class-legacy-archives.php:635
+#: includes/display/class-legacy-archives.php:655
 #: includes/display/class-redirects.php:254
 msgid "archives"
 msgstr ""
 
-#: includes/display/class-legacy-archives.php:636
+#: includes/display/class-legacy-archives.php:656
 #: includes/display/class-redirects.php:255
 msgid "list"
 msgstr ""
 
 #. translators: 1: meta or detail name, 2: meta or detail value
-#: includes/display/class-legacy-archives.php:1088
+#: includes/display/class-legacy-archives.php:1108
 msgid "Movies by %1$s: %2$s"
 msgstr ""
 
 #. translators: %s: letter
-#: includes/display/class-legacy-archives.php:1093
+#: includes/display/class-legacy-archives.php:1113
 msgid "Letter %s"
 msgstr ""
 
 #. translators: %s: page number
-#: includes/display/class-legacy-archives.php:1186
+#: includes/display/class-legacy-archives.php:1206
 msgid "Page %s"
 msgstr ""
 
@@ -3168,11 +3257,6 @@ msgstr ""
 msgid "IMDb id"
 msgstr ""
 
-#: includes/import/class-enrichment.php:363 blocks/movie/editor/index.js:41
-#: build/movie/index.js:8
-msgid "genres"
-msgstr "Genre"
-
 #: includes/import/class-enrichment.php:364 blocks/movie/editor/index.js:42
 #: build/movie/index.js:8
 msgid "actors"
@@ -3261,6 +3345,14 @@ msgstr[1] ""
 #: includes/migration/class-movie-migrator.php:183
 msgid ""
 "The movie was copied but could not be marked as migrated (database error)."
+msgstr ""
+
+#: includes/registrars/class-patterns.php:98
+msgid "Movie Library"
+msgstr ""
+
+#: includes/registrars/class-patterns.php:99
+msgid "Movie lists and library pages."
 msgstr ""
 
 #: includes/registrars/class-taxonomies.php:137
@@ -3542,10 +3634,6 @@ msgstr ""
 msgid "Taxonomy"
 msgstr "Kategorien"
 
-#: includes/widgets/class-taxonomies-widget.php:67
-msgid "Directors"
-msgstr ""
-
 #: includes/widgets/class-taxonomies-widget.php:71
 msgid "Show number of movies"
 msgstr ""
@@ -3593,6 +3681,16 @@ msgstr ""
 #. translators: %s: taxonomy name, such as Genres
 #: public/class-frontstage.php:267
 msgid "Movie %s"
+msgstr ""
+
+#: public/patterns/movie-library.php:21
+msgid "My movie library"
+msgstr ""
+
+#: public/patterns/movie-library.php:25
+msgid ""
+"The films I own, watched and loved, or still mean to watch. Browse the "
+"latest additions, or pick a genre or a collection."
 msgstr ""
 
 #: public/templates/card-poster.php:42 blocks/movie/editor/headbox.js:53

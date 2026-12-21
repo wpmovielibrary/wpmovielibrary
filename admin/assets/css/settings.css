@@ -15,6 +15,15 @@
 	text-transform: uppercase;
 }
 
+/* A section's introduction, under its title. */
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-settings .wpmovielibrary-settings-section-header .description {
+	font-weight: 400;
+	letter-spacing: normal;
+	margin: 6px 0 0;
+	max-width: 760px;
+	text-transform: none;
+}
+
 /* Settings Fields */
 
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-settings .wpmovielibrary-settings-section-fields {
@@ -274,4 +283,8 @@
 	color: #646970;
 	font-size: 12px;
 	line-height: 1.5;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-settings .wpmovielibrary-settings-field-input select + a {
+	margin-left: 8px;
 }

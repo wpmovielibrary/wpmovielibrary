@@ -273,6 +273,50 @@ class Settings {
 	}
 
 	/**
+	 * Create a published page for each archive that has none, and choose
+	 * it: "Movies", "Collections", "Genres", "Actors", "Directors".
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function create_archive_pages() {
+
+		if ( ! current_user_can( 'publish_pages' ) ) {
+			return;
+		}
+
+		$titles = [
+			// Not "Movies": its address would be the movie archive's.
+			'movie'      => __( 'Movie library', 'wpmovielibrary' ),
+			'collection' => __( 'Collections', 'wpmovielibrary' ),
+			'genre'      => __( 'Genres', 'wpmovielibrary' ),
+			'actor'      => __( 'Actors', 'wpmovielibrary' ),
+			'director'   => __( 'Directors', 'wpmovielibrary' ),
+		];
+
+		$values = [];
+		foreach ( $titles as $key => $title ) {
+			$page = (int) $this->get( "archives.{$key}" );
+			if ( $page && 'page' === get_post_type( $page ) && 'trash' !== get_post_status( $page ) ) {
+				continue;
+			}
+			$id = wp_insert_post( [
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_title'  => $title,
+			] );
+			if ( $id && ! is_wp_error( $id ) ) {
+				$values[ "archives.{$key}" ] = $id;
+			}
+		}
+
+		if ( $values ) {
+			$this->update( $values );
+		}
+	}
+
+	/**
 	 * Handle the settings form submission.
 	 *
 	 * Verifies nonce and capability, stores the submitted settings and
@@ -316,6 +360,10 @@ class Settings {
 		unset( $values['tmdb.api_key_remove'] );
 
 		$this->update( $values );
+
+		if ( ! empty( $_POST['wpmovielibrary_create_archives'] ) ) {
+			$this->create_archive_pages();
+		}
 
 		wp_safe_redirect( add_query_arg(
 			[

@@ -28,6 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $wpmovielibrary_slug = static fn( $value ) => sanitize_title( (string) $value );
+$wpmovielibrary_page = static fn( $value ) => absint( $value ) && 'page' === get_post_type( absint( $value ) ) ? (string) absint( $value ) : '';
 
 return [
 	'tmdb' => [
@@ -75,6 +76,16 @@ return [
 		// The 2.1 PHP API (wpmoly_* functions, WPMOLY_* classes, format
 		// filters) for themes written for 2.1; sites that ran 2.1 only.
 		'legacy_api' => [ 'type' => 'bool', 'default' => true ],
+	],
+	// Pages showing the movie archive or a taxonomy's terms, with 2.1's
+	// letter and sort menu (`Display\Archive_Pages`). Page IDs, empty for
+	// none.
+	'archives' => [
+		'movie'      => [ 'type' => 'string', 'default' => '', 'sanitize' => $wpmovielibrary_page, 'legacy' => 'movie-archives' ],
+		'collection' => [ 'type' => 'string', 'default' => '', 'sanitize' => $wpmovielibrary_page, 'legacy' => 'collection-archives' ],
+		'genre'      => [ 'type' => 'string', 'default' => '', 'sanitize' => $wpmovielibrary_page, 'legacy' => 'genre-archives' ],
+		'actor'      => [ 'type' => 'string', 'default' => '', 'sanitize' => $wpmovielibrary_page, 'legacy' => 'actor-archives' ],
+		'director'   => [ 'type' => 'string', 'default' => '', 'sanitize' => $wpmovielibrary_page ],
 	],
 	'uninstall' => [
 		// Off: uninstall removes settings and caches, movies and terms stay.

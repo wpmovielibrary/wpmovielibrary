@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use WPMovieLibrary\Display\Archive_Pages;
+use WPMovieLibrary\Display\Legacy_Archives;
 use WPMovieLibrary\Migration\Legacy;
 use WPMovieLibrary\Settings as SettingsManager;
 use function WPMovieLibrary\Support\Helpers\config;
@@ -163,10 +165,80 @@ class Settings {
 			'legacy_site'    => false !== get_option( Legacy::SETTINGS ),
 			'legacy_api'     => (bool) $settings->get( 'display.legacy_api' ),
 			'delete_data'    => (bool) $settings->get( 'uninstall.delete_data' ),
+			'archives'       => $this->archives( $settings ),
+			'pages'          => $this->pages(),
 			'languages'     => $languages,
 			'countries'     => $countries,
 			'saved'         => ! empty( $_GET['updated'] ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, set by our own redirect.
 		] );
+	}
+
+	/**
+	 * The archive page settings: label and chosen page, by type.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param SettingsManager $settings Settings.
+	 *
+	 * @return array[] `label`, `page` (ID, 0 for none), `url` and `shadowed`
+	 *                 (the page has the movie archive's address), by type.
+	 */
+	private function archives( SettingsManager $settings ) : array {
+
+		$labels = [
+			'movie'      => __( 'Movies', 'wpmovielibrary' ),
+			'collection' => __( 'Collections', 'wpmovielibrary' ),
+			'genre'      => __( 'Genres', 'wpmovielibrary' ),
+			'actor'      => __( 'Actors', 'wpmovielibrary' ),
+			'director'   => __( 'Directors', 'wpmovielibrary' ),
+		];
+
+		$chosen   = array_flip( Archive_Pages::get_instance()->pages() );
+		$archives = [];
+		foreach ( $labels as $key => $label ) {
+			$page             = (int) ( $chosen[ $key ] ?? 0 );
+			$archives[ $key ] = [
+				'label'    => $label,
+				'page'     => $page,
+				'url'      => $page ? (string) get_permalink( $page ) : '',
+				'shadowed' => false,
+			];
+		}
+
+		// A movie page at the movie archive's address is never reached
+		// (2.1 sites excepted: their 2.1 URLs serve it there).
+		$movie = $archives['movie']['page'];
+		if ( $movie && ! Legacy_Archives::get_instance()->enabled() && get_option( 'permalink_structure' ) ) {
+			$archives['movie']['shadowed'] = trim( (string) get_page_uri( $movie ), '/' ) === trim( (string) $settings->get( 'permalinks.movie' ), '/' );
+		}
+
+		return $archives;
+	}
+
+	/**
+	 * Pages to choose archives from: published and private pages, by title.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return string[] Title by page ID.
+	 */
+	private function pages() : array {
+
+		$pages = get_pages( [
+			'post_status' => 'publish,private',
+			'sort_column' => 'post_title',
+		] );
+
+		$titles = [];
+		foreach ( (array) $pages as $page ) {
+			$titles[ (int) $page->ID ] = '' !== $page->post_title ? $page->post_title : sprintf( /* translators: %d: page ID */ __( '#%d (no title)', 'wpmovielibrary' ), $page->ID );
+		}
+
+		return $titles;
 	}
 
 	/**
