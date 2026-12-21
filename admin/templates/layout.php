@@ -36,10 +36,14 @@ $post_type ??= '';
 	</div>
 	<div class="wpmovielibrary-menu">
 		<ul>
+			<?php if ( current_user_can( 'manage_options' ) ) : ?>
 			<li class="<?php echo esc_attr( 'wpmovielibrary' === $plugin_page ? 'is-active' : '' ); ?>"><a href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary' ) ); ?>"><?php esc_html_e( 'Dashboard', 'wpmovielibrary' ); ?></a></li>
+			<?php endif; ?>
 			<li class="<?php echo esc_attr( 'edit-movie' === $hook_suffix && 'movie' === $post_type ? 'is-active' : '' ); ?>"><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=movie' ) ); ?>"><?php esc_html_e( 'Movies', 'wpmovielibrary' ); ?></a></li>
+			<?php if ( current_user_can( 'manage_options' ) ) : ?>
 			<li class="<?php echo esc_attr( 'wpmovielibrary-importer' === $plugin_page ? 'is-active' : '' ); ?>"><a href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-importer' ) ); ?>"><?php esc_html_e( 'Importer', 'wpmovielibrary' ); ?></a></li>
 			<li class="<?php echo esc_attr( 'wpmovielibrary-settings' === $plugin_page ? 'is-active' : '' ); ?>"><a href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-settings' ) ); ?>"><?php esc_html_e( 'Settings', 'wpmovielibrary' ); ?></a></li>
+			<?php endif; ?>
 		</ul>
 	</div>
 	<?php if ( '' !== $content ) : ?>

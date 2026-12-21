@@ -243,9 +243,11 @@ defined( 'ABSPATH' ) || exit;
 				<div class="wpmovielibrary-movies-empty" x-show="! loading && loaded && ! items.length" x-cloak>
 					<p x-text="chips().length || query.post_status ? i18n.noResults : i18n.noMovies"></p>
 					<button type="button" class="button" x-show="chips().length" x-on:click="clear()"><?php esc_html_e( 'Clear all filters', 'wpmovielibrary' ); ?></button>
+					<?php if ( current_user_can( 'manage_options' ) ) : ?>
 					<p x-show="! chips().length && ! query.post_status">
 						<a class="button button-primary is-brand" href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-importer' ) ); ?>"><?php esc_html_e( 'Import Movies', 'wpmovielibrary' ); ?></a>
 					</p>
+					<?php endif; ?>
 				</div>
 			</div>
 
