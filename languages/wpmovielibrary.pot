@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T11:07:41+00:00\n"
+"POT-Creation-Date: 2026-12-21T11:58:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: wpmovielibrary\n"
@@ -54,7 +54,7 @@ msgstr ""
 
 #: admin/class-backstage.php:253
 #: admin/templates/layout.php:45
-#: admin/templates/settings.php:43
+#: admin/templates/settings.php:47
 msgid "Settings"
 msgstr ""
 
@@ -68,7 +68,7 @@ msgstr ""
 #: admin/class-backstage.php:445
 #: admin/templates/partials/library-widget.php:25
 #: admin/templates/partials/taxonomy-row.php:39
-#: includes/widgets/class-statistics-widget.php:104
+#: includes/widgets/class-statistics-widget.php:120
 #: admin/assets/js/movies.js:114
 msgid "%s movie"
 msgid_plural "%s movies"
@@ -221,6 +221,7 @@ msgstr ""
 #: admin/pages/class-movies.php:110
 #: admin/templates/movies.php:118
 #: admin/templates/partials/movie-card.php:35
+#: includes/display/class-formatter.php:612
 #: blocks/movie/editor/rating.js:58
 #: build/movie/index.js:5
 msgid "Not rated"
@@ -229,7 +230,7 @@ msgstr ""
 #. translators: %s: rating, e.g. "3.5"
 #. translators: %s: rating out of 5
 #: admin/pages/class-movies.php:112
-#: includes/display/class-formatter.php:550
+#: includes/display/class-formatter.php:680
 msgid "Rated %s out of 5"
 msgstr ""
 
@@ -262,7 +263,7 @@ msgstr ""
 #: admin/templates/importer.php:176
 #: admin/templates/importer.php:177
 #: admin/templates/movies.php:88
-#: includes/display/class-formatter.php:758
+#: includes/display/class-formatter.php:890
 #: blocks/movie/editor/details.js:48
 #: build/movie/index.js:3
 msgid "Year"
@@ -270,7 +271,7 @@ msgstr ""
 
 #: admin/pages/class-movies.php:122
 #: admin/pages/class-movies.php:226
-#: includes/display/class-formatter.php:759
+#: includes/display/class-formatter.php:891
 #: blocks/movie/editor/details.js:51
 #: build/movie/index.js:3
 msgid "Runtime"
@@ -279,7 +280,7 @@ msgstr ""
 #: admin/pages/class-movies.php:123
 #: admin/pages/class-movies.php:227
 #: admin/templates/movies.php:106
-#: includes/display/class-formatter.php:766
+#: includes/display/class-formatter.php:898
 #: includes/widgets/class-movies-widget.php:85
 msgid "Rating"
 msgstr ""
@@ -287,12 +288,12 @@ msgstr ""
 #: admin/pages/class-movies.php:124
 #: admin/pages/class-movies.php:233
 #: admin/templates/movies.php:122
-#: admin/templates/settings.php:47
+#: admin/templates/settings.php:51
 msgid "TMDb"
 msgstr ""
 
 #: admin/pages/class-movies.php:125
-#: includes/display/class-formatter.php:771
+#: includes/display/class-formatter.php:903
 #: includes/widgets/class-movies-widget.php:83
 msgid "Status"
 msgstr ""
@@ -304,7 +305,7 @@ msgstr ""
 
 #. translators: %d: minutes
 #: admin/pages/class-movies.php:129
-#: includes/display/class-formatter.php:428
+#: includes/display/class-formatter.php:499
 #: blocks/movie/editor/format.js:42
 #: build/movie/index.js:3
 msgid "%d min"
@@ -376,53 +377,53 @@ msgstr ""
 msgid "The movie library bases were not changed: each base must be different from the others."
 msgstr ""
 
-#: admin/pages/class-settings.php:135
+#: admin/pages/class-settings.php:136
 msgid "Card"
 msgstr ""
 
-#: admin/pages/class-settings.php:136
+#: admin/pages/class-settings.php:137
 msgid "Backdrop and poster above the main details, overview and actors. All on one card."
 msgstr ""
 
-#: admin/pages/class-settings.php:139
+#: admin/pages/class-settings.php:140
 #: blocks/movie/editor/images.js:172
 #: build/movie/index.js:7
 msgid "Poster"
 msgstr ""
 
-#: admin/pages/class-settings.php:140
+#: admin/pages/class-settings.php:141
 msgid "Blurred backdrop and overlapping poster, crew beside the overview. Folded; an arrow unfolds the full credits."
 msgstr ""
 
-#: admin/pages/class-settings.php:143
+#: admin/pages/class-settings.php:144
 msgid "Tabs"
 msgstr ""
 
-#: admin/pages/class-settings.php:144
+#: admin/pages/class-settings.php:145
 msgid "Overview, details, cast and images in tabs; poster and key facts first, more details on demand."
 msgstr ""
 
-#: admin/pages/class-settings.php:147
+#: admin/pages/class-settings.php:148
 msgid "Boxed tabs"
 msgstr ""
 
-#: admin/pages/class-settings.php:148
+#: admin/pages/class-settings.php:149
 msgid "The same tabs, drawn as boxes."
 msgstr ""
 
-#: admin/pages/class-settings.php:151
+#: admin/pages/class-settings.php:152
 msgid "Sheet"
 msgstr ""
 
-#: admin/pages/class-settings.php:152
+#: admin/pages/class-settings.php:153
 msgid "A long database sheet: title bar, poster and backdrop, cast list, then storyline, details, box office and credits."
 msgstr ""
 
-#: admin/pages/class-settings.php:155
+#: admin/pages/class-settings.php:156
 msgid "Vintage"
 msgstr ""
 
-#: admin/pages/class-settings.php:156
+#: admin/pages/class-settings.php:157
 msgid "Dark banner over the backdrop and compact icon tabs: overview, credits, details, images and actors."
 msgstr ""
 
@@ -568,7 +569,7 @@ msgid "Search TMDb"
 msgstr ""
 
 #: admin/templates/importer.php:178
-#: admin/templates/settings.php:132
+#: admin/templates/settings.php:136
 msgid "Search"
 msgstr ""
 
@@ -676,8 +677,8 @@ msgid "Cancel"
 msgstr ""
 
 #: admin/templates/movies.php:179
-#: includes/display/class-formatter.php:752
-#: includes/widgets/class-details-widget.php:65
+#: includes/display/class-formatter.php:884
+#: includes/widgets/class-details-widget.php:66
 #: includes/widgets/class-movies-widget.php:67
 #: includes/widgets/class-statistics-widget.php:58
 #: includes/widgets/class-taxonomies-widget.php:57
@@ -791,7 +792,7 @@ msgstr ""
 #. translators: %s: number of genres
 #: admin/templates/partials/library-widget.php:62
 #: admin/templates/partials/taxonomy-row.php:41
-#: includes/widgets/class-statistics-widget.php:108
+#: includes/widgets/class-statistics-widget.php:124
 msgid "%s genre"
 msgid_plural "%s genres"
 msgstr[0] ""
@@ -799,7 +800,7 @@ msgstr[1] ""
 
 #. translators: %s: number of directors
 #: admin/templates/partials/library-widget.php:64
-#: includes/widgets/class-statistics-widget.php:112
+#: includes/widgets/class-statistics-widget.php:128
 msgid "%s director"
 msgid_plural "%s directors"
 msgstr[0] ""
@@ -807,7 +808,7 @@ msgstr[1] ""
 
 #. translators: %s: number of actors
 #: admin/templates/partials/library-widget.php:66
-#: includes/widgets/class-statistics-widget.php:110
+#: includes/widgets/class-statistics-widget.php:126
 msgid "%s actor"
 msgid_plural "%s actors"
 msgstr[0] ""
@@ -815,7 +816,7 @@ msgstr[1] ""
 
 #. translators: %s: number of collections
 #: admin/templates/partials/library-widget.php:68
-#: includes/widgets/class-statistics-widget.php:106
+#: includes/widgets/class-statistics-widget.php:122
 msgid "%s collection"
 msgid_plural "%s collections"
 msgstr[0] ""
@@ -974,117 +975,125 @@ msgstr ""
 msgid "Add a movie"
 msgstr ""
 
-#: admin/templates/settings.php:52
+#: admin/templates/settings.php:56
 msgid "API Key"
 msgstr ""
 
-#: admin/templates/settings.php:53
+#: admin/templates/settings.php:57
 msgid "Optional. Without a key, TMDb requests go through the wpMovieLibrary relay."
 msgstr ""
 
 #. translators: %s: last characters of the TMDb API key
-#: admin/templates/settings.php:57
+#: admin/templates/settings.php:61
 msgid "Key ending in %s; type another to replace it"
 msgstr ""
 
 #. translators: %s: last characters of the TMDb API key
-#: admin/templates/settings.php:58
+#: admin/templates/settings.php:62
 msgid "Remove the key (use the relay)"
 msgstr ""
 
-#: admin/templates/settings.php:66
-#: includes/display/class-formatter.php:774
+#: admin/templates/settings.php:70
+#: includes/display/class-formatter.php:906
 #: blocks/movie/editor/images.js:66
 #: build/movie/index.js:7
 msgid "Language"
 msgstr ""
 
-#: admin/templates/settings.php:67
+#: admin/templates/settings.php:71
 msgid "Preferred language for TMDb metadata, as an ISO 639-1 code."
 msgstr ""
 
-#: admin/templates/settings.php:70
+#: admin/templates/settings.php:74
 msgid "Search languages…"
 msgstr ""
 
-#: admin/templates/settings.php:75
-#: includes/display/class-formatter.php:782
+#: admin/templates/settings.php:79
+#: includes/display/class-formatter.php:914
 #: includes/widgets/class-movies-widget.php:93
 #: includes/widgets/class-movies-widget.php:100
 msgid "Country"
 msgstr ""
 
-#: admin/templates/settings.php:76
+#: admin/templates/settings.php:80
 msgid "Preferred country for release dates and certifications, as an ISO 3166-1 code."
 msgstr ""
 
-#: admin/templates/settings.php:79
+#: admin/templates/settings.php:83
 msgid "Search countries…"
 msgstr ""
 
-#: admin/templates/settings.php:86
+#: admin/templates/settings.php:90
 msgid "Display"
 msgstr ""
 
-#: admin/templates/settings.php:91
+#: admin/templates/settings.php:95
 msgid "Movie card"
 msgstr ""
 
-#: admin/templates/settings.php:92
+#: admin/templates/settings.php:96
 msgid "Where the movie card goes in the movie page, with classic themes. Block themes use the movie template."
 msgstr ""
 
-#: admin/templates/settings.php:96
+#: admin/templates/settings.php:100
 msgid "Before the content"
 msgstr ""
 
-#: admin/templates/settings.php:97
+#: admin/templates/settings.php:101
 msgid "After the content"
 msgstr ""
 
-#: admin/templates/settings.php:98
+#: admin/templates/settings.php:102
 #: includes/widgets/class-movies-widget.php:106
 #: includes/widgets/class-movies-widget.php:107
 msgid "Hidden"
 msgstr ""
 
-#: admin/templates/settings.php:104
+#: admin/templates/settings.php:108
 msgid "Card style"
 msgstr ""
 
-#: admin/templates/settings.php:105
+#: admin/templates/settings.php:109
 msgid "The layout of the movie card, with classic and block themes alike. Poster, tabs, sheet and vintage come from the 2017-19 movie headboxes. Colours and fonts follow your theme."
 msgstr ""
 
-#: admin/templates/settings.php:122
+#: admin/templates/settings.php:126
 msgid "Home page"
 msgstr ""
 
-#: admin/templates/settings.php:123
+#: admin/templates/settings.php:127
 msgid "Show movies with the latest posts on the home page."
 msgstr ""
 
-#: admin/templates/settings.php:133
+#: admin/templates/settings.php:137
 msgid "Include movies in the site search results."
 msgstr ""
 
-#: admin/templates/settings.php:144
+#: admin/templates/settings.php:147
+msgid "Version 2.1 functions"
+msgstr ""
+
+#: admin/templates/settings.php:148
+msgid "Keep the functions, classes and filters of version 2.1 (wpmoly_get_movie_meta(), WPMOLY_Movies…) for themes and child themes written for it. Turn it off once your theme no longer uses them."
+msgstr ""
+
+#: admin/templates/settings.php:160
 msgid "Uninstall"
 msgstr ""
 
-#: admin/templates/settings.php:149
+#: admin/templates/settings.php:165
 msgid "Delete the library"
 msgstr ""
 
-#: admin/templates/settings.php:150
+#: admin/templates/settings.php:166
 msgid "When the plugin is deleted, delete every movie with its downloaded images, the collections, genres, actors, directors and details, and the settings, including everything version 2.1 stored: the library cannot be restored afterwards, by any version. Otherwise only the settings and caches of this version are removed and the library stays."
 msgstr ""
 
-#: admin/templates/settings.php:163
+#: admin/templates/settings.php:179
 msgid "Settings saved."
 msgstr ""
 
-#: admin/templates/settings.php:167
+#: admin/templates/settings.php:183
 msgid "Save Settings"
 msgstr ""
 
@@ -1607,75 +1616,75 @@ msgstr ""
 msgid "Image from the movie"
 msgstr ""
 
-#: config/legacy.php:133
+#: config/legacy.php:141
 msgid "Actors imported per movie: 3.0 imports the first 20 actors."
 msgstr ""
 
-#: config/legacy.php:141
+#: config/legacy.php:149
 msgid "Alternative country for release dates and certifications: 3.0 falls back to the United States."
 msgstr ""
 
-#: config/legacy.php:149
+#: config/legacy.php:157
 msgid "Image sizes: 3.0 downloads posters and backdrops in their original size."
 msgstr ""
 
-#: config/legacy.php:158
+#: config/legacy.php:166
 msgid "Image titles and descriptions: 3.0 titles images \"Title (year) — poster\" and leaves the description empty."
 msgstr ""
 
-#: config/legacy.php:182
+#: config/legacy.php:190
 msgid "Deleting a movie: 3.0 keeps its images in the media library."
 msgstr ""
 
-#: config/legacy.php:187
+#: config/legacy.php:195
 msgid "Categories and tags: 3.0 does not attach them to movies."
 msgstr ""
 
-#: config/legacy.php:198
+#: config/legacy.php:206
 msgid "Disabled taxonomies: 3.0 always registers collections, genres and actors."
 msgstr ""
 
-#: config/legacy.php:211
+#: config/legacy.php:219
 msgid "Automatic genres and actors: 3.0 always fills them on import."
 msgstr ""
 
-#: config/legacy.php:219
+#: config/legacy.php:227
 msgid "Taxonomies on other post types: 3.0 attaches collections, genres and actors to movies only."
 msgstr ""
 
-#: config/legacy.php:235
+#: config/legacy.php:243
 msgid "Excerpts: 3.0 shows the overview as excerpt of movies that have none."
 msgstr ""
 
-#: config/legacy.php:240
+#: config/legacy.php:248
 msgid "Excerpt length: 3.0 uses the WordPress excerpt length."
 msgstr ""
 
-#: config/legacy.php:248
+#: config/legacy.php:256
 msgid "Date format: 3.0 uses the site date format (Settings → General)."
 msgstr ""
 
-#: config/legacy.php:256
+#: config/legacy.php:264
 msgid "Runtime format: 3.0 shows runtimes as \"2 h 28 min\"."
 msgstr ""
 
-#: config/legacy.php:264
+#: config/legacy.php:272
 msgid "Cache expiration: 3.0 keeps cached data for a day."
 msgstr ""
 
-#: config/legacy.php:272
-msgid "Ratings out of 10: 3.0 shows personal ratings as five stars. No equivalent."
+#: config/legacy.php:280
+msgid "Ratings out of 10: 3.0 keeps showing them out of 10 (ten stars). To show five stars, add this snippet:"
 msgstr ""
 
-#: config/legacy.php:277
+#: config/legacy.php:285
 msgid "Movie metadata, details and headbox tabs: 3.0 shows a fixed set in the movie card (its theme follows your 2.1 headbox theme and can be changed in the settings); the card theme shows can be changed with the wpmovielibrary/card/meta and wpmovielibrary/card/details filters."
 msgstr ""
 
-#: config/legacy.php:282
+#: config/legacy.php:290
 msgid "Untranslated country and language names: 3.0 shows them in the site language."
 msgstr ""
 
-#: config/legacy.php:287
+#: config/legacy.php:295
 msgid "Custom archive pages: they are kept as they are for now; a later update settles how they work in 3.0."
 msgstr ""
 
@@ -1735,7 +1744,7 @@ msgid "Search Movies"
 msgstr ""
 
 #: config/post-types.php:25
-#: includes/display/class-archive-pages.php:175
+#: includes/display/class-archive-pages.php:234
 #: public/templates/block-archive.php:34
 msgid "No movies found."
 msgstr ""
@@ -1749,7 +1758,7 @@ msgid "All Movies"
 msgstr ""
 
 #: config/post-types.php:28
-#: public/class-frontstage.php:253
+#: public/class-frontstage.php:255
 msgid "Movie Archives"
 msgstr ""
 
@@ -2520,52 +2529,178 @@ msgstr ""
 msgid "You are not allowed to manage settings."
 msgstr ""
 
+#: includes/display/class-archive-pages.php:295
+msgid "&laquo; Previous"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:310
+msgid "Next &raquo;"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:313
+msgid "Pages"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:379
+#: includes/widgets/class-movies-widget.php:59
+msgid "All"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:381
+msgid "First letter"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:410
+msgid "List ascendingly alphabetically"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:410
+msgid "List descendingly alphabetically"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:422
+msgid "Show movies as an extended list"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:423
+msgid "Show movies as a list of titles"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:424
+msgid "Show movies as a poster grid"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:438
+msgid "Sort the movies"
+msgstr ""
+
+#. translators: %s: collection name
+#: includes/display/class-archive-pages.php:551
+msgid "View all movies from collection &laquo; %s &raquo;"
+msgstr ""
+
+#. translators: %s: genre name
+#: includes/display/class-archive-pages.php:553
+msgid "View all &laquo; %s &raquo; movies"
+msgstr ""
+
+#. translators: %s: actor name
+#: includes/display/class-archive-pages.php:555
+msgid "View all movies staring &laquo; %s &raquo;"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:629
+msgid "List alphabetically, ascendingly"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:630
+msgid "List alphabetically, descendingly"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:631
+msgid "List by movies count, ascendingly"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:632
+msgid "List by movies count, descendingly"
+msgstr ""
+
+#: includes/display/class-archive-pages.php:647
+msgid "Sort the list"
+msgstr ""
+
 #. translators: %s: TMDb rating out of 10
-#: includes/display/class-formatter.php:332
+#: includes/display/class-formatter.php:338
+#: includes/display/class-formatter.php:445
 msgid "%s/10"
 msgstr ""
 
-#: includes/display/class-formatter.php:355
+#: includes/display/class-formatter.php:371
 msgctxt "list separator"
 msgid ", "
 msgstr ""
 
 #. translators: %s: rating out of 5
-#: includes/display/class-formatter.php:377
+#: includes/display/class-formatter.php:448
 msgid "%s/5"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes
-#: includes/display/class-formatter.php:426
+#: includes/display/class-formatter.php:497
 #: blocks/movie/editor/format.js:46
 #: build/movie/index.js:3
 msgid "%1$d h %2$02d min"
 msgstr ""
 
 #. translators: %s: amount of US dollars
-#: includes/display/class-formatter.php:455
+#: includes/display/class-formatter.php:526
 msgid "$%s"
 msgstr ""
 
-#: includes/display/class-formatter.php:750
+#: includes/display/class-formatter.php:613
+msgid "Junk"
+msgstr ""
+
+#: includes/display/class-formatter.php:614
+msgid "Very bad"
+msgstr ""
+
+#: includes/display/class-formatter.php:615
+msgid "Bad"
+msgstr ""
+
+#: includes/display/class-formatter.php:616
+msgid "Not that bad"
+msgstr ""
+
+#: includes/display/class-formatter.php:617
+msgid "Average"
+msgstr ""
+
+#: includes/display/class-formatter.php:618
+msgid "Not bad"
+msgstr ""
+
+#: includes/display/class-formatter.php:619
+msgid "Good"
+msgstr ""
+
+#: includes/display/class-formatter.php:620
+msgid "Very good"
+msgstr ""
+
+#: includes/display/class-formatter.php:621
+msgid "Excellent"
+msgstr ""
+
+#: includes/display/class-formatter.php:622
+msgid "Masterpiece"
+msgstr ""
+
+#. translators: %s: rating out of 10
+#: includes/display/class-formatter.php:673
+msgid "Rated %s out of 10"
+msgstr ""
+
+#: includes/display/class-formatter.php:882
 msgid "TMDb ID"
 msgstr ""
 
-#: includes/display/class-formatter.php:751
+#: includes/display/class-formatter.php:883
 msgid "IMDb Id"
 msgstr ""
 
-#: includes/display/class-formatter.php:753
+#: includes/display/class-formatter.php:885
 msgid "Original Title"
 msgstr ""
 
-#: includes/display/class-formatter.php:754
+#: includes/display/class-formatter.php:886
 #: blocks/movie/editor/details.js:26
 #: build/movie/index.js:3
 msgid "Tagline"
 msgstr ""
 
-#: includes/display/class-formatter.php:755
+#: includes/display/class-formatter.php:887
 #: public/templates/card-tabs.php:24
 #: public/templates/card-vintage.php:23
 #: public/templates/card.php:86
@@ -2574,17 +2709,17 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: includes/display/class-formatter.php:756
+#: includes/display/class-formatter.php:888
 #: includes/widgets/class-movies-widget.php:91
 #: includes/widgets/class-movies-widget.php:98
 msgid "Release Date"
 msgstr ""
 
-#: includes/display/class-formatter.php:757
+#: includes/display/class-formatter.php:889
 msgid "Local Release Date"
 msgstr ""
 
-#: includes/display/class-formatter.php:760
+#: includes/display/class-formatter.php:892
 #: includes/widgets/class-movies-widget.php:95
 #: includes/widgets/class-movies-widget.php:102
 #: blocks/movie/editor/details.js:58
@@ -2592,114 +2727,132 @@ msgstr ""
 msgid "Certification"
 msgstr ""
 
-#: includes/display/class-formatter.php:761
+#: includes/display/class-formatter.php:893
 #: blocks/movie/editor/details.js:67
 #: build/movie/index.js:3
 msgid "Budget"
 msgstr ""
 
-#: includes/display/class-formatter.php:762
+#: includes/display/class-formatter.php:894
 #: blocks/movie/editor/details.js:73
 #: build/movie/index.js:3
 msgid "Revenue"
 msgstr ""
 
-#: includes/display/class-formatter.php:763
+#: includes/display/class-formatter.php:895
 #: blocks/movie/editor/details.js:84
 #: build/movie/index.js:3
 msgid "Homepage"
 msgstr ""
 
-#: includes/display/class-formatter.php:764
+#: includes/display/class-formatter.php:896
 msgid "Original Language"
 msgstr ""
 
-#: includes/display/class-formatter.php:765
+#: includes/display/class-formatter.php:897
 msgid "TMDb Rating"
 msgstr ""
 
-#: includes/display/class-formatter.php:767
+#: includes/display/class-formatter.php:899
 #: includes/widgets/class-taxonomies-widget.php:65
 #: blocks/movie/editor/details.js:236
 #: build/movie/index.js:3
 msgid "Genres"
 msgstr ""
 
-#: includes/display/class-formatter.php:768
+#: includes/display/class-formatter.php:900
 msgid "Director"
 msgstr ""
 
-#: includes/display/class-formatter.php:769
+#: includes/display/class-formatter.php:901
 #: includes/widgets/class-taxonomies-widget.php:66
 #: public/templates/card-vintage.php:27
 #: public/templates/card.php:93
 msgid "Actors"
 msgstr ""
 
-#: includes/display/class-formatter.php:770
+#: includes/display/class-formatter.php:902
 #: includes/widgets/class-taxonomies-widget.php:64
 msgid "Collections"
 msgstr ""
 
-#: includes/display/class-formatter.php:772
+#: includes/display/class-formatter.php:904
 #: includes/widgets/class-movies-widget.php:84
 msgid "Media"
 msgstr ""
 
-#: includes/display/class-formatter.php:773
+#: includes/display/class-formatter.php:905
 msgid "Format"
 msgstr ""
 
-#: includes/display/class-formatter.php:775
+#: includes/display/class-formatter.php:907
 msgid "Subtitles"
 msgstr ""
 
-#: includes/display/class-formatter.php:776
+#: includes/display/class-formatter.php:908
 msgid "Producer"
 msgstr ""
 
-#: includes/display/class-formatter.php:777
+#: includes/display/class-formatter.php:909
 msgid "Director of Photography"
 msgstr ""
 
-#: includes/display/class-formatter.php:778
+#: includes/display/class-formatter.php:910
 msgid "Original Music Composer"
 msgstr ""
 
-#: includes/display/class-formatter.php:779
+#: includes/display/class-formatter.php:911
 msgid "Author"
 msgstr ""
 
-#: includes/display/class-formatter.php:780
+#: includes/display/class-formatter.php:912
 msgid "Writer"
 msgstr ""
 
-#: includes/display/class-formatter.php:781
+#: includes/display/class-formatter.php:913
 #: includes/widgets/class-movies-widget.php:92
 #: includes/widgets/class-movies-widget.php:99
 msgid "Production"
 msgstr ""
 
-#: includes/display/class-formatter.php:783
+#: includes/display/class-formatter.php:915
 #: includes/widgets/class-movies-widget.php:94
 #: includes/widgets/class-movies-widget.php:101
 msgid "Languages"
 msgstr ""
 
+#: includes/display/class-legacy-archives.php:634
 #: includes/display/class-redirects.php:253
 msgid "grid"
 msgstr ""
 
+#: includes/display/class-legacy-archives.php:635
 #: includes/display/class-redirects.php:254
 msgid "archives"
 msgstr ""
 
+#: includes/display/class-legacy-archives.php:636
 #: includes/display/class-redirects.php:255
 msgid "list"
 msgstr ""
 
+#. translators: 1: meta or detail name, 2: meta or detail value
+#: includes/display/class-legacy-archives.php:1088
+msgid "Movies by %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: letter
+#: includes/display/class-legacy-archives.php:1093
+msgid "Letter %s"
+msgstr ""
+
+#. translators: %s: page number
+#: includes/display/class-legacy-archives.php:1180
+msgid "Page %s"
+msgstr ""
+
 #. translators: %s: a movie field label, such as Director
-#: includes/display/class-shortcodes.php:724
+#: includes/display/class-shortcodes.php:739
 msgid "%s:"
 msgstr ""
 
@@ -2872,6 +3025,10 @@ msgstr ""
 msgid "This movie is not in the importer."
 msgstr ""
 
+#: includes/legacy/class-api.php:514
+msgid "Not rated yet!"
+msgstr ""
+
 #: includes/migration/class-migration.php:344
 msgid "Your 2.1 settings could not be copied: check the plugin settings."
 msgstr ""
@@ -2988,61 +3145,61 @@ msgstr ""
 msgid "This person is not in the movie's TMDb cast."
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:39
-#: includes/widgets/class-details-widget.php:65
+#: includes/widgets/class-details-widget.php:40
+#: includes/widgets/class-details-widget.php:66
 msgid "Movie Details"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:42
+#: includes/widgets/class-details-widget.php:43
 msgid "The values of a movie detail (status, media…), linked to their movies."
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:66
+#: includes/widgets/class-details-widget.php:67
 #: includes/widgets/class-movies-widget.php:68
 #: includes/widgets/class-statistics-widget.php:59
 #: includes/widgets/class-taxonomies-widget.php:58
 msgid "Description"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:67
+#: includes/widgets/class-details-widget.php:68
 msgid "Detail"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:68
+#: includes/widgets/class-details-widget.php:69
 #: includes/widgets/class-taxonomies-widget.php:70
 msgid "Show as dropdown"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:121
+#: includes/widgets/class-details-widget.php:122
+msgid "Select a rating"
+msgstr ""
+
+#: includes/widgets/class-details-widget.php:146
 msgid "Select a status"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:122
+#: includes/widgets/class-details-widget.php:147
 msgid "Select a media"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:123
+#: includes/widgets/class-details-widget.php:148
 msgid "Select a language"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:124
+#: includes/widgets/class-details-widget.php:149
 msgid "Select subtitles"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:125
+#: includes/widgets/class-details-widget.php:150
 msgid "Select a format"
 msgstr ""
 
-#: includes/widgets/class-details-widget.php:128
+#: includes/widgets/class-details-widget.php:153
 msgid "Select"
 msgstr ""
 
 #: includes/widgets/class-movies-widget.php:43
 msgid "Latest, random or best rated movies, or movies by status, media or metadata."
-msgstr ""
-
-#: includes/widgets/class-movies-widget.php:59
-msgid "All"
 msgstr ""
 
 #: includes/widgets/class-movies-widget.php:74
@@ -3142,7 +3299,7 @@ msgstr ""
 msgid "Random movies: leave out the movie being viewed"
 msgstr ""
 
-#: includes/widgets/class-movies-widget.php:189
+#: includes/widgets/class-movies-widget.php:205
 msgid "Nothing to display."
 msgstr ""
 
@@ -3205,37 +3362,37 @@ msgstr ""
 msgid "Number of items (0 for all)"
 msgstr ""
 
-#: includes/widgets/class-taxonomies-widget.php:118
+#: includes/widgets/class-taxonomies-widget.php:134
 msgid "Select a collection"
 msgstr ""
 
-#: includes/widgets/class-taxonomies-widget.php:119
+#: includes/widgets/class-taxonomies-widget.php:135
 msgid "Select a genre"
 msgstr ""
 
-#: includes/widgets/class-taxonomies-widget.php:120
+#: includes/widgets/class-taxonomies-widget.php:136
 msgid "Select an actor"
 msgstr ""
 
-#: includes/widgets/class-taxonomies-widget.php:121
+#: includes/widgets/class-taxonomies-widget.php:137
 msgid "Select a director"
 msgstr ""
 
-#: public/class-frontstage.php:244
+#: public/class-frontstage.php:246
 msgid "Single Movie"
 msgstr ""
 
-#: public/class-frontstage.php:245
+#: public/class-frontstage.php:247
 msgid "Displays a movie: its card, then its content and comments."
 msgstr ""
 
-#: public/class-frontstage.php:254
-#: public/class-frontstage.php:266
+#: public/class-frontstage.php:256
+#: public/class-frontstage.php:268
 msgid "Displays the movies as a poster grid."
 msgstr ""
 
 #. translators: %s: taxonomy name, such as Genres
-#: public/class-frontstage.php:265
+#: public/class-frontstage.php:267
 msgid "Movie %s"
 msgstr ""
 
@@ -3310,6 +3467,11 @@ msgstr ""
 
 #: public/templates/card-sheet.php:26
 msgid "Technical details"
+msgstr ""
+
+#. translators: after a rating, as in 7/10
+#: public/templates/card-sheet.php:33
+msgid "/10"
 msgstr ""
 
 #. translators: after a rating, as in 4.5/5
