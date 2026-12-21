@@ -138,8 +138,8 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 
 | Route | Permission | Purpose |
 |---|---|---|
-| `GET /tmdb/search?query=&year=&page=` | `edit_posts` | TMDb search, normalized by `Mapper::search_results()`; `tt…` (IMDb, through `find`), `tmdb:{id}` or a bare number look the movie up directly |
-| `GET /tmdb/movies/{tmdb_id}` | `edit_posts` | Normalized TMDb details, preview only, nothing written |
+| `GET /tmdb/search?query=&year=&page=` | movie `edit_posts` | TMDb search, normalized by `Mapper::search_results()`; `tt…` (IMDb, through `find`), `tmdb:{id}` or a bare number look the movie up directly |
+| `GET /tmdb/movies/{tmdb_id}` | movie `edit_posts` | Normalized TMDb details, preview only, nothing written |
 | `GET /movies?search=&{taxonomy key}=&year=&runtime=&rating=&unrated=&tmdb=&post_status=&orderby=&order=&page=&per_page=` | movie `edit_posts` | `Query\Movies`: taxonomy keys take term ids (any of them; several taxonomies all match), ranges are `min-max` with either end optional, `tmdb` is `synced`/`pending`/`none`, `post_status` among publish/future/draft/pending/private (private only with `read_private_posts`; `status` is the detail taxonomy), `orderby` `title`/`year`/`runtime`/`rating`/`date` (numeric sorts keep movies without the value, last). Returns `items` (`Movies::item()`: id, titles, year, runtime, rating, `tmdb`, status, date, poster, `terms` by taxonomy key, links), `total`, `pages`, `filters` (names of the filtered terms) and `counts` by status |
 | `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
 | `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
@@ -147,7 +147,7 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 | `POST /import` (`titles`, at most 100) | `manage_options` | Create import drafts |
 | `POST /import/{enqueue\|dequeue\|delete}` (`ids`) | `manage_options` + `edit_post` / `delete_post` per movie | Queue matched drafts, put queued movies back, delete drafts with their images |
 | `POST /import/{id}/match` (`tmdb_id`) | `manage_options` + `edit_post` | Import the TMDb movie into the draft, TMDb title included |
-| `POST /import/{id}/step` (`step`: `data`\|`poster`\|`backdrop`\|`publish`) | `manage_options` + `edit_post` | One queue step; TMDb errors keep their status and `retry_after` |
+| `POST /import/{id}/step` (`step`: `data`\|`poster`\|`backdrop`\|`publish`) | `manage_options` + `edit_post` (+ `publish_post` to publish) | One queue step; TMDb errors keep their status and `retry_after`; `publish` refuses a movie without snapshot (409) |
 | `GET /enrichment` | `manage_options` | Enrichment state (`Enrichment::summary()`): `message`, `pending`, `enriched`, `without_id`, `failed` |
 | `GET /enrichment/movies?page=&per_page=` | `manage_options` | Movies to enrich (TMDb id, no snapshot, not failed), by title |
 | `POST /enrichment/{id}` | `manage_options` + `edit_post` | Enrich one movie (first sync rule, missing poster/backdrop); returns `kept` labels; a 429 is returned as is, other errors mark the movie failed |
@@ -155,6 +155,8 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 | `GET /migration` | `manage_options` | Migration state (`Migration::summary()`): progress, failed movies, settings report with labels |
 | `POST /migration/batch` (`retry`) | `manage_options` | Migrate a batch (2 s, 50 movies); `retry` clears the failures first |
 | `POST /migration/dismiss` | `manage_options` | Hide the settings report |
+
+`/movies/{id}/import` and `/movies/{id}/images` refuse a trashed movie (409).
 
 The TMDb → plugin mapping lives **only** server-side (`Mapper`), shared by the editor block, the importer and enrichment. `/import` writes meta outside the editor's entity store: the block must refresh the edited record from the response, or a later editor save writes stale meta back.
 

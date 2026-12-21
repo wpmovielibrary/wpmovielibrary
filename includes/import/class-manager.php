@@ -551,6 +551,15 @@ class Manager {
 				}
 				break;
 			case 'publish':
+				// A movie whose data step failed or never ran stays queued.
+				if ( ! $importer->snapshot( $post_id ) ) {
+					$result = new WP_Error( 'wpmoly_not_imported', __( 'This movie has no TMDb data yet: it cannot be published.', 'wpmovielibrary' ), [ 'status' => 409 ] );
+					break;
+				}
+				if ( ! current_user_can( 'publish_post', $post_id ) ) {
+					$result = new WP_Error( 'wpmoly_cannot_publish', __( 'You are not allowed to publish this movie.', 'wpmovielibrary' ), [ 'status' => 403 ] );
+					break;
+				}
 				$result = wp_update_post( [
 					'ID'            => $post_id,
 					'post_status'   => 'publish',

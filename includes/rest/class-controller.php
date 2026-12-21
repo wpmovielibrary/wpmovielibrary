@@ -832,7 +832,8 @@ class Controller {
 	 */
 	public function can_search() : bool {
 
-		return current_user_can( 'edit_posts' );
+		// Whoever may edit movies, as the movie list.
+		return $this->can_list_movies();
 	}
 
 	/**
@@ -865,6 +866,10 @@ class Controller {
 		$post = get_post( (int) $request['id'] );
 		if ( ! $post || 'movie' !== $post->post_type ) {
 			return new WP_Error( 'wpmoly_invalid_movie', __( 'Invalid movie.', 'wpmovielibrary' ), [ 'status' => 404 ] );
+		}
+
+		if ( 'trash' === $post->post_status ) {
+			return new WP_Error( 'wpmoly_trashed_movie', __( 'This movie is in the trash: restore it first.', 'wpmovielibrary' ), [ 'status' => 409 ] );
 		}
 
 		return current_user_can( 'edit_post', $post->ID );
