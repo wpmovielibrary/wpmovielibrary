@@ -17,6 +17,8 @@
  * @var string  $card_themes_url URL of the style illustrations.
  * @var bool    $display_home    Movies on the home page.
  * @var bool    $display_search  Movies in the search results.
+ * @var bool    $legacy_site     The site ran 2.1.
+ * @var bool    $legacy_api      The 2.1 PHP API is defined.
  * @var bool    $delete_data     Delete the library on uninstall.
  * @var bool    $saved           Whether the settings were just saved.
  */
@@ -32,6 +34,8 @@ $tmdb_country ??= 'US';
 $display_card ??= 'before';
 $display_home ??= false;
 $display_search ??= true;
+$legacy_site ??= false;
+$legacy_api ??= true;
 $delete_data ??= false;
 $saved ??= false;
 ?>
@@ -137,6 +141,18 @@ $saved ??= false;
 							<input type="checkbox" id="wpmoly-display-search" name="wpmovielibrary_settings[display][search]" value="1"<?php checked( $display_search ); ?>>
 						</div>
 					</div>
+					<?php if ( $legacy_site ) : ?>
+					<div class="wpmovielibrary-settings-field">
+						<div class="wpmovielibrary-settings-field-label">
+							<label for="wpmoly-display-legacy-api"><?php esc_html_e( 'Version 2.1 functions', 'wpmovielibrary' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Keep the functions, classes and filters of version 2.1 (wpmoly_get_movie_meta(), WPMOLY_Movies…) for themes and child themes written for it. Turn it off once your theme no longer uses them.', 'wpmovielibrary' ); ?></p>
+						</div>
+						<div class="wpmovielibrary-settings-field-input">
+							<input type="hidden" name="wpmovielibrary_settings[display][legacy_api]" value="0">
+							<input type="checkbox" id="wpmoly-display-legacy-api" name="wpmovielibrary_settings[display][legacy_api]" value="1"<?php checked( $legacy_api ); ?>>
+						</div>
+					</div>
+					<?php endif; ?>
 				</div>
 			</div>
 			<div class="wpmovielibrary-settings-section">

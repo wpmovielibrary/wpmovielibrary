@@ -72,6 +72,9 @@ return [
 		'home'   => [ 'type' => 'bool', 'default' => false, 'legacy' => 'frontpage' ],
 		// Movies in the site search results.
 		'search' => [ 'type' => 'bool', 'default' => true, 'legacy' => 'search' ],
+		// The 2.1 PHP API (wpmoly_* functions, WPMOLY_* classes, format
+		// filters) for themes written for 2.1; sites that ran 2.1 only.
+		'legacy_api' => [ 'type' => 'bool', 'default' => true ],
 	],
 	'uninstall' => [
 		// Off: uninstall removes settings and caches, movies and terms stay.

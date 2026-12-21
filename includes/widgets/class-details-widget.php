@@ -109,7 +109,7 @@ class Details_Widget extends Widget {
 			// As 2.1: every rating with its 2.1 label, linked to the
 			// movies with that rating (`/movies/rating/3.5/`).
 			$formatter = Formatter::get_instance();
-			foreach ( $this->rating_labels() as $rating => $label ) {
+			foreach ( $formatter->rating_labels() as $rating => $label ) {
 				$items[] = [
 					'label' => ! empty( $instance['list'] )
 						? sprintf( '%s (%s&#9733;)', $label, $rating )
@@ -151,32 +151,6 @@ class Details_Widget extends Widget {
 		];
 
 		return $this->links( $items, ! empty( $instance['list'] ), $prompts[ $detail ] ?? __( 'Select', 'wpmovielibrary' ) );
-	}
-	/**
-	 * The 2.1 rating labels, by rating (2.1 wordings, so its translations
-	 * apply).
-	 *
-	 * @since 3.0.0
-	 *
-	 * @access private
-	 *
-	 * @return string[]
-	 */
-	private function rating_labels() : array {
-
-		return [
-			'0.0' => __( 'Not rated', 'wpmovielibrary' ),
-			'0.5' => __( 'Junk', 'wpmovielibrary' ),
-			'1.0' => __( 'Very bad', 'wpmovielibrary' ),
-			'1.5' => __( 'Bad', 'wpmovielibrary' ),
-			'2.0' => __( 'Not that bad', 'wpmovielibrary' ),
-			'2.5' => __( 'Average', 'wpmovielibrary' ),
-			'3.0' => __( 'Not bad', 'wpmovielibrary' ),
-			'3.5' => __( 'Good', 'wpmovielibrary' ),
-			'4.0' => __( 'Very good', 'wpmovielibrary' ),
-			'4.5' => __( 'Excellent', 'wpmovielibrary' ),
-			'5.0' => __( 'Masterpiece', 'wpmovielibrary' ),
-		];
 	}
 
 	/**

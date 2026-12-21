@@ -122,6 +122,7 @@ class Library {
 		add_action( 'wpmovielibrary/run', [ $this, 'rehearsal' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'background' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'foreground' ] );
+		add_action( 'wpmovielibrary/run', [ $this, 'legacy' ] );
 	}
 
 	/**
@@ -256,6 +257,32 @@ class Library {
 		require_once WPMOLY_PATH . 'public/class-frontstage.php';
 
 		$this->frontstage = Frontstage::get_instance();
+	}
+
+	/**
+	 * Define the 2.1 PHP API (functions, `WPMOLY_*` classes, format
+	 * filters) for themes written for 2.1: on a site that ran 2.1, while
+	 * the `display.legacy_api` setting is on. Runs on `plugins_loaded`,
+	 * before themes load.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function legacy() {
+
+		require_once WPMOLY_PATH . 'includes/legacy/class-api.php';
+
+		if ( ! Legacy\API::wanted() ) {
+			return;
+		}
+
+		require_once WPMOLY_PATH . 'includes/legacy/functions.php';
+		require_once WPMOLY_PATH . 'includes/legacy/class-wpmoly-movies.php';
+		require_once WPMOLY_PATH . 'includes/legacy/class-wpmoly-utils.php';
+		require_once WPMOLY_PATH . 'includes/legacy/class-wpmoly-settings.php';
+
+		Legacy\API::get_instance();
 	}
 
 	/**

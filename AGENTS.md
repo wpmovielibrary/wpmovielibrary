@@ -112,7 +112,8 @@ includes/
   migration/         # 2.1 → 3.0 migration: Legacy (2.1 reader), Settings_Migrator, Movie_Migrator, Migration (state, drivers)
   cli/               # WP-CLI commands (`wp wpmoly migrate`)
   support/           # Stateless infrastructure: Activator, Uninstaller, Template, helpers.php
-  display/           # Front end: Formatter, Card, Shortcodes, Redirects
+  display/           # Front end: Formatter, Card, Shortcodes, Redirects, Archive_Pages, Legacy_Archives
+  legacy/            # The 2.1 PHP API for 2.1 themes: API (logic), functions.php and WPMOLY_* shims (2.1 sites only)
   widgets/           # The 2.1 widgets: Widget (base), Details, Movies, Statistics, Taxonomies
 config/              # Plain-PHP arrays defining post types, taxonomies, meta, statuses, defaults, l10n
 admin/
@@ -248,6 +249,7 @@ Material Symbols, Sharp, filled (Apache 2.0), inline SVG in the templates, colou
 - Dependencies loaded explicitly via `require_once` in `load_dependencies()`, no autoloader. Feature-specific files may be required lazily at first use.
 - No static utility methods, no helper functions — logic belongs in dedicated classes
 - Every PHP file starts with an `ABSPATH` guard (config files and templates included), every folder holds a silence `index.php`. Output escaped, input sanitized, nonces and capabilities checked on every write: zero errors on the WPCS security sniffs and Plugin Check.
+- **Exception:** the 2.1 PHP API in `includes/legacy/` (decided 2026-12-21): `functions.php` (the `wpmoly_*` functions 2.1 themes call) and the global `WPMOLY_Movies`, `WPMOLY_Utils`, `WPMOLY_Settings` classes, each guarded by `function_exists`/`class_exists`, thin shims over `Legacy\API`, which holds the logic and hooks the 2.1 format filters (`wpmoly_format_movie_{key}`, `wpmoly_movie_rating_stars`, `wpmoly_movie_meta_link`). Loaded by `Library::legacy()` only on a site that ran 2.1 and while `display.legacy_api` is on (default on, shown in the settings on 2.1 sites only). Read-only, values in their 2.1 shape from 3.0 data. Never add 3.0 features there.
 - **Exception:** `config()` in `includes/support/helpers.php` (namespace `WPMovieLibrary\Support\Helpers`) — the only permitted procedural helper. Do not add others.
 - **Exception:** admin page classes under `admin/pages/` (`Dashboard`, `Settings`, `Importer`, `Movies`, namespace `WPMovieLibrary\Admin`) are **single-action classes**: one public `__invoke()` that collects data and renders the matching template, instantiated on demand by `Backstage` (`( new Dashboard )()`). Template wiring lives in the `Renderable` trait (`admin/traits/trait-renderable.php`), `protected render( string $template, array $data = [] ) : void`. `WPMovieLibrary\Admin\Settings` (the page) imports the business class as `use WPMovieLibrary\Settings as SettingsManager;`.
 - **Exception:** widgets (`includes/widgets/`) extend `WP_Widget` and are instantiated by WordPress: no singleton. Their fields are declared once in `fields()` (form, saving, defaults).
@@ -269,6 +271,7 @@ Material Symbols, Sharp, filled (Apache 2.0), inline SVG in the templates, colou
 | `WPMovieLibrary\Migration` | `includes/migration/` | `Legacy`, `Settings_Migrator`, `Movie_Migrator`, `Migration` |
 | `WPMovieLibrary\CLI` | `includes/cli/` | `Command` |
 | `WPMovieLibrary\Display` | `includes/display/` | `Formatter`, `Card`, `Shortcodes`, `Redirects`, `Archive_Pages`, `Legacy_Archives` |
+| `WPMovieLibrary\Legacy` | `includes/legacy/` | `API` (2.1 PHP API; global `wpmoly_*` functions and `WPMOLY_*` classes beside it) |
 | `WPMovieLibrary\Widgets` | `includes/widgets/` | `Widget` (abstract), `Details_Widget`, `Movies_Widget`, `Statistics_Widget`, `Taxonomies_Widget` |
 | `WPMovieLibrary\Support\Helpers` | `includes/support/helpers.php` | `config()` (function) |
 

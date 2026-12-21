@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use WPMovieLibrary\Migration\Legacy;
 use WPMovieLibrary\Settings as SettingsManager;
 use function WPMovieLibrary\Support\Helpers\config;
 
@@ -159,6 +160,8 @@ class Settings {
 			'card_themes_url' => WPMOLY_URL . 'admin/assets/images/card-styles/',
 			'display_home'   => (bool) $settings->get( 'display.home' ),
 			'display_search' => (bool) $settings->get( 'display.search' ),
+			'legacy_site'    => false !== get_option( Legacy::SETTINGS ),
+			'legacy_api'     => (bool) $settings->get( 'display.legacy_api' ),
 			'delete_data'    => (bool) $settings->get( 'uninstall.delete_data' ),
 			'languages'     => $languages,
 			'countries'     => $countries,

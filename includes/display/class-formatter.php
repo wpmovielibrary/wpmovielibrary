@@ -597,6 +597,33 @@ class Formatter {
 	}
 
 	/**
+	 * The 2.1 rating labels, by rating (2.1 wordings, so its translations
+	 * apply).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return string[]
+	 */
+	public function rating_labels() : array {
+
+		return [
+			'0.0' => __( 'Not rated', 'wpmovielibrary' ),
+			'0.5' => __( 'Junk', 'wpmovielibrary' ),
+			'1.0' => __( 'Very bad', 'wpmovielibrary' ),
+			'1.5' => __( 'Bad', 'wpmovielibrary' ),
+			'2.0' => __( 'Not that bad', 'wpmovielibrary' ),
+			'2.5' => __( 'Average', 'wpmovielibrary' ),
+			'3.0' => __( 'Not bad', 'wpmovielibrary' ),
+			'3.5' => __( 'Good', 'wpmovielibrary' ),
+			'4.0' => __( 'Very good', 'wpmovielibrary' ),
+			'4.5' => __( 'Excellent', 'wpmovielibrary' ),
+			'5.0' => __( 'Masterpiece', 'wpmovielibrary' ),
+		];
+	}
+
+	/**
 	 * The scale personal ratings are shown on: 5, or 10 on a 2.1 site
 	 * that showed them out of 10 (2.1 `format-rating`). Ratings are
 	 * stored out of 5 either way.
