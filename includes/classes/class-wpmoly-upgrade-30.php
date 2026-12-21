@@ -435,8 +435,8 @@ if ( ! class_exists( 'WPMOLY_Upgrade_30' ) ) :
 		}
 
 		/**
-		 * Whether the current screen belongs to the plugin, or is the
-		 * WordPress dashboard: the full notice shows there.
+		 * Whether the current screen belongs to the plugin: the full
+		 * notice shows there only (too intrusive elsewhere).
 		 *
 		 * @since    2.1.5.2
 		 *
@@ -449,8 +449,7 @@ if ( ! class_exists( 'WPMOLY_Upgrade_30' ) ) :
 				return false;
 			}
 
-			return 'dashboard' === $screen->id
-				|| 'movie' === $screen->post_type
+			return 'movie' === $screen->post_type
 				|| in_array( $screen->taxonomy, array( 'collection', 'genre', 'actor' ), true )
 				|| false !== strpos( $screen->id, 'wpmovielibrary' );
 		}
@@ -468,8 +467,8 @@ if ( ! class_exists( 'WPMOLY_Upgrade_30' ) ) :
 		}
 
 		/**
-		 * Print the notices: the full one on the dashboard and the
-		 * plugin's screens, a short dismissible one elsewhere.
+		 * Print the notices: the full one on the plugin's screens, a
+		 * short dismissible one elsewhere.
 		 *
 		 * @since    2.1.5.2
 		 */
