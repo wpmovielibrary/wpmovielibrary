@@ -115,6 +115,14 @@ return [
 		'tax-archives-terms-order'     => 'ASC',
 		'tax-archives-terms-per-page'  => 50,
 		'tax-archives-terms-limit'     => 999,
+		// 2.1 archive menus and titles (letters, sort, views).
+		'movie-archives-menu'           => 1,
+		'movie-archives-title-rewrite'  => 1,
+		'movie-archives-frontend-edit'  => 0,
+		'movie-archives-movies-limit'   => 99,
+		'tax-archives-menu'             => 1,
+		'tax-archives-title-rewrite'    => 1,
+		'tax-archives-frontend-edit'    => 0,
 	],
 
 	// Defaults 2.1 translated when they were saved: a value in the same

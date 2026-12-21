@@ -17,11 +17,11 @@ use WPMovieLibrary\Registrars\Taxonomies;
 use WPMovieLibrary\Settings;
 
 /**
- * Permanent redirects for the 2.1 URLs 3.0 no longer serves: meta and
- * detail URLs (`/movies/{key}/{value}/`, translated or not), with their
- * grid views and pages, and the grid views of the movie archive. A key
- * matching a taxonomy leads to the term's archive, any other key to the
- * movie archive.
+ * Redirects for the 2.1 URLs 3.0 does not serve itself: a key held by a
+ * taxonomy under the movie base (`/movies/genres/drama/`) leads to the
+ * term's archive (301); what `Legacy_Archives` cannot read either leads
+ * to the movie archive (302). Filtered and sorted archives, under the
+ * movie base or the archive pages, are served by `Legacy_Archives`.
  *
  * Only requests that would end in a 404 are redirected: what 3.0 serves
  * itself (`/movies/media/dvd/` details archives) is left alone.

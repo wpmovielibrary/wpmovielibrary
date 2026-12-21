@@ -116,10 +116,12 @@ class Frontstage {
 		require_once WPMOLY_PATH . 'includes/display/class-shortcodes.php';
 		require_once WPMOLY_PATH . 'includes/display/class-redirects.php';
 		require_once WPMOLY_PATH . 'includes/display/class-archive-pages.php';
+		require_once WPMOLY_PATH . 'includes/display/class-legacy-archives.php';
 
 		Display\Shortcodes::get_instance();
 		Display\Redirects::get_instance();
 		Display\Archive_Pages::get_instance();
+		Display\Legacy_Archives::get_instance();
 
 		require_once WPMOLY_PATH . 'includes/widgets/class-widget.php';
 		require_once WPMOLY_PATH . 'includes/widgets/class-details-widget.php';
