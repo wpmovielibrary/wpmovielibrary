@@ -263,7 +263,7 @@ class Legacy_Archives {
 		}
 
 		$route = get_option( 'permalink_structure' ) ? $this->match( (string) $wp->request ) : $this->match_query( $wp->query_vars );
-		if ( ! $route ) {
+		if ( ! $route || $this->is_term( $wp, $route ) ) {
 			return;
 		}
 
@@ -276,6 +276,38 @@ class Legacy_Archives {
 				$wp->query_vars['paged'] = $route['paged'];
 			}
 		}
+	}
+
+	/**
+	 * Whether WordPress matched the request to an existing term of a 3.0
+	 * taxonomy, without 2.1 view or sort: the term archive serves it
+	 * (the language detail lives at `/movies/language/fr/`, where 2.1
+	 * filtered spoken languages).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param WP    $wp    Current WordPress environment.
+	 * @param array $route Route.
+	 *
+	 * @return bool
+	 */
+	private function is_term( WP $wp, array $route ) : bool {
+
+		if ( '' !== $route['view'] || 1 < $route['paged'] ) {
+			return false;
+		}
+
+		foreach ( Taxonomies::names() as $taxonomy ) {
+			$object = get_taxonomy( $taxonomy );
+			$var    = $object && $object->query_var ? $object->query_var : '';
+			if ( '' !== $var && ! empty( $wp->query_vars[ $var ] ) && is_string( $wp->query_vars[ $var ] ) && get_term_by( 'slug', $wp->query_vars[ $var ], $taxonomy ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -872,7 +904,7 @@ class Legacy_Archives {
 	private function listed( string $key, string $value, string $field, string $table ) : array {
 
 		$code  = 'countries' === $table ? strtoupper( $value ) : strtolower( $value );
-		$names = [ $value ];
+		$names = array_unique( [ $value, str_replace( '-', ' ', $value ) ] );
 		foreach ( $this->english( $table ) as $list ) {
 			if ( isset( $list[ $code ] ) ) {
 				$names[] = (string) $list[ $code ];

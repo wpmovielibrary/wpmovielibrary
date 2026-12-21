@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WP_Post;
+use WPMovieLibrary\Migration\Legacy;
 use WPMovieLibrary\Migration\Migration;
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
@@ -315,11 +316,16 @@ class Formatter {
 		}
 
 		$value = (string) $items[0]['name'];
+		$link  = $args['links'] && $this->meta_links();
 
 		switch ( $key ) {
 			case 'release_date':
 			case 'local_release_date':
-				return esc_html( $this->date( $value, (string) $args['date_format'] ) );
+				$date = esc_html( $this->date( $value, (string) $args['date_format'] ) );
+				// 2.1 linked a year to the year, a date to the day.
+				return $link ? $this->meta_link( $key, preg_match( '/^[0-9]{4}$/', wp_strip_all_tags( $date ) ) ? substr( $value, 0, 4 ) : $value, $date ) : $date;
+			case 'certification':
+				return $link ? $this->meta_link( $key, $value, esc_html( $value ) ) : esc_html( $value );
 			case 'runtime':
 				return esc_html( $this->runtime( (int) $value ) );
 			case 'budget':
@@ -340,19 +346,80 @@ class Formatter {
 				return wp_kses_post( wpautop( $value ) );
 		}
 
+		$codes = array_column( $items, 'name' );
 		if ( 'production_countries' === $key ) {
 			$items = array_map( fn( $item ) => [ 'name' => $this->country( $item['name'] ) ], $items );
 		} elseif ( 'spoken_languages' === $key ) {
 			$items = array_map( fn( $item ) => [ 'name' => $this->language( $item['name'] ) ], $items );
 		}
 
+		// 2.1 linked these lists to their filtered archives.
+		$linked = $link && in_array( $key, [ 'production_countries', 'spoken_languages', 'production_companies', 'producer', 'composer', 'author', 'photography' ], true );
+
 		$parts = [];
-		foreach ( $items as $item ) {
-			$name    = esc_html( $item['name'] );
-			$parts[] = $args['links'] && ! empty( $item['url'] ) ? sprintf( '<a href="%s">%s</a>', esc_url( $item['url'] ), $name ) : $name;
+		foreach ( $items as $i => $item ) {
+			$name = esc_html( $item['name'] );
+			if ( $args['links'] && ! empty( $item['url'] ) ) {
+				$parts[] = sprintf( '<a href="%s">%s</a>', esc_url( $item['url'] ), $name );
+			} elseif ( $linked ) {
+				$parts[] = $this->meta_link( $key, (string) ( $codes[ $i ] ?? $item['name'] ), $name );
+			} else {
+				$parts[] = $name;
+			}
 		}
 
 		return implode( esc_html_x( ', ', 'list separator', 'wpmovielibrary' ), $parts );
+	}
+
+	/**
+	 * Whether meta link to their 2.1 filtered archives here: on a 2.1
+	 * site, as its `meta-links` setting said (everywhere, single movies
+	 * only — the 2.1 default — or nowhere).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return bool
+	 */
+	private function meta_links() : bool {
+
+		if ( ! Legacy_Archives::get_instance()->enabled() ) {
+			return false;
+		}
+
+		$setting = (string) Legacy::get_instance()->setting( 'meta-links' );
+
+		/**
+		 * Filters whether movie meta link to their 2.1 filtered archives
+		 * (2.1 sites only).
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param bool   $links   Link them.
+		 * @param string $setting The 2.1 setting: `everywhere`, `posts_only` or `nowhere`.
+		 */
+		return (bool) apply_filters( 'wpmovielibrary/display/meta_links', 'everywhere' === $setting || ( 'posts_only' === $setting && is_single() ), $setting );
+	}
+
+	/**
+	 * A meta value linked to its 2.1 filtered archive.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $key   Key.
+	 * @param string $value Raw value (ISO code, name, date).
+	 * @param string $html  Escaped text of the link.
+	 *
+	 * @return string
+	 */
+	private function meta_link( string $key, string $value, string $html ) : string {
+
+		$url = Legacy_Archives::get_instance()->url( [ 'key' => $key, 'value' => $value ] );
+
+		return sprintf( '<a href="%s">%s</a>', esc_url( $url ), $html );
 	}
 
 	/**
