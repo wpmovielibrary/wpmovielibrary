@@ -193,8 +193,11 @@ class Manager {
 
 		$query = new WP_Query( $query_args );
 
+		update_post_thumbnail_cache( $query );
+		$duplicates = $this->duplicates( $query->posts );
+
 		return [
-			'items' => array_map( [ $this, 'item' ], $query->posts ),
+			'items' => array_map( fn( $post ) => $this->item( $post, $duplicates ), $query->posts ),
 			'total' => (int) $query->found_posts,
 			'pages' => (int) $query->max_num_pages,
 		];
@@ -207,21 +210,35 @@ class Manager {
 	 *
 	 * @access public
 	 *
-	 * @param \WP_Post|int $post Movie.
+	 * @param \WP_Post|int $post       Movie.
+	 * @param array|null   $duplicates Library movie IDs by TMDb id, from
+	 *                                 `duplicates()` for a page of items;
+	 *                                 null to look this movie up alone.
 	 *
 	 * @return array
 	 */
-	public function item( $post ) : array {
+	public function item( $post, ?array $duplicates = null ) : array {
 
-		$post     = get_post( $post );
-		$id       = (int) $post->ID;
-		$snapshot = Movie_Importer::get_instance()->snapshot( $id );
-		$meta     = fn( $key ) => get_post_meta( $id, Post_Meta::key( $key ), true );
+		$post    = get_post( $post );
+		$id      = (int) $post->ID;
+		$meta    = fn( $key ) => get_post_meta( $id, Post_Meta::key( $key ), true );
+		$tmdb_id = (int) $meta( 'tmdb_id' );
 
+		// The snapshot is decoded only for a movie without a poster of its own.
+		$synced = '' !== (string) $meta( 'snapshot' );
 		$poster = (string) get_the_post_thumbnail_url( $id, 'thumbnail' );
-		if ( ! $poster && ! empty( $snapshot['poster_path'] ) ) {
-			$poster = 'https://image.tmdb.org/t/p/w92' . $snapshot['poster_path'];
+		if ( ! $poster && $synced ) {
+			$snapshot = Movie_Importer::get_instance()->snapshot( $id );
+			if ( ! empty( $snapshot['poster_path'] ) ) {
+				$poster = 'https://image.tmdb.org/t/p/w92' . $snapshot['poster_path'];
+			}
 		}
+
+		if ( null === $duplicates ) {
+			$duplicates = $this->duplicates( [ $post ] );
+		}
+		$others    = array_diff( $duplicates[ $tmdb_id ] ?? [], [ $id ] );
+		$duplicate = $others ? reset( $others ) : 0;
 
 		$directors = get_the_terms( $id, Taxonomies::name( 'director' ) );
 		$directors = is_array( $directors ) ? wp_list_pluck( $directors, 'name' ) : [];
@@ -230,53 +247,61 @@ class Manager {
 			'id'             => $id,
 			'title'          => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
 			'status'         => $post->post_status,
-			'tmdb_id'        => (int) $meta( 'tmdb_id' ),
-			'synced'         => ! empty( $snapshot ),
+			'tmdb_id'        => $tmdb_id,
+			'synced'         => $synced,
 			'original_title' => (string) $meta( 'original_title' ),
 			'year'           => (int) $meta( 'year' ) ?: null,
 			'directors'      => array_values( array_map( 'html_entity_decode', $directors ) ),
 			'poster'         => $poster,
-			'duplicate'      => $this->duplicate( $id, (int) $meta( 'tmdb_id' ) ),
+			'duplicate'      => $duplicate ? [
+				'title'     => html_entity_decode( get_the_title( $duplicate ), ENT_QUOTES, 'UTF-8' ),
+				'edit_link' => (string) get_edit_post_link( $duplicate, 'raw' ),
+			] : null,
 			'edit_link'      => (string) get_edit_post_link( $id, 'raw' ),
 		];
 	}
 
 	/**
-	 * Another movie of the library with the same TMDb movie, if any.
+	 * Library movies holding the TMDb movies of some drafts or queued
+	 * movies, in one query.
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
-	 * @param int $post_id Movie post ID.
-	 * @param int $tmdb_id TMDb movie ID.
+	 * @param \WP_Post[] $posts Movies.
 	 *
-	 * @return array|null `title` and `edit_link`, or null.
+	 * @return array Movie IDs (lowest first) by TMDb id; a movie is listed
+	 *               under its own TMDb id too, callers leave it out.
 	 */
-	private function duplicate( int $post_id, int $tmdb_id ) {
+	private function duplicates( array $posts ) : array {
 
-		if ( ! $tmdb_id ) {
-			return null;
+		global $wpdb;
+
+		$tmdb_ids = array_values( array_unique( array_filter( array_map( fn( $post ) => (int) get_post_meta( $post->ID, Post_Meta::key( 'tmdb_id' ), true ), $posts ) ) ) );
+		if ( ! $tmdb_ids ) {
+			return [];
 		}
 
-		$ids = get_posts( [
-			'post_type'      => 'movie',
-			'post_status'    => [ 'publish', 'future', 'draft', 'pending', 'private' ],
-			'post__not_in'   => [ $post_id ], // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- the movie itself, duplicate check.
-			'posts_per_page' => 1,
-			'fields'         => 'ids',
-			'meta_key'       => Post_Meta::key( 'tmdb_id' ), // phpcs:ignore WordPress.DB.SlowDBQuery
-			'meta_value'     => $tmdb_id, // phpcs:ignore WordPress.DB.SlowDBQuery
-		] );
+		$statuses = [ 'publish', 'future', 'draft', 'pending', 'private' ];
+		$values   = implode( ',', array_fill( 0, count( $tmdb_ids ), '%s' ) );
+		$in       = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
 
-		if ( ! $ids ) {
-			return null;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one lookup for a page of items; placeholders built above.
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT p.ID, pm.meta_value FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID
+			WHERE p.post_type = 'movie' AND p.post_status IN ($in) AND pm.meta_key = %s AND pm.meta_value IN ($values)
+			ORDER BY p.ID ASC",
+			array_merge( $statuses, [ Post_Meta::key( 'tmdb_id' ) ], array_map( 'strval', $tmdb_ids ) )
+		) );
+		// phpcs:enable
+
+		$duplicates = [];
+		foreach ( (array) $rows as $row ) {
+			$duplicates[ (int) $row->meta_value ][] = (int) $row->ID;
 		}
 
-		return [
-			'title'     => html_entity_decode( get_the_title( $ids[0] ), ENT_QUOTES, 'UTF-8' ),
-			'edit_link' => (string) get_edit_post_link( $ids[0], 'raw' ),
-		];
+		return $duplicates;
 	}
 
 	/**

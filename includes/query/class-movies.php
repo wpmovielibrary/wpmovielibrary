@@ -297,6 +297,8 @@ class Movies {
 		$this->search = '';
 		$this->sort   = [];
 
+		update_post_thumbnail_cache( $query );
+
 		return [
 			'items'   => array_map( [ $this, 'item' ], $query->posts ),
 			'total'   => (int) $query->found_posts,
@@ -493,13 +495,17 @@ class Movies {
 		$id   = (int) $post->ID;
 		$meta = fn( $key ) => get_post_meta( $id, Post_Meta::key( $key ), true );
 
-		$snapshot = Movie_Importer::get_instance()->snapshot( $id );
-		$poster   = (string) get_the_post_thumbnail_url( $id, 'thumbnail' );
-		if ( ! $poster && ! empty( $snapshot['poster_path'] ) ) {
-			$poster = 'https://image.tmdb.org/t/p/w92' . $snapshot['poster_path'];
+		// The snapshot is decoded only for a movie without a poster of its own.
+		$synced = '' !== (string) $meta( 'snapshot' );
+		$poster = (string) get_the_post_thumbnail_url( $id, 'thumbnail' );
+		if ( ! $poster && $synced ) {
+			$snapshot = Movie_Importer::get_instance()->snapshot( $id );
+			if ( ! empty( $snapshot['poster_path'] ) ) {
+				$poster = 'https://image.tmdb.org/t/p/w92' . $snapshot['poster_path'];
+			}
 		}
 
-		if ( $snapshot ) {
+		if ( $synced ) {
 			$tmdb = 'synced';
 		} elseif ( (int) $meta( 'tmdb_id' ) ) {
 			$tmdb = 'pending';

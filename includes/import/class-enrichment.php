@@ -167,6 +167,9 @@ class Enrichment {
 			'posts_per_page' => max( 1, min( 500, $per_page ) ),
 			'orderby'        => 'title',
 			'order'          => 'ASC',
+			// Year and directors are read for every movie: one query each, not one per movie.
+			'update_post_meta_cache' => true,
+			'update_post_term_cache' => true,
 		] ) );
 
 		$items = [];
