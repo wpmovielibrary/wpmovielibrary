@@ -852,6 +852,8 @@ class Shortcodes {
 				$args = $this->sort_by_meta( $args, 'rating', 'numeric' );
 				break;
 			case 'localdate':
+				$args = $this->sort_by_meta( $args, 'local_release_date', 'text' );
+				break;
 			case 'release_date':
 			case 'year':
 				$args = $this->sort_by_meta( $args, 'release_date', 'text' );
