@@ -16,17 +16,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// REST schemas (`show_in_rest.schema`) bound what the editor may write: a
+// value out of them is refused with a 400. Empty strings stay valid.
 return [
 	'movie' => [
 		'tmdb_id' => [
 			'type'         => 'integer',
 			'description'  => 'TMDb ID',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0 ] ],
 		],
 		'imdb_id' => [
 			'type'         => 'string',
 			'description'  => 'IMDb ID (tt…)',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'pattern' => '^(tt[0-9]+)?$' ] ],
 		],
 		'title' => [
 			'type'         => 'string',
@@ -51,22 +53,22 @@ return [
 		'release_date' => [
 			'type'         => 'string',
 			'description'  => 'Primary release date (Y-m-d)',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'pattern' => '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$' ] ],
 		],
 		'local_release_date' => [
 			'type'         => 'string',
 			'description'  => 'Release date in the country setting (Y-m-d)',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'pattern' => '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$' ] ],
 		],
 		'year' => [
 			'type'         => 'integer',
 			'description'  => 'Release year',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0, 'maximum' => 9999 ] ],
 		],
 		'runtime' => [
 			'type'         => 'integer',
 			'description'  => 'Runtime, in minutes',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0 ] ],
 		],
 		'certification' => [
 			'type'         => 'string',
@@ -76,12 +78,12 @@ return [
 		'budget' => [
 			'type'         => 'integer',
 			'description'  => 'Budget, in US dollars',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0 ] ],
 		],
 		'revenue' => [
 			'type'         => 'integer',
 			'description'  => 'Revenue, in US dollars',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0 ] ],
 		],
 		'homepage' => [
 			'type'              => 'string',
@@ -98,17 +100,17 @@ return [
 		'tmdb_rating' => [
 			'type'         => 'number',
 			'description'  => 'TMDb average rating (0-10)',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0, 'maximum' => 10 ] ],
 		],
 		'rating' => [
 			'type'         => 'number',
 			'description'  => 'Personal rating (0-5, half steps); absent = not rated',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0, 'maximum' => 5, 'multipleOf' => 0.5 ] ],
 		],
 		'backdrop_id' => [
 			'type'         => 'integer',
 			'description'  => 'Backdrop attachment ID (the poster is the featured image)',
-			'show_in_rest' => true,
+			'show_in_rest' => [ 'schema' => [ 'minimum' => 0 ] ],
 		],
 		'schema' => [
 			'type'         => 'integer',
