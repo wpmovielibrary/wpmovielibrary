@@ -183,6 +183,7 @@ class Migration {
 	private function init() {
 
 		add_action( 'init', [ $this, 'check_version' ], 1 );
+		add_action( 'wp_loaded', [ $this, 'check_rewrite_rules' ] );
 
 		add_action( 'admin_init', [ $this, 'admin_batch' ] );
 		add_action( self::CRON, [ $this, 'cron_batch' ] );
@@ -225,6 +226,42 @@ class Migration {
 			add_action( 'init', [ Activator::class, 'seed_default_terms' ], 20 );
 			delete_option( 'rewrite_rules' );
 		}
+	}
+
+	/**
+	 * Rebuild rewrite rules that still are 2.1's.
+	 *
+	 * Updating deletes the stored rules once, but the request that replaced
+	 * the plugin still runs 2.1 and may store its own rules again after
+	 * that: 3.0 permalinks (directors, detail archives) would then answer
+	 * 404 until the next flush. The director taxonomy is 3.0's own, so
+	 * stored rules without it come from 2.1 and are rebuilt.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function check_rewrite_rules() {
+
+		$rules = get_option( 'rewrite_rules' );
+		if ( ! is_array( $rules ) || ! $rules ) {
+			// No pretty permalinks, or rules rebuilt on demand anyway.
+			return;
+		}
+
+		$taxonomy = get_taxonomy( Taxonomies::name( 'director' ) );
+		if ( ! $taxonomy || ! $taxonomy->rewrite || ! is_string( $taxonomy->query_var ) || '' === $taxonomy->query_var ) {
+			return;
+		}
+
+		$needle = $taxonomy->query_var . '=';
+		foreach ( $rules as $query ) {
+			if ( is_string( $query ) && str_contains( $query, $needle ) ) {
+				return;
+			}
+		}
+
+		flush_rewrite_rules( false );
 	}
 
 	/**
