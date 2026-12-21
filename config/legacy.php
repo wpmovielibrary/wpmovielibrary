@@ -277,8 +277,8 @@ return [
 		],
 		'format_rating' => [
 			'keys'    => [ 'format-rating' ],
-			'label'   => __( 'Ratings out of 10: 3.0 shows personal ratings as five stars. No equivalent.', 'wpmovielibrary' ),
-			'snippet' => static fn( $v ) => '',
+			'label'   => __( 'Ratings out of 10: 3.0 keeps showing them out of 10 (ten stars). To show five stars, add this snippet:', 'wpmovielibrary' ),
+			'snippet' => static fn( $v ) => "add_filter( 'wpmovielibrary/format/rating_scale', fn() => 5 );",
 		],
 		'card' => [
 			'keys'    => [ 'show-meta', 'meta-links', 'show-details', 'details-icons', 'headbox-tabs' ],

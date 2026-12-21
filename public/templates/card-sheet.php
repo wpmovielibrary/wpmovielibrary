@@ -4,7 +4,7 @@
  *
  * Variables: see card.php, plus `$field( $key )` (escaped HTML), `$row(
  * $key, $label )` (a labelled value, empty without value), `$label( $key )`,
- * `$icon( $name )` (inline SVG), `$rating_value`, `$full_cast`,
+ * `$icon( $name )` (inline SVG), `$rating_value`, `$rating_scale` (5 or 10), `$full_cast`,
  * `$backdrops` and `$posters` (`thumbnail` HTML, `url`), `$link`.
  *
  * @package WPMovieLibrary
@@ -30,7 +30,7 @@ $wpmovielibrary_sections = [
 	<header class="wpmovielibrary-headbox-header">
 		<div class="wpmovielibrary-headbox-titles">
 			<?php if ( $rating_value ) : ?>
-			<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?><span class="wpmovielibrary-headbox-rating-max"><?php /* translators: after a rating, as in 4.5/5 */ esc_html_e( '/5', 'wpmovielibrary' ); ?></span></div>
+			<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?><span class="wpmovielibrary-headbox-rating-max"><?php if ( 10 === ( $rating_scale ?? 5 ) ) : /* translators: after a rating, as in 7/10 */ esc_html_e( '/10', 'wpmovielibrary' ); else : /* translators: after a rating, as in 4.5/5 */ esc_html_e( '/5', 'wpmovielibrary' ); endif; ?></span></div>
 			<?php endif; ?>
 			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title"><?php echo esc_html( $title ); ?><?php if ( $year ) : ?> <span class="wpmovielibrary-card-year">(<?php echo esc_html( $year ); ?>)</span><?php endif; ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
 			<?php if ( $original ) : ?>

@@ -440,6 +440,10 @@ class Formatter {
 		$key = $this->normalize( $key );
 		if ( 'rating' === $key ) {
 			$rating = (float) get_post_meta( $post_id, Post_Meta::key( 'rating' ), true );
+			if ( $rating && 10 === $this->rating_scale() ) {
+				/* translators: %s: TMDb rating out of 10 */
+				return sprintf( __( '%s/10', 'wpmovielibrary' ), number_format_i18n( $rating * 2 ) );
+			}
 			/* translators: %s: rating out of 5 */
 			return $rating ? sprintf( __( '%s/5', 'wpmovielibrary' ), number_format_i18n( $rating, 1 ) ) : '';
 		}
@@ -593,6 +597,31 @@ class Formatter {
 	}
 
 	/**
+	 * The scale personal ratings are shown on: 5, or 10 on a 2.1 site
+	 * that showed them out of 10 (2.1 `format-rating`). Ratings are
+	 * stored out of 5 either way.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return int 5 or 10.
+	 */
+	public function rating_scale() : int {
+
+		$scale = 10 === (int) Legacy::get_instance()->setting( 'format-rating' ) && false !== get_option( Legacy::SETTINGS ) ? 10 : 5;
+
+		/**
+		 * Filters the scale personal ratings are shown on.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param int $scale 5 or 10.
+		 */
+		return 10 === (int) apply_filters( 'wpmovielibrary/format/rating_scale', $scale ) ? 10 : 5;
+	}
+
+	/**
 	 * The personal rating as five stars (halves included), with its value
 	 * for screen readers.
 	 *
@@ -608,14 +637,23 @@ class Formatter {
 
 		$rating = max( 0, min( 5, round( $rating * 2 ) / 2 ) );
 		$stars  = '';
-		for ( $i = 1; $i <= 5; $i++ ) {
-			$state  = $rating >= $i ? 'full' : ( $rating >= $i - 0.5 ? 'half' : 'empty' );
-			$stars .= '<span class="wpmovielibrary-star is-' . $state . '" aria-hidden="true"></span>';
+		if ( 10 === $this->rating_scale() ) {
+			// As 2.1 out of 10: ten whole stars.
+			for ( $i = 1; $i <= 10; $i++ ) {
+				$stars .= '<span class="wpmovielibrary-star is-' . ( $rating * 2 >= $i ? 'full' : 'empty' ) . '" aria-hidden="true"></span>';
+			}
+			/* translators: %s: rating out of 10 */
+			$label = sprintf( __( 'Rated %s out of 10', 'wpmovielibrary' ), number_format_i18n( $rating * 2 ) );
+		} else {
+			for ( $i = 1; $i <= 5; $i++ ) {
+				$state  = $rating >= $i ? 'full' : ( $rating >= $i - 0.5 ? 'half' : 'empty' );
+				$stars .= '<span class="wpmovielibrary-star is-' . $state . '" aria-hidden="true"></span>';
+			}
+			/* translators: %s: rating out of 5 */
+			$label = sprintf( __( 'Rated %s out of 5', 'wpmovielibrary' ), number_format_i18n( $rating, 1 ) );
 		}
 
-		/* translators: %s: rating out of 5 */
-		$label     = sprintf( __( 'Rated %s out of 5', 'wpmovielibrary' ), number_format_i18n( $rating, 1 ) );
-		$formatted = '<span class="wpmovielibrary-stars" title="' . esc_attr( $label ) . '">' . $stars . '<span class="screen-reader-text">' . esc_html( $label ) . '</span></span>';
+		$formatted = '<span class="wpmovielibrary-stars is-out-of-' . $this->rating_scale() . '" title="' . esc_attr( $label ) . '">' . $stars . '<span class="screen-reader-text">' . esc_html( $label ) . '</span></span>';
 
 		/**
 		 * Filters the personal rating HTML.

@@ -233,6 +233,12 @@
 	white-space: nowrap;
 }
 
+/* Ratings out of 10 (2.1 sites that showed them so): ten tighter stars. */
+.wpmovielibrary-stars.is-out-of-10 {
+	gap: 0;
+	font-size: 0.85em;
+}
+
 .wpmovielibrary-star::before {
 	content: "\2605";
 	color: var(--wpmovielibrary-star, #e0a100);
