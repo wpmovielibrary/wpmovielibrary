@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WP_Widget;
+use WPMovieLibrary\Migration\Legacy;
 
 /**
  * Base of the four 2.1 widgets: fields declared once drive the form, the
@@ -52,6 +53,50 @@ abstract class Widget extends WP_Widget {
 	abstract protected function content( array $instance ) : string;
 
 	/**
+	 * The 2.1 classes of the widget's markup (`wpmoly details rating`),
+	 * on a 2.1 site only, where themes may style them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access protected
+	 *
+	 * @var string
+	 */
+	protected string $style = '';
+
+	/**
+	 * The 2.1 classes of this widget, for these settings.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access protected
+	 *
+	 * @param array $instance Settings.
+	 *
+	 * @return string
+	 */
+	protected function legacy_style( array $instance ) : string {
+
+		return '';
+	}
+
+	/**
+	 * 2.1 classes after 3.0 ones, when there are any.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access protected
+	 *
+	 * @param string $suffix Classes after the widget's own 2.1 classes (`list item`).
+	 *
+	 * @return string Leading space included, or ''.
+	 */
+	protected function legacy( string $suffix = '' ) : string {
+
+		return '' === $this->style ? '' : ' ' . trim( $this->style . ' ' . $suffix );
+	}
+
+	/**
 	 * Output the widget.
 	 *
 	 * @since 3.0.0
@@ -63,8 +108,9 @@ abstract class Widget extends WP_Widget {
 	 */
 	public function widget( $args, $instance ) {
 
-		$instance = $this->defaults( (array) $instance );
-		$content  = $this->content( $instance );
+		$instance    = $this->defaults( (array) $instance );
+		$this->style = false !== get_option( Legacy::SETTINGS ) ? $this->legacy_style( $instance ) : '';
+		$content     = $this->content( $instance );
 		if ( '' === $content ) {
 			return;
 		}
@@ -78,9 +124,9 @@ abstract class Widget extends WP_Widget {
 		if ( '' !== $title ) {
 			echo ( $args['before_title'] ?? '' ) . esc_html( $title ) . ( $args['after_title'] ?? '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme markup
 		}
-		echo '<div class="wpmovielibrary-widget">';
+		echo '<div class="wpmovielibrary-widget' . esc_attr( $this->legacy() ) . '">';
 		if ( '' !== (string) ( $instance['description'] ?? '' ) ) {
-			echo '<p class="wpmovielibrary-widget-description">' . esc_html( $instance['description'] ) . '</p>';
+			echo '<p class="wpmovielibrary-widget-description' . esc_attr( $this->legacy( 'description' ) ) . '">' . esc_html( $instance['description'] ) . '</p>';
 		}
 		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by content()
 		echo '</div>';
@@ -223,16 +269,16 @@ abstract class Widget extends WP_Widget {
 				$options .= '<option value="' . esc_url( $item['url'] ) . '">' . esc_html( $label ) . '</option>';
 			}
 
-			return '<select class="wpmovielibrary-widget-menu" aria-label="' . esc_attr( $prompt ) . '" data-wpmovielibrary-navigate>' . $options . '</select>';
+			return '<select class="wpmovielibrary-widget-menu' . esc_attr( $this->legacy( 'list' ) ) . '" aria-label="' . esc_attr( $prompt ) . '" data-wpmovielibrary-navigate>' . $options . '</select>';
 		}
 
 		$html = '';
 		foreach ( $items as $item ) {
 			$count = null === $item['count'] ? '' : ' <span class="wpmovielibrary-widget-count">' . esc_html( number_format_i18n( (int) $item['count'] ) ) . '</span>';
 			$label = '' === $item['url'] ? wp_kses_post( $item['label'] ) : '<a href="' . esc_url( $item['url'] ) . '">' . wp_kses_post( $item['label'] ) . '</a>';
-			$html .= '<li>' . $label . $count . '</li>';
+			$html .= '<li' . ( '' === $this->style ? '' : ' class="' . esc_attr( trim( $this->legacy( 'list item' ) ) ) . '"' ) . '>' . $label . $count . '</li>';
 		}
 
-		return '<ul class="wpmovielibrary-widget-list">' . $html . '</ul>';
+		return '<ul class="wpmovielibrary-widget-list' . esc_attr( $this->legacy( 'list' ) ) . '">' . $html . '</ul>';
 	}
 }

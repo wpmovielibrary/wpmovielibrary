@@ -72,6 +72,22 @@ class Statistics_Widget extends Widget {
 	}
 
 	/**
+	 * The 2.1 classes of this widget.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access protected
+	 *
+	 * @param array $instance Settings.
+	 *
+	 * @return string
+	 */
+	protected function legacy_style( array $instance ) : string {
+
+		return 'wpmoly-widget wpmoly-statistics';
+	}
+
+	/**
 	 * Widget body.
 	 *
 	 * @since 3.0.0

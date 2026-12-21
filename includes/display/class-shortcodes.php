@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WP_Query;
+use WPMovieLibrary\Migration\Legacy;
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 use WPMovieLibrary\TMDb\Images;
@@ -281,7 +282,7 @@ class Shortcodes {
 		}
 
 		return $this->movie_list( $query, [
-			'class'   => 'is-grid has-' . $columns . '-columns',
+			'class'   => 'is-grid has-' . $columns . '-columns' . $this->legacy( 'block movies' ),
 			'poster'  => 'medium',
 			'title'   => $this->bool( $atts['title'] ),
 			'meta'    => $show_genres ? [ 'genres' ] : [],
@@ -521,8 +522,10 @@ class Shortcodes {
 		$id = (int) get_post_thumbnail_id( $post );
 
 		return sprintf(
-			'<div class="wpmovielibrary-poster"><a href="%s">%s</a></div>',
+			'<div class="wpmovielibrary-poster%2$s"><a%3$s href="%1$s">%4$s</a></div>',
 			esc_url( (string) wp_get_attachment_image_url( $id, 'full' ) ),
+			esc_attr( $this->legacy( 'block ' . sanitize_html_class( (string) $atts['size'] ) . ' poster' ) ),
+			'' === $this->legacy( '' ) ? '' : ' class="' . esc_attr( trim( $this->legacy( 'block ' . sanitize_html_class( (string) $atts['size'] ) . ' poster link' ) ) ) . '"',
 			wp_get_attachment_image( $id, $this->size( (string) $atts['size'] ), false, [ 'alt' => get_the_title( $post ) ] )
 		);
 	}
@@ -583,13 +586,14 @@ class Shortcodes {
 		$items = '';
 		foreach ( $images as $image ) {
 			$items .= sprintf(
-				'<li><a href="%s">%s</a></li>',
+				'<li%3$s><a href="%1$s">%2$s</a></li>',
 				esc_url( (string) wp_get_attachment_image_url( $image->ID, 'full' ) ),
-				wp_get_attachment_image( $image->ID, $this->size( (string) $atts['size'] ) )
+				wp_get_attachment_image( $image->ID, $this->size( (string) $atts['size'] ) ),
+				'' === $this->legacy( '' ) ? '' : ' class="' . esc_attr( trim( $this->legacy( 'imported ' . sanitize_html_class( (string) $atts['size'] ) . ' image' ) ) ) . '"'
 			);
 		}
 
-		return '<ul class="wpmovielibrary-images">' . $items . '</ul>';
+		return '<ul class="wpmovielibrary-images' . esc_attr( $this->legacy( sanitize_html_class( (string) $atts['size'] ) . ' images list' ) ) . '">' . $items . '</ul>';
 	}
 
 	/**
@@ -631,7 +635,8 @@ class Shortcodes {
 			$output .= ( $stars ? '&nbsp;&minus;&nbsp;' : '' ) . esc_html( $formatter->text( $post->ID, 'rating' ) );
 		}
 
-		return $output;
+		// 2.1's block, on 2.1 sites.
+		return '' === $this->legacy( '' ) ? $output : '<div class="wpmoly detail rating">' . $output . '</div>';
 	}
 
 	/**
@@ -667,7 +672,14 @@ class Shortcodes {
 			return '';
 		}
 
-		return Formatter::get_instance()->html( $post->ID, $key, [ 'links' => ! $this->bool( $atts['raw'] ) ] );
+		$raw  = $this->bool( $atts['raw'] );
+		$html = Formatter::get_instance()->html( $post->ID, $key, [ 'links' => ! $raw ] );
+		if ( $raw || '' === $html || '' === $this->legacy( '' ) ) {
+			return $html;
+		}
+
+		// 2.1's labelled detail, on 2.1 sites.
+		return '<div class="' . esc_attr( trim( $this->legacy( 'block ' . $key . ' label' ) ) ) . '"><span class="wpmoly shortcode item detail title">' . $html . '</span></div>';
 	}
 
 	/**
@@ -718,16 +730,38 @@ class Shortcodes {
 	 */
 	private function wrap( string $key, bool $label, string $value ) : string {
 
+		// 2.1 classes, on 2.1 sites: `wpmoly shortcode item meta director value`.
+		$item = $this->legacy( 'item ' . ( [ 'genres' => 'genre', 'cast' => 'actor' ][ $key ] ?? ( in_array( $key, [ 'status', 'media', 'language', 'subtitles', 'format' ], true ) ? 'detail ' : 'meta ' ) . sanitize_html_class( $key ) ) );
+
 		$html = '';
 		if ( $label ) {
 			/* translators: %s: a movie field label, such as Director */
-			$html = '<span class="wpmovielibrary-value-label">' . esc_html( sprintf( __( '%s:', 'wpmovielibrary' ), Formatter::get_instance()->label( $key ) ) ) . '</span> ';
+			$html  = '<span class="wpmovielibrary-value-label' . esc_attr( '' === $item ? '' : $item . ' title' ) . '">' . esc_html( sprintf( __( '%s:', 'wpmovielibrary' ), Formatter::get_instance()->label( $key ) ) ) . '</span> ';
+			$value = '' === $item ? $value : '<span class="' . esc_attr( trim( $item ) . ' value' ) . '">' . $value . '</span>';
 		}
 
 		// As 2.1: a labelled value is a block, a bare value is inline.
-		$tag = $label ? 'div' : 'span';
+		$tag   = $label ? 'div' : 'span';
+		$class = 'wpmovielibrary-value is-' . sanitize_html_class( $key ) . ( $label ? $this->legacy( 'block' ) : ( '' === $item ? '' : $item . ' value' ) );
 
-		return '<' . $tag . ' class="wpmovielibrary-value is-' . esc_attr( sanitize_html_class( $key ) ) . '">' . $html . $value . '</' . $tag . '>';
+		return '<' . $tag . ' class="' . esc_attr( $class ) . '">' . $html . $value . '</' . $tag . '>';
+	}
+
+	/**
+	 * 2.1 classes (`wpmoly shortcode …`), on sites that ran 2.1, where
+	 * themes may style them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $classes Classes after `wpmoly shortcode`.
+	 *
+	 * @return string Leading space included, or ''.
+	 */
+	private function legacy( string $classes ) : string {
+
+		return false === get_option( Legacy::SETTINGS ) ? '' : ' wpmoly shortcode ' . $classes;
 	}
 
 	/**

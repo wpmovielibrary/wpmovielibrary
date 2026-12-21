@@ -76,6 +76,22 @@ class Taxonomies_Widget extends Widget {
 	}
 
 	/**
+	 * The 2.1 classes of this widget.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access protected
+	 *
+	 * @param array $instance Settings.
+	 *
+	 * @return string
+	 */
+	protected function legacy_style( array $instance ) : string {
+
+		return 'wpmoly taxonomies ' . sanitize_html_class( (string) $instance['taxonomy'] );
+	}
+
+	/**
 	 * Widget body.
 	 *
 	 * @since 3.0.0
