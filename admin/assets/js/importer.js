@@ -68,6 +68,10 @@ document.addEventListener( 'alpine:init', () => {
 		selected: [],
 		busy: [],
 		matching: false,
+		// Drafts created while auto-match runs: matched when it ends.
+		toMatch: [],
+		// Last drafts request sent: an older answer is dropped.
+		draftsRequest: 0,
 		hints: {},
 
 		queue: { items: [] },
@@ -185,6 +189,7 @@ document.addEventListener( 'alpine:init', () => {
 		/* Drafts manager */
 
 		async loadDrafts( page = this.drafts.page ) {
+			const id = ++this.draftsRequest;
 			this.drafts.loading = true;
 			try {
 				const response = await this.request( '/import?' + new URLSearchParams( {
@@ -193,6 +198,9 @@ document.addEventListener( 'alpine:init', () => {
 					per_page: this.drafts.perPage,
 					search: this.drafts.search,
 				} ) );
+				if ( id !== this.draftsRequest ) {
+					return;
+				}
 				// Past the last page (after deleting or queuing): go back one.
 				if ( ! response.items.length && page > 1 && response.pages ) {
 					return this.loadDrafts( response.pages );
@@ -204,9 +212,13 @@ document.addEventListener( 'alpine:init', () => {
 				this.counts = response.counts;
 				this.selected = this.selected.filter( ( id ) => response.items.some( ( item ) => item.id === id ) );
 			} catch ( error ) {
-				this.addLog( errorMessage( error ), 'error' );
+				if ( id === this.draftsRequest ) {
+					this.addLog( errorMessage( error ), 'error' );
+				}
 			}
-			this.drafts.loading = false;
+			if ( id === this.draftsRequest ) {
+				this.drafts.loading = false;
+			}
 		},
 
 		savePerPage() {
@@ -311,10 +323,16 @@ document.addEventListener( 'alpine:init', () => {
 		// Look drafts up one at a time and match the obvious ones.
 		async autoMatch( items ) {
 			const todo = items.filter( ( item ) => ! item.tmdb_id );
-			if ( ! todo.length || this.matching ) {
+			if ( ! todo.length ) {
+				return;
+			}
+			if ( this.matching ) {
+				this.toMatch.push( ...todo );
 				return;
 			}
 			this.matching = true;
+			// Drafts looked up again after a rate limit count once.
+			const total = todo.length;
 			let matched = 0;
 			for ( const item of todo ) {
 				this.busy.push( item.id );
@@ -354,7 +372,7 @@ document.addEventListener( 'alpine:init', () => {
 					this.setHint( item.id, { note, guess: found.guess } );
 				}
 			}
-			const left = todo.length - matched;
+			const left = total - matched;
 			if ( left ) {
 				// translators: 1: number of drafts matched, 2: number of drafts left
 				this.addLog( sprintf( _n( '%1$s matched, %2$s to match by hand.', '%1$s matched, %2$s to match by hand.', left, 'wpmovielibrary' ), this.number( matched ), this.number( left ) ), 'warning' );
@@ -363,6 +381,9 @@ document.addEventListener( 'alpine:init', () => {
 				this.addLog( sprintf( _n( '%s draft matched.', '%s drafts matched.', matched, 'wpmovielibrary' ), this.number( matched ) ), 'success' );
 			}
 			this.matching = false;
+			if ( this.toMatch.length ) {
+				await this.autoMatch( this.toMatch.splice( 0 ) );
+			}
 		},
 
 		async enqueue( items ) {
