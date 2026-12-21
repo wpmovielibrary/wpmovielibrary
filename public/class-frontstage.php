@@ -400,7 +400,16 @@ class Frontstage {
 	 */
 	public function heading_level( int $post_id ) : int {
 
-		return wp_is_block_theme() && is_singular( 'movie' ) && get_queried_object_id() === $post_id ? 1 : 2;
+		if ( ! wp_is_block_theme() || ! is_singular( 'movie' ) || get_queried_object_id() !== $post_id ) {
+			return 2;
+		}
+
+		// The plugin's template has no other title; a theme's own single
+		// template (or one edited in the Site Editor) may print the post
+		// title as h1 already.
+		global $_wp_current_template_content;
+
+		return is_string( $_wp_current_template_content ) && str_contains( $_wp_current_template_content, '<!-- wp:post-title' ) ? 2 : 1;
 	}
 
 	/**
