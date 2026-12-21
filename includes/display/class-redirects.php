@@ -189,7 +189,8 @@ class Redirects {
 				// 2.1 collections were filled with directors.
 				$term = get_term_by( 'slug', sanitize_title( $value ), Taxonomies::name( 'collection' ) );
 			}
-			if ( $term ) {
+			// A private detail (status) has no archive: the movies instead.
+			if ( $term && is_taxonomy_viewable( $term->taxonomy ) ) {
 				$link = get_term_link( $term );
 				if ( ! is_wp_error( $link ) ) {
 					return $link;

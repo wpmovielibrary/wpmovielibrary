@@ -97,6 +97,48 @@ class Taxonomies {
 	private function init() {
 
 		add_action( 'init', [ $this, 'register' ] );
+		add_filter( 'rest_request_before_callbacks', [ $this, 'protect_private_terms' ], 10, 3 );
+	}
+
+	/**
+	 * Keep the terms of private taxonomies (status) out of anonymous REST.
+	 *
+	 * They are in REST for the movie editor only; core serves the term
+	 * endpoints of any taxonomy in REST to everyone.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param mixed            $response Response so far, or an error.
+	 * @param array            $handler  Route handler.
+	 * @param \WP_REST_Request $request  Request.
+	 *
+	 * @return mixed
+	 */
+	public function protect_private_terms( $response, $handler, $request ) {
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$route = (string) $request->get_route();
+		foreach ( self::names() as $name ) {
+			$taxonomy = get_taxonomy( $name );
+			if ( ! $taxonomy || ! $taxonomy->show_in_rest || is_taxonomy_viewable( $taxonomy ) ) {
+				continue;
+			}
+			$base = '/' . ( $taxonomy->rest_namespace ?: 'wp/v2' ) . '/' . ( $taxonomy->rest_base ?: $name );
+			if ( $route !== $base && ! str_starts_with( $route, $base . '/' ) ) {
+				continue;
+			}
+			$type = get_post_type_object( 'movie' );
+			if ( ! $type || ! current_user_can( $type->cap->edit_posts ) ) {
+				return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'wpmovielibrary' ), [ 'status' => rest_authorization_required_code() ] );
+			}
+		}
+
+		return $response;
 	}
 
 	/**

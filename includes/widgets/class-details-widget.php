@@ -96,9 +96,12 @@ class Details_Widget extends Widget {
 				];
 			}
 		} elseif ( in_array( $detail, Taxonomies::keys( 'details' ), true ) ) {
-			$terms = get_terms( [ 'taxonomy' => Taxonomies::name( $detail ), 'hide_empty' => true ] );
+			$taxonomy = Taxonomies::name( $detail );
+			$viewable = is_taxonomy_viewable( $taxonomy );
+			$terms    = get_terms( [ 'taxonomy' => $taxonomy, 'hide_empty' => true ] );
 			foreach ( is_array( $terms ) ? $terms : [] as $term ) {
-				$link    = get_term_link( $term );
+				// A private detail (status) has no archive: it leads to the movies, as ratings.
+				$link    = $viewable ? get_term_link( $term ) : (string) get_post_type_archive_link( 'movie' );
 				$items[] = [ 'label' => esc_html( $term->name ), 'url' => is_wp_error( $link ) ? '' : $link, 'count' => null ];
 			}
 		}
