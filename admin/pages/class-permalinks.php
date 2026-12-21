@@ -49,7 +49,11 @@ class Permalinks {
 
 		$settings = SettingsManager::get_instance();
 
-		$this->save( $settings );
+		if ( isset( $_POST[ self::FIELD ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- save() checks the core nonce.
+			$this->save( $settings );
+		} else {
+			$this->notice();
+		}
 
 		add_settings_section(
 			'wpmovielibrary-permalinks',
@@ -136,6 +140,47 @@ class Permalinks {
 			}
 		}
 
+		$before = [];
+		foreach ( array_keys( $values ) as $key ) {
+			$before[ $key ] = (string) $settings->get( $key );
+		}
+
 		$settings->update( $values );
+
+		// Two bases alike: one of the archives would never be reached.
+		// Nothing is changed then, and the next page load says why.
+		$bases = [];
+		foreach ( array_keys( $this->labels() ) as $name ) {
+			$bases[ $name ] = (string) $settings->get( "permalinks.{$name}" );
+		}
+		if ( count( array_unique( $bases ) ) < count( $bases ) ) {
+			$settings->update( $before );
+			set_transient( self::FIELD . '_duplicate_' . get_current_user_id(), array_keys( array_diff_key( $bases, array_unique( $bases ) ) ), MINUTE_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * Say why the bases were not changed, after a submission holding the
+	 * same base twice.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function notice() {
+
+		$key        = self::FIELD . '_duplicate_' . get_current_user_id();
+		$duplicates = get_transient( $key );
+		if ( ! is_array( $duplicates ) ) {
+			return;
+		}
+		delete_transient( $key );
+
+		add_action( 'admin_notices', static function () {
+			printf(
+				'<div class="notice notice-error"><p>%s</p></div>',
+				esc_html__( 'The movie library bases were not changed: each base must be different from the others.', 'wpmovielibrary' )
+			);
+		} );
 	}
 }
