@@ -306,6 +306,15 @@ class Settings {
 			}
 		}
 
+		// The page never shows the TMDb key: an empty field keeps it, the
+		// checkbox removes it.
+		if ( ! empty( $values['tmdb.api_key_remove'] ) ) {
+			$values['tmdb.api_key'] = '';
+		} elseif ( '' === trim( (string) ( $values['tmdb.api_key'] ?? '' ) ) ) {
+			unset( $values['tmdb.api_key'] );
+		}
+		unset( $values['tmdb.api_key_remove'] );
+
 		$this->update( $values );
 
 		wp_safe_redirect( add_query_arg(

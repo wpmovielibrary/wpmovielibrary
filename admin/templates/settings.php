@@ -6,7 +6,7 @@
  *
  * @package WPMovieLibrary
  *
- * @var string  $tmdb_api_key    Personal TMDb API key.
+ * @var string  $tmdb_api_key    Last characters of the personal TMDb API key, empty when none is set.
  * @var string  $tmdb_language   TMDb language code.
  * @var string  $tmdb_country    TMDb country code.
  * @var array[] $languages       Language choices, see partials/searchable-select.
@@ -53,7 +53,12 @@ $saved ??= false;
 							<p class="description"><?php esc_html_e( 'Optional. Without a key, TMDb requests go through the wpMovieLibrary relay.', 'wpmovielibrary' ); ?></p>
 						</div>
 						<div class="wpmovielibrary-settings-field-input">
-							<input type="password" id="wpmoly-tmdb-api-key" name="wpmovielibrary_settings[tmdb][api_key]" value="<?php echo esc_attr( $tmdb_api_key ); ?>" class="regular-text" autocomplete="off">
+							<?php if ( '' !== $tmdb_api_key ) : ?>
+								<input type="password" id="wpmoly-tmdb-api-key" name="wpmovielibrary_settings[tmdb][api_key]" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo esc_attr( sprintf( /* translators: %s: last characters of the TMDb API key */ __( 'Key ending in %s; type another to replace it', 'wpmovielibrary' ), $tmdb_api_key ) ); ?>">
+								<p><label><input type="checkbox" name="wpmovielibrary_settings[tmdb][api_key_remove]" value="1"> <?php esc_html_e( 'Remove the key (use the relay)', 'wpmovielibrary' ); ?></label></p>
+							<?php else : ?>
+								<input type="password" id="wpmoly-tmdb-api-key" name="wpmovielibrary_settings[tmdb][api_key]" value="" class="regular-text" autocomplete="new-password">
+							<?php endif; ?>
 						</div>
 					</div>
 					<div class="wpmovielibrary-settings-field">

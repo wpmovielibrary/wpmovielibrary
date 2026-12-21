@@ -124,7 +124,8 @@ class Settings {
 			'plugin_page' => 'wpmovielibrary-settings',
 			'hook_suffix' => get_current_screen()->id,
 			'post_type'   => get_current_screen()->post_type ?? '',
-			'tmdb_api_key'  => (string) $settings->get( 'tmdb.api_key' ),
+			// The key itself never reaches the page: its last characters only.
+			'tmdb_api_key'  => '' === (string) $settings->get( 'tmdb.api_key' ) ? '' : substr( (string) $settings->get( 'tmdb.api_key' ), -4 ),
 			'tmdb_language' => $tmdb_language,
 			'tmdb_country'  => $tmdb_country,
 			'display_card'   => (string) $settings->get( 'display.card' ),
