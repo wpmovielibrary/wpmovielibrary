@@ -12,6 +12,8 @@
  *   setting was not a choice). `snippet` receives the site's 2.1 values and
  *   returns PHP restoring them through the matching filter, or `''` when
  *   there is no equivalent and the line is only informative.
+ *   `theme_overrides` has no 2.1 setting: it is reported when the theme
+ *   holds 2.1 template overrides, its `keys` being their files.
  *
  * Filters named here that the plugin does not apply yet are implemented with
  * the public display (lot 8), with the signatures given in the snippets.
@@ -136,6 +138,12 @@ return [
 	],
 
 	'report' => [
+		'theme_overrides' => [
+			'keys'    => [],
+			/* translators: %s: template files, relative to the theme folder. */
+			'label'   => __( 'Theme templates: 3.0 does not use the templates your theme overrides (%s). Movie cards, lists and widgets show in the 3.0 layout; check these pages after the update.', 'wpmovielibrary' ),
+			'snippet' => static fn( $v ) => '',
+		],
 		'actor_limit' => [
 			'keys'    => [ 'actor-limit' ],
 			'label'   => __( 'Actors imported per movie: 3.0 imports the first 20 actors.', 'wpmovielibrary' ),

@@ -228,7 +228,48 @@ class Settings_Migrator {
 			];
 		}
 
+		$overrides = $this->theme_overrides();
+		if ( $overrides ) {
+			array_unshift( $report, [
+				'id'      => 'theme_overrides',
+				'keys'    => $overrides,
+				'snippet' => '',
+			] );
+		}
+
 		return $report;
+	}
+
+	/**
+	 * 2.1 template overrides in the active theme and its parent.
+	 *
+	 * 2.1 looked for its templates in a `wpmovielibrary` folder of the
+	 * theme; 3.0 has other templates and does not read them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return string[] Files, relative to the themes folder.
+	 */
+	public function theme_overrides() : array {
+
+		$files = [];
+		foreach ( array_unique( [ get_stylesheet_directory(), get_template_directory() ] ) as $theme ) {
+			$folder = trailingslashit( $theme ) . 'wpmovielibrary';
+			if ( ! is_dir( $folder ) ) {
+				continue;
+			}
+			$found = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $folder, \FilesystemIterator::SKIP_DOTS ) );
+			foreach ( $found as $file ) {
+				if ( 'php' === strtolower( $file->getExtension() ) ) {
+					$files[] = basename( $theme ) . '/' . ltrim( str_replace( '\\', '/', substr( $file->getPathname(), strlen( $theme ) ) ), '/' );
+				}
+			}
+		}
+		sort( $files );
+
+		return $files;
 	}
 
 	/**
@@ -238,12 +279,15 @@ class Settings_Migrator {
 	 *
 	 * @access public
 	 *
-	 * @param string $id Rule id.
+	 * @param string   $id   Rule id.
+	 * @param string[] $keys Entry keys, listed where the label asks (%s).
 	 *
 	 * @return string
 	 */
-	public function label( string $id ) : string {
+	public function label( string $id, array $keys = [] ) : string {
 
-		return (string) config( "legacy.report.{$id}.label", '' );
+		$label = (string) config( "legacy.report.{$id}.label", '' );
+
+		return str_contains( $label, '%s' ) ? sprintf( $label, implode( ', ', $keys ) ) : $label;
 	}
 }

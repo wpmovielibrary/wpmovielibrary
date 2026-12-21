@@ -176,7 +176,7 @@ class Command {
 		$report = $settings->report();
 		WP_CLI::log( sprintf( '2.1 settings that work differently in 3.0: %d', count( $report ) ) );
 		foreach ( $report as $entry ) {
-			WP_CLI::log( sprintf( '  [%s] %s', implode( ', ', $entry['keys'] ), $settings->label( $entry['id'] ) ) );
+			WP_CLI::log( sprintf( '  [%s] %s', implode( ', ', $entry['keys'] ), $settings->label( $entry['id'], $entry['keys'] ) ) );
 		}
 
 		$rows     = [];
@@ -221,7 +221,7 @@ class Command {
 
 		$settings = Settings_Migrator::get_instance();
 		foreach ( (array) ( $state['report'] ?? [] ) as $entry ) {
-			WP_CLI::log( sprintf( '[%s] %s', implode( ', ', $entry['keys'] ), $settings->label( $entry['id'] ) ) );
+			WP_CLI::log( sprintf( '[%s] %s', implode( ', ', $entry['keys'] ), $settings->label( $entry['id'], $entry['keys'] ) ) );
 			if ( '' !== $entry['snippet'] ) {
 				WP_CLI::log( $entry['snippet'] );
 			}

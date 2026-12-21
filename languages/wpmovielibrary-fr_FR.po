@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-21T15:14:23+00:00\n"
+"POT-Creation-Date: 2026-12-21T15:24:56+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -1621,23 +1621,34 @@ msgstr "Venezuela"
 msgid "Viet Nam"
 msgstr "Viêt Nam"
 
-#: config/legacy.php:69
+#: config/legacy.php:71
 msgid "Poster for the movie"
 msgstr "Affiche du film"
 
-#: config/legacy.php:70 config/legacy.php:72
+#: config/legacy.php:72 config/legacy.php:74
 msgid "All right reserved."
 msgstr "Tous droits réservés."
 
-#: config/legacy.php:71
+#: config/legacy.php:73
 msgid "Image from the movie"
 msgstr "Image du film"
 
-#: config/legacy.php:141
+#. translators: %s: template files, relative to the theme folder.
+#: config/legacy.php:144
+msgid ""
+"Theme templates: 3.0 does not use the templates your theme overrides (%s). "
+"Movie cards, lists and widgets show in the 3.0 layout; check these pages "
+"after the update."
+msgstr ""
+"Modèles du thème : la 3.0 n’utilise pas les modèles que votre thème remplace "
+"(%s). Les fiches, listes et widgets de films s’affichent avec la mise en "
+"page de la 3.0 ; vérifiez ces pages après la mise à jour."
+
+#: config/legacy.php:149
 msgid "Actors imported per movie: 3.0 imports the first 20 actors."
 msgstr "Acteurs importés par film : la 3.0 importe les 20 premiers acteurs."
 
-#: config/legacy.php:149
+#: config/legacy.php:157
 msgid ""
 "Alternative country for release dates and certifications: 3.0 falls back to "
 "the United States."
@@ -1645,14 +1656,14 @@ msgstr ""
 "Pays de secours pour les dates de sortie et les classifications : la 3.0 se "
 "rabat sur les États-Unis."
 
-#: config/legacy.php:157
+#: config/legacy.php:165
 msgid ""
 "Image sizes: 3.0 downloads posters and backdrops in their original size."
 msgstr ""
 "Tailles d’images : la 3.0 télécharge les affiches et les images de fond dans "
 "leur taille d’origine."
 
-#: config/legacy.php:166
+#: config/legacy.php:174
 msgid ""
 "Image titles and descriptions: 3.0 titles images \"Title (year) — poster\" "
 "and leaves the description empty."
@@ -1660,27 +1671,27 @@ msgstr ""
 "Titres et descriptions des images : la 3.0 nomme les images « Titre (année) "
 "— affiche » et laisse la description vide."
 
-#: config/legacy.php:190
+#: config/legacy.php:198
 msgid "Deleting a movie: 3.0 keeps its images in the media library."
 msgstr "Suppression d’un film : la 3.0 garde ses images dans la médiathèque."
 
-#: config/legacy.php:195
+#: config/legacy.php:203
 msgid "Categories and tags: 3.0 does not attach them to movies."
 msgstr "Catégories et étiquettes : la 3.0 ne les attache pas aux films."
 
-#: config/legacy.php:206
+#: config/legacy.php:214
 msgid ""
 "Disabled taxonomies: 3.0 always registers collections, genres and actors."
 msgstr ""
 "Taxonomies désactivées : la 3.0 enregistre toujours les collections, les "
 "genres et les acteurs."
 
-#: config/legacy.php:219
+#: config/legacy.php:227
 msgid "Automatic genres and actors: 3.0 always fills them on import."
 msgstr ""
 "Genres et acteurs automatiques : la 3.0 les remplit toujours à l’import."
 
-#: config/legacy.php:227
+#: config/legacy.php:235
 msgid ""
 "Taxonomies on other post types: 3.0 attaches collections, genres and actors "
 "to movies only."
@@ -1688,32 +1699,32 @@ msgstr ""
 "Taxonomies sur d’autres types de contenus : la 3.0 attache les collections, "
 "les genres et les acteurs aux films seulement."
 
-#: config/legacy.php:243
+#: config/legacy.php:251
 msgid "Excerpts: 3.0 shows the overview as excerpt of movies that have none."
 msgstr ""
 "Extraits : la 3.0 affiche le résumé comme extrait des films qui n’en ont pas."
 
-#: config/legacy.php:248
+#: config/legacy.php:256
 msgid "Excerpt length: 3.0 uses the WordPress excerpt length."
 msgstr ""
 "Longueur des extraits : la 3.0 utilise la longueur d’extrait de WordPress."
 
-#: config/legacy.php:256
+#: config/legacy.php:264
 msgid "Date format: 3.0 uses the site date format (Settings → General)."
 msgstr ""
 "Format de date : la 3.0 utilise le format de date du site (Réglages → "
 "Général)."
 
-#: config/legacy.php:264
+#: config/legacy.php:272
 msgid "Runtime format: 3.0 shows runtimes as \"2 h 28 min\"."
 msgstr ""
 "Format de durée : la 3.0 affiche les durées sous la forme « 2 h 28 min »."
 
-#: config/legacy.php:272
+#: config/legacy.php:280
 msgid "Cache expiration: 3.0 keeps cached data for a day."
 msgstr "Expiration du cache : la 3.0 garde les données en cache une journée."
 
-#: config/legacy.php:280
+#: config/legacy.php:288
 msgid ""
 "Ratings out of 10: 3.0 keeps showing them out of 10 (ten stars). To show "
 "five stars, add this snippet:"
@@ -1721,7 +1732,7 @@ msgstr ""
 "Notes sur 10 : la 3.0 continue de les afficher sur 10 (dix étoiles). Pour "
 "afficher cinq étoiles, ajoutez ce code :"
 
-#: config/legacy.php:285
+#: config/legacy.php:293
 msgid ""
 "Movie metadata, details and headbox tabs: 3.0 shows a fixed set in the movie "
 "card (its theme follows your 2.1 headbox theme and can be changed in the "
@@ -1734,14 +1745,14 @@ msgstr ""
 "être modifié avec les filtres wpmovielibrary/card/meta et wpmovielibrary/"
 "card/details."
 
-#: config/legacy.php:290
+#: config/legacy.php:298
 msgid ""
 "Untranslated country and language names: 3.0 shows them in the site language."
 msgstr ""
 "Noms de pays et de langues non traduits : la 3.0 les affiche dans la langue "
 "du site."
 
-#: config/legacy.php:295
+#: config/legacy.php:303
 msgid ""
 "Custom archive pages: they are kept as they are for now; a later update "
 "settles how they work in 3.0."
@@ -1804,7 +1815,7 @@ msgstr "Voir les films"
 msgid "Search Movies"
 msgstr "Chercher des films"
 
-#: config/post-types.php:25 includes/display/class-archive-pages.php:240
+#: config/post-types.php:25 includes/display/class-archive-pages.php:241
 #: public/templates/block-archive.php:34
 msgid "No movies found."
 msgstr "Aucun film trouvé."
@@ -2588,83 +2599,83 @@ msgstr "&larr; Aller aux sous-titres"
 msgid "You are not allowed to manage settings."
 msgstr "Vous n’avez pas le droit de gérer les réglages."
 
-#: includes/display/class-archive-pages.php:301
+#: includes/display/class-archive-pages.php:302
 msgid "&laquo; Previous"
 msgstr "&laquo; Précédent"
 
-#: includes/display/class-archive-pages.php:316
+#: includes/display/class-archive-pages.php:317
 msgid "Next &raquo;"
 msgstr "Suivant &raquo;"
 
-#: includes/display/class-archive-pages.php:319
+#: includes/display/class-archive-pages.php:320
 msgid "Pages"
 msgstr "Pages"
 
-#: includes/display/class-archive-pages.php:385
+#: includes/display/class-archive-pages.php:386
 #: includes/widgets/class-movies-widget.php:59
 msgid "All"
 msgstr "Tout"
 
-#: includes/display/class-archive-pages.php:387
+#: includes/display/class-archive-pages.php:388
 msgid "First letter"
 msgstr "Première lettre"
 
-#: includes/display/class-archive-pages.php:416
+#: includes/display/class-archive-pages.php:417
 msgid "List ascendingly alphabetically"
 msgstr "Lister par titre (croissant)"
 
-#: includes/display/class-archive-pages.php:416
+#: includes/display/class-archive-pages.php:417
 msgid "List descendingly alphabetically"
 msgstr "Lister par titre (décroissant)"
 
-#: includes/display/class-archive-pages.php:428
+#: includes/display/class-archive-pages.php:429
 msgid "Show movies as an extended list"
 msgstr "Afficher les films sous forme de liste étendue"
 
-#: includes/display/class-archive-pages.php:429
+#: includes/display/class-archive-pages.php:430
 msgid "Show movies as a list of titles"
 msgstr "Afficher les films sous forme de liste de titres"
 
-#: includes/display/class-archive-pages.php:430
+#: includes/display/class-archive-pages.php:431
 msgid "Show movies as a poster grid"
 msgstr "Afficher les films sous forme de grille"
 
-#: includes/display/class-archive-pages.php:444
+#: includes/display/class-archive-pages.php:445
 msgid "Sort the movies"
 msgstr "Trier les films"
 
 #. translators: %s: collection name
-#: includes/display/class-archive-pages.php:557
+#: includes/display/class-archive-pages.php:558
 msgid "View all movies from collection &laquo; %s &raquo;"
 msgstr "Voir tous les films de la collection &laquo;&nbsp;%s&nbsp;&raquo;"
 
 #. translators: %s: genre name
-#: includes/display/class-archive-pages.php:559
+#: includes/display/class-archive-pages.php:560
 msgid "View all &laquo; %s &raquo; movies"
 msgstr "Voir tous les films &laquo;&nbsp;%s&nbsp;&raquo;"
 
 #. translators: %s: actor name
-#: includes/display/class-archive-pages.php:561
+#: includes/display/class-archive-pages.php:562
 msgid "View all movies staring &laquo; %s &raquo;"
 msgstr "Voir tous les films avec &laquo;&nbsp;%s&nbsp;&raquo;"
 
-#: includes/display/class-archive-pages.php:635
+#: includes/display/class-archive-pages.php:636
 msgid "List alphabetically, ascendingly"
 msgstr "Lister alphabétiquement, croissant"
 
-#: includes/display/class-archive-pages.php:636
+#: includes/display/class-archive-pages.php:637
 msgid "List alphabetically, descendingly"
 msgstr "Lister alphabétiquement, décroissant"
 
-#: includes/display/class-archive-pages.php:637
+#: includes/display/class-archive-pages.php:638
 msgid "List by movies count, ascendingly"
 msgstr "Lister par nombre de films, croissant"
 
-#: includes/display/class-archive-pages.php:638
+#: includes/display/class-archive-pages.php:639
 msgid "List by movies count, descendingly"
 msgstr "Lister par nombre de films, décroissant"
 
-#: includes/display/class-archive-pages.php:653
+#: includes/display/class-archive-pages.php:654
 msgid "Sort the list"
 msgstr "Trier la liste"
 

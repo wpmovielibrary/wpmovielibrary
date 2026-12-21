@@ -361,7 +361,7 @@ class Migration {
 			'failed'    => $failed,
 			'errors'    => $errors,
 			'dismissed' => ! empty( $state['dismissed'] ),
-			'report'    => array_map( fn( $entry ) => $entry + [ 'label' => $settings->label( $entry['id'] ) ], (array) $state['report'] ),
+			'report'    => array_map( fn( $entry ) => $entry + [ 'label' => $settings->label( $entry['id'], (array) $entry['keys'] ) ], (array) $state['report'] ),
 		];
 	}
 
