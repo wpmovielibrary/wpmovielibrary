@@ -167,7 +167,7 @@ class Movie_Importer {
 				continue;
 			}
 			$meta_key = Post_Meta::key( $key );
-			if ( $first && ! $this->same( get_post_meta( $post_id, $meta_key, true ), '' )
+			if ( $first && ! $this->blank( get_post_meta( $post_id, $meta_key, true ) )
 				&& ! $this->same( get_post_meta( $post_id, $meta_key, true ), $data['meta'][ $key ] ) ) {
 				$kept[] = $key;
 				continue;
@@ -673,6 +673,24 @@ class Movie_Importer {
 	private function names( array $terms ) : array {
 
 		return array_values( array_map( fn( $term ) => (string) $term['name'], $terms ) );
+	}
+
+	/**
+	 * Whether a stored meta value is empty for the first sync rule: an
+	 * empty string, or a zero (the editor and older versions stored `0`
+	 * for a cleared number), which TMDb's value fills.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param mixed $stored Stored meta value.
+	 *
+	 * @return bool
+	 */
+	private function blank( $stored ) : bool {
+
+		return '' === trim( (string) $stored ) || ( is_numeric( $stored ) && 0.0 === (float) $stored );
 	}
 
 	/**

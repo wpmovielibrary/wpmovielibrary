@@ -102,11 +102,13 @@ export function same( value, tmdb ) {
 	return String( value ?? '' ) === String( tmdb ?? '' );
 }
 
+// A cleared number is deleted (null), not stored as 0: an empty field
+// stays empty, and a later first sync fills it from TMDb.
 function cast( type, value ) {
 	if ( 'number' !== type ) {
 		return value;
 	}
-	return '' === value ? 0 : Number( value );
+	return '' === value ? null : Number( value );
 }
 
 function Value( { field, value } ) {
