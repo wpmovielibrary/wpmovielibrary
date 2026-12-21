@@ -142,8 +142,16 @@ document.addEventListener( 'alpine:init', () => {
 
 		async choose() {
 			try {
-				const response = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=500' } );
-				this.movies = response.items;
+				// Every movie to enrich, 500 a request.
+				const movies = [];
+				for ( let page = 1; ; page++ ) {
+					const response = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/movies?per_page=500&page=' + page } );
+					movies.push( ...response.items );
+					if ( ! response.items.length || movies.length >= response.total ) {
+						break;
+					}
+				}
+				this.movies = movies;
 				this.selected = this.movies.map( ( movie ) => movie.id );
 				this.choosing = true;
 			} catch ( error ) {
