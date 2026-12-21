@@ -110,11 +110,14 @@ class Uninstaller {
 
 		$image_keys = [ '_wpmovielibrary_image_type', '_wpmoly_poster_related_tmdb_id', '_wpmoly_image_related_tmdb_id' ];
 
+		// Paged by ID: a movie that cannot be deleted is passed, not read again forever.
+		$last = 0;
 		do {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, every status at once.
-			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s LIMIT 100", 'movie' ) );
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND ID > %d ORDER BY ID ASC LIMIT 100", 'movie', $last ) );
 
 			foreach ( $ids as $id ) {
+				$last = (int) $id;
 				$images = get_posts( [
 					'post_type'      => 'attachment',
 					'post_status'    => 'any',
