@@ -117,6 +117,16 @@ return [
 		'tax-archives-terms-limit'     => 999,
 	],
 
+	// Defaults 2.1 translated when they were saved: a value in the same
+	// shape, whatever the language of its fixed words, is the default
+	// saved under another locale, not a change.
+	'translated' => [
+		'poster-title'       => '/^.+ "\{title\}"$/u',
+		'image-title'        => '/^.+ "\{title\}"$/u',
+		'poster-description' => '/^© \{year\} \{production\} − .+$/u',
+		'image-description'  => '/^© \{year\} \{production\} − .+$/u',
+	],
+
 	'report' => [
 		'actor_limit' => [
 			'keys'    => [ 'actor-limit' ],

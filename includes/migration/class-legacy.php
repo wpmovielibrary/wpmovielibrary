@@ -278,6 +278,11 @@ class Legacy {
 			$value = (int) $value;
 		}
 
+		$translated = (array) config( 'legacy.translated', [] );
+		if ( isset( $translated[ $key ] ) && 1 === preg_match( $translated[ $key ], (string) $value ) ) {
+			return false;
+		}
+
 		return (string) $value !== (string) $default;
 	}
 }
