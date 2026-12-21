@@ -4,7 +4,7 @@ Tags: movies, movie library, movie collection, movie database, tmdb
 Requires at least: 4.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 2.1.5.1
+Stable tag: 2.1.5.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -156,6 +156,10 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 7. Import queue
 
 == Changelog ==
+
+= 2.1.5.2 =
+* New - Announces version 3.0, a major update: what changes, and what the site uses of version 2.1 (theme templates, 2.1 functions in the theme, shortcodes, widgets)
+* New - Automatic updates do not install version 3.0 on sites whose theme or content depends heavily on version 2.1; administrators can change this from the plugin's dashboard, or with the wpmoly_block_auto_update_30 filter
 
 = 2.1.5.1 =
 * Security - Fix several vulnerabilities. Updating is strongly recommended.
@@ -460,6 +464,9 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * First stable release
 
 == Upgrade Notice ==
+
+= 2.1.5.2 =
+Prepares the update to version 3.0: shows what will change and whether your site is ready.
 
 = 2.1.5.1 =
 Security release, also fixing PHP 8 errors and warnings. Please update as soon as possible.

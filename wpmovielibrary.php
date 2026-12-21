@@ -17,7 +17,7 @@
  * Plugin Name: WPMovieLibrary
  * Plugin URI:  https://wplibraries.com
  * Description: A WordPress Plugin to manage a personnal library of movies.
- * Version:     2.1.5.1
+ * Version:     2.1.5.2
  * Author:      Charlie MERLAND
  * Author URI:  https://www.caercam.org/
  * Text Domain: wpmovielibrary
@@ -34,7 +34,7 @@ if ( ! defined( 'WPINC' ) ) {
 
 define( 'WPMOLY_PLUGIN',                 plugin_basename( __FILE__ ) );
 define( 'WPMOLY_NAME',                   'WPMovieLibrary' );
-define( 'WPMOLY_VERSION',                '2.1.5.1' );
+define( 'WPMOLY_VERSION',                '2.1.5.2' );
 define( 'WPMOLY_SLUG',                   'wpmoly' );
 define( 'WPMOLY_URL',                    plugins_url( basename( __DIR__ ) ) );
 define( 'WPMOLY_PATH',                   plugin_dir_path( __FILE__ ) );
@@ -134,6 +134,10 @@ if ( wpmoly_requirements_met() ) {
 
 	// Legacy
 	require_once( WPMOLY_PATH . 'includes/classes/legacy/class-wpmoly-legacy.php' );
+
+	// Version 3.0 announcement; its automatic update filter also runs from cron.
+	require_once( WPMOLY_PATH . 'includes/classes/class-wpmoly-upgrade-30.php' );
+	WPMOLY_Upgrade_30::get_instance();
 
 	/*
 	 * Register hooks that are fired when the plugin is activated or deactivated.

@@ -6,6 +6,8 @@
 
 		<div class="about-text"><?php esc_html_e( 'Thank you for updating! Discover what this new version of WordPress Movie Library brought you.', 'wpmovielibrary' ); ?></div>
 
+		<?php WPMOLY_Upgrade_30::get_instance()->welcome(); ?>
+
 		<div class="wp-badge wpmoly-badge"><span class="wpmolicon icon-wpmoly"></span><?php /* translators: %s: plugin version number */ printf( esc_html__( 'Version %s', 'wpmovielibrary' ), esc_html( WPMOLY_VERSION ) ); ?></div>
 
 		<h2 class="nav-tab-wrapper">

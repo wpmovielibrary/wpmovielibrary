@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WPMovieLibrary 2.0-alpha.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-11T12:03:37+00:00\n"
+"POT-Creation-Date: 2026-12-21T17:01:51+00:00\n"
 "PO-Revision-Date: 2023-05-04 23:35+0200\n"
 "Last-Translator: Charlie MERLAND <charlie@caercam.org>\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -175,28 +175,28 @@ msgstr ""
 "Vous possédez un total de %1$s dans votre médiathèque, regroupé(s) en %2$s, "
 "%3$s et %4$s."
 
-#: admin/class-dashboard.php:201
+#: admin/class-dashboard.php:203
 msgid "Show on screen"
 msgstr "Afficher à l’écran"
 
-#: admin/class-dashboard.php:202
+#: admin/class-dashboard.php:204
 msgid "Welcome"
 msgstr "Bienvenue"
 
-#: admin/class-dashboard.php:208 admin/class-wpmoly-import-table.php:470
-#: admin/class-wpmoly-list-table.php:440 views/admin/import/import.php:53
+#: admin/class-dashboard.php:212 admin/class-wpmoly-import-table.php:468
+#: admin/class-wpmoly-list-table.php:441 views/admin/import/import.php:56
 msgid "Apply"
 msgstr "Appliquer"
 
-#: admin/class-dashboard.php:374 admin/class-dashboard.php:380
+#: admin/class-dashboard.php:380 admin/class-dashboard.php:386
 msgid "Cancel"
 msgstr "Annuler"
 
-#: admin/class-dashboard.php:374 admin/class-dashboard.php:380
+#: admin/class-dashboard.php:380 admin/class-dashboard.php:386
 msgid "Close"
 msgstr "Fermer"
 
-#: admin/class-dashboard.php:379
+#: admin/class-dashboard.php:385
 msgid "Configure"
 msgstr "Configurer"
 
@@ -207,18 +207,18 @@ msgstr "Configurer"
 #: public/class-wpmoly-archives.php:137 public/class-wpmoly-archives.php:184
 #: public/class-wpmoly-archives.php:191 public/class-wpmoly-archives.php:352
 #: public/class-wpmoly-archives.php:439 public/class-wpmoly-movies.php:84
-#: public/class-wpmoly-movies.php:96 views/admin/add-custom-pages.php:6
+#: public/class-wpmoly-movies.php:96 views/admin/add-custom-pages.php:7
 msgid "Movies"
 msgstr "Films"
 
 #. translators: %d: number of published movies
 #. translators: %d: number of movies
-#: admin/class-wpmoly-admin.php:168 includes/classes/class-wpmoly-utils.php:974
-#: includes/classes/class-wpmoly-utils.php:1003
-#: includes/classes/class-wpmoly-utils.php:1035
-#: includes/classes/class-wpmoly-utils.php:1066
-#: includes/classes/class-wpmoly-utils.php:1094
-#: public/class-wpmoly-archives.php:641 views/admin/update-movies.php:109
+#: admin/class-wpmoly-admin.php:168 includes/classes/class-wpmoly-utils.php:982
+#: includes/classes/class-wpmoly-utils.php:1011
+#: includes/classes/class-wpmoly-utils.php:1043
+#: includes/classes/class-wpmoly-utils.php:1074
+#: includes/classes/class-wpmoly-utils.php:1102
+#: public/class-wpmoly-archives.php:646 views/admin/update-movies.php:112
 msgid "%d movie"
 msgid_plural "%d movies"
 msgstr[0] "1 film"
@@ -227,7 +227,7 @@ msgstr[1] "%d films"
 #: admin/class-wpmoly-admin.php:185 admin/class-wpmoly-diagnose.php:160
 #: admin/class-wpmoly-diagnose.php:218
 #: includes/config/wpmoly-admin-menu.php:153
-#: includes/config/wpmoly-admin-menu.php:154 views/admin/settings/panel.php:37
+#: includes/config/wpmoly-admin-menu.php:154 views/admin/settings/panel.php:38
 msgid "Settings"
 msgstr "Réglages"
 
@@ -235,12 +235,12 @@ msgstr "Réglages"
 msgid "Visit WPMovieLibrary Support Forum"
 msgstr "Visiter le forum de support"
 
-#: admin/class-wpmoly-admin.php:328 admin/class-wpmoly-admin.php:329
+#: admin/class-wpmoly-admin.php:329 admin/class-wpmoly-admin.php:330
 #: views/admin/help.php:5
 msgid "About WPMovieLibrary"
 msgstr "À propos de WPMovieLibrary"
 
-#: admin/class-wpmoly-admin.php:337 admin/class-wpmoly-admin.php:338
+#: admin/class-wpmoly-admin.php:338 admin/class-wpmoly-admin.php:339
 msgid "WPMovieLibrary Diagnose"
 msgstr ""
 
@@ -257,14 +257,14 @@ msgstr "Clé API invalide - vous devez posséder une clé valide"
 msgid "Valid API key - Save your settings and have fun!"
 msgstr "Clé API valide - sauvegardez vos préférences et amusez-vous bien !"
 
-#: admin/class-wpmoly-api-wrapper.php:239
-#: admin/class-wpmoly-api-wrapper.php:249
+#: admin/class-wpmoly-api-wrapper.php:243
+#: admin/class-wpmoly-api-wrapper.php:253
 msgid "Sorry, your search returned no result. Try a more specific query?"
 msgstr ""
 "Désolé, votre recherche n’a renvoyé aucun résultat. Essayez d’être plus "
 "précis ?"
 
-#: admin/class-wpmoly-api-wrapper.php:265
+#: admin/class-wpmoly-api-wrapper.php:269
 msgid ""
 "Your request showed multiple results. Select your movie in the list or try "
 "another search:"
@@ -717,7 +717,7 @@ msgid "Error update Post #%d post_type."
 msgstr "Une erreur est survenue lors de la mise à jour du Post #%d."
 
 #: admin/class-wpmoly-edit-movies.php:398
-#: admin/class-wpmoly-import-table.php:44
+#: admin/class-wpmoly-import-table.php:42
 #: includes/classes/class-wpmoly-l10n.php:439
 msgid "Poster"
 msgstr "Affiche"
@@ -730,7 +730,7 @@ msgstr "Année"
 #: admin/class-wpmoly-edit-movies.php:401 includes/config/wpmoly-movies.php:373
 #: includes/config/wpmoly-settings.php:230
 #: includes/widgets/class-movies-widget.php:119
-#: views/admin/import/import.php:63
+#: views/admin/import/import.php:66
 msgid "Status"
 msgstr "Statut"
 
@@ -745,7 +745,7 @@ msgstr "Média"
 #: includes/config/wpmoly-settings.php:840
 #: includes/config/wpmoly-settings.php:866
 #: includes/widgets/class-movies-widget.php:121
-#: views/movies/headbox-allocine/tabs/overview.php:56
+#: views/movies/headbox-allocine/tabs/overview.php:57
 msgid "Rating"
 msgstr "Note"
 
@@ -757,36 +757,36 @@ msgstr "Modifier cet élément sur place"
 msgid "Quick&nbsp;Edit"
 msgstr "Modification rapide"
 
-#: admin/class-wpmoly-edit-movies.php:1026
-#: admin/class-wpmoly-edit-movies.php:1056
-#: includes/classes/legacy/class-wpmoly-legacy.php:262
+#: admin/class-wpmoly-edit-movies.php:1037
+#: admin/class-wpmoly-edit-movies.php:1067
+#: includes/classes/legacy/class-wpmoly-legacy.php:264
 msgid "Error: submitted post is not a movie."
 msgstr "Erreur : l'article n'est pas un film."
 
-#: admin/class-wpmoly-edit-movies.php:1032
+#: admin/class-wpmoly-edit-movies.php:1043
 msgid "Error: the submitted movie details are invalid."
 msgstr "Erreur : détails invalides."
 
-#: admin/class-wpmoly-edit-movies.php:1209
+#: admin/class-wpmoly-edit-movies.php:1220
 msgid "You are not allowed to edit posts."
 msgstr "Vous n'êtes pas autorisé à éditer les articles."
 
 #. translators: %s: post ID
-#: admin/class-wpmoly-edit-movies.php:1214
+#: admin/class-wpmoly-edit-movies.php:1225
 msgid "Posts with #%s is invalid or is not a movie."
 msgstr "L'article #%s est invalide ou n'est pas un film."
 
-#: admin/class-wpmoly-edit-movies.php:1340
+#: admin/class-wpmoly-edit-movies.php:1351
 msgid "(no title)"
 msgstr "(pas de titre)"
 
 #. translators: %s: number of items
 #. translators: %s: number of queued items
 #: admin/class-wpmoly-import-queue.php:113
-#: admin/class-wpmoly-import-table.php:96
-#: admin/class-wpmoly-import-table.php:569
-#: admin/class-wpmoly-list-table.php:674 admin/class-wpmoly-list-table.php:1097
-#: views/admin/import/import.php:56
+#: admin/class-wpmoly-import-table.php:94
+#: admin/class-wpmoly-import-table.php:567
+#: admin/class-wpmoly-list-table.php:676 admin/class-wpmoly-list-table.php:1099
+#: views/admin/import/import.php:59
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s élément"
@@ -794,7 +794,7 @@ msgstr[1] "%s éléments"
 
 #. translators: %s: number of items
 #. translators: %s: number of queued items
-#: admin/class-wpmoly-import-queue.php:113 views/admin/import/import.php:56
+#: admin/class-wpmoly-import-queue.php:113 views/admin/import/import.php:59
 msgid "No item"
 msgstr "Aucun élément"
 
@@ -843,113 +843,113 @@ msgstr ""
 "à nouveau à la file d'attente."
 
 #. translators: 1: movie title, 2: error message
-#: admin/class-wpmoly-import-queue.php:330
+#: admin/class-wpmoly-import-queue.php:331
 msgid "An error occured when trying to imported queued movie \"%1$s\": %2$s"
 msgstr ""
 "Une erreur s’est produite lors de l'importation de « %1$s » depuis la file "
 "d'attente : %2$s"
 
-#: admin/class-wpmoly-import-table.php:45 includes/config/wpmoly-movies.php:133
+#: admin/class-wpmoly-import-table.php:43 includes/config/wpmoly-movies.php:133
 #: includes/config/wpmoly-movies.php:383
 #: includes/config/wpmoly-settings.php:144
 #: includes/config/wpmoly-settings.php:837
 #: includes/config/wpmoly-settings.php:864
 #: includes/config/wpmoly-settings.php:994
 #: includes/widgets/class-movies-widget.php:122
-#: views/admin/import/import.php:60 views/details-widget/details-admin.php:7
-#: views/movies-widget/movies-admin.php:8
+#: views/admin/import/import.php:63 views/details-widget/details-admin.php:8
+#: views/movies-widget/movies-admin.php:9
 #: views/statistics-widget/statistics-admin.php:7
 #: views/taxonomies-widget/taxonomies-admin.php:7
 msgid "Title"
 msgstr "Titre"
 
-#: admin/class-wpmoly-import-table.php:46 includes/config/wpmoly-movies.php:234
+#: admin/class-wpmoly-import-table.php:44 includes/config/wpmoly-movies.php:234
 #: includes/config/wpmoly-movies.php:378
-#: includes/config/wpmoly-settings.php:137 views/admin/import/import.php:61
+#: includes/config/wpmoly-settings.php:137 views/admin/import/import.php:64
 msgid "Director"
 msgstr "Réalisateur"
 
-#: admin/class-wpmoly-import-table.php:47 views/admin/import/import.php:62
+#: admin/class-wpmoly-import-table.php:45 views/admin/import/import.php:65
 msgid "Actions"
 msgstr "Actions"
 
-#: admin/class-wpmoly-import-table.php:76
+#: admin/class-wpmoly-import-table.php:74
 msgid "No movies found, dude."
 msgstr "Aucun film trouvé."
 
-#: admin/class-wpmoly-import-table.php:114
-#: admin/class-wpmoly-list-table.php:691
+#: admin/class-wpmoly-import-table.php:112
+#: admin/class-wpmoly-list-table.php:693
 msgid "Go to the first page"
 msgstr "Aller à la première page"
 
-#: admin/class-wpmoly-import-table.php:121
-#: admin/class-wpmoly-list-table.php:698
+#: admin/class-wpmoly-import-table.php:119
+#: admin/class-wpmoly-list-table.php:700
 msgid "Go to the previous page"
 msgstr "Aller à la page précédente"
 
-#: admin/class-wpmoly-import-table.php:130
-#: admin/class-wpmoly-list-table.php:708
+#: admin/class-wpmoly-import-table.php:128
+#: admin/class-wpmoly-list-table.php:710
 msgid "Current page"
 msgstr "Page courante"
 
 #. translators: 1: current page, 2: total pages
-#: admin/class-wpmoly-import-table.php:137
-#: admin/class-wpmoly-list-table.php:715
+#: admin/class-wpmoly-import-table.php:135
+#: admin/class-wpmoly-list-table.php:717
 msgctxt "paging"
 msgid "%1$s of %2$s"
 msgstr "%1$s sur %2$s"
 
-#: admin/class-wpmoly-import-table.php:141
-#: admin/class-wpmoly-list-table.php:719
+#: admin/class-wpmoly-import-table.php:139
+#: admin/class-wpmoly-list-table.php:721
 msgid "Go to the next page"
 msgstr "Aller à la prochaine page"
 
-#: admin/class-wpmoly-import-table.php:148
-#: admin/class-wpmoly-list-table.php:726
+#: admin/class-wpmoly-import-table.php:146
+#: admin/class-wpmoly-list-table.php:728
 msgid "Go to the last page"
 msgstr "Aller à la dernière page"
 
-#: admin/class-wpmoly-import-table.php:373 admin/class-wpmoly-import.php:263
-#: views/admin/dashboard-latest-movies/latest-movies.php:18
-#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:18
+#: admin/class-wpmoly-import-table.php:371 admin/class-wpmoly-import.php:276
+#: views/admin/dashboard-latest-movies/latest-movies.php:21
+#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:21
 #: views/admin/dashboard/movie-modal.php:21
 msgid "Edit"
 msgstr "Éditer"
 
-#: admin/class-wpmoly-import-table.php:374
+#: admin/class-wpmoly-import-table.php:372
 msgid "Fetch data from TMDb"
 msgstr "Télécharger les données"
 
-#: admin/class-wpmoly-import-table.php:375
+#: admin/class-wpmoly-import-table.php:373
 msgid "Enqueue"
 msgstr "Ajouter à la file d'attente"
 
-#: admin/class-wpmoly-import-table.php:376
-#: views/admin/dashboard-latest-movies/latest-movies.php:19
-#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:19
-#: views/admin/import/queued-movies.php:14
+#: admin/class-wpmoly-import-table.php:374
+#: views/admin/dashboard-latest-movies/latest-movies.php:22
+#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:22
+#: views/admin/import/queued-movies.php:17
 msgid "Delete"
 msgstr "Supprimer"
 
-#: admin/class-wpmoly-import-table.php:419
+#: admin/class-wpmoly-import-table.php:417
 msgid "Find Metadata"
 msgstr "Chercher les métadonnées"
 
-#: admin/class-wpmoly-import-table.php:420
+#: admin/class-wpmoly-import-table.php:418
 msgid "Enqueue Movie"
 msgstr "Ajouter à la file d'attente"
 
-#: admin/class-wpmoly-import-table.php:421 views/admin/import/import.php:50
+#: admin/class-wpmoly-import-table.php:419 views/admin/import/import.php:53
 msgid "Delete Movie"
 msgstr "Supprimer"
 
-#: admin/class-wpmoly-import-table.php:460
-#: admin/class-wpmoly-list-table.php:430 views/admin/import/import.php:49
+#: admin/class-wpmoly-import-table.php:458
+#: admin/class-wpmoly-list-table.php:431 views/admin/import/import.php:52
 msgid "Bulk Actions"
 msgstr "Actions groupées"
 
-#: admin/class-wpmoly-import-table.php:598
-#: admin/class-wpmoly-list-table.php:863
+#: admin/class-wpmoly-import-table.php:596
+#: admin/class-wpmoly-list-table.php:865
 msgid "Select All"
 msgstr "Tout sélectionner"
 
@@ -969,68 +969,68 @@ msgid "An error occured trying to delete Attachment #%s"
 msgstr "Une erreur s’est produite lors de la suppresion du média #%s"
 
 #. translators: %s: movie title
-#: admin/class-wpmoly-import.php:261
+#: admin/class-wpmoly-import.php:274
 msgid "Movie \"%s\" already imported."
 msgstr "Le film « <em>%s</em> » a déjà été importé."
 
-#: admin/class-wpmoly-import.php:265
-#: views/admin/dashboard-latest-movies/latest-movies.php:20
-#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:20
+#: admin/class-wpmoly-import.php:278
+#: views/admin/dashboard-latest-movies/latest-movies.php:23
+#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:23
 #: views/admin/dashboard/movie-modal.php:22
 msgid "View"
 msgstr "Voir"
 
-#: admin/class-wpmoly-import.php:360
+#: admin/class-wpmoly-import.php:374
 msgid "Import Drafts"
 msgstr "Brouillons d’import"
 
 #. translators: %s: list of errors (<li> items)
-#: admin/class-wpmoly-import.php:427
+#: admin/class-wpmoly-import.php:445
 msgid "The following errors occured: <ul>%s</ul>"
 msgstr "La ou les erreurs suivantes se sont produites : <ul>%s</ul>"
 
 #. translators: %d: number of imported movies
-#: admin/class-wpmoly-import.php:432
+#: admin/class-wpmoly-import.php:450
 msgid "%d movie imported successfully!"
 msgid_plural "%d movies imported successfully!"
 msgstr[0] "Un film a été ajouté avec succès !"
 msgstr[1] "%d films ajoutés avec succès !"
 
-#: admin/class-wpmoly-list-table.php:133
+#: admin/class-wpmoly-list-table.php:134
 msgid "List View"
 msgstr "Vue en liste"
 
-#: admin/class-wpmoly-list-table.php:134
+#: admin/class-wpmoly-list-table.php:135
 msgid "Excerpt View"
 msgstr "Liste avec extraits"
 
-#: admin/class-wpmoly-list-table.php:290
+#: admin/class-wpmoly-list-table.php:291
 msgid "No items found."
 msgstr "Aucun résultat."
 
-#: admin/class-wpmoly-list-table.php:428
+#: admin/class-wpmoly-list-table.php:429
 msgid "Select bulk action"
 msgstr "Sélectionnez l’action groupée"
 
-#: admin/class-wpmoly-list-table.php:530
+#: admin/class-wpmoly-list-table.php:532
 msgid "Filter by date"
 msgstr "Filtrer par date"
 
-#: admin/class-wpmoly-list-table.php:532
+#: admin/class-wpmoly-list-table.php:534
 msgid "All dates"
 msgstr "Toutes les dates"
 
 #. translators: 1: month name, 2: 4-digit year
-#: admin/class-wpmoly-list-table.php:545
+#: admin/class-wpmoly-list-table.php:547
 msgid "%1$s %2$d"
 msgstr "%1$s sur %2$d"
 
 #. translators: %s: number of pending comments
-#: admin/class-wpmoly-list-table.php:594
+#: admin/class-wpmoly-list-table.php:596
 msgid "%s pending"
 msgstr "%s en attente"
 
-#: admin/class-wpmoly-list-table.php:707
+#: admin/class-wpmoly-list-table.php:709
 msgid "Select Page"
 msgstr "Sélectionner une page"
 
@@ -1048,19 +1048,19 @@ msgstr ""
 "L'option « Utiliser les affiches comme images à la une » est désactivée, "
 "modifiez vos préférences pour effectuer ceci."
 
-#: admin/class-wpmoly-media.php:322
+#: admin/class-wpmoly-media.php:326
 msgid "The image you're trying to upload is empty."
 msgstr "L'image que vous essayez de télécharger est vide."
 
-#: admin/class-wpmoly-media.php:340
+#: admin/class-wpmoly-media.php:344
 msgid "The image you're trying to upload is not a valid TMDb image."
 msgstr ""
 
-#: admin/class-wpmoly-media.php:349
+#: admin/class-wpmoly-media.php:353
 msgid "The image you're trying to upload already exists."
 msgstr "L'image que vous essayez de télécharger existe déjà."
 
-#: admin/class-wpmoly-media.php:439
+#: admin/class-wpmoly-media.php:443
 msgid "See available Movie Posters"
 msgstr "Afficher les affiches disponibles"
 
@@ -1076,7 +1076,7 @@ msgstr "Aperçu"
 #: includes/config/wpmoly-settings.php:1299
 #: includes/widgets/class-movies-widget.php:124
 #: public/class-wpmoly-headbox.php:183 public/class-wpmoly-headbox.php:250
-#: views/movies/headbox-allocine/tabs/details.php:63
+#: views/movies/headbox-allocine/tabs/details.php:64
 msgid "Metadata"
 msgstr "Métadonnées"
 
@@ -1084,7 +1084,7 @@ msgstr "Métadonnées"
 #: includes/config/wpmoly-settings.php:1300
 #: public/class-wpmoly-headbox-allocine.php:40
 #: public/class-wpmoly-headbox.php:187 public/class-wpmoly-headbox.php:255
-#: views/movies/headbox-allocine/tabs/details.php:26
+#: views/movies/headbox-allocine/tabs/details.php:27
 #: views/movies/movie-imdb-headbox.php:87
 msgid "Details"
 msgstr "Détails"
@@ -1195,9 +1195,9 @@ msgid_plural "%s transients deleted."
 msgstr[0] "Un transient supprimé."
 msgstr[1] "%s transient supprimés."
 
-#: includes/classes/class-wpmoly-formatting-details.php:164
+#: includes/classes/class-wpmoly-formatting-details.php:166
 #: includes/config/wpmoly-movies.php:99
-#: views/admin/edit-movies/quick-edit.php:11
+#: views/admin/edit-movies/quick-edit.php:14
 msgid "None"
 msgstr "Aucun"
 
@@ -1257,15 +1257,15 @@ msgid "More movies certified %s"
 msgstr "Plus de films certifiés %s"
 
 #: includes/classes/class-wpmoly-formatting-meta.php:556
-#: views/movies-widget/movies-admin.php:139
+#: views/movies-widget/movies-admin.php:140
 msgid "Yes"
 msgstr "Oui"
 
 #: includes/classes/class-wpmoly-formatting-meta.php:556
-#: views/movies-widget/movies-admin.php:115
-#: views/movies-widget/movies-admin.php:123
-#: views/movies-widget/movies-admin.php:131
-#: views/movies-widget/movies-admin.php:140
+#: views/movies-widget/movies-admin.php:116
+#: views/movies-widget/movies-admin.php:124
+#: views/movies-widget/movies-admin.php:132
+#: views/movies-widget/movies-admin.php:141
 msgid "No"
 msgstr "Non"
 
@@ -1281,19 +1281,19 @@ msgstr "Site officiel"
 
 #: includes/classes/class-wpmoly-l10n.php:211
 #: includes/classes/class-wpmoly-utils.php:262 public/class-wpmoly-grid.php:68
-#: public/class-wpmoly-grid.php:193
+#: public/class-wpmoly-grid.php:194
 msgid "list"
 msgstr "liste"
 
 #: includes/classes/class-wpmoly-l10n.php:212
 #: includes/classes/class-wpmoly-utils.php:262 public/class-wpmoly-grid.php:68
-#: public/class-wpmoly-grid.php:193 public/class-wpmovielibrary.php:197
+#: public/class-wpmoly-grid.php:194 public/class-wpmovielibrary.php:198
 msgid "grid"
 msgstr "grille"
 
 #: includes/classes/class-wpmoly-l10n.php:213
 #: includes/classes/class-wpmoly-utils.php:262 public/class-wpmoly-grid.php:68
-#: public/class-wpmoly-grid.php:193
+#: public/class-wpmoly-grid.php:194
 msgid "archives"
 msgstr "archives"
 
@@ -1388,7 +1388,7 @@ msgid "Invalid key: it should be 32 characters long."
 msgstr "Clé invalide : votre clé doit comporter 32 caractères alphanumériques."
 
 #: includes/classes/class-wpmoly-l10n.php:428
-#: views/admin/metabox/panels/panel-images.php:26
+#: views/admin/metabox/panels/panel-images.php:29
 msgid "Load Images"
 msgstr "Télécharger les images"
 
@@ -1423,7 +1423,7 @@ msgid "Movie"
 msgstr "Film"
 
 #: includes/classes/class-wpmoly-l10n.php:435
-#: includes/classes/class-wpmoly-l10n.php:436 views/admin/update-movies.php:123
+#: includes/classes/class-wpmoly-l10n.php:436 views/admin/update-movies.php:126
 msgid "movie updated"
 msgid_plural "movies updated"
 msgstr[0] "film mis à jour"
@@ -1458,7 +1458,7 @@ msgid "see more"
 msgstr "afficher la suite"
 
 #: includes/classes/class-wpmoly-l10n.php:445
-#: includes/classes/class-wpmoly-l10n.php:450 views/admin/update-movies.php:123
+#: includes/classes/class-wpmoly-l10n.php:450 views/admin/update-movies.php:126
 msgid "selected"
 msgid_plural "selected"
 msgstr[0] "sélectionné"
@@ -1476,34 +1476,242 @@ msgstr "mis a jour !"
 msgid "updating movies..."
 msgstr "mise à jour des films…"
 
-#: includes/classes/class-wpmoly-utils.php:838
+#: includes/classes/class-wpmoly-upgrade-30.php:504
+#: includes/classes/class-wpmoly-upgrade-30.php:801
+msgid "wpMovieLibrary 3.0 is coming."
+msgstr "La version 3.0 de wpMovieLibrary arrive."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:505
+msgid "A major update, with a new movie editor, importer and dashboard."
+msgstr ""
+"Une mise à jour majeure, avec un nouvel éditeur de films, un nouvel "
+"importeur et un nouveau tableau de bord."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:507
+msgid "See what changes and whether your site is ready"
+msgstr "Voir ce qui change et si votre site est prêt"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:539
+msgid "wpMovieLibrary 3.0 is coming"
+msgstr "La version 3.0 de wpMovieLibrary arrive"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:540
+msgid ""
+"Version 3.0 is a major update: new movie editor, importer and dashboard, and "
+"a new way of storing movies. Your library is migrated automatically, without "
+"changing anything version 2.1 stored: you can go back to 2.1.5 if needed."
+msgstr ""
+"La version 3.0 est une mise à jour majeure : nouvel éditeur de films, nouvel "
+"importeur, nouveau tableau de bord et nouvelle façon d'enregistrer les "
+"films. Votre bibliothèque est migrée automatiquement, sans modifier ce que "
+"la version 2.1 avait enregistré : vous pourrez revenir à la 2.1.5 si besoin."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:541
+msgid ""
+"Before updating, back up your site; after updating, check the pages that "
+"show your movies."
+msgstr ""
+"Avant la mise à jour, sauvegardez votre site ; après, vérifiez les pages qui "
+"affichent vos films."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:543
+msgid "What this site uses of version 2.1:"
+msgstr "Ce que ce site utilise de la version 2.1 :"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:554
+msgid "Let automatic updates install version 3.0"
+msgstr "Laisser les mises à jour automatiques installer la version 3.0"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:556
+msgid "Do not install version 3.0 automatically"
+msgstr "Ne pas installer la version 3.0 automatiquement"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:560
+msgid "Let the check above decide"
+msgstr "Laisser la vérification ci-dessus décider"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:565
+msgid "Check again"
+msgstr "Vérifier à nouveau"
+
+#. translators: 1: PHP version, 2: WordPress version, 3: PHP version required, 4: WordPress version required.
+#: includes/classes/class-wpmoly-upgrade-30.php:586
+msgid ""
+"This site runs PHP %1$s and WordPress %2$s: version 3.0 needs PHP %3$s and "
+"WordPress %4$s, and will not be offered until they are updated."
+msgstr ""
+"Ce site utilise PHP %1$s et WordPress %2$s : la version 3.0 demande PHP %3$s "
+"et WordPress %4$s, et ne sera pas proposée avant leur mise à jour."
+
+#. translators: %s: template files.
+#: includes/classes/class-wpmoly-upgrade-30.php:597
+msgid ""
+"Your theme overrides wpMovieLibrary templates (%s): version 3.0 does not use "
+"them, movies will show in the 3.0 layout."
+msgstr ""
+"Votre thème remplace des modèles de wpMovieLibrary (%s) : la version 3.0 ne "
+"les utilise pas, les films s'afficheront avec la mise en page de la 3.0."
+
+#. translators: 1: function, class or hook names, 2: files.
+#: includes/classes/class-wpmoly-upgrade-30.php:605
+msgid ""
+"Your theme or custom code uses wpMovieLibrary 2.1 functions or hooks (%1$s, "
+"in %2$s). Version 3.0 keeps the main ones in compatibility mode; check these "
+"pages after the update."
+msgstr ""
+"Votre thème ou votre code personnalisé utilise des fonctions ou des filtres "
+"de wpMovieLibrary 2.1 (%1$s, dans %2$s). La version 3.0 conserve les "
+"principaux en mode compatibilité ; vérifiez ces pages après la mise à jour."
+
+#. translators: %s: number of posts and pages.
+#: includes/classes/class-wpmoly-upgrade-30.php:615
+msgid ""
+"%s post or page uses wpMovieLibrary shortcodes. Version 3.0 keeps them, with "
+"a new look."
+msgid_plural ""
+"%s posts and pages use wpMovieLibrary shortcodes. Version 3.0 keeps them, "
+"with a new look."
+msgstr[0] ""
+"%s article ou page utilise les shortcodes de wpMovieLibrary. La version 3.0 "
+"les conserve, avec une nouvelle apparence."
+msgstr[1] ""
+"%s articles et pages utilisent les shortcodes de wpMovieLibrary. La version "
+"3.0 les conserve, avec une nouvelle apparence."
+
+#. translators: %s: number of widgets.
+#: includes/classes/class-wpmoly-upgrade-30.php:624
+msgid ""
+"%s wpMovieLibrary widget is placed in your sidebars. Version 3.0 keeps it, "
+"with a new look."
+msgid_plural ""
+"%s wpMovieLibrary widgets are placed in your sidebars. Version 3.0 keeps "
+"them, with a new look."
+msgstr[0] ""
+"%s widget de wpMovieLibrary est placé dans vos barres latérales. La version "
+"3.0 le conserve, avec une nouvelle apparence."
+msgstr[1] ""
+"%s widgets de wpMovieLibrary sont placés dans vos barres latérales. La "
+"version 3.0 les conserve, avec une nouvelle apparence."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:630
+msgid ""
+"Nothing found that depends on version 2.1 beyond your movies themselves."
+msgstr "Rien qui dépende de la version 2.1, en dehors de vos films eux-mêmes."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:650
+msgid ""
+"Version 3.0 will not be installed on this site, automatically or not, until "
+"PHP and WordPress meet its requirements."
+msgstr ""
+"La version 3.0 ne sera pas installée sur ce site, automatiquement ou non, "
+"tant que PHP et WordPress ne répondent pas à ses exigences."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:654
+msgid ""
+"Automatic updates are off for wpMovieLibrary: you will choose when to "
+"install version 3.0."
+msgstr ""
+"Les mises à jour automatiques sont désactivées pour wpMovieLibrary : vous "
+"choisirez quand installer la version 3.0."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:659
+msgid "as you chose"
+msgstr "comme vous l'avez choisi"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:660
+msgid "because of what was found above"
+msgstr "en raison de ce qui a été trouvé ci-dessus"
+
+#. translators: %s: reason, eg. "as you chose".
+#: includes/classes/class-wpmoly-upgrade-30.php:663
+msgid ""
+"Automatic updates are on for wpMovieLibrary, but they will not install "
+"version 3.0 on this site, %s: you will install it by hand, when ready."
+msgstr ""
+"Les mises à jour automatiques sont activées pour wpMovieLibrary, mais elles "
+"n'installeront pas la version 3.0 sur ce site, %s : vous l'installerez vous-"
+"même, quand vous serez prêt."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:668
+msgid ""
+"Automatic updates are on for wpMovieLibrary: version 3.0 will be installed "
+"automatically when it is released."
+msgstr ""
+"Les mises à jour automatiques sont activées pour wpMovieLibrary : la version "
+"3.0 sera installée automatiquement dès sa sortie."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:697
+#: includes/classes/class-wpmoly-upgrade-30.php:720
+msgid "You are not allowed to do this."
+msgstr "Vous n'avez pas l'autorisation de faire cela."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:780
+msgid "This site does not meet its requirements yet (PHP 8.1, WordPress 6.7)."
+msgstr "Ce site ne répond pas encore à ses exigences (PHP 8.1, WordPress 6.7)."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:782
+msgid "Automatic updates are off: you will choose when to install it."
+msgstr ""
+"Les mises à jour automatiques sont désactivées : vous choisirez quand "
+"l'installer."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:784
+msgid ""
+"Automatic updates will not install it on this site: you will install it by "
+"hand."
+msgstr ""
+"Les mises à jour automatiques ne l'installeront pas sur ce site : vous "
+"l'installerez vous-même."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:786
+msgid "Automatic updates will install it when it is released."
+msgstr "Les mises à jour automatiques l'installeront dès sa sortie."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:802
+msgid ""
+"A major update; your library is migrated without losing anything from "
+"version 2.1."
+msgstr ""
+"Une mise à jour majeure ; votre bibliothèque est migrée sans rien perdre de "
+"la version 2.1."
+
+#: includes/classes/class-wpmoly-upgrade-30.php:805
+#: includes/classes/class-wpmoly-upgrade-30.php:827
+msgid "Check whether your site is ready"
+msgstr "Vérifier si votre site est prêt"
+
+#: includes/classes/class-wpmoly-upgrade-30.php:825
+msgid "Major update: back up your site first."
+msgstr "Mise à jour majeure : sauvegardez d'abord votre site."
+
+#: includes/classes/class-wpmoly-utils.php:846
 msgid "Not rated yet!"
 msgstr "Aucune note"
 
 #. translators: %s: term name
-#: includes/classes/class-wpmoly-utils.php:914
+#: includes/classes/class-wpmoly-utils.php:922
 msgid "More movies from %s"
 msgstr "Plus de films de %s"
 
-#: includes/classes/class-wpmoly-utils.php:1300
-#: includes/classes/class-wpmoly-utils.php:1518
+#: includes/classes/class-wpmoly-utils.php:1308
+#: includes/classes/class-wpmoly-utils.php:1526
 msgid "Invalid taxonomy"
 msgstr "Taxonomie invalide"
 
-#: includes/classes/class-wpmoly-utils.php:1670
+#: includes/classes/class-wpmoly-utils.php:1678
 msgid "&laquo; Previous"
 msgstr "&laquo; Précédent"
 
-#: includes/classes/class-wpmoly-utils.php:1671
+#: includes/classes/class-wpmoly-utils.php:1679
 msgid "Next &raquo;"
 msgstr "Suivant &raquo;"
 
-#: includes/classes/class-wpmoly-utils.php:1711
+#: includes/classes/class-wpmoly-utils.php:1719
 msgid "&hellip;"
 msgstr "&hellip;"
 
 #. translators: 1: plugin name, 2: comma-separated list of dependent plugin names, 3: Plugins admin page URL
-#: includes/classes/class-wpmoly-utils.php:1754
+#: includes/classes/class-wpmoly-utils.php:1762
 msgid ""
 "<strong>%1$s</strong> is required by the following plugins: %2$s. These "
 "plugins have been deactivated to prevent errors.<br /><br />Back to the "
@@ -1513,7 +1721,7 @@ msgstr ""
 "extensions ont été désactivées pour éviter toute erreur.<br /><br />Retour à "
 "la <a href=\"%3$s\">page des extensions</a>."
 
-#: includes/classes/legacy/class-wpmoly-legacy.php:259
+#: includes/classes/legacy/class-wpmoly-legacy.php:261
 msgid "Error: you are not allowed to edit this movie."
 msgstr "Errur : vous n'êtes pas autorisé à éditer ce film."
 
@@ -1542,8 +1750,8 @@ msgid "About  WPMovieLibrary"
 msgstr "À propos de WPMovieLibrary"
 
 #: includes/config/wpmoly-admin-bar-menu.php:79
-#: includes/config/wpmoly-admin-menu.php:167 views/admin/update-movies.php:106
-#: views/admin/update-movies.php:111
+#: includes/config/wpmoly-admin-menu.php:167 views/admin/update-movies.php:109
+#: views/admin/update-movies.php:114
 msgid "Update movies"
 msgstr "Mettre à jour les films"
 
@@ -1604,7 +1812,7 @@ msgstr "Nouveau"
 #: includes/config/wpmoly-settings.php:527 public/class-wpmoly-archives.php:138
 #: public/class-wpmoly-archives.php:185 public/class-wpmoly-archives.php:194
 #: public/class-wpmoly-archives.php:353 public/class-wpmoly-collections.php:74
-#: views/admin/add-custom-pages.php:7
+#: views/admin/add-custom-pages.php:8
 #: views/taxonomies-widget/taxonomies-admin.php:17
 msgid "Collections"
 msgstr "Collections"
@@ -1616,8 +1824,8 @@ msgstr "Collections"
 #: includes/config/wpmoly-settings.php:587 public/class-wpmoly-archives.php:139
 #: public/class-wpmoly-archives.php:186 public/class-wpmoly-archives.php:197
 #: public/class-wpmoly-archives.php:354 public/class-wpmoly-genres.php:73
-#: public/class-wpmoly-shortcodes.php:571 views/admin/add-custom-pages.php:8
-#: views/movies/headbox-allocine/tabs/overview.php:48
+#: public/class-wpmoly-shortcodes.php:574 views/admin/add-custom-pages.php:9
+#: views/movies/headbox-allocine/tabs/overview.php:49
 #: views/taxonomies-widget/taxonomies-admin.php:18
 msgid "Genres"
 msgstr "Genres"
@@ -1631,13 +1839,13 @@ msgstr "Genres"
 #: public/class-wpmoly-archives.php:140 public/class-wpmoly-archives.php:187
 #: public/class-wpmoly-archives.php:200 public/class-wpmoly-archives.php:355
 #: public/class-wpmoly-headbox.php:191 public/class-wpmoly-headbox.php:260
-#: public/class-wpmoly-shortcodes.php:520 views/admin/add-custom-pages.php:9
+#: public/class-wpmoly-shortcodes.php:523 views/admin/add-custom-pages.php:10
 #: views/taxonomies-widget/taxonomies-admin.php:19
 msgid "Actors"
 msgstr "Acteurs"
 
 #: includes/config/wpmoly-admin-menu.php:131
-#: includes/config/wpmoly-admin-menu.php:132 views/admin/import/import.php:105
+#: includes/config/wpmoly-admin-menu.php:132 views/admin/import/import.php:108
 msgid "Import Movies"
 msgstr "Importer des films"
 
@@ -1819,7 +2027,7 @@ msgid "format"
 msgstr "format"
 
 #: includes/config/wpmoly-movies.php:124
-#: views/admin/metabox/panels/panel-meta.php:19
+#: views/admin/metabox/panels/panel-meta.php:22
 msgid "TMDb ID"
 msgstr "TMDb ID"
 
@@ -1853,7 +2061,7 @@ msgstr "slogan"
 #: includes/config/wpmoly-settings.php:141
 #: includes/config/wpmoly-settings.php:1298 public/class-wpmoly-headbox.php:179
 #: public/class-wpmoly-headbox.php:245
-#: views/movies/headbox-allocine/tabs/details.php:20
+#: views/movies/headbox-allocine/tabs/details.php:21
 msgid "Overview"
 msgstr "Résumé"
 
@@ -1864,9 +2072,9 @@ msgstr "résumé"
 #: includes/config/wpmoly-movies.php:169
 #: includes/config/wpmoly-settings.php:838
 #: includes/widgets/class-movies-widget.php:133
-#: public/class-wpmoly-shortcodes.php:372
-#: views/movies/headbox-allocine/tabs/overview.php:24
-#: views/movies/headbox-allocine/tabs/overview.php:70
+#: public/class-wpmoly-shortcodes.php:375
+#: views/movies/headbox-allocine/tabs/overview.php:25
+#: views/movies/headbox-allocine/tabs/overview.php:71
 msgid "Release Date"
 msgstr "Date de sortie"
 
@@ -1876,8 +2084,8 @@ msgstr "date"
 
 #: includes/config/wpmoly-movies.php:178
 #: includes/config/wpmoly-settings.php:839
-#: public/class-wpmoly-shortcodes.php:419
-#: views/movies/headbox-allocine/tabs/overview.php:74
+#: public/class-wpmoly-shortcodes.php:422
+#: views/movies/headbox-allocine/tabs/overview.php:75
 msgid "Local Release Date"
 msgstr "Date de sortie locale"
 
@@ -1887,7 +2095,7 @@ msgstr "datelocale"
 
 #: includes/config/wpmoly-movies.php:187 includes/config/wpmoly-movies.php:379
 #: includes/config/wpmoly-settings.php:138
-#: public/class-wpmoly-shortcodes.php:464
+#: public/class-wpmoly-shortcodes.php:467
 msgid "Runtime"
 msgstr "Durée"
 
@@ -1898,7 +2106,7 @@ msgstr "durée"
 #: includes/config/wpmoly-movies.php:196 includes/config/wpmoly-movies.php:385
 #: includes/config/wpmoly-settings.php:146
 #: includes/widgets/class-movies-widget.php:134
-#: views/movies/headbox-allocine/tabs/actors.php:99
+#: views/movies/headbox-allocine/tabs/actors.php:100
 msgid "Production"
 msgstr "Production"
 
@@ -1909,7 +2117,7 @@ msgstr "production"
 #: includes/config/wpmoly-movies.php:205 includes/config/wpmoly-movies.php:386
 #: includes/config/wpmoly-settings.php:147
 #: includes/widgets/class-movies-widget.php:135
-#: views/movies/headbox-allocine/tabs/overview.php:52
+#: views/movies/headbox-allocine/tabs/overview.php:53
 msgid "Country"
 msgstr "Pays"
 
@@ -1978,7 +2186,7 @@ msgstr "auteur"
 
 #: includes/config/wpmoly-movies.php:293 includes/config/wpmoly-movies.php:393
 #: includes/config/wpmoly-settings.php:154
-#: views/movies/headbox-allocine/tabs/overview.php:40
+#: views/movies/headbox-allocine/tabs/overview.php:41
 msgid "Writer"
 msgstr "Écrivain"
 
@@ -1998,7 +2206,7 @@ msgstr "certification"
 
 #: includes/config/wpmoly-movies.php:312 includes/config/wpmoly-movies.php:396
 #: includes/config/wpmoly-settings.php:157
-#: views/movies/headbox-allocine/tabs/overview.php:86
+#: views/movies/headbox-allocine/tabs/overview.php:87
 msgid "Budget"
 msgstr "Budget"
 
@@ -2008,7 +2216,7 @@ msgstr "budget"
 
 #: includes/config/wpmoly-movies.php:321 includes/config/wpmoly-movies.php:397
 #: includes/config/wpmoly-settings.php:158
-#: views/movies/headbox-allocine/tabs/overview.php:82
+#: views/movies/headbox-allocine/tabs/overview.php:83
 msgid "Revenue"
 msgstr "Recettes"
 
@@ -2322,7 +2530,7 @@ msgid "Which detail to display in posts: movie status, media…"
 msgstr "Quel(s) détail(s) afficher dans les articles : statut, média…"
 
 #: includes/config/wpmoly-settings.php:234
-#: views/movies/headbox-allocine/tabs/overview.php:90
+#: views/movies/headbox-allocine/tabs/overview.php:91
 msgid "Language"
 msgstr "Langue"
 
@@ -2900,14 +3108,14 @@ msgstr "Comment doivent être classés les films par défaut."
 
 #: includes/config/wpmoly-settings.php:824
 #: includes/config/wpmoly-settings.php:1006
-#: views/movies-widget/movies-admin.php:104
+#: views/movies-widget/movies-admin.php:105
 #: views/taxonomies-widget/taxonomies-admin.php:28
 msgid "Ascending"
 msgstr "Croissant"
 
 #: includes/config/wpmoly-settings.php:825
 #: includes/config/wpmoly-settings.php:1007
-#: views/movies-widget/movies-admin.php:105
+#: views/movies-widget/movies-admin.php:106
 #: views/taxonomies-widget/taxonomies-admin.php:29
 msgid "Descending"
 msgstr "Décroissant"
@@ -4193,8 +4401,8 @@ msgstr "Aucun %s à afficher."
 #. translators: %s: movie title
 #. translators: %s: term name
 #: includes/widgets/class-details-widget.php:138
-#: includes/widgets/class-movies-widget.php:323
-#: includes/widgets/class-taxonomies-widget.php:176
+#: includes/widgets/class-movies-widget.php:325
+#: includes/widgets/class-taxonomies-widget.php:179
 msgid "Permalink for &laquo; %s &raquo;"
 msgstr "Permalien pour &laquo; %s &raquo;"
 
@@ -4219,7 +4427,7 @@ msgstr "Date"
 msgid "Random"
 msgstr "Aléatoire"
 
-#: includes/widgets/class-movies-widget.php:312 views/empty.php:15
+#: includes/widgets/class-movies-widget.php:314 views/empty.php:16
 msgid "Nothing to display."
 msgstr "Rien à afficher"
 
@@ -4319,7 +4527,7 @@ msgstr "Voir tous les acteurs"
 msgid "Nothing to display for \"Actor\" taxonomy."
 msgstr "Aucun acteur à afficher."
 
-#: includes/widgets/class-taxonomies-widget.php:187
+#: includes/widgets/class-taxonomies-widget.php:190
 msgid "View the complete list"
 msgstr "Voir la liste complète"
 
@@ -4348,17 +4556,17 @@ msgid " %1$s Page %2$d "
 msgstr "%1$s Page %2$d "
 
 #. translators: %s: collection name
-#: public/class-wpmoly-archives.php:545
+#: public/class-wpmoly-archives.php:547
 msgid "View all movies from collection &laquo; %s &raquo;"
 msgstr "Voir tous les films de la collection &laquo; %s &raquo;"
 
 #. translators: %s: genre name
-#: public/class-wpmoly-archives.php:548
+#: public/class-wpmoly-archives.php:550
 msgid "View all &laquo; %s &raquo; movies"
 msgstr "Voir tous les films &laquo; %s &raquo;"
 
 #. translators: %s: actor name
-#: public/class-wpmoly-archives.php:551
+#: public/class-wpmoly-archives.php:553
 msgid "View all movies staring &laquo; %s &raquo;"
 msgstr "Voir tous les films avec &laquo; %s &raquo;"
 
@@ -4371,12 +4579,12 @@ msgid "New Genre"
 msgstr "Nouveau genre"
 
 #: public/class-wpmoly-headbox-allocine.php:45
-#: views/movies/headbox-allocine/tabs/overview.php:100
+#: views/movies/headbox-allocine/tabs/overview.php:101
 msgid "Casting"
 msgstr "Casting"
 
 #: public/class-wpmoly-headbox-allocine.php:50
-#: views/movies/headbox-allocine/tabs/overview.php:120
+#: views/movies/headbox-allocine/tabs/overview.php:121
 #: views/movies/movie-imdb-headbox.php:58
 msgid "Photos"
 msgstr "Photos"
@@ -4419,8 +4627,8 @@ msgid "Search Movies"
 msgstr "Chercher des films"
 
 #: public/class-wpmoly-movies.php:93
-#: views/admin/dashboard-latest-movies/latest-movies.php:27
-#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:27
+#: views/admin/dashboard-latest-movies/latest-movies.php:30
+#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:30
 msgid "No movies found"
 msgstr "Aucun film trouvé"
 
@@ -4453,7 +4661,7 @@ msgstr[0] "Film en attente <span class=\"count\">(%s)</span>"
 msgstr[1] "Films en attente <span class=\"count\">(%s)</span>"
 
 #. translators: %s: documentation URL
-#: public/class-wpmoly-shortcodes.php:114
+#: public/class-wpmoly-shortcodes.php:117
 msgid ""
 "The Movie Grid can not be used on regular Posts (<a href=\"%s\">learn why</"
 "a>), please consider using a Page instead. This message is visible by logged "
@@ -4477,27 +4685,27 @@ msgstr ""
 "version de WordPress Movie Library"
 
 #. translators: %s: plugin version number
-#: views/admin/about.php:9
+#: views/admin/about.php:11
 msgid "Version %s"
 msgstr "Version %s"
 
-#: views/admin/about.php:13
+#: views/admin/about.php:15
 msgid "Features"
 msgstr "Fonctionnalités"
 
-#: views/admin/about.php:15 views/admin/about.php:104
+#: views/admin/about.php:17 views/admin/about.php:106
 msgid "Recommendations"
 msgstr "Recommandations"
 
-#: views/admin/about.php:17 views/admin/about.php:118 views/admin/help.php:11
+#: views/admin/about.php:19 views/admin/about.php:120 views/admin/help.php:11
 msgid "Credits"
 msgstr "Crédits"
 
-#: views/admin/about.php:25
+#: views/admin/about.php:27
 msgid "Find the essential"
 msgstr "Allez à l'essentiel"
 
-#: views/admin/about.php:26
+#: views/admin/about.php:28
 msgid ""
 "Because your visitors and users want to know everything about your movies in "
 "a sight, the public movie information box has been remodeled to show you all "
@@ -4507,7 +4715,7 @@ msgstr ""
 "un clin d'œil, la fiche de vos films a été remodelée afin d'afficher "
 "l'essentiel des informations en un tournemain."
 
-#: views/admin/about.php:27
+#: views/admin/about.php:29
 msgid ""
 "Furthermore, metadata have been completely reviewed to make you able to list "
 "all movies by a composer, a specific year or langague…"
@@ -4516,11 +4724,11 @@ msgstr ""
 "possible l'affichage et le classement de vos films par compositeur, année, "
 "langue…"
 
-#: views/admin/about.php:39
+#: views/admin/about.php:41
 msgid "Smooth metadata editing"
 msgstr "Édition améliorée des métadonnées"
 
-#: views/admin/about.php:40
+#: views/admin/about.php:42
 msgid ""
 "Just as you want to find key information quickly, you do not want to spend "
 "hours editing your movies. The new metabox makes all the more easier for you "
@@ -4533,11 +4741,11 @@ msgstr ""
 "un film : métadonnées, détails, images… L'onglet d'aperçu intégré vous donne "
 "une idée de ce que vous avez ajouté pour l'instant."
 
-#: views/admin/about.php:48
+#: views/admin/about.php:50
 msgid "Introducing the grid"
 msgstr "Découvrez la grille"
 
-#: views/admin/about.php:49
+#: views/admin/about.php:51
 msgid ""
 "WordPress Movie Library 2.0 introduces a highly requested feature that will "
 "be enhanced add extended in forthcoming versions: the Grid. Show all your "
@@ -4548,25 +4756,25 @@ msgstr ""
 "Affichez et parcourez facilement tous vos films dans une vue en grille de "
 "votre médiathèque ordonnée alphabétiquement."
 
-#: views/admin/about.php:61
+#: views/admin/about.php:63
 msgid "You own the place"
 msgstr "Vous êtes chez vous"
 
-#: views/admin/about.php:62
+#: views/admin/about.php:64
 msgid ""
 "And therefore you should be able to tune your library as you please, from "
 "the plugin Settings panel."
 msgstr ""
 
-#: views/admin/about.php:68
+#: views/admin/about.php:70
 msgid "Other features include:"
 msgstr "Autres fonctionnalités"
 
-#: views/admin/about.php:72
+#: views/admin/about.php:74
 msgid "Multiple details selection"
 msgstr "Sélection multiple des détails"
 
-#: views/admin/about.php:73
+#: views/admin/about.php:75
 msgid ""
 "You can now set multiple medias, languages or subtitles for movies you own "
 "on different format or language, or movies you saw in theater before buying "
@@ -4576,11 +4784,11 @@ msgstr ""
 "pour les films que vous possédez sous différentes formes ou que vous avez vu "
 "au cinéma avant d'acquérir les DVDs."
 
-#: views/admin/about.php:76
+#: views/admin/about.php:78
 msgid "New extendable details"
 msgstr "Nouveaux détails extensibles"
 
-#: views/admin/about.php:77
+#: views/admin/about.php:79
 msgid ""
 "WordPress Movie Library 2.0 includes three new avalaible details: Language, "
 "Subtitles and Video Format. Details have also been reorganized to make it "
@@ -4591,11 +4799,11 @@ msgstr ""
 "permettre leur extension via des extensions tierces pour ajouter vos propres "
 "détails personnalisés"
 
-#: views/admin/about.php:80
+#: views/admin/about.php:82
 msgid "Dedicated icon font"
 msgstr "Fonte d'icônes"
 
-#: views/admin/about.php:81
+#: views/admin/about.php:83
 msgid ""
 "WordPress Movie Library now uses a customized 100+ icons font to ensure "
 "compatibility with older WordPress versions that lack Dashicons."
@@ -4603,11 +4811,11 @@ msgstr ""
 "WordPress Movie Library utilise maintenant sa propre fonte d'icônes pour "
 "assurer une compatibilité à travers les différentes versions de WordPress."
 
-#: views/admin/about.php:87
+#: views/admin/about.php:89
 msgid "Search support"
 msgstr "Recherche de films"
 
-#: views/admin/about.php:88
+#: views/admin/about.php:90
 msgid ""
 "You can now chose to include movies to your search results and search movies "
 "by meta along with other WordPress regular contents."
@@ -4616,29 +4824,29 @@ msgstr ""
 "chercher des films par métadonnées en même temps que les contenus WordPress "
 "standards."
 
-#: views/admin/about.php:91
+#: views/admin/about.php:93
 msgid "Countries and languages translation"
 msgstr "Traduction des langues et pays"
 
-#: views/admin/about.php:92
+#: views/admin/about.php:94
 msgid "Country and language names can now be translated to your own language."
 msgstr ""
 "Les noms de langues et de pays peuvent désormais être traduits dans votre "
 "langue."
 
-#: views/admin/about.php:95
+#: views/admin/about.php:97
 msgid "Translated permalinks"
 msgstr "Traduction des permaliens"
 
-#: views/admin/about.php:96
+#: views/admin/about.php:98
 msgid "All meta permalinks can now be translated in your own language as well."
 msgstr "Tous les permaliens peuvent désormais être traduits dans votre langue."
 
-#: views/admin/about.php:110
+#: views/admin/about.php:112
 msgid "WordPress Movie Library 1.x movies update"
 msgstr "Mise à jour des films de WordPress Movie Library 1.x"
 
-#: views/admin/about.php:111
+#: views/admin/about.php:113
 msgid ""
 "The movie metadata changes in WordPress Movie Library 2.0 require that you "
 "update all your movies to the new metadata format in order to access new "
@@ -4651,7 +4859,7 @@ msgstr ""
 "adapter vos films en quelques secondes."
 
 #. translators: %s: URL of the release notes
-#: views/admin/about.php:112
+#: views/admin/about.php:114
 msgid ""
 "<strong>Make backups of your data before updating your movies</strong>. You "
 "should always do this before updating a plugin to the next major release, "
@@ -4663,23 +4871,23 @@ msgstr ""
 "extension, mais dans ce cas particulier il est plus que recommandé de faire "
 "une sauvegarde de votre site avant tout. <a href=\"%s\">Voir pourquoi</a>."
 
-#: views/admin/about.php:122
+#: views/admin/about.php:124
 msgid "Lead developer"
 msgstr "Développeur principal"
 
-#: views/admin/about.php:123
+#: views/admin/about.php:125
 msgid "Faithful Contributors"
 msgstr "Fidèles contributeurs"
 
-#: views/admin/about.php:124
+#: views/admin/about.php:126
 msgid "German translation"
 msgstr "Traduction allemande"
 
-#: views/admin/add-custom-pages.php:15
+#: views/admin/add-custom-pages.php:16
 msgid "WPMovieLibrary Custom Page creation tool"
 msgstr "Outils de création de pages"
 
-#: views/admin/add-custom-pages.php:17
+#: views/admin/add-custom-pages.php:18
 msgid ""
 "This page will allow you create custom pages to display your library’s "
 "taxonomies and movies archives."
@@ -4687,55 +4895,55 @@ msgstr ""
 "Cette page vous permet de créer vos propres pages d'archives personnalisées "
 "pour afficher les archives de vos films et taxonomies."
 
-#: views/admin/add-custom-pages.php:26
+#: views/admin/add-custom-pages.php:27
 msgid "Missing pages"
 msgstr "Pages manquantes"
 
-#: views/admin/add-custom-pages.php:33
+#: views/admin/add-custom-pages.php:34
 msgid "The following archive page has no page set:"
 msgid_plural "The following archives pages have no pages set:"
 msgstr[0] "L'archive suivante n'a pas de page définie :"
 msgstr[1] "Les archives suivantes n'ont pas de pages définies :"
 
-#: views/admin/add-custom-pages.php:43
+#: views/admin/add-custom-pages.php:44
 msgid "Create page"
 msgstr "Créer la page"
 
-#: views/admin/add-custom-pages.php:51
+#: views/admin/add-custom-pages.php:52
 msgid "No missing page!"
 msgstr "Aucune page manquante !"
 
-#: views/admin/add-custom-pages.php:60
+#: views/admin/add-custom-pages.php:61
 msgid "Existing pages"
 msgstr "Page existantes"
 
-#: views/admin/add-custom-pages.php:67
+#: views/admin/add-custom-pages.php:68
 msgid "The following page as been set as archive page:"
 msgid_plural "The following pages as been set as archive pages:"
 msgstr[0] "La page suivante est définie comme archive :"
 msgstr[1] "Les pages suivantes sont définies comme archives :"
 
-#: views/admin/add-custom-pages.php:72
+#: views/admin/add-custom-pages.php:73
 msgid "Page ID"
 msgstr "ID de la page"
 
-#: views/admin/add-custom-pages.php:73
+#: views/admin/add-custom-pages.php:74
 msgid "Page Title"
 msgstr "Titre de la page"
 
-#: views/admin/add-custom-pages.php:74
+#: views/admin/add-custom-pages.php:75
 msgid "Archive Type"
 msgstr "Type d'archive"
 
-#: views/admin/add-custom-pages.php:93
+#: views/admin/add-custom-pages.php:94
 msgid "No page set yet!"
 msgstr "Aucune page pour l'instant !"
 
-#: views/admin/add-custom-pages.php:103 views/admin/add-custom-pages.php:107
+#: views/admin/add-custom-pages.php:104 views/admin/add-custom-pages.php:108
 msgid "Create Archives Pages"
 msgstr "Créer les pages d'archives"
 
-#: views/admin/add-custom-pages.php:108
+#: views/admin/add-custom-pages.php:109
 msgid ""
 "This will add four new pages to your site and set them as archives pages: "
 "\"Movies\", \"Collections\", \"Genres\" and \"Actors\"."
@@ -4743,11 +4951,11 @@ msgstr ""
 "Ceci ajoutera quatre nouvelles pages à votre site et les enregistrera comme "
 "pages d'archives : « Films », « Collections », « Genres » et « Acteurs »."
 
-#: views/admin/add-custom-pages.php:120
+#: views/admin/add-custom-pages.php:121
 msgid "Custom Archives Pages"
 msgstr "Pages d'archives personnalisées"
 
-#: views/admin/add-custom-pages.php:123
+#: views/admin/add-custom-pages.php:124
 msgid ""
 "Custom Archives Pages are used to replace WordPress’ default archives pages "
 "with more customized views. Taxonomies will appear as list, movies will "
@@ -4761,7 +4969,7 @@ msgstr ""
 "manipulées grâce à un menu alphabétiquement et des options de classement."
 
 #. translators: %s: URL of the plugin settings panel
-#: views/admin/add-custom-pages.php:124
+#: views/admin/add-custom-pages.php:125
 msgid ""
 "WPMovieLibrary can automatically create pages and set them as archive pages, "
 "but you can add your own pages and set them manually as archive pages in the "
@@ -4852,7 +5060,7 @@ msgstr ""
 "la page mettra à jour les règles existantes."
 
 #: views/admin/admin-notice.php:36 views/admin/dashboard/welcome.php:5
-#: views/admin/diagnose.php:17 views/admin/diagnose.php:22
+#: views/admin/diagnose.php:18 views/admin/diagnose.php:23
 msgid "Dismiss"
 msgstr "Fermer"
 
@@ -4979,13 +5187,13 @@ msgstr "Rend la « boite » du Widget transparente."
 msgid "Save"
 msgstr "Enregistrer"
 
-#: views/admin/dashboard-latest-movies/latest-movies.php:28
-#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:28
+#: views/admin/dashboard-latest-movies/latest-movies.php:31
+#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:31
 msgid "Add a movie!"
 msgstr "Ajouter un film !"
 
-#: views/admin/dashboard-latest-movies/latest-movies.php:40
-#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:40
+#: views/admin/dashboard-latest-movies/latest-movies.php:43
+#: views/admin/dashboard-most-rated-movies/most-rated-movies.php:43
 msgid "Load more"
 msgstr "Charger plus"
 
@@ -5067,32 +5275,32 @@ msgstr ""
 "Créer et gérer des <a href=\"%1$s\">genres</a> et des <a "
 "href=\"%2$s\">acteurs</a>"
 
-#: views/admin/diagnose.php:16
+#: views/admin/diagnose.php:17
 msgid "Diagnose results sent!"
 msgstr ""
 
-#: views/admin/diagnose.php:21
+#: views/admin/diagnose.php:22
 msgid "Diagnose results saved!"
 msgstr ""
 
-#: views/admin/diagnose.php:27
+#: views/admin/diagnose.php:28
 msgid "WordPress Movie Library Diagnose Tool"
 msgstr ""
 
-#: views/admin/diagnose.php:37
+#: views/admin/diagnose.php:38
 msgid "Last saved:"
 msgstr ""
 
-#: views/admin/diagnose.php:40
+#: views/admin/diagnose.php:41
 msgid "Diagnose Tool"
 msgstr ""
 
-#: views/admin/diagnose.php:41
+#: views/admin/diagnose.php:42
 msgid "Welcome to the WordPress Movie Library Diagnose Tool."
 msgstr ""
 
 #. translators: %s: plugin website URL
-#: views/admin/diagnose.php:45
+#: views/admin/diagnose.php:46
 msgid ""
 "This page lets you check on the compatibility of the plugin with your "
 "current installation and the incoming version 3.0. Learn more about version "
@@ -5100,20 +5308,20 @@ msgid ""
 "href=\"%s\">here</a>."
 msgstr ""
 
-#: views/admin/diagnose.php:48
+#: views/admin/diagnose.php:49
 msgid "It seems you never runned the diagnose before."
 msgstr ""
 
-#: views/admin/diagnose.php:48
+#: views/admin/diagnose.php:49
 msgid "Do it now?"
 msgstr ""
 
-#: views/admin/diagnose.php:56
+#: views/admin/diagnose.php:57
 msgid "Thank you!"
 msgstr ""
 
 #. translators: 1: survey secret key, 2: link to the survey results page
-#: views/admin/diagnose.php:58
+#: views/admin/diagnose.php:59
 msgid ""
 "Your data have been sent to our server for processing. Your secret key is "
 "<strong>%1$s</strong>. This key is personal and generated from the current "
@@ -5122,7 +5330,7 @@ msgid ""
 msgstr ""
 
 #. translators: 1: "update results" link, 2: support email address link
-#: views/admin/diagnose.php:59
+#: views/admin/diagnose.php:60
 msgid ""
 "If you think the data you sent is outdated, you can update it in one single "
 "click: %1$s. We don’t provide a direct link to delete your data to ensure a "
@@ -5132,21 +5340,21 @@ msgid ""
 msgstr ""
 
 #. translators: 1: "update results" link, 2: support email address link
-#: views/admin/diagnose.php:59
+#: views/admin/diagnose.php:60
 msgid "update results"
 msgstr ""
 
-#: views/admin/diagnose.php:64
+#: views/admin/diagnose.php:65
 msgid "Want to help? Share this with us!"
 msgstr ""
 
-#: views/admin/diagnose.php:66
+#: views/admin/diagnose.php:67
 msgid ""
 "The data below could help us improve the plugin by learning how users are "
 "really using the plugin, under what environment(s) and in what condition(s)."
 msgstr ""
 
-#: views/admin/diagnose.php:67
+#: views/admin/diagnose.php:68
 msgid ""
 "Informations that aren’t of much importance to you, such as the number of "
 "movies, additional post types or availables themes, can be very valuable "
@@ -5155,7 +5363,7 @@ msgid ""
 "could encounter, or even cause."
 msgstr ""
 
-#: views/admin/diagnose.php:68
+#: views/admin/diagnose.php:69
 msgid ""
 "Sharing this data is <strong>completely private</strong> and we will "
 "<strong>never</strong>, <strong>ever</strong> publish anything transmitted "
@@ -5167,67 +5375,67 @@ msgid ""
 "check on your data to make sure we didn’t logged something we shouldn’t have."
 msgstr ""
 
-#: views/admin/diagnose.php:69
+#: views/admin/diagnose.php:70
 msgid "Ready to participate? Click below!"
 msgstr ""
 
-#: views/admin/diagnose.php:71
+#: views/admin/diagnose.php:72
 msgid "I want to help"
 msgstr ""
 
 #. translators: %s: "don’t ask me again." link
-#: views/admin/diagnose.php:72
+#: views/admin/diagnose.php:73
 msgid "No thanks, %s"
 msgstr ""
 
 #. translators: %s: "don’t ask me again." link
-#: views/admin/diagnose.php:72
+#: views/admin/diagnose.php:73
 msgid "don’t ask me again."
 msgstr ""
 
 #. translators: %s: "Changed your mind?" link
-#: views/admin/diagnose.php:79
+#: views/admin/diagnose.php:80
 msgid "Survey dismissed. %s"
 msgstr ""
 
 #. translators: %s: "Changed your mind?" link
-#: views/admin/diagnose.php:79
+#: views/admin/diagnose.php:80
 msgid "Changed your mind?"
 msgstr ""
 
-#: views/admin/diagnose.php:86
+#: views/admin/diagnose.php:87
 msgid "Requirements"
 msgstr "Prérequis"
 
-#: views/admin/diagnose.php:87
+#: views/admin/diagnose.php:88
 msgid "What the plugin expects to work correctly."
 msgstr ""
 
-#: views/admin/diagnose.php:91
+#: views/admin/diagnose.php:92
 msgid "Current Version"
 msgstr ""
 
-#: views/admin/diagnose.php:114
+#: views/admin/diagnose.php:115
 msgid "Version 3.0"
 msgstr ""
 
-#: views/admin/diagnose.php:137
+#: views/admin/diagnose.php:138
 msgid "Content Analysis"
 msgstr ""
 
-#: views/admin/diagnose.php:138
+#: views/admin/diagnose.php:139
 msgid "Some insight on your library and site content."
 msgstr ""
 
-#: views/admin/diagnose.php:142
+#: views/admin/diagnose.php:143
 msgid "Plugin Data"
 msgstr "Données des extensions"
 
-#: views/admin/diagnose.php:163
+#: views/admin/diagnose.php:164
 msgid "General Data"
 msgstr ""
 
-#: views/admin/edit-movies/quick-edit.php:4
+#: views/admin/edit-movies/quick-edit.php:7
 msgid "Movie Dtails"
 msgstr "Détails"
 
@@ -5296,13 +5504,13 @@ msgid ""
 "you can <a href=\"%s\">make a donation</a>."
 msgstr ""
 
-#: views/admin/import/import.php:3
+#: views/admin/import/import.php:6
 msgid "Movies Import"
 msgstr "Importer des films"
 
-#: views/admin/import/import.php:5
-#: views/admin/metabox/panels/panel-images.php:5
-#: views/admin/metabox/panels/panel-posters.php:5
+#: views/admin/import/import.php:8
+#: views/admin/metabox/panels/panel-images.php:8
+#: views/admin/metabox/panels/panel-posters.php:8
 msgid ""
 "It seems you have JavaScript deactivated; the import feature will not work "
 "correctly without it, please check your browser's settings."
@@ -5310,19 +5518,19 @@ msgstr ""
 "JavaScript semble désactivé ; la fonctionnalité d'import ne fonctionnera pas "
 "correctement sans, vérifier les réglages de votre navigateur."
 
-#: views/admin/import/import.php:12
+#: views/admin/import/import.php:15
 msgid "Imported Movies"
 msgstr "Films importés"
 
-#: views/admin/import/import.php:13
+#: views/admin/import/import.php:16
 msgid "Import Queue"
 msgstr "File d'attente"
 
-#: views/admin/import/import.php:14
+#: views/admin/import/import.php:17
 msgid "Import New Movies"
 msgstr "Importer de nouveaux films"
 
-#: views/admin/import/import.php:22
+#: views/admin/import/import.php:25
 msgid ""
 "Here are the movies you previously updated but didn’t save. You can save "
 "them, edit them individually or apply bulk actions. Posters are "
@@ -5338,37 +5546,37 @@ msgstr ""
 "sélectionnez un nombre important de films. N’oubliez pas de sauvegarder vos "
 "imports une fois terminé !"
 
-#: views/admin/import/import.php:34
+#: views/admin/import/import.php:37
 msgid "Empty All"
 msgstr "Tout vider"
 
-#: views/admin/import/import.php:35
+#: views/admin/import/import.php:38
 msgid "Save Movies"
 msgstr "Enregistrer les films"
 
-#: views/admin/import/import.php:51
+#: views/admin/import/import.php:54
 msgid "Dequeue Movie"
 msgstr "Retirer de la file"
 
-#: views/admin/import/import.php:72
+#: views/admin/import/import.php:75
 msgid "Import Queued Movies"
 msgstr "Importer la liste d'attente"
 
-#: views/admin/import/import.php:76
+#: views/admin/import/import.php:79
 msgid "of"
 msgstr "sur"
 
-#: views/admin/import/import.php:76
+#: views/admin/import/import.php:79
 msgid "imported"
 msgstr "importés"
 
-#: views/admin/import/import.php:93
+#: views/admin/import/import.php:96
 msgid "Input a list of movies to search and import separated by commas:"
 msgstr ""
 "Saisissez une liste de films à rechercher et importer, séparé par des "
 "virgules :"
 
-#: views/admin/import/import.php:94
+#: views/admin/import/import.php:97
 msgid ""
 "Titles don’t have to be exact, but try to be specific to get better results."
 "<br /> Ex: interview with the vampire, Se7en, Twelve Monkeys, joe black, "
@@ -5378,24 +5586,24 @@ msgstr ""
 "précis pour de meilleurs résultats.<br /> Ex: entretien avec un vampire, "
 "Se7en, 12 Singes, joe black, fight club, snatch, babel, inglourious basterds"
 
-#: views/admin/import/import.php:97
+#: views/admin/import/import.php:100
 msgid "List of movie titles separated by commas"
 msgstr "Listez des titres de films séparés par des virgules"
 
-#: views/admin/import/queued-movies.php:5
+#: views/admin/import/queued-movies.php:8
 msgid "No queued movie, dude."
 msgstr "Aucun film en liste d'attente."
 
-#: views/admin/import/queued-movies.php:13
+#: views/admin/import/queued-movies.php:16
 msgid "Dequeue"
 msgstr "Retirer de la file d'attente"
 
-#: views/admin/import/queued-movies.php:17
+#: views/admin/import/queued-movies.php:20
 msgid "Queued"
 msgstr "Dans la file d'attente"
 
 #. translators: %s: post type name
-#: views/admin/metabox/metabox.php:5
+#: views/admin/metabox/metabox.php:8
 msgid ""
 "You can convert this %s to Movie to access WPMovieLibrary features without "
 "duplicating your content."
@@ -5404,15 +5612,15 @@ msgstr ""
 "WPMovieLibrary sans dupliquer votre contenu."
 
 #. translators: %s: post type name
-#: views/admin/metabox/metabox.php:7
+#: views/admin/metabox/metabox.php:10
 msgid "Convert %s to Movie"
 msgstr "Convertir %s en film"
 
-#: views/admin/metabox/metabox.php:24
+#: views/admin/metabox/metabox.php:27
 msgid "Collapse"
 msgstr "Réduire"
 
-#: views/admin/metabox/panels/panel-details.php:4
+#: views/admin/metabox/panels/panel-details.php:7
 msgid ""
 "Details are personal data related to your experience of the movie: which "
 "media do you own? In which language(s)/subtitle(s)? What is the current "
@@ -5427,31 +5635,31 @@ msgstr ""
 "ne sont pas complétées automatiquement, elles sont là pour faciliter le "
 "classement et la gestion de votre médiathèque."
 
-#: views/admin/metabox/panels/panel-meta.php:8
+#: views/admin/metabox/panels/panel-meta.php:11
 msgid "Find movie on TMDb:"
 msgstr "Rechercher un film :"
 
-#: views/admin/metabox/panels/panel-meta.php:18
+#: views/admin/metabox/panels/panel-meta.php:21
 msgid "Movie Title"
 msgstr "Titre du film"
 
-#: views/admin/metabox/panels/panel-meta.php:21
+#: views/admin/metabox/panels/panel-meta.php:24
 msgid "ex: The Secret Life of Walter Mitty"
 msgstr "ex: La vie rêvée de Walter Mitty"
 
-#: views/admin/metabox/panels/panel-meta.php:22
+#: views/admin/metabox/panels/panel-meta.php:25
 msgid "Clean Search"
 msgstr ""
 
-#: views/admin/metabox/panels/panel-meta.php:23
+#: views/admin/metabox/panels/panel-meta.php:26
 msgid "Search"
 msgstr "Chercher"
 
-#: views/admin/metabox/panels/panel-meta.php:24
+#: views/admin/metabox/panels/panel-meta.php:27
 msgid "Update"
 msgstr "Mettre à jour"
 
-#: views/admin/metabox/panels/panel-meta.php:28
+#: views/admin/metabox/panels/panel-meta.php:31
 msgid "Empty Results"
 msgstr "Vider les résultats"
 
@@ -5493,81 +5701,81 @@ msgstr ""
 "WordPress, référez-vous aux instructions du <a href=\"https://codex."
 "wordpress.org/Upgrading_WordPress\">Codex</a>."
 
-#: views/admin/settings/panel.php:18
+#: views/admin/settings/panel.php:19
 msgid "Visit us on GitHub"
 msgstr ""
 
-#: views/admin/settings/panel.php:19
+#: views/admin/settings/panel.php:20
 msgid "Like us on Facebook"
 msgstr ""
 
-#: views/admin/settings/panel.php:20
+#: views/admin/settings/panel.php:21
 msgid "Follow us on Twitter"
 msgstr ""
 
-#: views/admin/settings/panel.php:21
+#: views/admin/settings/panel.php:22
 msgid "Find us on wpLibraries.com"
 msgstr ""
 
-#: views/admin/settings/panel.php:27
+#: views/admin/settings/panel.php:28
 msgid "Settings have changed, you should save them!"
 msgstr ""
 
-#: views/admin/settings/panel.php:28
+#: views/admin/settings/panel.php:29
 msgid "Save Changes"
 msgstr "Enregistrer les modifications"
 
-#: views/admin/settings/panel.php:29
+#: views/admin/settings/panel.php:30
 msgid "Are you sure? Resetting will lose all custom values in this section."
 msgstr ""
 
-#: views/admin/settings/panel.php:29
+#: views/admin/settings/panel.php:30
 msgid "Reset Section"
 msgstr ""
 
-#: views/admin/settings/panel.php:30
+#: views/admin/settings/panel.php:31
 msgid "Are you sure? Resetting will lose all custom values."
 msgstr ""
 
-#: views/admin/settings/panel.php:30
+#: views/admin/settings/panel.php:31
 msgid "Reset All"
 msgstr ""
 
-#: views/admin/settings/panel.php:59
+#: views/admin/settings/panel.php:60
 msgid "Settings sections"
 msgstr ""
 
-#: views/admin/settings/panel.php:104
+#: views/admin/settings/panel.php:105
 msgid "Import Options"
 msgstr ""
 
-#: views/admin/settings/panel.php:105
+#: views/admin/settings/panel.php:106
 msgid ""
 "Paste the content of a settings export below, then click Import. Exports "
 "from previous versions of WPMovieLibrary work too."
 msgstr ""
 
-#: views/admin/settings/panel.php:107
+#: views/admin/settings/panel.php:108
 msgid "Are you sure? Importing will overwrite your current settings."
 msgstr ""
 
-#: views/admin/settings/panel.php:107
+#: views/admin/settings/panel.php:108
 msgid "Import"
 msgstr "Importer"
 
-#: views/admin/settings/panel.php:109
+#: views/admin/settings/panel.php:110
 msgid "Export Options"
 msgstr ""
 
-#: views/admin/settings/panel.php:110
+#: views/admin/settings/panel.php:111
 msgid "Copy this to save your settings, or to move them to another site."
 msgstr ""
 
-#: views/admin/settings/panel.php:112
+#: views/admin/settings/panel.php:113
 msgid "Download Data File"
 msgstr ""
 
-#: views/admin/update-movies.php:5
+#: views/admin/update-movies.php:8
 msgid ""
 "It seems you have JavaScript deactivated; the update tool will not work "
 "correctly without it, please check your browser's settings."
@@ -5575,11 +5783,11 @@ msgstr ""
 "JavaScript semble désactivé ; l'outil de mise à jour ne fonctionnera pas "
 "correctement sans, vérifier les réglages de votre navigateur."
 
-#: views/admin/update-movies.php:10
+#: views/admin/update-movies.php:13
 msgid "Welcome to WPMovieLibrary "
 msgstr "Bienvenue dans  WordPress Movie Library !"
 
-#: views/admin/update-movies.php:12
+#: views/admin/update-movies.php:15
 msgid ""
 "This page will allow you update your library to the new metadata format "
 "introduced in WPMovieLibrary 1.3."
@@ -5587,32 +5795,32 @@ msgstr ""
 "Cette page vous permet de mettre à jour votre médiathèque vers le nouveau "
 "format de métadonnées introduit par WPMovieLibrary 2.0"
 
-#: views/admin/update-movies.php:22
+#: views/admin/update-movies.php:25
 msgid "Update deprecated movie meta"
 msgstr "Mettre à jour les films obsolètes"
 
-#: views/admin/update-movies.php:33
+#: views/admin/update-movies.php:36
 msgid "The following movie needs an update:"
 msgid_plural "The following movies needs an update:"
 msgstr[0] "Le film suivant nécessite une mise à jour :"
 msgstr[1] "Les films suivants nécessitent une mise à jour :"
 
-#: views/admin/update-movies.php:42
+#: views/admin/update-movies.php:45
 msgid "Select all"
 msgstr "Tout sélectionner"
 
-#: views/admin/update-movies.php:64
+#: views/admin/update-movies.php:67
 msgid "No obsolete movie!"
 msgstr "Aucun film obsolète."
 
-#: views/admin/update-movies.php:73
+#: views/admin/update-movies.php:76
 msgid "The following movie is up to date:"
 msgid_plural "The following movies are up to date:"
 msgstr[0] "Le film suivant est à jour :"
 msgstr[1] "Les films suivants sont à jour :"
 
 #. translators: %s: number of movies, e.g. "2 movies"
-#: views/admin/update-movies.php:109
+#: views/admin/update-movies.php:112
 msgid ""
 "You have a total of <strong>%s</strong> using a deprecated metadata format; "
 "you can use the present page to update your library to new format and access "
@@ -5623,7 +5831,7 @@ msgstr ""
 "ainsi activer de nouvelles fonctionnalités."
 
 #. translators: %d: number of movies
-#: views/admin/update-movies.php:110
+#: views/admin/update-movies.php:113
 msgid ""
 "You can update all your movies at once, select a few movies manually (<span "
 "class=\"wpmolicon icon-yes\"></span> link) or update directly a specific "
@@ -5634,168 +5842,168 @@ msgstr ""
 "jour directement un film précis (<span class=\"wpmolicon icon-update\"></"
 "span>)."
 
-#: views/admin/update-movies.php:117
+#: views/admin/update-movies.php:120
 msgid "Update status"
 msgstr "Statut de la mise à jour"
 
-#: views/admin/update-movies.php:121
+#: views/admin/update-movies.php:124
 msgid "ready when you are!"
 msgstr "prêt quand vous l'êtes !"
 
-#: views/admin/update-movies.php:123
+#: views/admin/update-movies.php:126
 msgid "See details"
 msgstr "Voir l'historique"
 
-#: views/archives/menu.php:13 views/movies-widget/movies-admin.php:25
-#: views/movies-widget/movies-admin.php:33
-#: views/movies-widget/movies-admin.php:41 views/movies/grid/menu.php:13
+#: views/archives/menu.php:16 views/movies-widget/movies-admin.php:26
+#: views/movies-widget/movies-admin.php:34
+#: views/movies-widget/movies-admin.php:42 views/movies/grid/menu.php:16
 msgid "All"
 msgstr "Tout"
 
-#: views/archives/menu.php:19
+#: views/archives/menu.php:22
 msgid "List alphabetically, ascendingly"
 msgstr "Lister alphabétiquement, croissant"
 
-#: views/archives/menu.php:20
+#: views/archives/menu.php:23
 msgid "List alphabetically, descendingly"
 msgstr "Lister alphabétiquement, décroissant"
 
-#: views/archives/menu.php:21
+#: views/archives/menu.php:24
 msgid "List by movies count, ascendingly"
 msgstr "Lister par total de films, croissant"
 
-#: views/archives/menu.php:22
+#: views/archives/menu.php:25
 msgid "List by movies count, descendingly"
 msgstr "Lister par total de films, décroissant"
 
-#: views/archives/menu.php:24
+#: views/archives/menu.php:27
 msgid "Items per page:"
 msgstr "Éléments par page :"
 
-#: views/details-widget/details-admin.php:11
-#: views/movies-widget/movies-admin.php:12
+#: views/details-widget/details-admin.php:12
+#: views/movies-widget/movies-admin.php:13
 #: views/statistics-widget/statistics-admin.php:11
 #: views/taxonomies-widget/taxonomies-admin.php:11
 msgid "Description"
 msgstr "Description"
 
-#: views/details-widget/details-admin.php:15
+#: views/details-widget/details-admin.php:16
 msgid "Detail"
 msgstr "Détail"
 
-#: views/details-widget/details-admin.php:28
+#: views/details-widget/details-admin.php:29
 #: views/taxonomies-widget/taxonomies-admin.php:34
 msgid "Show as dropdown"
 msgstr "Afficher comme liste déroulante"
 
-#: views/details-widget/details-admin.php:30
+#: views/details-widget/details-admin.php:31
 #: views/taxonomies-widget/taxonomies-admin.php:38
 msgid "Custom Style (only for dropdown)"
 msgstr "Style spécial (seulement pour les listes déroulantes)"
 
-#: views/movies-widget/movies-admin.php:16
+#: views/movies-widget/movies-admin.php:17
 msgid "Show movies by..."
 msgstr "Afficher les films par…"
 
-#: views/movies-widget/movies-admin.php:102
+#: views/movies-widget/movies-admin.php:103
 msgid "Sort movies ..."
 msgstr "Classer les films par…"
 
-#: views/movies-widget/movies-admin.php:109
+#: views/movies-widget/movies-admin.php:110
 msgid "Number of movies to show"
 msgstr "Nombre de films à afficher"
 
-#: views/movies-widget/movies-admin.php:113
+#: views/movies-widget/movies-admin.php:114
 msgid "Show movie rating"
 msgstr "Afficher la note"
 
-#: views/movies-widget/movies-admin.php:116
+#: views/movies-widget/movies-admin.php:117
 msgid "Stars only"
 msgstr "Afficher les étoiles uniquement"
 
-#: views/movies-widget/movies-admin.php:117
+#: views/movies-widget/movies-admin.php:118
 msgid "Stars and note"
 msgstr "Étoiles et texte"
 
-#: views/movies-widget/movies-admin.php:121
+#: views/movies-widget/movies-admin.php:122
 msgid "Show movie poster"
 msgstr "Afficher les affiches"
 
-#: views/movies-widget/movies-admin.php:124
+#: views/movies-widget/movies-admin.php:125
 msgid "Thumbnail"
 msgstr "Miniature"
 
-#: views/movies-widget/movies-admin.php:125
+#: views/movies-widget/movies-admin.php:126
 msgid "Normal"
 msgstr "Normal"
 
-#: views/movies-widget/movies-admin.php:129
+#: views/movies-widget/movies-admin.php:130
 msgid "Show movie title"
 msgstr "Afficher les titres des films"
 
-#: views/movies-widget/movies-admin.php:132
+#: views/movies-widget/movies-admin.php:133
 msgid "Before poster"
 msgstr "Avant l’affiche"
 
-#: views/movies-widget/movies-admin.php:133
+#: views/movies-widget/movies-admin.php:134
 msgid "After poster"
 msgstr "Après l’affiche"
 
-#: views/movies-widget/movies-admin.php:137
+#: views/movies-widget/movies-admin.php:138
 msgid "Exclude current movie from results in single view"
 msgstr "Exclure le film courant des résultats en vue unique"
 
-#: views/movies-widget/movies.php:27
+#: views/movies-widget/movies.php:28
 msgid "Read more about"
 msgstr "Lire la suite"
 
-#: views/movies/grid/archives-loop.php:38 views/movies/grid/list-loop.php:34
-#: views/movies/grid/loop.php:48
+#: views/movies/grid/archives-loop.php:41 views/movies/grid/list-loop.php:37
+#: views/movies/grid/loop.php:51
 msgid "This is somewhat embarrassing, isn&rsquo;t it?"
 msgstr "C’est plutôt embarrassant, n’est ce pas ?"
 
-#: views/movies/grid/archives-loop.php:39 views/movies/grid/list-loop.php:35
-#: views/movies/grid/loop.php:49
+#: views/movies/grid/archives-loop.php:42 views/movies/grid/list-loop.php:38
+#: views/movies/grid/loop.php:52
 msgid "We could&rsquo;t find any movie matching your criteria."
 msgstr "Aucun film ne semble correspondre à vos critères."
 
-#: views/movies/grid/menu.php:19
+#: views/movies/grid/menu.php:22
 msgid "List ascendingly alphabetically"
 msgstr "Lister par titre (croissant)"
 
-#: views/movies/grid/menu.php:20
+#: views/movies/grid/menu.php:23
 msgid "List descendingly alphabetically"
 msgstr "Lister par titre (décroissant)"
 
-#: views/movies/grid/menu.php:22
+#: views/movies/grid/menu.php:25
 msgid "Show movies as an extended list"
 msgstr "Affiche les films sous forme de liste étendue"
 
-#: views/movies/grid/menu.php:23
+#: views/movies/grid/menu.php:26
 msgid "Show movies as a list of titles"
 msgstr "Afficher les films sous forme de liste de titres"
 
-#: views/movies/grid/menu.php:24
+#: views/movies/grid/menu.php:27
 msgid "Show movies as a poster grid"
 msgstr "Afficher les films sous forme de grille"
 
-#: views/movies/headbox-allocine/tabs/actors.php:18
+#: views/movies/headbox-allocine/tabs/actors.php:19
 msgid "Directors"
 msgstr "Réalisateur"
 
-#: views/movies/headbox-allocine/tabs/actors.php:37
+#: views/movies/headbox-allocine/tabs/actors.php:38
 msgid "Actors and Actresses"
 msgstr "Acteurs et actrices"
 
-#: views/movies/headbox-allocine/tabs/actors.php:61
+#: views/movies/headbox-allocine/tabs/actors.php:62
 msgid "Scénario"
 msgstr "Scénario"
 
-#: views/movies/headbox-allocine/tabs/actors.php:80
+#: views/movies/headbox-allocine/tabs/actors.php:81
 msgid "Soundtrack"
 msgstr "Musique"
 
-#: views/movies/headbox-allocine/tabs/actors.php:118
+#: views/movies/headbox-allocine/tabs/actors.php:119
 msgid "Companies"
 msgstr "Compagnies de production"
 
@@ -5803,31 +6011,31 @@ msgstr "Compagnies de production"
 msgid "Movie Pictures"
 msgstr "Images du film"
 
-#: views/movies/headbox-allocine/tabs/overview.php:32
+#: views/movies/headbox-allocine/tabs/overview.php:33
 msgid "Directed by"
 msgstr "Réalisé par"
 
-#: views/movies/headbox-allocine/tabs/overview.php:36
+#: views/movies/headbox-allocine/tabs/overview.php:37
 msgid "Starring"
 msgstr "Avec"
 
-#: views/movies/headbox-allocine/tabs/overview.php:44
+#: views/movies/headbox-allocine/tabs/overview.php:45
 msgid "Composer"
 msgstr "Compositeur"
 
-#: views/movies/headbox-allocine/tabs/overview.php:61
+#: views/movies/headbox-allocine/tabs/overview.php:62
 msgid "Synopsis and Details"
 msgstr "Synopsis et détails"
 
-#: views/movies/headbox-allocine/tabs/overview.php:66
+#: views/movies/headbox-allocine/tabs/overview.php:67
 msgid "Year of production"
 msgstr "Année de production"
 
-#: views/movies/headbox/menu.php:24
+#: views/movies/headbox/menu.php:25
 msgid "Expend"
 msgstr "Agrandir"
 
-#: views/movies/headbox/menu.php:25
+#: views/movies/headbox/menu.php:26
 msgid "Click an icon to see more"
 msgstr "Cliquer pour voir plus"
 

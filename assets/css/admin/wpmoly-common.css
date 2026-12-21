@@ -202,3 +202,25 @@
 	text-shadow: 0 1px 0 #418a0a;
 }
 
+
+/* Version 3.0 announcement in the welcome page (about.css hides notices) */
+.about-wrap .wpmoly-30-welcome {
+	margin: 2em 0;
+	padding: 0.5em 1.5em 1em;
+	background: #fff;
+	border-left: 4px solid #dba617;
+	box-shadow: 0 1px 1px rgba( 0, 0, 0, 0.04 );
+}
+.about-wrap .wpmoly-30-welcome h2 {
+	margin: 0.8em 0 0.5em;
+	text-align: left;
+	font-size: 1.4em;
+}
+.about-wrap .wpmoly-30-welcome p,
+.about-wrap .wpmoly-30-welcome li {
+	font-size: 14px;
+}
+.about-wrap .wpmoly-30-welcome ul {
+	margin-left: 2em;
+	list-style: disc;
+}
