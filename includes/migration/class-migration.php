@@ -516,6 +516,34 @@ class Migration {
 	}
 
 	/**
+	 * Number of movies not in the 3.0 format yet, as `pending()` lists them.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int[] $exclude IDs to leave out (failed movies).
+	 *
+	 * @return int
+	 */
+	private function count_pending( array $exclude = [] ) : int {
+
+		global $wpdb;
+
+		$exclude = array_filter( array_map( 'intval', $exclude ) );
+		$not_in  = $exclude ? ' AND p.ID NOT IN ( ' . implode( ', ', $exclude ) . ' )' : '';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- integers only; progress count, must be fresh.
+		return (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->posts} p
+			LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
+			WHERE p.post_type = 'movie' AND p.post_status <> 'auto-draft' AND m.meta_id IS NULL{$not_in}",
+			Post_Meta::key( 'schema' )
+		) );
+		// phpcs:enable
+	}
+
+	/**
 	 * Recount the migration progress and close it when nothing is left.
 	 *
 	 * Failed movies count in the total, not in the done.
@@ -538,7 +566,7 @@ class Migration {
 		// Counted from the database every time: movies can be created,
 		// deleted or restored while the migration runs.
 		$failed    = count( (array) $state['failed'] );
-		$remaining = count( $this->pending( 0, array_keys( (array) $state['failed'] ) ) );
+		$remaining = $this->count_pending( array_keys( (array) $state['failed'] ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- progress count on every dashboard refresh, must be fresh.
 		$done      = (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT COUNT(*) FROM {$wpdb->posts} p
