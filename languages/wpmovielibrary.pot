@@ -4997,10 +4997,6 @@ msgstr ""
 msgid "Like us on Facebook"
 msgstr ""
 
-#: views/admin/settings/panel.php:21
-msgid "Follow us on Twitter"
-msgstr ""
-
 #: views/admin/settings/panel.php:22
 msgid "Find us on wpLibraries.com"
 msgstr ""

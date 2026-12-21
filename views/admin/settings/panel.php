@@ -18,7 +18,6 @@ defined( 'ABSPATH' ) || exit;
 $links = array(
 	array( 'url' => 'https://github.com/wpmovielibrary/wpmovielibrary', 'title' => __( 'Visit us on GitHub', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-github' ),
 	array( 'url' => 'https://www.facebook.com/wpmovielibrary', 'title' => __( 'Like us on Facebook', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-facebook' ),
-	array( 'url' => 'https://twitter.com/WPMovieLibrary', 'title' => __( 'Follow us on Twitter', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-twitter' ),
 	array( 'url' => 'https://wplibraries.com', 'title' => __( 'Find us on wpLibraries.com', 'wpmovielibrary' ), 'icon' => 'wpmolicon icon-wordpress' ),
 );
 

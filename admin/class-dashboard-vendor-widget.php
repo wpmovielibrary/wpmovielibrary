@@ -47,11 +47,6 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Vendor_Widget' ) ) :
 					'title' => 'Facebook',
 					'icon'  => 'wpmolicon icon-facebook'
 				),
-				'twitter' => array(
-					'url'   => 'https://twitter.com/WPMovieLibrary',
-					'title' => 'Twitter',
-					'icon'  => 'wpmolicon icon-twitter'
-				),
 				/*'google' => array(
 					'url'   => 'https://www.google.com/+Wpmovielibraryplugin',
 					'title' => 'Google+',
