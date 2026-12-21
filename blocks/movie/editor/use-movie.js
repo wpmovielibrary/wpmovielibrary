@@ -116,8 +116,7 @@ export function useMovie( postId ) {
 		[ postId, featuredId, backdropId ]
 	);
 
-	const { receiveEntityRecords, editEntityRecord, saveEntityRecord } =
-		useDispatch( coreStore );
+	const { receiveEntityRecords, editEntityRecord } = useDispatch( coreStore );
 	const registry = useRegistry();
 
 	/*
@@ -274,17 +273,18 @@ export function useMovie( postId ) {
 			if ( match ) {
 				return match;
 			}
-			return saveEntityRecord(
-				'taxonomy',
-				actors.taxonomy,
-				{
-					name,
-					meta: tmdbId ? { [ META_PREFIX + 'tmdb_id' ]: tmdbId } : {},
-				},
-				{ throwOnError: true }
-			);
+			/*
+			 * Created by the plugin's route, not the core term endpoint:
+			 * authors may add an actor of the movie's TMDb cast without
+			 * the right to create terms.
+			 */
+			return apiFetch( {
+				path: `/wpmovielibrary/v1/movies/${ postId }/actors`,
+				method: 'POST',
+				data: { person_id: tmdbId },
+			} );
 		},
-		[ actors.taxonomy, saveEntityRecord ]
+		[ actors.taxonomy, postId ]
 	);
 
 	return {

@@ -20,6 +20,7 @@ use WPMovieLibrary\Import\Enrichment;
 use WPMovieLibrary\Import\Manager;
 use WPMovieLibrary\Migration\Migration;
 use WPMovieLibrary\Query\Movies;
+use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\TMDb\Client;
 use WPMovieLibrary\TMDb\Images;
 use WPMovieLibrary\TMDb\Mapper;
@@ -249,6 +250,23 @@ class Controller {
 				],
 				'featured' => [
 					'type' => 'boolean',
+				],
+			],
+		] );
+
+		register_rest_route( self::NAMESPACE, '/movies/(?P<id>\d+)/actors', [
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => [ $this, 'cast_actor' ],
+			'permission_callback' => [ $this, 'can_edit_movie' ],
+			'args'                => [
+				'id'        => [
+					'type'    => 'integer',
+					'minimum' => 1,
+				],
+				'person_id' => [
+					'type'     => 'integer',
+					'required' => true,
+					'minimum'  => 1,
 				],
 			],
 		] );
@@ -563,6 +581,36 @@ class Controller {
 		}
 
 		return rest_ensure_response( $result );
+	}
+
+	/**
+	 * The actor term of a member of a movie's TMDb cast, created when
+	 * there is none. The movie is not changed: the editor adds the term
+	 * to its actors, saved with the movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request Request.
+	 *
+	 * @return WP_REST_Response|WP_Error `id`, `name` and `meta` (TMDb id),
+	 *                                   as the core term endpoint.
+	 */
+	public function cast_actor( WP_REST_Request $request ) {
+
+		$term_id = Movie_Importer::get_instance()->cast_term( (int) $request['id'], (int) $request['person_id'] );
+		if ( is_wp_error( $term_id ) ) {
+			return $term_id;
+		}
+
+		$term = get_term( $term_id );
+
+		return rest_ensure_response( [
+			'id'   => (int) $term_id,
+			'name' => html_entity_decode( (string) ( $term->name ?? '' ), ENT_QUOTES, 'UTF-8' ),
+			'meta' => [ Post_Meta::key( 'tmdb_id' ) => (int) $request['person_id'] ],
+		] );
 	}
 
 	/**

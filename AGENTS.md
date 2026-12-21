@@ -42,7 +42,7 @@ Other branches:
 - A custom editor page or metaboxes (the block editor is the editor)
 - Grid custom post type
 - Custom rewrite rules and URL filters on meta (2.1's `/movies/{meta}/{value}/` URLs are redirected, not served)
-- Own REST API, except the TMDb/import endpoints, the migration endpoints and the movie list query (`GET /movies`, decided 2026-12-19: also the base of dynamic front-end lists later)
+- Own REST API, except the TMDb/import endpoints (actors of the snapshot cast included), the migration endpoints and the movie list query (`GET /movies`, decided 2026-12-19: also the base of dynamic front-end lists later)
 - License key
 - Conversion of movies to posts on uninstall (2.1's `convert`), and its reversal
 
@@ -143,6 +143,7 @@ Custom namespace `wpmovielibrary/v1`, registered by `REST\Controller`. Everythin
 | `GET /movies?search=&{taxonomy key}=&year=&runtime=&rating=&unrated=&tmdb=&post_status=&orderby=&order=&page=&per_page=` | movie `edit_posts` | `Query\Movies`: taxonomy keys take term ids (any of them; several taxonomies all match), ranges are `min-max` with either end optional, `tmdb` is `synced`/`pending`/`none`, `post_status` among publish/future/draft/pending/private (private only with `read_private_posts`; `status` is the detail taxonomy), `orderby` `title`/`year`/`runtime`/`rating`/`date` (numeric sorts keep movies without the value, last). Returns `items` (`Movies::item()`: id, titles, year, runtime, rating, `tmdb`, status, date, poster, `terms` by taxonomy key, links), `total`, `pages`, `filters` (names of the filtered terms) and `counts` by status |
 | `POST /movies/{id}/import` (`tmdb_id`, `update_title`, `refresh`) | `edit_post` | Fetch TMDb (`refresh` skips the cache), write snapshot + effective meta + terms with the refresh rule; returns effective `meta`, `terms`, `images`, `kept` (fields kept because edited) and `fetched` |
 | `POST /movies/{id}/images` (`type`: `poster`\|`backdrop`, `path`, `featured`) | `edit_post` + `upload_files` | Download an image into the media library (size from `wpmovielibrary/import/image_size`, default `original`); `featured` makes it the poster (featured image) or the backdrop (`backdrop_id`), default only when the movie has none; 201 when created, 200 when reused |
+| `POST /movies/{id}/actors` (`person_id`) | `edit_post` | Find or create the actor term of a member of the movie's snapshot cast (`Movie_Importer::cast_term()`), so authors can add actors from Casting without `edit_terms`; returns `id`, `name`, `meta`; the movie itself is not changed |
 | `GET /import?status=&page=&per_page=&search=&exclude=&orderby=&order=` | `manage_options` | Import drafts or queued movies (`exclude`: ids left out, the queue runner's failed movies) (`Manager::item()`: id, title, `tmdb_id`, `synced`, year, directors, poster, `duplicate`) with the importer `counts` |
 | `POST /import` (`titles`, at most 100) | `manage_options` | Create import drafts |
 | `POST /import/{enqueue\|dequeue\|delete}` (`ids`) | `manage_options` + `edit_post` / `delete_post` per movie | Queue matched drafts, put queued movies back, delete drafts with their images |

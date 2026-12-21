@@ -477,24 +477,13 @@ class Movie_Importer {
 	 */
 	private function set_terms( int $post_id, string $taxonomy, array $terms ) {
 
-		$name     = Taxonomies::name( $taxonomy );
-		$meta_key = Post_Meta::key( 'tmdb_id' );
-		$ids      = [];
+		$name = Taxonomies::name( $taxonomy );
+		$ids  = [];
 
 		foreach ( $terms as $term ) {
-			$tmdb_id = (int) ( $term['tmdb_id'] ?? 0 );
-			$term_id = $this->find_term( $taxonomy, $term );
-
-			if ( ! $term_id ) {
-				$inserted = wp_insert_term( wp_slash( (string) $term['name'] ), $name );
-				if ( is_wp_error( $inserted ) ) {
-					return $inserted;
-				}
-				$term_id = (int) $inserted['term_id'];
-			}
-
-			if ( 0 < $tmdb_id && ! get_term_meta( $term_id, $meta_key, true ) ) {
-				update_term_meta( $term_id, $meta_key, $tmdb_id );
+			$term_id = $this->term( $taxonomy, $term );
+			if ( is_wp_error( $term_id ) ) {
+				return $term_id;
 			}
 
 			$ids[] = $term_id;
@@ -502,6 +491,68 @@ class Movie_Importer {
 
 		// Sortable taxonomies (actors) store this order as term_order.
 		return wp_set_object_terms( $post_id, array_values( array_unique( $ids ) ), $name );
+	}
+
+	/**
+	 * The term of a mapped term, created when there is none; a term found
+	 * by name gets the TMDb id.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string $taxonomy Unprefixed taxonomy key.
+	 * @param array  $term     Mapped term: `name` and `tmdb_id`.
+	 *
+	 * @return int|WP_Error Term ID, or an error.
+	 */
+	private function term( string $taxonomy, array $term ) {
+
+		$tmdb_id = (int) ( $term['tmdb_id'] ?? 0 );
+		$term_id = $this->find_term( $taxonomy, $term );
+
+		if ( ! $term_id ) {
+			$inserted = wp_insert_term( wp_slash( (string) $term['name'] ), Taxonomies::name( $taxonomy ) );
+			if ( is_wp_error( $inserted ) ) {
+				return $inserted;
+			}
+			$term_id = (int) $inserted['term_id'];
+		}
+
+		$meta_key = Post_Meta::key( 'tmdb_id' );
+		if ( 0 < $tmdb_id && ! get_term_meta( $term_id, $meta_key, true ) ) {
+			update_term_meta( $term_id, $meta_key, $tmdb_id );
+		}
+
+		return $term_id;
+	}
+
+	/**
+	 * The actor term of a member of a movie's TMDb cast, created when
+	 * there is none.
+	 *
+	 * Lets whoever may edit the movie add an actor from its cast without
+	 * the right to create terms: only people of the snapshot's cast.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id   Movie post ID.
+	 * @param int $person_id TMDb person ID.
+	 *
+	 * @return int|WP_Error Term ID, or an error.
+	 */
+	public function cast_term( int $post_id, int $person_id ) {
+
+		$snapshot = $this->snapshot( $post_id );
+		foreach ( (array) ( $snapshot['credits']['cast'] ?? [] ) as $member ) {
+			if ( $person_id === (int) ( $member['id'] ?? 0 ) && '' !== trim( (string) ( $member['name'] ?? '' ) ) ) {
+				return $this->term( 'actor', [ 'name' => (string) $member['name'], 'tmdb_id' => $person_id ] );
+			}
+		}
+
+		return new WP_Error( 'wpmoly_not_in_cast', __( 'This person is not in the movie\'s TMDb cast.', 'wpmovielibrary' ), [ 'status' => 404 ] );
 	}
 
 	/**
