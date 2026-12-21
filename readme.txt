@@ -136,6 +136,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * Feature - Movie card with six styles, including the poster, tabs, sheet and vintage layouts; templates for block themes.
 * Feature - All 2.1 shortcodes and widgets kept, with their attributes and settings; old 2.1 URLs redirected.
 * Feature - Option to delete the whole library when the plugin is deleted.
+* Feature - Back from 2.1: the My Movie Library menu in the admin bar, the About page (shown once after the update), and the Genres, Actors, Directors and Collections screens in the plugin menu.
 * Tweak - Fewer settings: URL bases moved to Settings → Permalinks; most 2.1 display options are now filters, listed on the dashboard after the migration with ready-to-use code.
 * Dev - Requires WordPress 6.7 and PHP 8.1.
 

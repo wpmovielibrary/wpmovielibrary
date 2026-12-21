@@ -122,6 +122,7 @@ class Library {
 		add_action( 'wpmovielibrary/run', [ $this, 'rehearsal' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'background' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'foreground' ] );
+		add_action( 'wpmovielibrary/run', [ $this, 'admin_bar' ] );
 		add_action( 'wpmovielibrary/run', [ $this, 'legacy' ] );
 	}
 
@@ -257,6 +258,20 @@ class Library {
 		require_once WPMOLY_PATH . 'public/class-frontstage.php';
 
 		$this->frontstage = Frontstage::get_instance();
+	}
+
+	/**
+	 * Load the admin bar menu, on both sides.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function admin_bar() {
+
+		require_once WPMOLY_PATH . 'includes/class-admin-bar.php';
+
+		Admin_Bar::get_instance();
 	}
 
 	/**

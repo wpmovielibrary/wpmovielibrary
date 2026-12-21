@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-21T15:24:56+00:00\n"
+"POT-Creation-Date: 2026-12-21T20:33:55+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -39,28 +39,40 @@ msgstr "Charlie MERLAND"
 msgid "https://www.caercam.org/"
 msgstr "https://www.caercam.org/"
 
-#: admin/class-backstage.php:251 admin/class-backstage.php:257
+#: admin/class-backstage.php:257 admin/class-backstage.php:268
 #: admin/templates/layout.php:32 admin/templates/partials/library-widget.php:83
+#: includes/class-admin-bar.php:99
 msgid "My Movie Library"
 msgstr "Ma vidéothèque"
 
-#: admin/class-backstage.php:252 admin/templates/movies.php:248
+#: admin/class-backstage.php:258 admin/templates/movies.php:248
 #: admin/templates/partials/shortcuts-widget.php:25
+#: includes/class-admin-bar.php:131
 msgid "Import Movies"
 msgstr "Importer des films"
 
-#: admin/class-backstage.php:253 admin/templates/layout.php:45
-#: admin/templates/settings.php:47
+#: admin/class-backstage.php:259 admin/class-backstage.php:374
+#: admin/templates/layout.php:45 admin/templates/settings.php:47
+#: includes/class-admin-bar.php:144
 msgid "Settings"
 msgstr "Réglages"
 
-#: admin/class-backstage.php:257 admin/templates/layout.php:40
+#: admin/class-backstage.php:264 admin/templates/layout.php:33
+msgid "About wpMovieLibrary"
+msgstr "À propos de wpMovieLibrary"
+
+#: admin/class-backstage.php:268 admin/templates/layout.php:40
+#: includes/class-admin-bar.php:105
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
+#: admin/class-backstage.php:378 includes/class-admin-bar.php:151
+msgid "About"
+msgstr "À propos"
+
 #. translators: %s: number of published movies
 #. translators: %s: number of movies
-#: admin/class-backstage.php:445 admin/templates/partials/library-widget.php:25
+#: admin/class-backstage.php:594 admin/templates/partials/library-widget.php:25
 #: admin/templates/partials/taxonomy-row.php:39
 #: includes/widgets/class-statistics-widget.php:120
 #: admin/assets/js/movies.js:114
@@ -433,6 +445,292 @@ msgid ""
 msgstr ""
 "Bandeau sombre sur l’image de fond et onglets compacts à icônes : résumé, "
 "générique, détails, images et acteurs."
+
+#: admin/templates/about.php:26
+msgid "Everything about a movie in one place"
+msgstr "Tout sur un film, au même endroit"
+
+#: admin/templates/about.php:28
+msgid ""
+"The movie editor is a block: search TMDb right from the movie, see what came "
+"from TMDb and what you edited, revert a field, choose the actors to keep, "
+"pick a poster or a backdrop among all of TMDb’s images, and rate the movie."
+msgstr ""
+"L’éditeur de film est un bloc : cherchez sur TMDb depuis le film lui-même, "
+"voyez ce qui vient de TMDb et ce que vous avez modifié, rétablissez un "
+"champ, choisissez les acteurs à garder, prenez une affiche ou une image de "
+"fond parmi toutes celles de TMDb, et notez le film."
+
+#: admin/templates/about.php:29
+msgid "Refreshing a movie later never overwrites what you changed by hand."
+msgstr ""
+"Actualiser un film plus tard n’écrase jamais ce que vous avez modifié à la "
+"main."
+
+#: admin/templates/about.php:31
+msgid ""
+"The movie editor, with the backdrop, poster, title, director and rating of a "
+"movie, and its details below."
+msgstr ""
+"L’éditeur de film, avec l’image de fond, l’affiche, le titre, le réalisateur "
+"et la note d’un film, et ses détails en dessous."
+
+#: admin/templates/about.php:35
+msgid "Import whole lists"
+msgstr "Importez des listes entières"
+
+#: admin/templates/about.php:37
+msgid ""
+"Paste a list of titles, one per line, with the year or an IMDb id when you "
+"know them. Each becomes a draft, matched automatically when TMDb finds one "
+"obvious result; pick the right movie for the others in a few clicks, then "
+"queue them: data, poster, backdrop, published."
+msgstr ""
+"Collez une liste de titres, un par ligne, avec l’année ou un identifiant "
+"IMDb si vous les connaissez. Chacun devient un brouillon, associé "
+"automatiquement quand TMDb trouve un résultat évident ; choisissez le bon "
+"film pour les autres en quelques clics, puis ajoutez-les à la file "
+"d’attente : données, affiche, image de fond, publié."
+
+#: admin/templates/about.php:39
+msgid ""
+"The importer: a list of titles to paste, the import drafts and the queue."
+msgstr ""
+"L’importeur : une liste de titres à coller, les brouillons d’import et la "
+"file d’attente."
+
+#: admin/templates/about.php:43
+msgid "Find any movie"
+msgstr "Retrouvez n’importe quel film"
+
+#: admin/templates/about.php:45
+msgid ""
+"The movie list searches titles and original titles, filters by genre, "
+"director, actor, collection, year, runtime, rating, your own details and "
+"TMDb status, and sorts by title, year, runtime, rating or date."
+msgstr ""
+"La liste des films cherche dans les titres et titres originaux, filtre par "
+"genre, réalisateur, acteur, collection, année, durée, note, vos propres "
+"détails et l’état TMDb, et trie par titre, année, durée, note ou date."
+
+#: admin/templates/about.php:46
+msgid ""
+"Click a genre, a director or a year in the list to filter by it; choose the "
+"columns you want; bookmark a search."
+msgstr ""
+"Cliquez sur un genre, un réalisateur ou une année dans la liste pour filtrer "
+"dessus ; choisissez vos colonnes ; gardez une recherche en favori."
+
+#: admin/templates/about.php:48
+msgid ""
+"The movie list, with posters, years, directors, genres, runtimes and ratings."
+msgstr ""
+"La liste des films, avec affiches, années, réalisateurs, genres, durées et "
+"notes."
+
+#: admin/templates/about.php:52
+msgid "Your library at a glance"
+msgstr "Votre vidéothèque en un coup d’œil"
+
+#: admin/templates/about.php:54
+msgid ""
+"Recently added movies, best and worst rated, top genres, directors, actors "
+"and collections, at a glance."
+msgstr ""
+"Les films ajoutés récemment, les mieux et les moins bien notés, les genres, "
+"réalisateurs, acteurs et collections les plus présents, en un coup d’œil."
+
+#: admin/templates/about.php:56
+msgid "The dashboard, with recently added and best rated movies."
+msgstr ""
+"Le tableau de bord, avec les films ajoutés récemment et les mieux notés."
+
+#: admin/templates/about.php:60
+msgid "On your site"
+msgstr "Sur votre site"
+
+#: admin/templates/about.php:62
+msgid ""
+"A movie card on every movie page, in six styles: a modern card, or one of "
+"the poster, tabs, boxed tabs, sheet and vintage layouts."
+msgstr ""
+"Une fiche sur chaque page de film, en six styles : une fiche moderne, ou "
+"l’une des mises en page affiche, onglets, onglets encadrés, fiche technique "
+"et vintage."
+
+#: admin/templates/about.php:63
+msgid ""
+"Block themes get movie, archive, genre, director, actor and collection "
+"templates; classic themes show the card in the content."
+msgstr ""
+"Les thèmes à blocs reçoivent des modèles pour les films, les archives, les "
+"genres, les réalisateurs, les acteurs et les collections ; les thèmes "
+"classiques affichent la fiche dans le contenu."
+
+#: admin/templates/about.php:65
+msgid ""
+"A movie page on the site: backdrop, poster, title, details, overview and "
+"actors."
+msgstr ""
+"Une page de film sur le site : image de fond, affiche, titre, détails, "
+"résumé et acteurs."
+
+#. translators: %s: plugin version number
+#: admin/templates/about.php:73
+msgid "Welcome to wpMovieLibrary %s"
+msgstr "Bienvenue dans wpMovieLibrary %s"
+
+#. translators: %s: plugin version number
+#: admin/templates/about.php:74
+msgid ""
+"wpMovieLibrary has been rebuilt from the ground up: a new movie editor, an "
+"importer for whole lists, a movie list that finds anything, a dashboard, and "
+"cleaner data underneath. Here is what changed."
+msgstr ""
+"wpMovieLibrary a été entièrement reconstruit : un nouvel éditeur de film, un "
+"importeur de listes entières, une liste de films qui retrouve tout, un "
+"tableau de bord, et des données plus propres en dessous. Voici ce qui change."
+
+#: admin/templates/about.php:77 admin/templates/about.php:80
+msgid "Go to your library"
+msgstr "Aller à votre vidéothèque"
+
+#: admin/templates/about.php:78 admin/templates/partials/welcome.php:28
+msgid "Import movies"
+msgstr "Importer des films"
+
+#: admin/templates/about.php:88
+msgid "Coming from version 2.1"
+msgstr "Vous venez de la version 2.1"
+
+#: admin/templates/about.php:91
+msgid ""
+"Your library is migrated automatically, in the background: movies, details, "
+"ratings, images and settings. Nothing version 2.1 stored is changed or "
+"removed, so you can go back to 2.1.5 at any time."
+msgstr ""
+"Votre vidéothèque est migrée automatiquement, en arrière-plan : films, "
+"détails, notes, images et réglages. Rien de ce que la version 2.1 a "
+"enregistré n’est modifié ni supprimé : vous pouvez revenir à la 2.1.5 à tout "
+"moment."
+
+#: admin/templates/about.php:92
+msgid ""
+"Your movie pages, archives, shortcodes and widgets keep working, at the same "
+"addresses."
+msgstr ""
+"Vos pages de films, archives, codes courts et widgets continuent de "
+"fonctionner, aux mêmes adresses."
+
+#: admin/templates/about.php:93
+msgid ""
+"To get everything TMDb knows about your movies (cast, all posters and "
+"backdrops, later refreshes), start the enrichment from the dashboard. It "
+"runs only when you ask, and keeps every value you edited in 2.1."
+msgstr ""
+"Pour obtenir tout ce que TMDb sait de vos films (distribution, toutes les "
+"affiches et images de fond, actualisations ultérieures), lancez "
+"l’enrichissement depuis le tableau de bord. Il ne s’exécute que si vous le "
+"demandez, et garde chaque valeur modifiée en 2.1."
+
+#: admin/templates/about.php:96
+msgid "See the migration on the dashboard"
+msgstr "Voir la migration sur le tableau de bord"
+
+#: admin/templates/about.php:103
+msgid "What’s new"
+msgstr "Nouveautés"
+
+#: admin/templates/about.php:122
+msgid "Your own details"
+msgstr "Vos propres détails"
+
+#: admin/templates/about.php:124
+msgid ""
+"Next to TMDb’s data, keep what is yours: status (available, loaned…), media "
+"(DVD, Blu-ray, VOD…), format, language, subtitles and your rating, in half "
+"stars."
+msgstr ""
+"À côté des données de TMDb, gardez ce qui vous appartient : statut "
+"(disponible, prêté…), support (DVD, Blu-ray, VOD…), format, langue, sous-"
+"titres et votre note, par demi-étoiles."
+
+#: admin/templates/about.php:129
+msgid "No API key needed"
+msgstr "Aucune clé d’API nécessaire"
+
+#: admin/templates/about.php:131
+msgid ""
+"Movie data comes from The Movie Database (TMDb), through the wpMovieLibrary "
+"relay: no account or key is needed. You can enter your own TMDb key in the "
+"settings to connect to TMDb directly."
+msgstr ""
+"Les données des films viennent de The Movie Database (TMDb), via le relais "
+"de wpMovieLibrary : ni compte ni clé nécessaires. Vous pouvez saisir votre "
+"propre clé TMDb dans les réglages pour vous connecter directement à TMDb."
+
+#: admin/templates/about.php:136
+msgid "Genres, directors, actors"
+msgstr "Genres, réalisateurs, acteurs"
+
+#: admin/templates/about.php:138
+msgid ""
+"Genres, directors, actors and collections have their own archive pages on "
+"your site, and their own screens under My Movie Library."
+msgstr ""
+"Genres, réalisateurs, acteurs et collections ont leurs propres pages "
+"d’archives sur votre site, et leurs propres écrans sous Ma vidéothèque."
+
+#: admin/templates/about.php:143
+msgctxt "about page section"
+msgid "Credits"
+msgstr "Crédits"
+
+#: admin/templates/about.php:146
+msgid "Lead developer"
+msgstr "Développeur principal"
+
+#: admin/templates/about.php:148
+msgid "Faithful Contributors"
+msgstr "Fidèles contributeurs"
+
+#: admin/templates/about.php:150
+msgid "German translation"
+msgstr "Traduction allemande"
+
+#: admin/templates/about.php:152
+msgid "Built with"
+msgstr "Construit avec"
+
+#: admin/templates/about.php:155
+msgid ""
+"This product uses the TMDB API but is not endorsed or certified by TMDB."
+msgstr ""
+"Ce produit utilise l’API de TMDB mais n’est ni approuvé ni certifié par TMDB."
+
+#: admin/templates/about.php:160
+msgid "Get involved"
+msgstr "Participer"
+
+#: admin/templates/about.php:163 admin/templates/partials/support-widget.php:20
+msgid "Documentation"
+msgstr "Documentation"
+
+#: admin/templates/about.php:164
+msgid "Support forum"
+msgstr "Forum d’assistance"
+
+#: admin/templates/about.php:165
+msgid "Rate wpMovieLibrary"
+msgstr "Noter wpMovieLibrary"
+
+#: admin/templates/about.php:166
+msgid "Contribute on GitHub"
+msgstr "Contribuer sur GitHub"
+
+#: admin/templates/about.php:167
+msgid "Translate wpMovieLibrary"
+msgstr "Traduire wpMovieLibrary"
 
 #: admin/templates/importer.php:16
 msgid ""
@@ -958,10 +1256,6 @@ msgstr "Aide"
 msgid "Feeling a bit lost? Here are some useful links:"
 msgstr "Un peu perdu ? Quelques liens utiles :"
 
-#: admin/templates/partials/support-widget.php:20
-msgid "Documentation"
-msgstr "Documentation"
-
 #: admin/templates/partials/support-widget.php:26
 msgid "Contribute"
 msgstr "Contribuer"
@@ -1009,10 +1303,6 @@ msgid "%s movie is waiting in the importer."
 msgid_plural "%s movies are waiting in the importer."
 msgstr[0] "%s film attend dans l’importeur."
 msgstr[1] "%s films attendent dans l’importeur."
-
-#: admin/templates/partials/welcome.php:28
-msgid "Import movies"
-msgstr "Importer des films"
 
 #: admin/templates/partials/welcome.php:29
 msgid "Add a movie"
@@ -3078,35 +3368,35 @@ msgstr "Ce film n’est pas dans l’importeur."
 msgid "Not rated yet!"
 msgstr "Aucune note"
 
-#: includes/migration/class-migration.php:344
+#: includes/migration/class-migration.php:432
 msgid "Your 2.1 settings could not be copied: check the plugin settings."
 msgstr ""
 "Vos réglages 2.1 n’ont pas pu être copiés : vérifiez les réglages de "
 "l’extension."
 
-#: includes/migration/class-migration.php:345
+#: includes/migration/class-migration.php:433
 msgid "The 2.1 settings that work differently in 3.0 could not be listed."
 msgstr ""
 "Les réglages 2.1 qui fonctionnent autrement en 3.0 n’ont pas pu être listés."
 
-#: includes/migration/class-migration.php:346
+#: includes/migration/class-migration.php:434
 msgid "The default detail terms could not be created."
 msgstr ""
 "Les détails par défaut (statut, support, format, langues, sous-titres) n’ont "
 "pas pu être créés."
 
-#: includes/migration/class-migration.php:435
-#: includes/migration/class-migration.php:807
+#: includes/migration/class-migration.php:523
+#: includes/migration/class-migration.php:895
 msgid "The migration of this movie was interrupted (PHP error or timeout)."
 msgstr ""
 "La mise à jour de ce film a été interrompue (erreur PHP ou délai dépassé)."
 
-#: includes/migration/class-migration.php:949
+#: includes/migration/class-migration.php:1037
 msgid "Open the dashboard"
 msgstr "Ouvrir le tableau de bord"
 
 #. translators: 1: movies done, 2: total movies
-#: includes/migration/class-migration.php:955
+#: includes/migration/class-migration.php:1043
 msgid ""
 "wpMovieLibrary is updating your library to version 3.0: %1$s of %2$s movies "
 "done. Your 2.1 data is left untouched."
@@ -3115,7 +3405,7 @@ msgstr ""
 "faits sur %2$s. Vos données 2.1 ne sont pas modifiées."
 
 #. translators: %s: number of movies
-#: includes/migration/class-migration.php:963
+#: includes/migration/class-migration.php:1051
 msgid "wpMovieLibrary could not update %s movie to version 3.0."
 msgid_plural "wpMovieLibrary could not update %s movies to version 3.0."
 msgstr[0] ""
@@ -3124,7 +3414,7 @@ msgstr[1] ""
 "wpMovieLibrary n’a pas pu mettre %s films à jour pour la version 3.0."
 
 #. translators: %s: number of settings
-#: includes/migration/class-migration.php:970
+#: includes/migration/class-migration.php:1058
 msgid ""
 "Your library is up to date with wpMovieLibrary 3.0. %s of your 2.1 settings "
 "works differently now."

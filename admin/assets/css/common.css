@@ -53,6 +53,10 @@
 	position: relative;
 }
 
+#wpadminbar .quicklinks #wp-admin-bar-wpmovielibrary-plugin {
+	background: 0 0;
+}
+
 body.edit-php.post-type-movie #wpadminbar,
 body[class*="page_wpmovielibrary-importer"] #wpadminbar {
 	display: block !important;
@@ -168,6 +172,13 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 	font-weight: 700;
 	margin-top: 4px;
 	position: relative;
+	text-decoration: none;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-brand .wpmovielibrary-version:hover,
+.wpmovielibrary-wrapper .wpmovielibrary-header .wpmovielibrary-brand .wpmovielibrary-version:focus {
+	background: rgba(var(--wpmovielibrary-glow--rgb), .3);
+	color: #fff;
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-menu {

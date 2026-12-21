@@ -1,0 +1,158 @@
+/* About page: intro, 2.1 notes, features with screenshots, credits. */
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about {
+	margin: 0 auto;
+	max-width: 1280px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-panel-content {
+	color: #50575e;
+	font-size: 14px;
+	line-height: 1.6;
+	padding: 20px 25px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-panel-content p {
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 0 0 1em;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-panel-content > :last-child {
+	margin-bottom: 0;
+}
+
+/* Intro. */
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-intro .wpmovielibrary-panel-content {
+	padding: 40px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-intro h1 {
+	color: #1d2327;
+	font-size: 32px;
+	font-weight: 500;
+	line-height: 1.25;
+	margin: 0 0 16px;
+	padding: 0;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-about-lead {
+	font-size: 16px;
+	max-width: 760px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-about-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 24px 0 0;
+}
+
+/* Coming from 2.1. */
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-legacy ul {
+	list-style: disc;
+	margin: 0 0 1em 1.5em;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-legacy li {
+	margin-bottom: .5em;
+}
+
+/* Features: text and screenshot side by side, alternating. */
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-features .wpmovielibrary-panel-content {
+	padding: 0;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature {
+	align-items: center;
+	border-bottom: 1px solid #f0f0f1;
+	display: grid;
+	gap: 40px;
+	grid-template-columns: 5fr 7fr;
+	padding: 40px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature:last-child {
+	border-bottom: 0;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature:nth-child(even) {
+	grid-template-columns: 7fr 5fr;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature:nth-child(even) .wpmovielibrary-about-feature-text {
+	order: 2;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature h2 {
+	color: #1d2327;
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.3;
+	margin: 0 0 12px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature-image {
+	margin: 0;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature-image img {
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+	display: block;
+	height: auto;
+	max-width: 100%;
+}
+
+/* Credits and links. */
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-credits dl {
+	display: grid;
+	gap: 8px 20px;
+	grid-template-columns: max-content 1fr;
+	margin: 0 0 1em;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-credits dt {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-credits dd {
+	margin: 0;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-about-tmdb {
+	color: #646970;
+	font-size: 12px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-links {
+	margin: 0;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-links li {
+	margin-bottom: 6px;
+}
+
+@media screen and (max-width: 1080px) {
+	.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-panel.col-span-4,
+	.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about .wpmovielibrary-panel.col-span-8 {
+		grid-column: 1 / -1;
+	}
+
+	.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature,
+	.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature:nth-child(even) {
+		gap: 20px;
+		grid-template-columns: 1fr;
+		padding: 25px;
+	}
+
+	.wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-about-feature:nth-child(even) .wpmovielibrary-about-feature-text {
+		order: 0;
+	}
+}

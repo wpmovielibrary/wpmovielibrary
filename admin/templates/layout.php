@@ -30,7 +30,7 @@ $post_type ??= '';
 			<img class="wpmovielibrary-logo" src="<?php echo esc_url( WPMOLY_URL . 'admin/assets/images/logo-mark.svg' ); ?>" width="543" height="403" alt="" />
 			<span class="wpmovielibrary-brand-text">
 				<span class="wpmovielibrary-name"><?php esc_html_e( 'My Movie Library', 'wpmovielibrary' ); ?></span>
-				<span class="wpmovielibrary-version"><?php echo esc_html( WPMOLY_VERSION ); ?></span>
+				<a class="wpmovielibrary-version" href="<?php echo esc_url( admin_url( 'admin.php?page=wpmovielibrary-about' ) ); ?>" title="<?php esc_attr_e( 'About wpMovieLibrary', 'wpmovielibrary' ); ?>"><?php echo esc_html( WPMOLY_VERSION ); ?></a>
 			</span>
 		</div>
 	</div>

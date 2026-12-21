@@ -44,6 +44,17 @@ class Migration {
 	const VERSION = 'wpmovielibrary_version';
 
 	/**
+	 * Option asking for the about page on the next admin screen: set when
+	 * 3.x first runs or reaches a new minor version, cleared by the
+	 * redirection (`Backstage::about_redirect()`).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var string
+	 */
+	const ABOUT = 'wpmovielibrary_about_redirect';
+
+	/**
 	 * Option holding the migration state.
 	 *
 	 * @since 3.0.0
@@ -218,6 +229,13 @@ class Migration {
 		// Written first: a fatal error in the steps below must not run them
 		// again on every request.
 		update_option( self::VERSION, WPMOLY_VERSION, true );
+
+		// What's new, once: on the first run of 3.x (installed, or updated
+		// from 2.1) and on a new minor version, not on a patch release.
+		$minor = static fn( string $v ) : string => implode( '.', array_slice( explode( '.', $v ), 0, 2 ) );
+		if ( '' === $version || $minor( $version ) !== $minor( WPMOLY_VERSION ) ) {
+			update_option( self::ABOUT, 1, false );
+		}
 
 		if ( $migrate ) {
 			$this->start();
