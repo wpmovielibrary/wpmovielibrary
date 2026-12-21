@@ -64,16 +64,34 @@ export default function MovieEditor( { postId, onBusy } ) {
 	const tmdbId = Number( movie.meta.tmdb_id ) || 0;
 	const snapshot = movie.snapshot;
 
+	/*
+	 * A server write the editor could not load again leaves its store
+	 * stale: saving stays locked until the page is reloaded.
+	 */
+	const [ stale, setStale ] = useState( false );
+	const release = ( failure ) => {
+		if ( failure?.written ) {
+			setStale( true );
+			return;
+		}
+		onBusy?.( false );
+	};
+
 	const pickImage = async ( type, path ) => {
 		onBusy?.( true );
+		let failed = null;
 		try {
 			return await movie.pickImage( type, path );
+		} catch ( failure ) {
+			failed = failure;
+			throw failure;
 		} finally {
-			onBusy?.( false );
+			release( failed );
 		}
 	};
 
 	const run = async ( id, refresh = false ) => {
+		let failed = null;
 		setBusy( true );
 		onBusy?.( true );
 		setNotice( null );
@@ -118,10 +136,11 @@ export default function MovieEditor( { postId, onBusy } ) {
 			}
 			setSearching( false );
 		} catch ( failure ) {
+			failed = failure;
 			setNotice( { status: 'error', message: failure.message } );
 		} finally {
 			setBusy( false );
-			onBusy?.( false );
+			release( failed );
 		}
 	};
 
@@ -139,7 +158,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 					initialQuery={ movie.meta.title || movie.title }
 					onImport={ ( id ) => run( id ) }
 					onCancel={ tmdbId ? () => setSearching( false ) : null }
-					busy={ busy }
+					busy={ busy || stale }
 				/>
 			</div>
 		);
@@ -172,14 +191,14 @@ export default function MovieEditor( { postId, onBusy } ) {
 							variant="primary"
 							onClick={ () => run( tmdbId, true ) }
 							isBusy={ busy }
-							disabled={ busy }
+							disabled={ busy || stale }
 						>
 							{ __( 'Sync with TMDb', 'wpmovielibrary' ) }
 						</Button>
 						<Button
 							variant="tertiary"
 							onClick={ () => setSearching( true ) }
-							disabled={ busy }
+							disabled={ busy || stale }
 						>
 							{ __( 'Not this movie?', 'wpmovielibrary' ) }
 						</Button>
@@ -245,7 +264,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 							variant="link"
 							onClick={ () => run( tmdbId, true ) }
 							isBusy={ busy }
-							disabled={ busy }
+							disabled={ busy || stale }
 						>
 							{ __( 'Refresh', 'wpmovielibrary' ) }
 						</Button>
@@ -253,7 +272,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 						<Button
 							variant="link"
 							onClick={ () => setSearching( true ) }
-							disabled={ busy }
+							disabled={ busy || stale }
 						>
 							{ __( 'Change movie', 'wpmovielibrary' ) }
 						</Button>
@@ -323,7 +342,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 						downloaded={ movie.images }
 						currentId={ movie.featuredId }
 						pickImage={ pickImage }
-						disabled={ busy }
+						disabled={ busy || stale }
 					/>
 				</Section>
 			) : null }
@@ -351,7 +370,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 						downloaded={ movie.images }
 						currentId={ movie.backdropId }
 						pickImage={ pickImage }
-						disabled={ busy }
+						disabled={ busy || stale }
 					/>
 				</Section>
 			) : null }

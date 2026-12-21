@@ -8,6 +8,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { useEntityProp, store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useCallback } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 import { META_PREFIX, TAXONOMIES } from './settings';
 
@@ -171,6 +172,32 @@ export function useMovie( postId ) {
 		return fresh;
 	}, [ postId, record, registry, receiveEntityRecords, editEntityRecord ] );
 
+	/*
+	 * Reload after the server wrote the movie, tried twice. When it still
+	 * fails, the store holds the movie as it was before the write: saving
+	 * it would write that back. The error says so (`written`), and the
+	 * editor keeps saving locked.
+	 */
+	const reloadAfterWrite = useCallback( async () => {
+		try {
+			return await reload();
+		} catch {
+			try {
+				return await reload();
+			} catch ( failure ) {
+				const error = new Error(
+					__(
+						'The movie was saved from TMDb, but the editor could not load it again. Reload the page before editing it: saving now would bring back the old values.',
+						'wpmovielibrary'
+					)
+				);
+				error.written = true;
+				error.cause = failure;
+				throw error;
+			}
+		}
+	}, [ reload ] );
+
 	const importMovie = useCallback(
 		async ( tmdbId, refresh = false ) => {
 			const previousId = Number( meta.tmdb_id ) || 0;
@@ -179,7 +206,7 @@ export function useMovie( postId ) {
 				method: 'POST',
 				data: { tmdb_id: tmdbId, refresh },
 			} );
-			const fresh = await reload();
+			const fresh = await reloadAfterWrite();
 
 			/*
 			 * The poster is always the featured image (2.1 imported it
@@ -212,16 +239,22 @@ export function useMovie( postId ) {
 				}
 			}
 			if ( missing.length ) {
-				await reload();
+				await reloadAfterWrite();
 			}
 
-			// The editor owns the post title: fill it only when empty.
-			if ( ! title && result.meta?.title ) {
+			/*
+			 * The editor owns the post title: fill it only when empty, as it
+			 * is now (the user may have typed one while TMDb answered).
+			 */
+			const current = registry
+				.select( coreStore )
+				.getEditedEntityRecord( 'postType', 'movie', postId )?.title;
+			if ( ! current && result.meta?.title ) {
 				setTitle( result.meta.title );
 			}
 			return result;
 		},
-		[ postId, reload, title, setTitle, meta.tmdb_id ]
+		[ postId, reloadAfterWrite, registry, setTitle, meta.tmdb_id ]
 	);
 
 	/*
@@ -239,7 +272,7 @@ export function useMovie( postId ) {
 					data: { type, path, featured: false },
 				} );
 				id = result.attachment_id;
-				await reload();
+				await reloadAfterWrite();
 			}
 			if ( 'poster' === type ) {
 				setFeaturedId( id );
@@ -249,7 +282,7 @@ export function useMovie( postId ) {
 			return id;
 		},
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[ postId, record, reload, setFeaturedId, rawMeta ]
+		[ postId, record, reloadAfterWrite, setFeaturedId, rawMeta ]
 	);
 
 	// Find or create an actor term; created terms carry their TMDb id.
