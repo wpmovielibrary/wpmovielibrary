@@ -644,11 +644,22 @@ class Migration {
 	/**
 	 * Admin driver: each admin page load migrates a batch.
 	 *
+	 * Page loads only: not form submissions, uploads or `admin-post.php`
+	 * actions, which `admin_init` also runs for and which would wait two
+	 * seconds more.
+	 *
 	 * @since 3.0.0
 	 *
 	 * @access public
 	 */
 	public function admin_batch() {
+
+		global $pagenow;
+
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
+		if ( 'GET' !== $method || in_array( $pagenow, [ 'async-upload.php', 'admin-post.php', 'media-upload.php' ], true ) ) {
+			return;
+		}
 
 		if ( wp_doing_ajax() || ! current_user_can( 'edit_posts' ) ) {
 			return;
