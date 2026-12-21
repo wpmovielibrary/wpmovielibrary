@@ -201,12 +201,24 @@ class Archive_Pages {
 	private function terms( string $key ) : string {
 
 		$legacy = Legacy::get_instance();
-		$terms  = get_terms( [
+		$args   = [
 			'taxonomy'   => Taxonomies::name( $key ),
 			'hide_empty' => (bool) $legacy->setting( 'tax-archives-hide-empty' ),
-			'orderby'    => 'count' === $legacy->setting( 'tax-archives-terms-orderby' ) ? 'count' : 'name',
-			'order'      => 'DESC' === strtoupper( (string) $legacy->setting( 'tax-archives-terms-order' ) ) ? 'DESC' : 'ASC',
-		] );
+		];
+
+		// Paged as in 2.1: terms per page, and no more than the limit in all.
+		$limit    = max( 1, (int) $legacy->setting( 'tax-archives-terms-limit' ) );
+		$per_page = max( 1, min( $limit, (int) $legacy->setting( 'tax-archives-terms-per-page' ) ) );
+		$total    = min( $limit, (int) wp_count_terms( $args ) );
+		$pages    = (int) ceil( $total / $per_page );
+		$page     = min( max( 1, (int) get_query_var( '_page' ) ), max( 1, $pages ) );
+
+		$terms = get_terms( array_merge( $args, [
+			'orderby' => 'count' === $legacy->setting( 'tax-archives-terms-orderby' ) ? 'count' : 'name',
+			'order'   => 'DESC' === strtoupper( (string) $legacy->setting( 'tax-archives-terms-order' ) ) ? 'DESC' : 'ASC',
+			'number'  => min( $per_page, $total - ( $page - 1 ) * $per_page ),
+			'offset'  => ( $page - 1 ) * $per_page,
+		] ) );
 		if ( ! is_array( $terms ) || ! $terms ) {
 			return '';
 		}
@@ -227,6 +239,19 @@ class Archive_Pages {
 			);
 		}
 
-		return '<ul class="wpmovielibrary-terms">' . $items . '</ul>';
+		$output = '<ul class="wpmovielibrary-terms">' . $items . '</ul>';
+
+		if ( 1 < $pages ) {
+			$links   = paginate_links( [
+				'base'    => add_query_arg( '_page', '%#%' ),
+				'format'  => '',
+				'current' => $page,
+				'total'   => $pages,
+				'type'    => 'list',
+			] );
+			$output .= '<nav class="wpmovielibrary-pagination">' . wp_kses_post( (string) $links ) . '</nav>';
+		}
+
+		return $output;
 	}
 }

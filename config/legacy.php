@@ -113,6 +113,8 @@ return [
 		'tax-archives-hide-empty'      => 1,
 		'tax-archives-terms-orderby'   => 'title',
 		'tax-archives-terms-order'     => 'ASC',
+		'tax-archives-terms-per-page'  => 50,
+		'tax-archives-terms-limit'     => 999,
 	],
 
 	'report' => [
