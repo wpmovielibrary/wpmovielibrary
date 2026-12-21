@@ -229,7 +229,8 @@ abstract class Widget extends WP_Widget {
 		$html = '';
 		foreach ( $items as $item ) {
 			$count = null === $item['count'] ? '' : ' <span class="wpmovielibrary-widget-count">' . esc_html( number_format_i18n( (int) $item['count'] ) ) . '</span>';
-			$html .= '<li><a href="' . esc_url( $item['url'] ) . '">' . wp_kses_post( $item['label'] ) . '</a>' . $count . '</li>';
+			$label = '' === $item['url'] ? wp_kses_post( $item['label'] ) : '<a href="' . esc_url( $item['url'] ) . '">' . wp_kses_post( $item['label'] ) . '</a>';
+			$html .= '<li>' . $label . $count . '</li>';
 		}
 
 		return '<ul class="wpmovielibrary-widget-list">' . $html . '</ul>';

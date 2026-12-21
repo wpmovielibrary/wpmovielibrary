@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WPMovieLibrary\Display\Formatter;
+use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 
 /**
@@ -85,16 +86,23 @@ class Details_Widget extends Widget {
 		$items  = [];
 
 		if ( 'rating' === $detail ) {
-			// Ratings have no archive since 3.0: they lead to the movies.
+			// Ratings have no archive since 3.0: the ratings the library
+			// uses, with their number of movies, not linked (a menu of
+			// links that all lead to the same page would be no menu).
 			$formatter = Formatter::get_instance();
-			$archive   = (string) get_post_type_archive_link( 'movie' );
+			$counts    = $this->rating_counts();
 			for ( $rating = 5.0; $rating >= 0.5; $rating -= 0.5 ) {
-				$items[] = [
-					'label' => empty( $instance['list'] ) ? $formatter->stars( $rating ) : sprintf( '%s ★', number_format_i18n( $rating, 1 ) ),
-					'url'   => $archive,
-					'count' => null,
-				];
+				$count = $counts[ number_format( $rating, 1, '.', '' ) ] ?? 0;
+				if ( $count ) {
+					$items[] = [
+						'label' => $formatter->stars( $rating ),
+						'url'   => '',
+						'count' => $count,
+					];
+				}
 			}
+
+			return $this->links( $items, false, '' );
 		} elseif ( in_array( $detail, Taxonomies::keys( 'details' ), true ) ) {
 			$taxonomy = Taxonomies::name( $detail );
 			$viewable = is_taxonomy_viewable( $taxonomy );
@@ -108,5 +116,33 @@ class Details_Widget extends Widget {
 
 		/* translators: %s: detail name, such as Media */
 		return $this->links( $items, ! empty( $instance['list'] ), sprintf( __( 'Select a %s', 'wpmovielibrary' ), strtolower( Formatter::get_instance()->label( $detail ) ) ) );
+	}
+	/**
+	 * Published movies by personal rating.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return int[] Number of movies by rating (`"4.5"`).
+	 */
+	private function rating_counts() : array {
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one grouped count for the widget.
+		$rows = $wpdb->get_results( $wpdb->prepare(
+			"SELECT CAST( m.meta_value AS DECIMAL(3,1) ) AS rating, COUNT(*) AS movies FROM {$wpdb->postmeta} m
+			INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = 'movie' AND p.post_status = 'publish'
+			WHERE m.meta_key = %s AND m.meta_value <> '' GROUP BY rating",
+			Post_Meta::key( 'rating' )
+		) );
+
+		$counts = [];
+		foreach ( (array) $rows as $row ) {
+			$counts[ number_format( (float) $row->rating, 1, '.', '' ) ] = (int) $row->movies;
+		}
+
+		return $counts;
 	}
 }
