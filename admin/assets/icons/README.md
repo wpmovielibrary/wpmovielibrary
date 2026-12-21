@@ -19,4 +19,4 @@ Use this set only, so that icons keep one style: find a name on https://fonts.go
 
 ## Font Awesome Free brands
 
-Material Symbols has no brand icons: the Facebook and X links of `rating-widget.php` use Font Awesome Free 6.5.2 `brands/facebook` and `brands/x-twitter`, licensed CC BY 4.0 (https://fontawesome.com/license/free). The attribution comment Font Awesome puts in each SVG is kept there, as its licence asks.
+Material Symbols has no brand icons: the Facebook link of `rating-widget.php` uses Font Awesome Free 6.5.2 `brands/facebook`, licensed CC BY 4.0 (https://fontawesome.com/license/free). The attribution comment Font Awesome puts in the SVG is kept there, as its licence asks.
