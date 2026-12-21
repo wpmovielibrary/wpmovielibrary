@@ -54,6 +54,18 @@ class Redirects {
 	];
 
 	/**
+	 * Whether the last target found is the exact 3.0 equivalent of the
+	 * 2.1 URL (301), not a fallback to the movie archive (302).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @var bool
+	 */
+	private bool $permanent = false;
+
+	/**
 	 * Static instance.
 	 *
 	 * @since 3.0.0
@@ -126,7 +138,9 @@ class Redirects {
 			return;
 		}
 
-		wp_safe_redirect( $target, 301, 'wpMovieLibrary' );
+		// 301 only where the 2.1 URL has an exact 3.0 equivalent: the
+		// movie archive standing in for a meta URL may change meaning later.
+		wp_safe_redirect( $target, $this->permanent ? 301 : 302, 'wpMovieLibrary' );
 		exit;
 	}
 
@@ -142,6 +156,8 @@ class Redirects {
 	 * @return string URL, empty when the path is not a 2.1 URL.
 	 */
 	public function target( string $path ) : string {
+
+		$this->permanent = false;
 
 		$home = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		$path = trim( rawurldecode( $path ), '/' );
@@ -166,6 +182,7 @@ class Redirects {
 
 		// Grid views of the archive: /movies/grid/…, /movies/list/…
 		if ( in_array( $rest[0], [ 'grid', 'archives', 'list', $this->translated( 'grid' ), $this->translated( 'archives' ), $this->translated( 'list' ) ], true ) ) {
+			$this->permanent = true;
 			return $archive;
 		}
 
@@ -193,6 +210,7 @@ class Redirects {
 			if ( $term && is_taxonomy_viewable( $term->taxonomy ) ) {
 				$link = get_term_link( $term );
 				if ( ! is_wp_error( $link ) ) {
+					$this->permanent = true;
 					return $link;
 				}
 			}
