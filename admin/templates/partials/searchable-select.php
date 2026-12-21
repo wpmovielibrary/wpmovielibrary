@@ -31,17 +31,17 @@ $placeholder ??= '';
 			<option value="<?php echo esc_attr( $code ); ?>" data-flag="<?php echo esc_attr( $option['flag'] ); ?>" data-name="<?php echo esc_attr( $option['name'] ); ?>"<?php selected( $select_value, $code ); ?>><?php echo esc_html( $option['flag'] ); ?> <?php echo esc_html( $option['name'] ); ?> (<?php echo esc_html( $code ); ?>)</option>
 		<?php endforeach; ?>
 	</select>
-	<button type="button" class="wpmovielibrary-searchable-select-toggle" aria-haspopup="listbox" x-ref="toggle" x-bind:aria-expanded="open" x-on:click="toggle()" x-cloak>
-		<span class="option-flag" x-text="current.flag"></span>
+	<button type="button" class="wpmovielibrary-searchable-select-toggle" aria-haspopup="listbox" x-ref="toggle" x-bind:aria-expanded="open" x-bind:aria-label="label ? label + ': ' + current.name : null" x-on:click="toggle()" x-cloak>
+		<span class="option-flag" x-text="current.flag" aria-hidden="true"></span>
 		<span class="option-name" x-text="current.name"></span>
 		<span class="option-code" x-text="current.value"></span>
 	</button>
 	<div class="wpmovielibrary-searchable-select-dropdown" x-cloak>
-		<input type="text" class="wpmovielibrary-searchable-select-search" placeholder="<?php echo esc_attr( $placeholder ); ?>" autocomplete="off" x-ref="search" x-model="query" x-on:input="search()" x-on:keydown.arrow-down.prevent="move( 1 )" x-on:keydown.arrow-up.prevent="move( -1 )" x-on:keydown.enter.prevent="pick( filtered[ active ] )" x-on:keydown.escape.stop="close( true )">
-		<ul class="wpmovielibrary-searchable-select-options" role="listbox" x-ref="list">
+		<input type="text" class="wpmovielibrary-searchable-select-search" placeholder="<?php echo esc_attr( $placeholder ); ?>" aria-label="<?php echo esc_attr( $placeholder ); ?>" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="<?php echo esc_attr( $select_id ); ?>-options" x-bind:aria-activedescendant="filtered[ active ] ? '<?php echo esc_attr( $select_id ); ?>-option-' + filtered[ active ].value : null" autocomplete="off" x-ref="search" x-model="query" x-on:input="search()" x-on:keydown.arrow-down.prevent="move( 1 )" x-on:keydown.arrow-up.prevent="move( -1 )" x-on:keydown.enter.prevent="pick( filtered[ active ] )" x-on:keydown.escape.stop="close( true )">
+		<ul class="wpmovielibrary-searchable-select-options" id="<?php echo esc_attr( $select_id ); ?>-options" role="listbox" x-bind:aria-label="label || null" x-ref="list">
 			<template x-for="( option, index ) in filtered" x-bind:key="option.value">
-				<li role="option" x-bind:aria-selected="option.value === value ? 'true' : 'false'" x-bind:class="{ 'is-active': index === active }" x-on:click="pick( option )">
-					<span class="option-flag" x-text="option.flag"></span>
+				<li role="option" x-bind:id="'<?php echo esc_attr( $select_id ); ?>-option-' + option.value" x-bind:aria-selected="option.value === value ? 'true' : 'false'" x-bind:class="{ 'is-active': index === active }" x-on:click="pick( option )">
+					<span class="option-flag" x-text="option.flag" aria-hidden="true"></span>
 					<span class="option-name" x-text="option.name"></span>
 					<span class="option-code" x-text="option.value"></span>
 				</li>

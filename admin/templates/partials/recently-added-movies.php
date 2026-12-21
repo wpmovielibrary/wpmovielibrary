@@ -21,10 +21,10 @@ defined( 'ABSPATH' ) || exit;
 			<p class="wpmovielibrary-panel-empty"><?php esc_html_e( 'No movies in your library yet.', 'wpmovielibrary' ); ?></p>
 		<?php else : ?>
 			<div class="wpmovielibrary-panel-scroll-indicator wpmovielibrary-panel-scroll-indicator-left">
-				<button type="button" x-on:click="page( -1 )"><span class="dashicons dashicons-arrow-left-alt2"></span></button>
+				<button type="button" x-on:click="page( -1 )" aria-label="<?php esc_attr_e( 'Previous movies', 'wpmovielibrary' ); ?>"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span></button>
 			</div>
 			<div class="wpmovielibrary-panel-scroll-indicator wpmovielibrary-panel-scroll-indicator-right">
-				<button type="button" x-on:click="page( 1 )"><span class="dashicons dashicons-arrow-right-alt2"></span></button>
+				<button type="button" x-on:click="page( 1 )" aria-label="<?php esc_attr_e( 'Next movies', 'wpmovielibrary' ); ?>"><span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span></button>
 			</div>
 			<div class="wpmovielibrary-panel-scroll-wrapper" x-ref="wrapper" x-on:scroll.passive="update()" x-on:wheel="wheel( $event )">
 				<?php foreach ( $recently_added as $movie_id ) : ?>

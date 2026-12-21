@@ -24,6 +24,8 @@
 			item.tabIndex = selected ? 0 : -1;
 			if ( panel ) {
 				panel.hidden = ! selected;
+				// Keyboard users reach the panel right after the tabs.
+				panel.tabIndex = 0;
 			}
 		} );
 		if ( focus ) {
@@ -92,6 +94,13 @@
 				toggle.addEventListener( 'click', () =>
 					set( 'true' !== toggle.getAttribute( 'aria-expanded' ) )
 				);
+				// A link cut off by the collapsed box can still take the
+				// focus: show everything then, so the focus stays visible.
+				target.addEventListener( 'focusin', () => {
+					if ( target.classList.contains( 'is-collapsed' ) ) {
+						set( true );
+					}
+				} );
 			}
 		);
 

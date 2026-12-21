@@ -7,13 +7,39 @@
  */
 import { Notice, SelectControl, Spinner } from '@wordpress/components';
 import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import { language } from './format';
 import { TMDB_IMAGES } from './settings';
 
 // TMDb marks images without text with no language.
 const NONE = 'none';
+
+// The button name: which image, its size and language (the thumbnail
+// itself has no text).
+function imageLabel( type, image, index, total ) {
+	const place =
+		'poster' === type
+			? sprintf(
+					/* translators: 1: position, 2: number of posters */
+					__( 'Poster %1$s of %2$s', 'wpmovielibrary' ),
+					index + 1,
+					total
+				)
+			: sprintf(
+					/* translators: 1: position, 2: number of backdrops */
+					__( 'Backdrop %1$s of %2$s', 'wpmovielibrary' ),
+					index + 1,
+					total
+				);
+	return [
+		place,
+		`${ image.width }×${ image.height }`,
+		image.iso_639_1
+			? language( image.iso_639_1 )
+			: __( 'No text', 'wpmovielibrary' ),
+	].join( ', ' );
+}
 
 export function languages( list ) {
 	const codes = [
@@ -103,7 +129,7 @@ export default function Images( {
 						) }
 			</p>
 			<ul className={ `wpmovielibrary-images__grid is-${ type }` }>
-				{ shown.map( ( image ) => {
+				{ shown.map( ( image, index ) => {
 					const attachment = downloaded[ image.file_path ];
 					const current = attachment && attachment.id === currentId;
 					return (
@@ -116,6 +142,12 @@ export default function Images( {
 									current ? 'is-current' : '',
 								].join( ' ' ) }
 								aria-pressed={ current }
+								aria-label={ imageLabel(
+									type,
+									image,
+									index,
+									shown.length
+								) }
 								onClick={ () => pick( image.file_path ) }
 								disabled={ disabled || !! busy || current }
 							>

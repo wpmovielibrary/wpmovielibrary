@@ -483,7 +483,9 @@
 	position: relative;
 }
 
-.wpmovielibrary-card .screen-reader-text {
+/* Themes usually define it, not all: stars also show in shortcodes and widgets. */
+.wpmovielibrary-card .screen-reader-text,
+.wpmovielibrary-stars .screen-reader-text {
 	position: absolute;
 	width: 1px;
 	height: 1px;

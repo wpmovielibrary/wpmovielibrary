@@ -96,8 +96,8 @@ defined( 'ABSPATH' ) || exit;
 			<div class="wpmovielibrary-panel-footer" x-show="drafts.pages > 1" x-cloak>
 				<span class="counter" x-text="sprintf( i18n.page, drafts.page, drafts.pages )"></span>
 				<div class="submit-action">
-					<button type="button" class="button button-small" x-on:click="loadDrafts( drafts.page - 1 )" x-bind:disabled="drafts.page <= 1">&lsaquo;</button>
-					<button type="button" class="button button-small" x-on:click="loadDrafts( drafts.page + 1 )" x-bind:disabled="drafts.page >= drafts.pages">&rsaquo;</button>
+					<button type="button" class="button button-small" x-on:click="loadDrafts( drafts.page - 1 )" x-bind:disabled="drafts.page <= 1" aria-label="<?php esc_attr_e( 'Previous page', 'wpmovielibrary' ); ?>"><span aria-hidden="true">&lsaquo;</span></button>
+					<button type="button" class="button button-small" x-on:click="loadDrafts( drafts.page + 1 )" x-bind:disabled="drafts.page >= drafts.pages" aria-label="<?php esc_attr_e( 'Next page', 'wpmovielibrary' ); ?>"><span aria-hidden="true">&rsaquo;</span></button>
 				</div>
 			</div>
 		</div>

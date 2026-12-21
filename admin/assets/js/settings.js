@@ -18,9 +18,15 @@ document.addEventListener( 'alpine:init', () => {
 		active: -1,
 		options: [],
 
+		label: '',
+
 		init() {
 			const select = this.$refs.select;
 			this.value = select.value;
+			// The native select is hidden once enhanced: its label names
+			// the toggle and the list instead.
+			const label = select.id ? document.querySelector( 'label[for="' + select.id + '"]' ) : null;
+			this.label = label ? label.textContent.trim() : '';
 			this.options = Array.from( select.options ).map( ( option ) => ( {
 				value: option.value,
 				name: option.dataset.name || option.textContent.trim(),

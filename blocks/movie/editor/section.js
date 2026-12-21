@@ -40,8 +40,11 @@ export default function Section( {
 						{ tools }
 					</div>
 				) : null }
+				{ /* The title is the toggle for keyboards and screen readers; this one is a pointer shortcut. */ }
 				<Button
 					size="small"
+					tabIndex={ -1 }
+					aria-hidden="true"
 					icon={ open ? 'arrow-up-alt2' : 'arrow-down-alt2' }
 					label={
 						open
