@@ -72,6 +72,16 @@ class Images {
 	const TYPE_META_KEY = '_wpmovielibrary_image_type';
 
 	/**
+	 * Seconds a download waits for another request downloading the same
+	 * image.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var int
+	 */
+	const LOCK_WAIT = 30;
+
+	/**
 	 * Static instance.
 	 *
 	 * @since 3.0.0
@@ -227,7 +237,34 @@ class Images {
 		$existing      = 0 < $attachment_id;
 
 		if ( ! $existing ) {
-			$attachment_id = $this->sideload( $post_id, $type, $path );
+			// Another request downloading the same image (the editor's
+			// automatic download and a pick, two tabs): wait for its
+			// attachment instead of creating a second one.
+			$waited = 0;
+			while ( ! $this->lock( $post_id, $path ) ) {
+				if ( $waited >= self::LOCK_WAIT ) {
+					return new WP_Error( 'wpmoly_image_busy', __( 'This image is being downloaded already. Try again in a moment.', 'wpmovielibrary' ), [ 'status' => 409 ] );
+				}
+				sleep( 1 );
+				++$waited;
+				$attachment_id = $this->find( $post_id, $path );
+				if ( $attachment_id ) {
+					$existing = true;
+					break;
+				}
+			}
+		}
+
+		if ( ! $existing ) {
+			try {
+				$attachment_id = $this->find( $post_id, $path );
+				$existing      = 0 < $attachment_id;
+				if ( ! $existing ) {
+					$attachment_id = $this->sideload( $post_id, $type, $path );
+				}
+			} finally {
+				$this->unlock( $post_id, $path );
+			}
 			if ( is_wp_error( $attachment_id ) ) {
 				return $attachment_id;
 			}
@@ -256,6 +293,79 @@ class Images {
 			'existing'      => $existing,
 			'featured'      => $current === $attachment_id,
 		];
+	}
+
+	/**
+	 * Take the download lock of an image of a movie.
+	 *
+	 * `INSERT IGNORE` of an option row, as the migration batch lock: one
+	 * request only gets it. A lock older than two minutes is stale (a
+	 * request that died while downloading).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id Movie post ID.
+	 * @param string $path    TMDb image path.
+	 *
+	 * @return bool
+	 */
+	private function lock( int $post_id, string $path ) : bool {
+
+		global $wpdb;
+
+		$name = $this->lock_name( $post_id, $path );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- atomic lock, never cached; $insert is prepared above.
+		$insert = $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} ( option_name, option_value, autoload ) VALUES ( %s, %s, 'off' )", $name, (string) time() );
+		if ( $wpdb->query( $insert ) ) {
+			return true;
+		}
+
+		$held = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+		if ( '' !== $held && time() - (int) $held > 2 * MINUTE_IN_SECONDS ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", $name, $held ) );
+			return (bool) $wpdb->query( $insert );
+		}
+		// phpcs:enable
+
+		return false;
+	}
+
+	/**
+	 * Release the download lock of an image of a movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id Movie post ID.
+	 * @param string $path    TMDb image path.
+	 */
+	private function unlock( int $post_id, string $path ) {
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- atomic lock, never cached.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", $this->lock_name( $post_id, $path ) ) );
+	}
+
+	/**
+	 * Option name of the download lock of an image of a movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int    $post_id Movie post ID.
+	 * @param string $path    TMDb image path.
+	 *
+	 * @return string
+	 */
+	private function lock_name( int $post_id, string $path ) : string {
+
+		return 'wpmovielibrary_image_lock_' . md5( $post_id . $path );
 	}
 
 	/**
@@ -321,6 +431,8 @@ class Images {
 			'fields'         => 'ids',
 			'posts_per_page' => 1,
 			'no_found_rows'  => true,
+			// Asked again while another request downloads the image: never a cached answer.
+			'cache_results'  => false,
 		] );
 
 		return (int) ( $attachments[0] ?? 0 );

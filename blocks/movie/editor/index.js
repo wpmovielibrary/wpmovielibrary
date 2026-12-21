@@ -323,6 +323,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 						downloaded={ movie.images }
 						currentId={ movie.featuredId }
 						pickImage={ pickImage }
+						disabled={ busy }
 					/>
 				</Section>
 			) : null }
@@ -350,6 +351,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 						downloaded={ movie.images }
 						currentId={ movie.backdropId }
 						pickImage={ pickImage }
+						disabled={ busy }
 					/>
 				</Section>
 			) : null }

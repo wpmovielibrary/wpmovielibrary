@@ -2,7 +2,8 @@
  * Posters or backdrops from the TMDb snapshot. Images already in the media
  * library are shown plainly, the others faded; the current one is marked.
  * A click makes an image the poster or the backdrop, downloading it first
- * when needed.
+ * when needed. Disabled while the editor imports the movie (it downloads the
+ * poster and backdrop itself).
  */
 import { Notice, SelectControl, Spinner } from '@wordpress/components';
 import { useState } from '@wordpress/element';
@@ -51,6 +52,7 @@ export default function Images( {
 	downloaded,
 	currentId,
 	pickImage,
+	disabled = false,
 } ) {
 	const [ busy, setBusy ] = useState( '' );
 	const [ error, setError ] = useState( '' );
@@ -115,7 +117,7 @@ export default function Images( {
 								].join( ' ' ) }
 								aria-pressed={ current }
 								onClick={ () => pick( image.file_path ) }
-								disabled={ !! busy || current }
+								disabled={ disabled || !! busy || current }
 							>
 								<span className="wpmovielibrary-image__thumb">
 									<img
