@@ -93,6 +93,7 @@ class Frontstage {
 		$this->load_dependencies();
 
 		add_action( 'init', [ $this, 'register_styles' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_styles' ] );
 		add_action( 'widgets_init', [ $this, 'register_widgets' ] );
 		add_action( 'init', [ $this, 'register_templates' ], 20 );
 		add_action( 'pre_get_posts', [ $this, 'filter_main_query' ] );
@@ -155,6 +156,73 @@ class Frontstage {
 		wp_register_style( 'wpmovielibrary', WPMOLY_URL . 'public/assets/css/public.css', [], $this->version );
 		wp_register_script( 'wpmovielibrary-widgets', WPMOLY_URL . 'public/assets/js/widgets.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
 		wp_register_script( 'wpmovielibrary-card', WPMOLY_URL . 'public/assets/js/card.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
+	}
+
+	/**
+	 * Enqueue the stylesheet in the head of the pages known to need it.
+	 *
+	 * What renders a card, a list or a widget enqueues it anyway; on a
+	 * classic theme that happens after the head is printed, and the
+	 * stylesheet then lands in the footer (a flash of unstyled card). The
+	 * pages that will certainly need it get it in the head: movies, their
+	 * archives, the 2.1 archive pages, content holding a shortcode, and
+	 * any page when a widget of the plugin is placed.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function enqueue_styles() {
+
+		if ( $this->needs_styles() ) {
+			wp_enqueue_style( 'wpmovielibrary' );
+		}
+	}
+
+	/**
+	 * Whether the current page shows plugin output, as far as can be
+	 * known before it is rendered.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return bool
+	 */
+	private function needs_styles() : bool {
+
+		if ( is_singular( 'movie' ) || is_post_type_archive( 'movie' ) || is_tax( Taxonomies::names() ) ) {
+			return true;
+		}
+
+		foreach ( [ 'wpmovielibrary-movies-widget', 'wpmovielibrary-taxonomies-widget', 'wpmovielibrary-details-widget', 'wpmoly-statistics-widget' ] as $id_base ) {
+			if ( is_active_widget( false, false, $id_base ) ) {
+				return true;
+			}
+		}
+
+		if ( ! is_singular() ) {
+			return false;
+		}
+
+		$post = get_queried_object();
+		if ( ! $post instanceof WP_Post ) {
+			return false;
+		}
+
+		if ( isset( Display\Archive_Pages::get_instance()->pages()[ $post->ID ] ) || has_block( 'wpmovielibrary/movie', $post ) ) {
+			return true;
+		}
+
+		global $shortcode_tags;
+		$shortcodes = Display\Shortcodes::get_instance();
+		foreach ( (array) $shortcode_tags as $tag => $callback ) {
+			if ( is_array( $callback ) && $shortcodes === $callback[0] && has_shortcode( $post->post_content, $tag ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
