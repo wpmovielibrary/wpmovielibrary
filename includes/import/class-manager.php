@@ -287,7 +287,7 @@ class Manager {
 		$values   = implode( ',', array_fill( 0, count( $tmdb_ids ), '%s' ) );
 		$in       = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one lookup for a page of items; placeholders built above.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one lookup for a page of items; $in and $values are placeholder lists built above.
 		$rows = $wpdb->get_results( $wpdb->prepare(
 			"SELECT p.ID, pm.meta_value FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID
 			WHERE p.post_type = 'movie' AND p.post_status IN ($in) AND pm.meta_key = %s AND pm.meta_value IN ($values)
