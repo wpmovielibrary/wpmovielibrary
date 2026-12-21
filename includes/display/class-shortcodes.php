@@ -48,6 +48,17 @@ class Shortcodes {
 	const DETAIL_ALIASES = [ 'movie_media', 'movie_status', 'movie_languages', 'movie_subtitles', 'movie_format' ];
 
 	/**
+	 * Paginated lists met so far in the request: their position, by key.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @var int[]
+	 */
+	private array $lists = [];
+
+	/**
 	 * Static instance.
 	 *
 	 * @since 3.0.0
@@ -165,6 +176,40 @@ class Shortcodes {
 	}
 
 	/**
+	 * The page variable of the next paginated list of the request, and
+	 * the page it asks for.
+	 *
+	 * The first list reads `_page`, as in 2.1 (its links keep working);
+	 * the next ones `_page2`, `_page3`…, so that two lists on one page do
+	 * not turn their pages together. Lists are told apart by a key (their
+	 * attributes): content rendered twice in a request (an excerpt, meta
+	 * tags) gives each list the same variable again.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $key What identifies the list in the page.
+	 *
+	 * @return array Variable name and page number (1 or more).
+	 */
+	public function page_var( string $key ) : array {
+
+		if ( ! isset( $this->lists[ $key ] ) ) {
+			$this->lists[ $key ] = count( $this->lists ) + 1;
+		}
+		$index = $this->lists[ $key ];
+		if ( 1 === $index ) {
+			return [ '_page', max( 1, (int) get_query_var( '_page' ) ) ];
+		}
+
+		$var = '_page' . $index;
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a page number, read only.
+		return [ $var, max( 1, absint( wp_unslash( $_GET[ $var ] ?? 1 ) ) ) ];
+	}
+
+	/**
 	 * `[movie_grid]`: a poster grid.
 	 *
 	 * @since 3.0.0
@@ -272,7 +317,7 @@ class Shortcodes {
 
 		$count    = (int) $atts['count'];
 		$paginate = $this->bool( $atts['paginate'] );
-		$page     = $paginate ? max( 1, (int) get_query_var( '_page' ) ) : 1;
+		[ $var, $page ] = $paginate ? $this->page_var( 'movies:' . wp_json_encode( $atts ) ) : [ '_page', 1 ];
 
 		$args          = $this->query_args( $atts, $count );
 		$args['paged'] = $page;
@@ -289,7 +334,7 @@ class Shortcodes {
 
 		if ( $paginate && 0 < $count && 1 < $query->max_num_pages ) {
 			$links = paginate_links( [
-				'base'    => add_query_arg( '_page', '%#%' ),
+				'base'    => add_query_arg( $var, '%#%' ),
 				'format'  => '',
 				'current' => $page,
 				'total'   => (int) $query->max_num_pages,

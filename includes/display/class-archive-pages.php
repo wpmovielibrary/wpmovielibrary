@@ -157,11 +157,13 @@ class Archive_Pages {
 		$rows    = max( 1, (int) $legacy->setting( 'movie-archives-grid-rows' ) );
 		$orderby = (string) $legacy->setting( 'movie-archives-movies-orderby' );
 
+		[ $var, $page ] = Shortcodes::get_instance()->page_var( 'archive:movies' );
+
 		$args = [
 			'post_type'           => 'movie',
 			'post_status'         => 'publish',
 			'posts_per_page'      => $columns * $rows,
-			'paged'               => max( 1, (int) get_query_var( '_page' ) ),
+			'paged'               => $page,
 			'order'               => 'DESC' === strtoupper( (string) $legacy->setting( 'movie-archives-movies-order' ) ) ? 'DESC' : 'ASC',
 			'orderby'             => in_array( $orderby, [ 'date', 'title' ], true ) ? $orderby : 'title',
 			'ignore_sticky_posts' => true,
@@ -175,7 +177,7 @@ class Archive_Pages {
 
 		if ( 1 < $query->max_num_pages ) {
 			$links   = paginate_links( [
-				'base'    => add_query_arg( '_page', '%#%' ),
+				'base'    => add_query_arg( $var, '%#%' ),
 				'format'  => '',
 				'current' => (int) $args['paged'],
 				'total'   => (int) $query->max_num_pages,
@@ -211,7 +213,8 @@ class Archive_Pages {
 		$per_page = max( 1, min( $limit, (int) $legacy->setting( 'tax-archives-terms-per-page' ) ) );
 		$total    = min( $limit, (int) wp_count_terms( $args ) );
 		$pages    = (int) ceil( $total / $per_page );
-		$page     = min( max( 1, (int) get_query_var( '_page' ) ), max( 1, $pages ) );
+		[ $var, $page ] = Shortcodes::get_instance()->page_var( 'archive:' . $key );
+		$page           = min( $page, max( 1, $pages ) );
 
 		$terms = get_terms( array_merge( $args, [
 			'orderby' => 'count' === $legacy->setting( 'tax-archives-terms-orderby' ) ? 'count' : 'name',
@@ -243,7 +246,7 @@ class Archive_Pages {
 
 		if ( 1 < $pages ) {
 			$links   = paginate_links( [
-				'base'    => add_query_arg( '_page', '%#%' ),
+				'base'    => add_query_arg( $var, '%#%' ),
 				'format'  => '',
 				'current' => $page,
 				'total'   => $pages,
