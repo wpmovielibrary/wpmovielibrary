@@ -58,8 +58,8 @@ body[class*="page_wpmovielibrary-importer"] #wpadminbar {
 	display: block !important;
 }
 
-body.edit-php.post-type-movie #screen-meta,
-body.edit-php.post-type-movie #screen-meta-links {
+body.edit-php.post-type-movie:not(.wpmovielibrary-classic-list) #screen-meta,
+body.edit-php.post-type-movie:not(.wpmovielibrary-classic-list) #screen-meta-links {
 	display: none;
 }
 
@@ -225,6 +225,18 @@ body:not(.js) .wpmovielibrary-wrapper.is-movies ~ #wpfooter {
 
 .wpmovielibrary-wrapper .wpmovielibrary-menu ul li.is-active a {
 	opacity: 1;
+}
+
+/* Admin notices: core moves them after the .wp-header-end of the layout,
+   above the content the wrapper lays over the page. */
+.wpmovielibrary-wrapper .wpmovielibrary-notices {
+	padding: 0 30px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-notices > .notice,
+.wpmovielibrary-wrapper .wpmovielibrary-notices > .updated,
+.wpmovielibrary-wrapper .wpmovielibrary-notices > .error {
+	margin: 20px 0 0;
 }
 
 .wpmovielibrary-wrapper .wpmovielibrary-content {

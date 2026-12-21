@@ -182,6 +182,9 @@ class Backstage {
 		} elseif ( 'wpmovielibrary-settings' === $page ) {
 			wp_enqueue_script( 'wpmovielibrary-settings' );
 			wp_enqueue_script( 'wpmovielibrary-alpine' );
+		} elseif ( in_array( $hook_suffix, [ 'edit-tags.php', 'term.php' ], true ) && str_starts_with( (string) ( get_current_screen()->taxonomy ?? '' ), 'wpmoly_' ) ) {
+			// Keeps the plugin menu open on its taxonomy screens.
+			wp_enqueue_script( 'wpmovielibrary-common' );
 		} elseif ( 'edit.php' === $hook_suffix && $this->is_movie_list() && ! $this->is_classic_list() ) {
 			wp_enqueue_script( 'wpmovielibrary-movies' );
 			wp_enqueue_script( 'wpmovielibrary-alpine' );
@@ -410,6 +413,11 @@ class Backstage {
 				$classes .= ' wpmovielibrary-dashboard';
 				return $classes;
 			}
+		}
+
+		// The core list keeps its Screen Options (columns, items per page).
+		if ( $this->is_movie_list() && $this->is_classic_list() ) {
+			$classes .= ' wpmovielibrary-classic-list';
 		}
 
 		return $classes;

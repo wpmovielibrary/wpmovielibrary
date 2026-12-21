@@ -47,6 +47,7 @@ $post_type ??= '';
 		</ul>
 	</div>
 	<?php if ( '' !== $content ) : ?>
+		<div class="wpmovielibrary-notices"><hr class="wp-header-end"></div>
 		<div class="wpmovielibrary-content">
 			<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered and escaped by the page template ?>
 		</div>
