@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-21T11:58:14+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:21:09+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -1127,18 +1127,16 @@ msgid "Include movies in the site search results."
 msgstr "Inclure les films dans les résultats de recherche du site."
 
 #: admin/templates/settings.php:147
-msgid "Version 2.1 functions"
-msgstr "Fonctions de la version 2.1"
+msgid "Compatibility mode"
+msgstr "Mode compatibilité"
 
 #: admin/templates/settings.php:148
 msgid ""
-"Keep the functions, classes and filters of version 2.1 "
-"(wpmoly_get_movie_meta(), WPMOLY_Movies…) for themes and child themes "
-"written for it. Turn it off once your theme no longer uses them."
+"Keep this on so that themes and customizations made for version 2.1 keep "
+"working."
 msgstr ""
-"Conserver les fonctions, classes et filtres de la version 2.1 "
-"(wpmoly_get_movie_meta(), WPMOLY_Movies…) pour les thèmes et thèmes enfants "
-"écrits pour elle. Désactivez-les quand votre thème ne les utilise plus."
+"À laisser activé pour que les thèmes et personnalisations conçus pour la "
+"version 2.1 continuent de fonctionner."
 
 #: admin/templates/settings.php:160
 msgid "Uninstall"
@@ -2897,7 +2895,7 @@ msgid "Letter %s"
 msgstr "Lettre %s"
 
 #. translators: %s: page number
-#: includes/display/class-legacy-archives.php:1180
+#: includes/display/class-legacy-archives.php:1186
 msgid "Page %s"
 msgstr "Page %s"
 

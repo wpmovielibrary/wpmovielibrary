@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T11:58:14+00:00\n"
+"POT-Creation-Date: 2026-12-21T12:21:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: wpmovielibrary\n"
@@ -1070,11 +1070,11 @@ msgid "Include movies in the site search results."
 msgstr ""
 
 #: admin/templates/settings.php:147
-msgid "Version 2.1 functions"
+msgid "Compatibility mode"
 msgstr ""
 
 #: admin/templates/settings.php:148
-msgid "Keep the functions, classes and filters of version 2.1 (wpmoly_get_movie_meta(), WPMOLY_Movies…) for themes and child themes written for it. Turn it off once your theme no longer uses them."
+msgid "Keep this on so that themes and customizations made for version 2.1 keep working."
 msgstr ""
 
 #: admin/templates/settings.php:160
@@ -2847,7 +2847,7 @@ msgid "Letter %s"
 msgstr ""
 
 #. translators: %s: page number
-#: includes/display/class-legacy-archives.php:1180
+#: includes/display/class-legacy-archives.php:1186
 msgid "Page %s"
 msgstr ""
 

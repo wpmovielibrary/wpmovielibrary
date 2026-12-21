@@ -144,8 +144,8 @@ $saved ??= false;
 					<?php if ( $legacy_site ) : ?>
 					<div class="wpmovielibrary-settings-field">
 						<div class="wpmovielibrary-settings-field-label">
-							<label for="wpmoly-display-legacy-api"><?php esc_html_e( 'Version 2.1 functions', 'wpmovielibrary' ); ?></label>
-							<p class="description"><?php esc_html_e( 'Keep the functions, classes and filters of version 2.1 (wpmoly_get_movie_meta(), WPMOLY_Movies…) for themes and child themes written for it. Turn it off once your theme no longer uses them.', 'wpmovielibrary' ); ?></p>
+							<label for="wpmoly-display-legacy-api"><?php esc_html_e( 'Compatibility mode', 'wpmovielibrary' ); ?></label>
+							<p class="description"><?php esc_html_e( 'Keep this on so that themes and customizations made for version 2.1 keep working.', 'wpmovielibrary' ); ?></p>
 						</div>
 						<div class="wpmovielibrary-settings-field-input">
 							<input type="hidden" name="wpmovielibrary_settings[display][legacy_api]" value="0">
