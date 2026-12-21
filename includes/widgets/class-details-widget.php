@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WPMovieLibrary\Display\Formatter;
+use WPMovieLibrary\Display\Legacy_Archives;
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 
@@ -85,31 +86,39 @@ class Details_Widget extends Widget {
 		$detail = (string) $instance['detail'];
 		$items  = [];
 
-		if ( 'rating' === $detail ) {
-			// Ratings have no archive since 3.0: the ratings the library
-			// uses, with their number of movies, not linked (a menu of
-			// links that all lead to the same page would be no menu).
+		$archives = Legacy_Archives::get_instance();
+		$legacy   = $archives->enabled();
+
+		if ( 'rating' === $detail && $legacy ) {
+			// As 2.1: every rating with its 2.1 label, linked to the
+			// movies with that rating (`/movies/rating/3.5/`).
 			$formatter = Formatter::get_instance();
-			$counts    = $this->rating_counts();
-			for ( $rating = 5.0; $rating >= 0.5; $rating -= 0.5 ) {
-				$count = $counts[ number_format( $rating, 1, '.', '' ) ] ?? 0;
-				if ( $count ) {
-					$items[] = [
-						'label' => $formatter->stars( $rating ),
-						'url'   => '',
-						'count' => $count,
-					];
-				}
+			foreach ( $this->rating_labels() as $rating => $label ) {
+				$items[] = [
+					'label' => ! empty( $instance['list'] )
+						? sprintf( '%s (%s&#9733;)', $label, $rating )
+						: '<span class="movie-rating-display">' . $formatter->stars( (float) $rating ) . ' <span class="rating-label">' . esc_html( $label ) . '</span></span>',
+					'url'   => $archives->url( [ 'key' => 'rating', 'value' => $rating ] ),
+					'count' => null,
+				];
 			}
 
-			return $this->links( $items, false, '' );
+			return $this->links( $items, ! empty( $instance['list'] ), __( 'Select a rating', 'wpmovielibrary' ) );
+		}
+
+		if ( 'rating' === $detail ) {
 		} elseif ( in_array( $detail, Taxonomies::keys( 'details' ), true ) ) {
 			$taxonomy = Taxonomies::name( $detail );
 			$viewable = is_taxonomy_viewable( $taxonomy );
 			$terms    = get_terms( [ 'taxonomy' => $taxonomy, 'hide_empty' => true ] );
 			foreach ( is_array( $terms ) ? $terms : [] as $term ) {
-				// A private detail (status) has no archive: it leads to the movies, as ratings.
-				$link    = $viewable ? get_term_link( $term ) : (string) get_post_type_archive_link( 'movie' );
+				// A private detail (status) has no archive: its 2.1 URL on a
+				// 2.1 site, else the movies.
+				if ( $viewable ) {
+					$link = get_term_link( $term );
+				} else {
+					$link = $legacy ? $archives->url( [ 'key' => $detail, 'value' => $term->slug ] ) : (string) get_post_type_archive_link( 'movie' );
+				}
 				$items[] = [ 'label' => esc_html( $term->name ), 'url' => is_wp_error( $link ) ? '' : $link, 'count' => null ];
 			}
 		}
@@ -128,13 +137,40 @@ class Details_Widget extends Widget {
 		return $this->links( $items, ! empty( $instance['list'] ), $prompts[ $detail ] ?? __( 'Select', 'wpmovielibrary' ) );
 	}
 	/**
-	 * Published movies by personal rating.
+	 * The 2.1 rating labels, by rating (2.1 wordings, so its translations
+	 * apply).
 	 *
 	 * @since 3.0.0
 	 *
 	 * @access private
 	 *
-	 * @return int[] Number of movies by rating (`"4.5"`).
+	 * @return string[]
+	 */
+	private function rating_labels() : array {
+
+		return [
+			'0.0' => __( 'Not rated', 'wpmovielibrary' ),
+			'0.5' => __( 'Junk', 'wpmovielibrary' ),
+			'1.0' => __( 'Very bad', 'wpmovielibrary' ),
+			'1.5' => __( 'Bad', 'wpmovielibrary' ),
+			'2.0' => __( 'Not that bad', 'wpmovielibrary' ),
+			'2.5' => __( 'Average', 'wpmovielibrary' ),
+			'3.0' => __( 'Not bad', 'wpmovielibrary' ),
+			'3.5' => __( 'Good', 'wpmovielibrary' ),
+			'4.0' => __( 'Very good', 'wpmovielibrary' ),
+			'4.5' => __( 'Excellent', 'wpmovielibrary' ),
+			'5.0' => __( 'Masterpiece', 'wpmovielibrary' ),
+		];
+	}
+
+	/**
+	 * Number of published movies by rating.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @return int[] Count by rating (`'3.5'`).
 	 */
 	private function rating_counts() : array {
 
