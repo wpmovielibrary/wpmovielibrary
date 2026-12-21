@@ -18,7 +18,9 @@ registerBlockType( metadata.name, {
 
 /*
  * Movies without the block (migrated 2.1 movies, movies created before it)
- * get it at the top when opened. New movies get it from the post type
+ * get it at the top when opened: the only ways in, the block is not in the
+ * inserter (it has no use outside a movie; a movie whose block was removed
+ * gets it back when opened again). New movies get it from the post type
  * template. Nothing is saved until the user saves the movie.
  *
  * A plugin renders inside the editor's block editor provider: inserting from
@@ -28,7 +30,8 @@ registerBlockType( metadata.name, {
  */
 function AutoInsert() {
 	const postType = useSelect(
-		( select ) => select( 'core/editor' ).getCurrentPostType(),
+		// The widgets and customizer editors have no core/editor store.
+		( select ) => select( 'core/editor' )?.getCurrentPostType(),
 		[]
 	);
 	const {

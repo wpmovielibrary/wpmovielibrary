@@ -484,8 +484,9 @@ class Migration {
 	/**
 	 * Movies not in the 3.0 format yet.
 	 *
-	 * Every movie but auto-drafts, trashed ones and 2.1 import drafts
-	 * included, oldest first.
+	 * Every movie except auto-drafts, oldest first: trashed movies and 2.1
+	 * import drafts are migrated too (a movie taken out of the trash is
+	 * ready).
 	 *
 	 * @since 3.0.0
 	 *

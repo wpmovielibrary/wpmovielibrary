@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use WP_Error;
 use WP_Query;
 use WPMovieLibrary\Admin\Dashboard;
+use WPMovieLibrary\Query\Movies;
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 use WPMovieLibrary\TMDb\Images;
@@ -283,7 +284,7 @@ class Manager {
 			return [];
 		}
 
-		$statuses = [ 'publish', 'future', 'draft', 'pending', 'private' ];
+		$statuses = Movies::STATUSES;
 		$values   = implode( ',', array_fill( 0, count( $tmdb_ids ), '%s' ) );
 		$in       = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
 
@@ -485,9 +486,7 @@ class Manager {
 			if ( is_wp_error( $this->post( $id ) ) || ! current_user_can( 'delete_post', $id ) ) {
 				continue;
 			}
-			foreach ( Images::get_instance()->attachments( $id ) as $image ) {
-				wp_delete_attachment( $image['id'], true );
-			}
+			// Its images go with it: Images::delete_movie_images().
 			if ( wp_delete_post( $id, true ) ) {
 				$deleted[] = $id;
 			}

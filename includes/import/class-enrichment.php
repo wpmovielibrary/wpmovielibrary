@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use WP_Error;
 use WP_Query;
 use WPMovieLibrary\Admin\Dashboard;
+use WPMovieLibrary\Query\Movies;
 use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 use WPMovieLibrary\TMDb\Images;
@@ -53,7 +54,7 @@ class Enrichment {
 	 *
 	 * @var string[]
 	 */
-	const STATUSES = [ 'publish', 'future', 'draft', 'pending', 'private' ];
+	const STATUSES = Movies::STATUSES;
 
 	/**
 	 * Static instance.

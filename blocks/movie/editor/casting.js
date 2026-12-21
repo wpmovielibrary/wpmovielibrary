@@ -92,14 +92,13 @@ export default function Casting( { cast, actors, actorTerm } ) {
 				) }
 			</p>
 			<ul className="wpmovielibrary-casting__grid">
-				{ shown.map( ( member ) => {
+				{ shown.map( ( member, index ) => {
 					const listed = !! termFor( member );
 					return (
 						<li
-							key={
-								member.credit_id ||
-								`${ member.id }-${ member.character }`
-							}
+							// The snapshot drops credit_id: an actor may
+							// play two parts with the same name.
+							key={ `${ member.id }-${ index }` }
 						>
 							<button
 								type="button"

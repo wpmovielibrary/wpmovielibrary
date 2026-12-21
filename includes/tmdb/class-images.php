@@ -157,16 +157,17 @@ class Images {
 		 * Filters whether a deleted movie's images are deleted too.
 		 *
 		 * An auto-draft (a new movie left without being saved, deleted by
-		 * WordPress after a week) loses them by default: nothing else
-		 * uses images downloaded for it.
+		 * WordPress after a week) and an import draft or queued movie
+		 * deleted from the importer lose them by default: nothing else
+		 * uses images downloaded for them.
 		 *
 		 * @since 3.0.0
 		 *
 		 * @param bool $delete   Delete the images. Default false, true for
-		 *                       an auto-draft.
+		 *                       an auto-draft, import draft or queued movie.
 		 * @param int  $movie_id Movie post ID.
 		 */
-		if ( ! apply_filters( 'wpmovielibrary/movie/delete_images', 'auto-draft' === get_post_status( $post_id ), (int) $post_id ) ) {
+		if ( ! apply_filters( 'wpmovielibrary/movie/delete_images', in_array( get_post_status( $post_id ), [ 'auto-draft', 'import-draft', 'import-queued' ], true ), (int) $post_id ) ) {
 			return;
 		}
 

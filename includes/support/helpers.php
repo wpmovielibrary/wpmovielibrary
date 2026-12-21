@@ -34,7 +34,19 @@ function config( string $name, $default = null ) {
 		return $default;
 	}
 
-	$config = require( $config_file );
+	// Config files are static but translated: one copy by locale, and none
+	// kept before `init`, when the translations are not loaded yet.
+	static $cache = [];
+	$key = $file . '|' . determine_locale();
+	if ( isset( $cache[ $key ] ) ) {
+		$config = $cache[ $key ];
+	} else {
+		$config = require( $config_file );
+		if ( did_action( 'init' ) ) {
+			$cache[ $key ] = $config;
+		}
+	}
+
 	if ( empty( $name ) ) {
 		return $config;
 	}

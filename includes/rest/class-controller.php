@@ -34,9 +34,21 @@ use WPMovieLibrary\TMDb\Movie_Importer;
  * - `GET  /movies`              — search, filter, sort and page the library.
  * - `POST /movies/{id}/import`  — import TMDb meta and terms into a movie.
  * - `POST /movies/{id}/images`  — download a poster or backdrop.
+ * - `POST /movies/{id}/actors`  — actor term of a member of the snapshot cast.
+ * - `GET  /import`              — import drafts or queued movies.
+ * - `POST /import`              — create import drafts from titles.
+ * - `POST /import/{action}`     — enqueue, dequeue or delete movies.
+ * - `POST /import/{id}/match`   — import a TMDb movie into a draft.
+ * - `POST /import/{id}/step`    — run one step of the import queue.
+ * - `GET  /enrichment`          — TMDb enrichment state.
+ * - `GET  /enrichment/movies`   — movies to enrich.
+ * - `POST /enrichment/{id}`     — enrich one movie.
+ * - `POST /enrichment/retry`    — forget the enrichment failures.
  * - `GET  /migration`           — 2.1 migration state and settings report.
  * - `POST /migration/batch`     — migrate a batch of movies.
  * - `POST /migration/dismiss`   — hide the settings report notice.
+ *
+ * Permissions and parameters: the REST API table of AGENTS.md.
  *
  * @since 3.0.0
  * @author Charlie Merland <charlie@caercam.org>
