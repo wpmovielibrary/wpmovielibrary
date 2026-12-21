@@ -84,9 +84,9 @@ defined( 'ABSPATH' ) || exit;
 								</span>
 							</div>
 							<div class="wpmovielibrary-import-row-actions">
-								<button type="button" class="button button-small" x-on:click="openMatcher( [ item ] )" x-text="item.tmdb_id ? i18n.change : i18n.match"></button>
-								<button type="button" class="button button-small button-primary" x-show="item.tmdb_id" x-on:click="enqueue( [ item ] )"><?php esc_html_e( 'Add to queue', 'wpmovielibrary' ); ?></button>
-								<a class="button button-small" x-show="item.tmdb_id" x-bind:href="item.edit_link"><?php esc_html_e( 'Edit', 'wpmovielibrary' ); ?></a>
+								<button type="button" class="button-link" x-on:click="openMatcher( [ item ] )" x-text="item.tmdb_id ? i18n.change : i18n.match"></button> | 
+								<button type="button" class="button-link" x-show="item.tmdb_id" x-on:click="enqueue( [ item ] )"><?php esc_html_e( 'Add to queue', 'wpmovielibrary' ); ?></button> | 
+								<a class="button-link" x-show="item.tmdb_id" x-bind:href="item.edit_link"><?php esc_html_e( 'Edit', 'wpmovielibrary' ); ?></a> | 
 								<button type="button" class="button-link is-destructive" x-on:click="remove( [ item ] )"><?php esc_html_e( 'Delete', 'wpmovielibrary' ); ?></button>
 							</div>
 						</li>
