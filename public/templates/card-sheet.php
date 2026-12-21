@@ -20,17 +20,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 $wpmovielibrary_tag = 'h' . (int) $heading;
 $wpmovielibrary_sub = 'h' . min( 6, (int) $heading + 1 );
 $wpmovielibrary_sections = [
-	__( 'Details', 'wpmovielibrary' )           => [ 'homepage', 'production_countries', 'spoken_languages', 'release_date', 'local_release_date' ],
-	__( 'Box Office', 'wpmovielibrary' )        => [ 'budget', 'revenue' ],
-	__( 'Credits', 'wpmovielibrary' )           => [ 'production_companies', 'producer', 'photography', 'composer', 'author' ],
-	__( 'Technical details', 'wpmovielibrary' ) => [ 'runtime', 'status', 'media', 'format', 'language', 'subtitles' ],
+	[ __( 'Details', 'wpmovielibrary' ), [ 'homepage', 'production_countries', 'spoken_languages', 'release_date', 'local_release_date' ] ],
+	[ __( 'Box Office', 'wpmovielibrary' ), [ 'budget', 'revenue' ] ],
+	[ __( 'Credits', 'wpmovielibrary' ), [ 'production_companies', 'producer', 'photography', 'composer', 'author' ] ],
+	[ __( 'Technical details', 'wpmovielibrary' ), [ 'runtime', 'status', 'media', 'format', 'language', 'subtitles' ] ],
 ];
 ?>
 <article <?php echo $attributes; ?>>
 	<header class="wpmovielibrary-headbox-header">
 		<div class="wpmovielibrary-headbox-titles">
 			<?php if ( $rating_value ) : ?>
-			<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?><span class="wpmovielibrary-headbox-rating-max">/5</span></div>
+			<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?><span class="wpmovielibrary-headbox-rating-max"><?php /* translators: after a rating, as in 4.5/5 */ esc_html_e( '/5', 'wpmovielibrary' ); ?></span></div>
 			<?php endif; ?>
 			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title"><?php echo esc_html( $title ); ?><?php if ( $year ) : ?> <span class="wpmovielibrary-card-year">(<?php echo esc_html( $year ); ?>)</span><?php endif; ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
 			<?php if ( $original ) : ?>
@@ -96,7 +96,7 @@ $wpmovielibrary_sections = [
 		<?php echo wp_kses_post( $overview ); ?>
 	</section>
 	<?php endif; ?>
-	<?php foreach ( $wpmovielibrary_sections as $wpmovielibrary_heading => $wpmovielibrary_keys ) : ?>
+	<?php foreach ( $wpmovielibrary_sections as [ $wpmovielibrary_heading, $wpmovielibrary_keys ] ) : ?>
 		<?php
 		$wpmovielibrary_rows = implode( '', array_map( $row, $wpmovielibrary_keys ) );
 		if ( '' === $wpmovielibrary_rows ) {

@@ -274,7 +274,7 @@ document.addEventListener( 'alpine:init', () => {
 				this.addLog( sprintf( __( '“%1$s” matched with %2$s.', 'wpmovielibrary' ), item.title, [ updated.title, updated.year ].filter( Boolean ).join( ', ' ) ), 'success' );
 				return updated;
 			} catch ( error ) {
-				this.addLog( sprintf( '%1$s: %2$s', item.title, errorMessage( error ) ), 'error' );
+				this.addLog( sprintf( /* translators: 1: movie title, 2: error message */ __( '%1$s: %2$s', 'wpmovielibrary' ), item.title, errorMessage( error ) ), 'error' );
 				return null;
 			} finally {
 				this.busy = this.busy.filter( ( id ) => id !== item.id );
@@ -364,7 +364,7 @@ document.addEventListener( 'alpine:init', () => {
 						todo.push( item );
 					} else {
 						note = errorMessage( error );
-						this.addLog( sprintf( '%1$s: %2$s', item.title, note ), 'error' );
+						this.addLog( sprintf( /* translators: 1: movie title, 2: error message */ __( '%1$s: %2$s', 'wpmovielibrary' ), item.title, note ), 'error' );
 					}
 				}
 				this.busy = this.busy.filter( ( id ) => id !== item.id );
@@ -576,7 +576,7 @@ document.addEventListener( 'alpine:init', () => {
 							await this.wait( error.data && error.data.retry_after );
 						} else {
 							this.failed.push( item.id );
-							this.addLog( sprintf( '%1$s: %2$s', item.title, errorMessage( error ) ), 'error' );
+							this.addLog( sprintf( /* translators: 1: movie title, 2: error message */ __( '%1$s: %2$s', 'wpmovielibrary' ), item.title, errorMessage( error ) ), 'error' );
 						}
 					}
 					if ( this.pausing && this.current.step < STEPS.length ) {

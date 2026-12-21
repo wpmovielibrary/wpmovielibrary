@@ -224,7 +224,7 @@ class Backstage {
 		wp_register_script( 'wpmovielibrary-alpine', WPMOLY_URL . 'admin/assets/js/vendor/alpinejs/' . $alpine, [], '3.17.6', [ 'in_footer' => true, 'strategy' => 'defer' ] );
 
 		wp_register_script( 'wpmovielibrary-common', WPMOLY_URL . 'admin/assets/js/common.js', [], $this->version, true );
-		wp_register_script( 'wpmovielibrary-dashboard', WPMOLY_URL . 'admin/assets/js/dashboard.js', [ 'wp-api-fetch' ], $this->version, true );
+		wp_register_script( 'wpmovielibrary-dashboard', WPMOLY_URL . 'admin/assets/js/dashboard.js', [ 'wp-api-fetch', 'wp-i18n' ], $this->version, true );
 		wp_register_script( 'wpmovielibrary-importer', WPMOLY_URL . 'admin/assets/js/importer.js', [ 'wp-api-fetch', 'wp-i18n' ], $this->version, true );
 		wp_set_script_translations( 'wpmovielibrary-importer', 'wpmovielibrary', WPMOLY_PATH . 'languages' );
 		wp_register_script( 'wpmovielibrary-settings', WPMOLY_URL . 'admin/assets/js/settings.js', [], $this->version, true );

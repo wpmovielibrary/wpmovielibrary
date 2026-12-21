@@ -115,7 +115,17 @@ class Details_Widget extends Widget {
 		}
 
 		/* translators: %s: detail name, such as Media */
-		return $this->links( $items, ! empty( $instance['list'] ), sprintf( __( 'Select a %s', 'wpmovielibrary' ), strtolower( Formatter::get_instance()->label( $detail ) ) ) );
+		// Whole sentences: a lowercased label inside "Select a %s" cannot
+		// be translated (gender, articles, capitals).
+		$prompts = [
+			'status'    => __( 'Select a status', 'wpmovielibrary' ),
+			'media'     => __( 'Select a media', 'wpmovielibrary' ),
+			'language'  => __( 'Select a language', 'wpmovielibrary' ),
+			'subtitles' => __( 'Select subtitles', 'wpmovielibrary' ),
+			'format'    => __( 'Select a format', 'wpmovielibrary' ),
+		];
+
+		return $this->links( $items, ! empty( $instance['list'] ), $prompts[ $detail ] ?? __( 'Select', 'wpmovielibrary' ) );
 	}
 	/**
 	 * Published movies by personal rating.

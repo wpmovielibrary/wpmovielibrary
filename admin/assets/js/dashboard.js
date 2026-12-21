@@ -73,7 +73,7 @@ document.addEventListener( 'alpine:init', () => {
 
 		progress( template ) {
 			const format = new Intl.NumberFormat( document.documentElement.lang || undefined );
-			return template.replace( '%1$s', format.format( this.done ) ).replace( '%2$s', format.format( this.total ) );
+			return wp.i18n.sprintf( template, format.format( this.done ), format.format( this.total ) );
 		},
 
 		async run( retry = false ) {
@@ -137,7 +137,7 @@ document.addEventListener( 'alpine:init', () => {
 		},
 
 		progress() {
-			return this.i18n.progress.replace( '%1$s', this.format( this.done ) ).replace( '%2$s', this.format( this.total ) );
+			return wp.i18n.sprintf( this.i18n.progress, this.format( this.done ), this.format( this.total ) );
 		},
 
 		async choose() {
@@ -199,15 +199,15 @@ document.addEventListener( 'alpine:init', () => {
 						break;
 					}
 					id = next.id;
-					this.status = this.i18n.current.replace( '%s', next.title );
+					this.status = wp.i18n.sprintf( this.i18n.current, next.title );
 				} else {
 					const movie = this.movies.find( ( item ) => item.id === id );
-					this.status = this.i18n.current.replace( '%s', movie ? movie.title : id );
+					this.status = wp.i18n.sprintf( this.i18n.current, movie ? movie.title : id );
 				}
 				try {
 					const result = await wp.apiFetch( { path: '/wpmovielibrary/v1/enrichment/' + id, method: 'POST' } );
 					if ( result.kept.length ) {
-						this.kept.unshift( this.i18n.kept.replace( '%1$s', result.title ).replace( '%2$s', result.kept.join( ', ' ) ) );
+						this.kept.unshift( wp.i18n.sprintf( this.i18n.kept, result.title, result.kept.join( ', ' ) ) );
 					}
 					if ( result.warning ) {
 						this.kept.unshift( result.warning );
@@ -216,7 +216,7 @@ document.addEventListener( 'alpine:init', () => {
 					if ( 'wpmoly_tmdb_rate_limited' === error.code ) {
 						let seconds = Math.max( 1, parseInt( error.data && error.data.retry_after, 10 ) || 10 );
 						while ( seconds > 0 ) {
-							this.status = this.i18n.waiting.replace( '%d', seconds );
+							this.status = wp.i18n.sprintf( this.i18n.waiting, seconds );
 							await new Promise( ( resolve ) => setTimeout( resolve, 1000 ) );
 							seconds--;
 						}

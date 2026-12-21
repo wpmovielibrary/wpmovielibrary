@@ -67,12 +67,20 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 			if ( $wpmovielibrary_countries || $wpmovielibrary_companies ) :
 				?>
 			<div class="wpmovielibrary-field is-production">
-				<?php if ( $wpmovielibrary_countries ) : ?>
-				<span class="wpmovielibrary-field-label"><?php esc_html_e( 'Produced in', 'wpmovielibrary' ); ?></span> <span class="wpmovielibrary-field-value"><?php echo wp_kses_post( $wpmovielibrary_countries ); ?></span>
-				<?php endif; ?>
-				<?php if ( $wpmovielibrary_companies ) : ?>
-				<span class="wpmovielibrary-field-label"><?php echo $wpmovielibrary_countries ? esc_html__( 'by', 'wpmovielibrary' ) : esc_html__( 'Produced by', 'wpmovielibrary' ); ?></span> <span class="wpmovielibrary-field-value"><?php echo wp_kses_post( $wpmovielibrary_companies ); ?></span>
-				<?php endif; ?>
+				<?php
+				$wpmovielibrary_value = static fn( $html ) => '<span class="wpmovielibrary-field-value">' . $html . '</span>';
+				if ( $wpmovielibrary_countries && $wpmovielibrary_companies ) {
+					/* translators: 1: production countries, 2: production companies */
+					$wpmovielibrary_production = sprintf( esc_html__( 'Produced in %1$s by %2$s', 'wpmovielibrary' ), $wpmovielibrary_value( $wpmovielibrary_countries ), $wpmovielibrary_value( $wpmovielibrary_companies ) );
+				} elseif ( $wpmovielibrary_countries ) {
+					/* translators: %s: production countries */
+					$wpmovielibrary_production = sprintf( esc_html__( 'Produced in %s', 'wpmovielibrary' ), $wpmovielibrary_value( $wpmovielibrary_countries ) );
+				} else {
+					/* translators: %s: production companies */
+					$wpmovielibrary_production = sprintf( esc_html__( 'Produced by %s', 'wpmovielibrary' ), $wpmovielibrary_value( $wpmovielibrary_companies ) );
+				}
+				echo wp_kses_post( $wpmovielibrary_production );
+				?>
 			</div>
 			<?php endif; ?>
 		</div>

@@ -7,6 +7,12 @@ import { __, sprintf } from '@wordpress/i18n';
 
 const STEPS = [ 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5 ];
 
+// 0.5 → "0,5" in French: the decimal separator of the admin language.
+const localized = ( value ) =>
+	new Intl.NumberFormat( document.documentElement.lang || undefined, {
+		maximumFractionDigits: 1,
+	} ).format( value );
+
 export default function Rating( { value, onChange } ) {
 	const rating = Number( value ) || 0;
 	// The rating a click would give, previewed while hovering.
@@ -33,7 +39,7 @@ export default function Rating( { value, onChange } ) {
 						aria-label={ sprintf(
 							/* translators: %s: rating */
 							__( 'Rate %s out of 5', 'wpmovielibrary' ),
-							step
+							localized( step )
 						) }
 						onMouseEnter={ () => setHover( step ) }
 						onFocus={ () => setHover( step ) }
@@ -47,7 +53,7 @@ export default function Rating( { value, onChange } ) {
 					? sprintf(
 							/* translators: %s: rating */
 							__( '%s / 5', 'wpmovielibrary' ),
-							rating
+							localized( rating )
 						)
 					: __( 'Not rated', 'wpmovielibrary' ) }
 				{ rating ? (
