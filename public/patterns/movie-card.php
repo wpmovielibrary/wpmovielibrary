@@ -30,6 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<!-- wp:wpmovielibrary/movie-field {"field":"director","showLabel":true} /-->
 
+		<!-- wp:wpmovielibrary/movie-field {"field":"writer","showLabel":true} /-->
+
 		<!-- wp:wpmovielibrary/movie-field {"field":"release_date","showLabel":true} /-->
 
 		<!-- wp:wpmovielibrary/movie-field {"field":"runtime","showLabel":true} /-->

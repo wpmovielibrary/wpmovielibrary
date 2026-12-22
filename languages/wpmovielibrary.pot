@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T17:40:56+00:00\n"
+"POT-Creation-Date: 2026-12-22T18:06:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: wpmovielibrary\n"
@@ -255,7 +255,7 @@ msgstr ""
 #: admin/pages/class-movies.php:110
 #: admin/templates/movies.php:118
 #: admin/templates/partials/movie-card.php:35
-#: includes/display/class-formatter.php:626
+#: includes/display/class-formatter.php:634
 #: blocks/movie/editor/rating.js:58
 #: build/movie/index.js:6
 #: build/movie/metabox.js:6
@@ -265,7 +265,7 @@ msgstr ""
 #. translators: %s: rating, e.g. "3.5"
 #. translators: %s: rating out of 5
 #: admin/pages/class-movies.php:112
-#: includes/display/class-formatter.php:694
+#: includes/display/class-formatter.php:702
 msgid "Rated %s out of 5"
 msgstr ""
 
@@ -298,7 +298,7 @@ msgstr ""
 #: admin/templates/importer.php:176
 #: admin/templates/importer.php:177
 #: admin/templates/movies.php:88
-#: includes/display/class-formatter.php:905
+#: includes/display/class-formatter.php:913
 #: blocks/movie/editor/details.js:53
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -307,7 +307,7 @@ msgstr ""
 
 #: admin/pages/class-movies.php:122
 #: admin/pages/class-movies.php:230
-#: includes/display/class-formatter.php:906
+#: includes/display/class-formatter.php:914
 #: blocks/movie/editor/details.js:56
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -317,7 +317,7 @@ msgstr ""
 #: admin/pages/class-movies.php:123
 #: admin/pages/class-movies.php:231
 #: admin/templates/movies.php:106
-#: includes/display/class-formatter.php:913
+#: includes/display/class-formatter.php:921
 #: includes/widgets/class-movies-widget.php:85
 msgid "Rating"
 msgstr ""
@@ -330,7 +330,7 @@ msgid "TMDb"
 msgstr ""
 
 #: admin/pages/class-movies.php:125
-#: includes/display/class-formatter.php:918
+#: includes/display/class-formatter.php:926
 #: includes/widgets/class-movies-widget.php:83
 msgid "Status"
 msgstr ""
@@ -342,7 +342,7 @@ msgstr ""
 
 #. translators: %d: minutes
 #: admin/pages/class-movies.php:129
-#: includes/display/class-formatter.php:513
+#: includes/display/class-formatter.php:521
 #: blocks/movie/editor/format.js:42
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -501,7 +501,7 @@ msgstr ""
 
 #: admin/pages/class-settings.php:203
 #: includes/class-settings.php:293
-#: includes/display/class-formatter.php:917
+#: includes/display/class-formatter.php:925
 #: includes/widgets/class-taxonomies-widget.php:64
 #: public/patterns/movie-library.php:49
 msgid "Collections"
@@ -509,7 +509,7 @@ msgstr ""
 
 #: admin/pages/class-settings.php:204
 #: includes/class-settings.php:294
-#: includes/display/class-formatter.php:914
+#: includes/display/class-formatter.php:922
 #: includes/widgets/class-taxonomies-widget.php:65
 #: public/patterns/movie-library.php:43
 msgid "Genres"
@@ -517,7 +517,7 @@ msgstr ""
 
 #: admin/pages/class-settings.php:205
 #: includes/class-settings.php:295
-#: includes/display/class-formatter.php:916
+#: includes/display/class-formatter.php:924
 #: includes/widgets/class-taxonomies-widget.php:66
 #: public/templates/card-vintage.php:27
 #: public/templates/card.php:100
@@ -982,7 +982,7 @@ msgid "Cancel"
 msgstr ""
 
 #: admin/templates/movies.php:179
-#: includes/display/class-formatter.php:899
+#: includes/display/class-formatter.php:907
 #: includes/widgets/class-details-widget.php:66
 #: includes/widgets/class-movies-widget.php:67
 #: includes/widgets/class-statistics-widget.php:58
@@ -1294,7 +1294,7 @@ msgid "Remove the key (use the relay)"
 msgstr ""
 
 #: admin/templates/settings.php:79
-#: includes/display/class-formatter.php:921
+#: includes/display/class-formatter.php:929
 #: blocks/movie/editor/images.js:289
 #: build/movie/index.js:10
 #: build/movie/metabox.js:10
@@ -1310,7 +1310,7 @@ msgid "Search languages…"
 msgstr ""
 
 #: admin/templates/settings.php:88
-#: includes/display/class-formatter.php:929
+#: includes/display/class-formatter.php:943
 #: includes/widgets/class-movies-widget.php:93
 #: includes/widgets/class-movies-widget.php:100
 msgid "Country"
@@ -3278,23 +3278,23 @@ msgid "My movie card"
 msgstr ""
 
 #. translators: %s: TMDb rating out of 10
-#: includes/display/class-formatter.php:352
-#: includes/display/class-formatter.php:459
+#: includes/display/class-formatter.php:360
+#: includes/display/class-formatter.php:467
 msgid "%s/10"
 msgstr ""
 
-#: includes/display/class-formatter.php:385
+#: includes/display/class-formatter.php:393
 msgctxt "list separator"
 msgid ", "
 msgstr ""
 
 #. translators: %s: rating out of 5
-#: includes/display/class-formatter.php:462
+#: includes/display/class-formatter.php:470
 msgid "%s/5"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes
-#: includes/display/class-formatter.php:511
+#: includes/display/class-formatter.php:519
 #: blocks/movie/editor/format.js:46
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -3302,75 +3302,75 @@ msgid "%1$d h %2$02d min"
 msgstr ""
 
 #. translators: %s: amount of US dollars
-#: includes/display/class-formatter.php:540
+#: includes/display/class-formatter.php:548
 msgid "$%s"
 msgstr ""
 
-#: includes/display/class-formatter.php:627
+#: includes/display/class-formatter.php:635
 msgid "Junk"
 msgstr ""
 
-#: includes/display/class-formatter.php:628
+#: includes/display/class-formatter.php:636
 msgid "Very bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:629
+#: includes/display/class-formatter.php:637
 msgid "Bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:630
+#: includes/display/class-formatter.php:638
 msgid "Not that bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:631
+#: includes/display/class-formatter.php:639
 msgid "Average"
 msgstr ""
 
-#: includes/display/class-formatter.php:632
+#: includes/display/class-formatter.php:640
 msgid "Not bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:633
+#: includes/display/class-formatter.php:641
 msgid "Good"
 msgstr ""
 
-#: includes/display/class-formatter.php:634
+#: includes/display/class-formatter.php:642
 msgid "Very good"
 msgstr ""
 
-#: includes/display/class-formatter.php:635
+#: includes/display/class-formatter.php:643
 msgid "Excellent"
 msgstr ""
 
-#: includes/display/class-formatter.php:636
+#: includes/display/class-formatter.php:644
 msgid "Masterpiece"
 msgstr ""
 
 #. translators: %s: rating out of 10
-#: includes/display/class-formatter.php:687
+#: includes/display/class-formatter.php:695
 msgid "Rated %s out of 10"
 msgstr ""
 
-#: includes/display/class-formatter.php:897
+#: includes/display/class-formatter.php:905
 msgid "TMDb ID"
 msgstr ""
 
-#: includes/display/class-formatter.php:898
+#: includes/display/class-formatter.php:906
 msgid "IMDb Id"
 msgstr ""
 
-#: includes/display/class-formatter.php:900
+#: includes/display/class-formatter.php:908
 msgid "Original Title"
 msgstr ""
 
-#: includes/display/class-formatter.php:901
+#: includes/display/class-formatter.php:909
 #: blocks/movie/editor/details.js:30
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Tagline"
 msgstr ""
 
-#: includes/display/class-formatter.php:902
+#: includes/display/class-formatter.php:910
 #: public/templates/card-tabs.php:24
 #: public/templates/card-vintage.php:23
 #: public/templates/card.php:93
@@ -3380,17 +3380,17 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: includes/display/class-formatter.php:903
+#: includes/display/class-formatter.php:911
 #: includes/widgets/class-movies-widget.php:91
 #: includes/widgets/class-movies-widget.php:98
 msgid "Release Date"
 msgstr ""
 
-#: includes/display/class-formatter.php:904
+#: includes/display/class-formatter.php:912
 msgid "Local Release Date"
 msgstr ""
 
-#: includes/display/class-formatter.php:907
+#: includes/display/class-formatter.php:915
 #: includes/widgets/class-movies-widget.php:95
 #: includes/widgets/class-movies-widget.php:102
 #: blocks/movie/editor/details.js:63
@@ -3399,82 +3399,125 @@ msgstr ""
 msgid "Certification"
 msgstr ""
 
-#: includes/display/class-formatter.php:908
+#: includes/display/class-formatter.php:916
 #: blocks/movie/editor/details.js:73
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Budget"
 msgstr ""
 
-#: includes/display/class-formatter.php:909
+#: includes/display/class-formatter.php:917
 #: blocks/movie/editor/details.js:79
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Revenue"
 msgstr ""
 
-#: includes/display/class-formatter.php:910
+#: includes/display/class-formatter.php:918
 #: blocks/movie/editor/details.js:90
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Homepage"
 msgstr ""
 
-#: includes/display/class-formatter.php:911
+#: includes/display/class-formatter.php:919
 msgid "Original Language"
 msgstr ""
 
-#: includes/display/class-formatter.php:912
+#: includes/display/class-formatter.php:920
 msgid "TMDb Rating"
 msgstr ""
 
-#: includes/display/class-formatter.php:915
+#: includes/display/class-formatter.php:923
 #: blocks/movie/editor/crew.js:15
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Director"
 msgstr ""
 
-#: includes/display/class-formatter.php:919
+#: includes/display/class-formatter.php:927
 #: includes/widgets/class-movies-widget.php:84
 msgid "Media"
 msgstr ""
 
-#: includes/display/class-formatter.php:920
+#: includes/display/class-formatter.php:928
 msgid "Format"
 msgstr ""
 
-#: includes/display/class-formatter.php:922
+#: includes/display/class-formatter.php:930
 msgid "Subtitles"
 msgstr ""
 
-#: includes/display/class-formatter.php:923
+#: includes/display/class-formatter.php:931
 #: blocks/movie/editor/crew.js:30
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Producer"
 msgstr ""
 
-#: includes/display/class-formatter.php:924
+#: includes/display/class-formatter.php:932
 msgid "Director of Photography"
 msgstr ""
 
-#: includes/display/class-formatter.php:925
+#: includes/display/class-formatter.php:933
 msgid "Original Music Composer"
 msgstr ""
 
-#: includes/display/class-formatter.php:926
+#: includes/display/class-formatter.php:934
 msgid "Author"
 msgstr ""
 
-#: includes/display/class-formatter.php:927
+#: includes/display/class-formatter.php:935
 #: blocks/movie/editor/crew.js:21
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Writer"
 msgstr ""
 
-#: includes/display/class-formatter.php:928
+#: includes/display/class-formatter.php:936
+#: blocks/movie/editor/crew.js:31
+#: build/movie/index.js:2
+#: build/movie/metabox.js:2
+msgid "Executive producer"
+msgstr ""
+
+#: includes/display/class-formatter.php:937
+#: blocks/movie/editor/crew.js:52
+#: build/movie/index.js:2
+#: build/movie/metabox.js:2
+msgid "Editor"
+msgstr ""
+
+#: includes/display/class-formatter.php:938
+#: blocks/movie/editor/crew.js:57
+#: build/movie/index.js:2
+#: build/movie/metabox.js:2
+msgid "Production design"
+msgstr ""
+
+#: includes/display/class-formatter.php:939
+#: blocks/movie/editor/crew.js:58
+#: build/movie/index.js:2
+#: build/movie/metabox.js:2
+msgid "Art direction"
+msgstr ""
+
+#: includes/display/class-formatter.php:940
+#: blocks/movie/editor/crew.js:59
+#: build/movie/index.js:2
+#: build/movie/metabox.js:2
+msgid "Costume design"
+msgstr ""
+
+#: includes/display/class-formatter.php:941
+#: public/templates/card-tabs.php:26
+#: blocks/movie/editor/crew.js:32
+#: build/movie/index.js:2
+#: build/movie/metabox.js:2
+msgid "Casting"
+msgstr ""
+
+#: includes/display/class-formatter.php:942
 #: includes/widgets/class-movies-widget.php:92
 #: includes/widgets/class-movies-widget.php:99
 #: blocks/movie/editor/crew.js:28
@@ -3483,13 +3526,13 @@ msgstr ""
 msgid "Production"
 msgstr ""
 
-#: includes/display/class-formatter.php:930
+#: includes/display/class-formatter.php:944
 #: includes/widgets/class-movies-widget.php:94
 #: includes/widgets/class-movies-widget.php:101
 msgid "Languages"
 msgstr ""
 
-#: includes/display/class-formatter.php:931
+#: includes/display/class-formatter.php:945
 msgid "Keywords"
 msgstr ""
 
@@ -4248,13 +4291,6 @@ msgstr ""
 msgid "Storyline"
 msgstr ""
 
-#: public/templates/card-tabs.php:26
-#: blocks/movie/editor/crew.js:32
-#: build/movie/index.js:2
-#: build/movie/metabox.js:2
-msgid "Casting"
-msgstr ""
-
 #: public/templates/card-tabs.php:55
 #: blocks/movie/editor/details.js:42
 #: build/movie/index.js:3
@@ -4453,27 +4489,27 @@ msgid_plural "%s movies completed with TMDb."
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/movie-field/edit.js:22
+#: blocks/movie-field/edit.js:38
 #: build/movie-field/index.js:1
 msgid "Movie data"
 msgstr ""
 
-#: blocks/movie-field/edit.js:26
+#: blocks/movie-field/edit.js:42
 #: build/movie-field/index.js:1
 msgid "Data"
 msgstr ""
 
-#: blocks/movie-field/edit.js:27
+#: blocks/movie-field/edit.js:43
 #: build/movie-field/index.js:1
 msgid "A movie without it shows nothing here."
 msgstr ""
 
-#: blocks/movie-field/edit.js:43
+#: blocks/movie-field/edit.js:59
 #: build/movie-field/index.js:1
 msgid "Show the name"
 msgstr ""
 
-#: blocks/movie-field/edit.js:53
+#: blocks/movie-field/edit.js:69
 #: build/movie-field/index.js:1
 msgid "Link to the archives"
 msgstr ""
@@ -4544,12 +4580,6 @@ msgstr ""
 msgid "Characters"
 msgstr ""
 
-#: blocks/movie/editor/crew.js:31
-#: build/movie/index.js:2
-#: build/movie/metabox.js:2
-msgid "Executive producer"
-msgstr ""
-
 #: blocks/movie/editor/crew.js:36
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
@@ -4580,34 +4610,10 @@ msgstr ""
 msgid "Editing"
 msgstr ""
 
-#: blocks/movie/editor/crew.js:52
-#: build/movie/index.js:2
-#: build/movie/metabox.js:2
-msgid "Editor"
-msgstr ""
-
 #: blocks/movie/editor/crew.js:55
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Art and costumes"
-msgstr ""
-
-#: blocks/movie/editor/crew.js:57
-#: build/movie/index.js:2
-#: build/movie/metabox.js:2
-msgid "Production design"
-msgstr ""
-
-#: blocks/movie/editor/crew.js:58
-#: build/movie/index.js:2
-#: build/movie/metabox.js:2
-msgid "Art direction"
-msgstr ""
-
-#: blocks/movie/editor/crew.js:59
-#: build/movie/index.js:2
-#: build/movie/metabox.js:2
-msgid "Costume design"
 msgstr ""
 
 #: blocks/movie/editor/crew.js:104

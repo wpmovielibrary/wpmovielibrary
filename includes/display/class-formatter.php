@@ -74,18 +74,26 @@ class Formatter {
 	];
 
 	/**
-	 * Crew lists read from the snapshot: 2.1 key => TMDb jobs.
+	 * Crew lists read from the snapshot: 2.1 key, then the 3.0 ones => TMDb
+	 * jobs (those the snapshot keeps, `Movie_Importer::trim()`).
 	 *
 	 * @since 3.0.0
 	 *
 	 * @var array
 	 */
 	const CREW = [
-		'producer'    => [ 'Producer' ],
-		'photography' => [ 'Director of Photography' ],
-		'composer'    => [ 'Original Music Composer' ],
-		'author'      => [ 'Novel', 'Story', 'Characters', 'Author' ],
-		'writer'      => [ 'Screenplay', 'Writer' ],
+		'producer'           => [ 'Producer' ],
+		'photography'        => [ 'Director of Photography' ],
+		'composer'           => [ 'Original Music Composer' ],
+		'author'             => [ 'Novel', 'Story', 'Characters', 'Author' ],
+		'writer'             => [ 'Screenplay', 'Writer' ],
+		'executive_producer' => [ 'Executive Producer' ],
+		'editor'             => [ 'Editor' ],
+		'production_design'  => [ 'Production Design' ],
+		'art_direction'      => [ 'Art Direction' ],
+		'costume_design'     => [ 'Costume Design' ],
+		// Not `casting`, 2.1's name for the actors.
+		'casting_director'   => [ 'Casting' ],
 	];
 
 	/**
@@ -925,6 +933,12 @@ class Formatter {
 			'composer'             => __( 'Original Music Composer', 'wpmovielibrary' ),
 			'author'               => __( 'Author', 'wpmovielibrary' ),
 			'writer'               => __( 'Writer', 'wpmovielibrary' ),
+			'executive_producer'   => __( 'Executive producer', 'wpmovielibrary' ),
+			'editor'               => __( 'Editor', 'wpmovielibrary' ),
+			'production_design'    => __( 'Production design', 'wpmovielibrary' ),
+			'art_direction'        => __( 'Art direction', 'wpmovielibrary' ),
+			'costume_design'       => __( 'Costume design', 'wpmovielibrary' ),
+			'casting_director'     => __( 'Casting', 'wpmovielibrary' ),
 			'production_companies' => __( 'Production', 'wpmovielibrary' ),
 			'production_countries' => __( 'Country', 'wpmovielibrary' ),
 			'spoken_languages'     => __( 'Languages', 'wpmovielibrary' ),

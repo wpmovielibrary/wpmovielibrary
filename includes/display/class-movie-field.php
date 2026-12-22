@@ -33,7 +33,7 @@ class Movie_Field {
 	 *
 	 * @var string[]
 	 */
-	const FIELDS = [ 'rating', 'year', 'release_date', 'runtime', 'director', 'cast', 'genres', 'overview', 'tagline', 'backdrop', 'original_title', 'certification', 'collection', 'status', 'media', 'format', 'language', 'subtitles', 'production_countries', 'production_companies', 'spoken_languages', 'tmdb_rating' ];
+	const FIELDS = [ 'rating', 'year', 'release_date', 'runtime', 'director', 'writer', 'author', 'photography', 'composer', 'editor', 'producer', 'executive_producer', 'production_design', 'art_direction', 'costume_design', 'casting_director', 'cast', 'genres', 'overview', 'tagline', 'backdrop', 'original_title', 'certification', 'collection', 'status', 'media', 'format', 'language', 'subtitles', 'production_countries', 'production_companies', 'spoken_languages', 'tmdb_rating' ];
 
 	/**
 	 * Static instance.

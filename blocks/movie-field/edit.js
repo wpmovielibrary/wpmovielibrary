@@ -9,7 +9,23 @@ import { __ } from '@wordpress/i18n';
 import { FIELDS } from './settings';
 
 // Data that may hold links to terms.
-const UNLINKED = [ 'rating', 'runtime', 'overview', 'tagline', 'backdrop' ];
+const LINKED = [
+	'year',
+	'release_date',
+	'director',
+	'cast',
+	'genres',
+	'collection',
+	'status',
+	'media',
+	'format',
+	'language',
+	'subtitles',
+	'certification',
+	'production_countries',
+	'production_companies',
+	'spoken_languages',
+];
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { field, showLabel, links } = attributes;
@@ -47,7 +63,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							}
 						/>
 					) : null }
-					{ ! UNLINKED.includes( field ) ? (
+					{ LINKED.includes( field ) ? (
 						<ToggleControl
 							__nextHasNoMarginBottom
 							label={ __(
