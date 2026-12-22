@@ -307,16 +307,38 @@
 /* Details. */
 
 .wpmovielibrary-details {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-	gap: 8px 40px;
+	display: flex;
+	gap: 8px 28px;
 }
 
 .wpmovielibrary-details__main,
 .wpmovielibrary-details__side {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 8px 14px;
+}
+
+.wpmovielibrary-details__side {
+	flex-shrink: 0;
+	max-width: 170px;
+	width: 33%;
+}
+
+.wpmovielibrary-details__side .wpmovielibrary-details__field {
+	grid-column: span 2;
+}
+
+.wpmovielibrary-details__main .wpmovielibrary-details__field {
+	grid-column: span 2;
+}
+
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-title,
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-original_title,
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-director,
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-genre,
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-production_country,
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-spoken-languages {
+	grid-column: span 1;
 }
 
 .wpmovielibrary-details__label {
