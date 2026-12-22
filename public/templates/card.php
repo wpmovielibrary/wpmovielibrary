@@ -22,6 +22,7 @@
  * @var int[]   $backdrops  Attachment IDs of the backdrops.
  * @var int[]   $posters    Attachment IDs of the posters.
  * @var bool    $more_images Whether there are other images than the poster and backdrop above.
+ * @var string  $slides     Other backdrops for the slideshow, HTML; empty without one.
  * @var callable $gallery   `$gallery( $ids, $type, $class )`: list of images, HTML.
  */
 
@@ -34,7 +35,7 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 <article <?php echo $attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by get_block_wrapper_attributes() or the card class ?> data-wpmovielibrary-card>
 	<header class="wpmovielibrary-card-head<?php echo $backdrop ? ' has-backdrop' : ''; ?>">
 		<?php if ( $backdrop ) : ?>
-		<div class="wpmovielibrary-card-backdrop"><?php echo $backdrop; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
+		<div class="wpmovielibrary-card-backdrop"><?php echo $backdrop . $slides; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
 		<?php endif; ?>
 		<?php if ( $poster ) : ?>
 		<div class="wpmovielibrary-card-poster"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>

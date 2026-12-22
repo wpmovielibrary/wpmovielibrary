@@ -15,6 +15,7 @@
  * @var string  $display_theme   Card style.
  * @var array[] $card_themes     `label` and `description`, by style.
  * @var string  $card_themes_url URL of the style illustrations.
+ * @var bool    $display_slideshow Backdrops in turn on the movie card.
  * @var bool    $display_home    Movies on the home page.
  * @var bool    $display_search  Movies in the search results.
  * @var bool    $legacy_site     The site ran 2.1.
@@ -34,6 +35,7 @@ $tmdb_api_key ??= '';
 $tmdb_language ??= 'en';
 $tmdb_country ??= 'US';
 $display_card ??= 'before';
+$display_slideshow ??= false;
 $display_home ??= false;
 $display_search ??= true;
 $legacy_site ??= false;
@@ -124,6 +126,16 @@ $saved ??= false;
 								</label>
 								<?php endforeach; ?>
 							</div>
+						</div>
+					</div>
+					<div class="wpmovielibrary-settings-field">
+						<div class="wpmovielibrary-settings-field-label">
+							<label for="wpmoly-display-slideshow"><?php esc_html_e( 'Backdrop slideshow', 'wpmovielibrary' ); ?></label>
+							<p class="description"><?php esc_html_e( 'On movie pages, show the other downloaded backdrops in turn behind the title (card, poster and vintage styles). Visitors can pause it.', 'wpmovielibrary' ); ?></p>
+						</div>
+						<div class="wpmovielibrary-settings-field-input">
+							<input type="hidden" name="wpmovielibrary_settings[display][slideshow]" value="0">
+							<input type="checkbox" id="wpmoly-display-slideshow" name="wpmovielibrary_settings[display][slideshow]" value="1"<?php checked( $display_slideshow ); ?>>
 						</div>
 					</div>
 					<div class="wpmovielibrary-settings-field">

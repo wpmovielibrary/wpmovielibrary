@@ -160,6 +160,7 @@ class Settings {
 				],
 			],
 			'card_themes_url' => WPMOLY_URL . 'admin/assets/images/card-styles/',
+			'display_slideshow' => (bool) $settings->get( 'display.slideshow' ),
 			'display_home'   => (bool) $settings->get( 'display.home' ),
 			'display_search' => (bool) $settings->get( 'display.search' ),
 			'legacy_site'    => false !== get_option( Legacy::SETTINGS ),

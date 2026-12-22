@@ -33,7 +33,7 @@ if ( ! $backdrops && ! $posters ) {
 <article <?php echo $attributes; ?> data-wpmovielibrary-card>
 	<header class="wpmovielibrary-headbox-header">
 		<div class="wpmovielibrary-headbox-backdrop" aria-hidden="true">
-			<?php echo $backdrop ?: $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?>
+			<?php echo ( $backdrop ?: $poster ) . $slides; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?>
 		</div>
 		<?php if ( $rating_value ) : ?>
 		<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?></div>

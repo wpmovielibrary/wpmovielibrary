@@ -183,6 +183,7 @@ class Card {
 			// Whether there is more to see than the card's own images.
 			'more_images' => (bool) array_diff( [ ...$backdrops, ...$posters ], [ $backdrop_id, (int) get_post_thumbnail_id( $post ) ] ),
 			'gallery'     => [ $this, 'gallery' ],
+			'slides'      => $backdrop_id ? $this->slides( $post->ID, array_values( array_diff( $backdrops, [ $backdrop_id ] ) ) ) : '',
 		];
 
 		$theme = $this->theme();
@@ -267,6 +268,55 @@ class Card {
 		_prime_post_caches( $ids, false );
 
 		return $ids;
+	}
+
+	/**
+	 * The backdrops shown after the movie's own (`display.slideshow`), on
+	 * the page of the movie only.
+	 *
+	 * In a `<template>`: nothing is loaded before `card.js` shows them, or
+	 * without it.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param int   $post_id Movie post ID.
+	 * @param int[] $ids     Attachment IDs of the other backdrops.
+	 *
+	 * @return string HTML, empty without a slideshow.
+	 */
+	private function slides( int $post_id, array $ids ) : string {
+
+		/**
+		 * Filters whether the backdrops of a movie page are shown in turn.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param bool $slideshow The `display.slideshow` setting.
+		 * @param int  $post_id   Movie post ID.
+		 */
+		$slideshow = apply_filters( 'wpmovielibrary/card/slideshow', (bool) Settings::get_instance()->get( 'display.slideshow' ), $post_id );
+		if ( ! $slideshow || ! $ids || ! is_singular( 'movie' ) || get_queried_object_id() !== $post_id || ! in_array( $this->theme(), [ 'card', 'poster', 'vintage' ], true ) ) {
+			return '';
+		}
+
+		/**
+		 * Filters the number of backdrops shown after the movie's own.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param int $count Number of backdrops. Default 4.
+		 */
+		$count  = max( 1, (int) apply_filters( 'wpmovielibrary/card/slides', 4 ) );
+		$images = array_map(
+			static fn( $id ) => wp_get_attachment_image( $id, 'large', false, [ 'class' => 'wpmovielibrary-card-backdrop-image', 'alt' => '', 'loading' => false ] ),
+			array_slice( $ids, 0, $count )
+		);
+
+		wp_enqueue_script( 'wpmovielibrary-card' );
+
+		return '<template data-wpmovielibrary-slides>' . implode( '', $images ) . '</template>';
 	}
 
 	/**

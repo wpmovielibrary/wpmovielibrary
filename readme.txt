@@ -132,7 +132,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * Feature - Production companies, production countries, spoken languages and keywords from TMDb, editable and usable as filters in the movie list; companies, countries and languages have their own archives.
 * Feature - Your own details (rating, status, media, format, languages, subtitles) in one panel, next to the movie.
 * Feature - The same movie editor in the classic editor, as a meta box, for sites that do not use the block editor.
-* Feature - Image galleries on every movie card style, with a lightbox (keyboard, swipe) for the backdrops and posters of the media library.
+* Feature - Image galleries on every movie card style, with a lightbox (keyboard, swipe) for the backdrops and posters of the media library; optional backdrop slideshow behind the movie title.
 * Feature - New importer: paste a list of titles, automatic and bulk matching, import queue, log.
 * Feature - New movie list: search, filters, sortable columns, column choice, bulk actions; the classic list stays one click away.
 * Feature - Complete migrated movies from TMDb, from the dashboard, keeping your 2.1 values.

@@ -68,6 +68,83 @@
 	object-fit: cover;
 }
 
+/* Backdrop slideshow (card.js): the next image fades in over the last. */
+
+.wpmovielibrary-card .is-slideshow {
+	isolation: isolate;
+}
+
+.wpmovielibrary-card .is-slideshow img {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+}
+
+.wpmovielibrary-card .is-slideshow img.is-previous {
+	opacity: 1;
+}
+
+.wpmovielibrary-card .is-slideshow img.is-active {
+	z-index: 1;
+	opacity: 1;
+	transition: opacity 1.5s;
+}
+
+.wpmovielibrary-card .is-slideshow::after {
+	z-index: 2;
+}
+
+.wpmovielibrary-card .wpmovielibrary-slideshow-button[type] {
+	position: absolute;
+	z-index: 2;
+	top: 0.75rem;
+	inset-inline-end: 0.75rem;
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.45);
+	box-shadow: none;
+	color: #fff;
+	cursor: pointer;
+}
+
+.wpmovielibrary-card .wpmovielibrary-slideshow-button[type]:hover {
+	background: rgba(0, 0, 0, 0.75);
+}
+
+.wpmovielibrary-card .wpmovielibrary-slideshow-button[type]:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+/* Below the rating. */
+.wpmovielibrary-card.is-theme-poster .wpmovielibrary-slideshow-button[type],
+.wpmovielibrary-card.is-theme-vintage .wpmovielibrary-slideshow-button[type] {
+	top: 3.5rem;
+	inset-inline-end: var(--wpmovielibrary-gap);
+}
+
+.wpmovielibrary-slideshow-button svg {
+	width: 1.1rem;
+	height: 1.1rem;
+	fill: currentColor;
+}
+
+.wpmovielibrary-slideshow-button .is-play,
+.wpmovielibrary-slideshow-button.is-paused .is-pause {
+	display: none;
+}
+
+.wpmovielibrary-slideshow-button.is-paused .is-play {
+	display: inline;
+}
+
 .wpmovielibrary-card-poster {
 	position: relative;
 	flex: 0 0 auto;

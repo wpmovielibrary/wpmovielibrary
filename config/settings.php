@@ -69,6 +69,8 @@ return [
 			'choices' => [ 'card', 'poster', 'tabs', 'tabs-boxed', 'sheet', 'vintage' ],
 			'legacy'  => 'headbox-theme',
 		],
+		// Other backdrops of the movie shown in turn behind the card's title.
+		'slideshow' => [ 'type' => 'bool', 'default' => false ],
 		// Movies in the blog's home page loop.
 		'home'   => [ 'type' => 'bool', 'default' => false, 'legacy' => 'frontpage' ],
 		// Movies in the site search results.

@@ -21,7 +21,7 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 <article <?php echo $attributes; ?> data-wpmovielibrary-card>
 	<header class="wpmovielibrary-headbox-header">
 		<div class="wpmovielibrary-headbox-backdrop" aria-hidden="true">
-			<?php echo $backdrop ?: $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?>
+			<?php echo ( $backdrop ?: $poster ) . $slides; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?>
 		</div>
 		<?php if ( $poster ) : ?>
 		<div class="wpmovielibrary-headbox-poster"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
