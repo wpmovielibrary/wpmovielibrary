@@ -92,10 +92,14 @@ return [
 		'delete_data' => [ 'type' => 'bool', 'default' => false ],
 	],
 	'permalinks' => [
-		'movie'      => [ 'type' => 'string', 'default' => 'movies', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-movie' ],
-		'actor'      => [ 'type' => 'string', 'default' => 'actor', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-actor' ],
-		'genre'      => [ 'type' => 'string', 'default' => 'genre', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-genre' ],
-		'collection' => [ 'type' => 'string', 'default' => 'collection', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-collection' ],
-		'director'   => [ 'type' => 'string', 'default' => 'director', 'sanitize' => $wpmovielibrary_slug ],
+		'movie'              => [ 'type' => 'string', 'default' => 'movies', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-movie' ],
+		'actor'              => [ 'type' => 'string', 'default' => 'actor', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-actor' ],
+		'genre'              => [ 'type' => 'string', 'default' => 'genre', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-genre' ],
+		'collection'         => [ 'type' => 'string', 'default' => 'collection', 'sanitize' => $wpmovielibrary_slug, 'legacy' => 'rewrite-collection' ],
+		'director'           => [ 'type' => 'string', 'default' => 'director', 'sanitize' => $wpmovielibrary_slug ],
+		// Not `company` and `country`: a base takes the addresses of the child
+		// pages of a page with the same slug.
+		'production_company' => [ 'type' => 'string', 'default' => 'production-company', 'sanitize' => $wpmovielibrary_slug ],
+		'production_country' => [ 'type' => 'string', 'default' => 'production-country', 'sanitize' => $wpmovielibrary_slug ],
 	],
 ];

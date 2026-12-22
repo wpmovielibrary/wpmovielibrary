@@ -257,7 +257,7 @@ class Frontstage {
 			'content'     => $archive,
 		] );
 
-		foreach ( [ 'genre', 'director', 'actor', 'collection' ] as $key ) {
+		foreach ( [ 'genre', 'director', 'actor', 'collection', 'production_company', 'production_country' ] as $key ) {
 			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
 			if ( ! $taxonomy || ! $taxonomy->public ) {
 				continue;

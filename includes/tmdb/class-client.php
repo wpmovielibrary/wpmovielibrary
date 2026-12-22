@@ -56,7 +56,7 @@ class Client {
 	 *
 	 * @var string
 	 */
-	const SNAPSHOT_APPEND = 'credits,release_dates,external_ids,alternative_titles,images,videos';
+	const SNAPSHOT_APPEND = 'credits,release_dates,external_ids,alternative_titles,images,videos,keywords';
 
 	/**
 	 * Lifetime of cached responses, in seconds.

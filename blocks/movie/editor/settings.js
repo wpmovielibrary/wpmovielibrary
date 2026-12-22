@@ -13,6 +13,11 @@ export const DETAILS = Object.values( TAXONOMIES ).filter(
 	( { details } ) => details
 );
 
+// The taxonomies the movie editor has fields for (`details.js`).
+export const FIELDS = Object.values( TAXONOMIES ).filter(
+	( { field } ) => field
+);
+
 // Country setting: whose release date and certification are the local ones.
 export const COUNTRY = settings.country || '';
 

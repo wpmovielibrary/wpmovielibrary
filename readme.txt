@@ -129,6 +129,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 = 3.0.0 =
 * Feature - New data model: TMDb data kept with each movie, typed details, shared taxonomies with a new Directors taxonomy. Version 2.1 libraries are migrated automatically, without changing anything 2.1 stored, so going back to 2.1.5 stays possible.
 * Feature - Movie editor block: TMDb search, per-field "from TMDb / edited" status and revert, cast selection, poster and backdrop picker, half-star rating, refresh without losing your edits.
+* Feature - Production companies, production countries and keywords from TMDb, editable and usable as filters in the movie list; companies and countries have their own archives.
 * Feature - Your own details (rating, status, media, format, languages, subtitles) in one panel, next to the movie.
 * Feature - The same movie editor in the classic editor, as a meta box, for sites that do not use the block editor.
 * Feature - New importer: paste a list of titles, automatic and bulk matching, import queue, log.

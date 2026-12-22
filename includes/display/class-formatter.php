@@ -70,6 +70,7 @@ class Formatter {
 		'format'     => 'format',
 		'language'   => 'language',
 		'subtitles'  => 'subtitles',
+		'keywords'   => 'keyword',
 	];
 
 	/**
@@ -85,6 +86,19 @@ class Formatter {
 		'composer'    => [ 'Original Music Composer' ],
 		'author'      => [ 'Novel', 'Story', 'Characters', 'Author' ],
 		'writer'      => [ 'Screenplay', 'Writer' ],
+	];
+
+	/**
+	 * Lists held as taxonomies, read from the snapshot (or the 2.1 meta) of
+	 * movies whose terms were not filled yet.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @var array
+	 */
+	const PRODUCTION = [
+		'production_companies' => 'production_company',
+		'production_countries' => 'production_country',
 	];
 
 	/**
@@ -278,6 +292,14 @@ class Formatter {
 			return $this->terms( $post_id, self::TERMS[ $key ] );
 		}
 
+		if ( isset( self::PRODUCTION[ $key ] ) ) {
+			$taxonomy = self::PRODUCTION[ $key ];
+			$terms    = $this->terms( $post_id, $taxonomy );
+			if ( $terms || isset( $this->snapshot( $post_id )['_fetched']['values']['terms'][ $taxonomy ] ) ) {
+				return $terms;
+			}
+		}
+
 		if ( isset( self::CREW[ $key ] ) || in_array( $key, self::LISTS, true ) ) {
 			return $this->snapshot_list( $post_id, $key );
 		}
@@ -348,9 +370,9 @@ class Formatter {
 
 		$codes = array_column( $items, 'name' );
 		if ( 'production_countries' === $key ) {
-			$items = array_map( fn( $item ) => [ 'name' => $this->country( $item['name'] ) ], $items );
+			$items = array_map( fn( $item ) => [ 'name' => $this->country( $item['name'] ) ] + $item, $items );
 		} elseif ( 'spoken_languages' === $key ) {
-			$items = array_map( fn( $item ) => [ 'name' => $this->language( $item['name'] ) ], $items );
+			$items = array_map( fn( $item ) => [ 'name' => $this->language( $item['name'] ) ] + $item, $items );
 		}
 
 		// 2.1 linked these lists to their filtered archives.
@@ -853,6 +875,7 @@ class Formatter {
 			'country'      => 'production_countries',
 			'languages'    => 'spoken_languages',
 			'casting'      => 'cast',
+			'keyword'      => 'keywords',
 			'directors'    => 'director',
 			'genre'        => 'genres',
 			'actors'       => 'cast',
@@ -913,6 +936,7 @@ class Formatter {
 			'production_companies' => __( 'Production', 'wpmovielibrary' ),
 			'production_countries' => __( 'Country', 'wpmovielibrary' ),
 			'spoken_languages'     => __( 'Languages', 'wpmovielibrary' ),
+			'keywords'             => __( 'Keywords', 'wpmovielibrary' ),
 		];
 	}
 }

@@ -401,6 +401,42 @@ class Movie_Importer {
 	}
 
 	/**
+	 * Fill the taxonomies a snapshot knows about but was not used for: those
+	 * added to the plugin after the movie was imported. No TMDb call.
+	 *
+	 * Recorded in the snapshot as an import does, so that the refresh rule
+	 * applies to them. Terms the movie already has are kept.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int $post_id Movie post ID.
+	 */
+	public function fill_terms( int $post_id ) {
+
+		$snapshot = $this->snapshot( $post_id );
+		if ( ! is_array( $snapshot['_fetched']['values']['terms'] ?? null ) ) {
+			return;
+		}
+
+		$data    = $this->filter_terms( Mapper::get_instance()->movie( $snapshot ), $snapshot );
+		$missing = array_diff_key( $data['terms'], $snapshot['_fetched']['values']['terms'] );
+		if ( ! $missing ) {
+			return;
+		}
+
+		foreach ( $missing as $taxonomy => $terms ) {
+			if ( ! $this->term_ids( $post_id, $taxonomy ) && is_wp_error( $this->set_terms( $post_id, $taxonomy, $terms ) ) ) {
+				return;
+			}
+		}
+
+		$snapshot['_fetched']['values']['terms'] += $missing;
+		update_post_meta( $post_id, Post_Meta::key( 'snapshot' ), wp_slash( (string) wp_json_encode( $snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
+	}
+
+	/**
 	 * The meta and terms a stored snapshot gave when it was written.
 	 *
 	 * Kept in its `_fetched` envelope since 3.0.0; a snapshot without them
@@ -450,13 +486,14 @@ class Movie_Importer {
 			/**
 			 * Filter the terms written on import, per taxonomy.
 			 *
-			 * Genres, actors and directors are always filled; return an
-			 * empty array to leave a taxonomy alone.
+			 * Every taxonomy TMDb gives is filled; return an empty array to
+			 * leave one alone.
 			 *
 			 * @since 3.0.0
 			 *
 			 * @param array  $terms    List of `name` and `tmdb_id`, in order.
-			 * @param string $taxonomy Unprefixed taxonomy key: `genre`, `actor`, `director`.
+			 * @param string $taxonomy Unprefixed taxonomy key: `genre`, `actor`, `director`,
+			 *                         `production_company`, `production_country`, `keyword`.
 			 * @param array  $snapshot Trimmed TMDb response.
 			 */
 			$data['terms'][ $taxonomy ] = array_values( (array) apply_filters( 'wpmovielibrary/import/terms', $terms, $taxonomy, $snapshot ) );
@@ -519,7 +556,7 @@ class Movie_Importer {
 		$term_id = $this->find_term( $taxonomy, $term );
 
 		if ( ! $term_id ) {
-			$inserted = wp_insert_term( wp_slash( (string) $term['name'] ), Taxonomies::name( $taxonomy ) );
+			$inserted = wp_insert_term( wp_slash( (string) $term['name'] ), Taxonomies::name( $taxonomy ), array_intersect_key( $term, [ 'slug' => true ] ) );
 			if ( is_wp_error( $inserted ) ) {
 				return $inserted;
 			}
@@ -591,6 +628,14 @@ class Movie_Importer {
 			] );
 			if ( is_array( $found ) && ! empty( $found[0] ) ) {
 				return (int) $found[0];
+			}
+		}
+
+		// Countries: by ISO code, whatever the name.
+		if ( ! empty( $term['slug'] ) ) {
+			$found = get_term_by( 'slug', (string) $term['slug'], $name );
+			if ( $found ) {
+				return (int) $found->term_id;
 			}
 		}
 

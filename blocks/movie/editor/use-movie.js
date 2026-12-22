@@ -29,7 +29,8 @@ export function useTerms( postId, key ) {
 				? select( coreStore ).getEntityRecords(
 						'taxonomy',
 						taxonomy.name,
-						{ include: ids, per_page: 100, context: 'view' }
+						// Every one: some movies have over 100 keywords.
+						{ include: ids, per_page: -1, context: 'view' }
 					)
 				: EMPTY,
 		[ ids, taxonomy.name ]
@@ -99,7 +100,6 @@ export function useMovie( postId ) {
 
 	const actors = useTerms( postId, 'actor' );
 	const directors = useTerms( postId, 'director' );
-	const genres = useTerms( postId, 'genre' );
 
 	const backdropId = Number( meta.backdrop_id ) || 0;
 
@@ -343,7 +343,6 @@ export function useMovie( postId ) {
 		backdropUrl,
 		actors,
 		directors,
-		genres,
 		importMovie,
 		pickImage,
 		actorTerm,

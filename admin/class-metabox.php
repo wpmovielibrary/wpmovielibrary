@@ -148,7 +148,8 @@ class Metabox {
 
 	/**
 	 * Add the box of the user's details below the "Publish" box, in place of
-	 * core's boxes for their taxonomies.
+	 * core's boxes for their taxonomies, and remove the boxes of those the
+	 * movie editor has fields for.
 	 *
 	 * @since 3.0.0
 	 *
@@ -158,8 +159,10 @@ class Metabox {
 
 		global $wp_meta_boxes;
 
-		foreach ( Taxonomies::names( 'details' ) as $name ) {
-			remove_meta_box( "tagsdiv-{$name}", 'movie', 'side' );
+		foreach ( Blocks::get_instance()->editor_settings()['taxonomies'] as $taxonomy ) {
+			if ( $taxonomy['details'] || $taxonomy['field'] ) {
+				remove_meta_box( "tagsdiv-{$taxonomy['name']}", 'movie', 'side' );
+			}
 		}
 
 		add_meta_box( 'wpmovielibrary-details', __( 'My details', 'wpmovielibrary' ), [ $this, 'render_details' ], 'movie', 'side', 'core' );
@@ -286,7 +289,7 @@ class Metabox {
 	 */
 	private function save_terms( int $post_id, array $terms ) {
 
-		foreach ( [ 'actor', 'director', 'genre', ...Taxonomies::keys( 'details' ) ] as $key ) {
+		foreach ( Taxonomies::keys() as $key ) {
 			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
 			if ( ! $taxonomy || ! isset( $terms[ $key ] ) || ! is_array( $terms[ $key ] ) || ! current_user_can( $taxonomy->cap->assign_terms ) ) {
 				continue;

@@ -153,7 +153,7 @@ function syncTerms( postId, taxonomy ) {
 		const terms = ids.length
 			? select( coreStore ).getEntityRecords( 'taxonomy', taxonomy.name, {
 					include: ids,
-					per_page: 100,
+					per_page: -1,
 					context: 'view',
 				} )
 			: [];

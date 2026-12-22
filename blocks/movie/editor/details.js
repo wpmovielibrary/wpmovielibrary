@@ -9,10 +9,13 @@ import {
 	TextareaControl,
 	Tooltip,
 } from '@wordpress/components';
+import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
 
 import * as format from './format';
-import { COUNTRY } from './settings';
+import { COUNTRY, TAXONOMIES } from './settings';
+import TermsField from './terms-field';
+import { useTerms } from './use-movie';
 
 const FIELDS = () => [
 	// Main column.
@@ -256,7 +259,54 @@ function Field( { field, value, tmdb, releaseCountry, editing, onChange } ) {
 	);
 }
 
-export default function Details( { meta, setMeta, values, genres, editing } ) {
+// Whether the movie has any of the details above.
+export const hasDetails = ( meta ) =>
+	FIELDS().some( ( { key } ) => ! same( meta[ key ], '' ) );
+
+// Taxonomies filled from TMDb, in order. `large`: too many terms to list.
+const TERMS = [
+	{ key: 'director', large: true },
+	{ key: 'genre' },
+	{ key: 'production_company', large: true },
+	{ key: 'production_country' },
+	{ key: 'keyword', large: true },
+];
+
+function Chips( { label, names, className } ) {
+	return names.length ? (
+		<div className={ `wpmovielibrary-details__field ${ className }` }>
+			<div className="wpmovielibrary-details__label">{ label }</div>
+			<div className="wpmovielibrary-details__value">
+				<ul className="wpmovielibrary-chips">
+					{ names.map( ( name, index ) => (
+						<li key={ index }>{ name }</li>
+					) ) }
+				</ul>
+			</div>
+		</div>
+	) : null;
+}
+
+function Terms( { postId, id } ) {
+	const { terms } = useTerms( postId, id );
+	return (
+		<Chips
+			label={ TAXONOMIES[ id ].label }
+			names={ terms.map( ( term ) => decodeEntities( term.name ) ) }
+			className={ `is-${ id }` }
+		/>
+	);
+}
+
+export default function Details( {
+	postId,
+	meta,
+	setMeta,
+	values,
+	spoken,
+	editing,
+	onBusy,
+} ) {
 	const tmdb = values?.meta || null;
 	const fields = FIELDS();
 	const render = ( field ) => (
@@ -280,20 +330,30 @@ export default function Details( { meta, setMeta, values, genres, editing } ) {
 			</div>
 			<div className="wpmovielibrary-details__main">
 				{ fields.filter( ( f ) => 'main' === f.column ).map( render ) }
-				{ ! editing && genres.length ? (
-					<div className="wpmovielibrary-details__field is-genres">
-						<div className="wpmovielibrary-details__label">
-							{ __( 'Genres', 'wpmovielibrary' ) }
-						</div>
-						<div className="wpmovielibrary-details__value">
-							<ul className="wpmovielibrary-chips">
-								{ genres.map( ( term ) => (
-									<li key={ term.id }>{ term.name }</li>
-								) ) }
-							</ul>
-						</div>
-					</div>
-				) : null }
+				{ TERMS.filter( ( { key } ) => TAXONOMIES[ key ] ).map(
+					( { key, large } ) =>
+						editing ? (
+							<TermsField
+								key={ key }
+								id={ key }
+								postId={ postId }
+								taxonomy={ TAXONOMIES[ key ] }
+								large={ large }
+								onBusy={ onBusy }
+							/>
+						) : (
+							<Terms key={ key } id={ key } postId={ postId } />
+						)
+				) }
+				{ /* From the snapshot, read only: not the user's languages. */ }
+				<Chips
+					label={ __( 'Spoken languages', 'wpmovielibrary' ) }
+					names={ spoken.map( ( { iso_639_1: code, name } ) => {
+						const local = format.language( code );
+						return local && local !== code ? local : name || code;
+					} ) }
+					className="is-spoken-languages"
+				/>
 			</div>
 		</div>
 	);

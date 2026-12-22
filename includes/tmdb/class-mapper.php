@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use WPMovieLibrary\Display\Formatter;
 use WPMovieLibrary\Settings;
 
 /**
@@ -154,7 +155,8 @@ class Mapper {
 	 *     @type array $meta   Meta values indexed by unprefixed meta key.
 	 *     @type array $terms  Terms indexed by unprefixed taxonomy key, each a
 	 *                         list of `name` and `tmdb_id` (0 when unknown),
-	 *                         in order.
+	 *                         in order; countries have a `slug`. No `keyword`
+	 *                         when the snapshot has none.
 	 *     @type array $images TMDb paths of the `poster` and `backdrop`.
 	 * }
 	 */
@@ -180,6 +182,19 @@ class Mapper {
 			$cast = array_slice( $cast, 0, $actor_limit );
 		}
 
+		$terms = [
+			'genre'              => $genres,
+			'actor'              => $this->terms( $cast ),
+			'director'           => $directors,
+			'production_company' => $this->terms( (array) ( $movie['production_companies'] ?? [] ) ),
+			'production_country' => $this->countries( (array) ( $movie['production_countries'] ?? [] ) ),
+		];
+		// Snapshots taken before keywords were asked for say nothing about
+		// them, not that there are none.
+		if ( isset( $movie['keywords']['keywords'] ) ) {
+			$terms['keyword'] = $this->terms( (array) $movie['keywords']['keywords'] );
+		}
+
 		return [
 			'meta' => [
 				'tmdb_id'            => (int) ( $movie['id'] ?? 0 ),
@@ -199,16 +214,50 @@ class Mapper {
 				'homepage'           => (string) ( $movie['homepage'] ?? '' ),
 				'original_language'  => (string) ( $movie['original_language'] ?? '' ),
 			],
-			'terms' => [
-				'genre'    => $genres,
-				'actor'    => $this->terms( $cast ),
-				'director' => $directors,
-			],
+			'terms' => $terms,
 			'images' => [
 				'poster'   => (string) ( $movie['poster_path'] ?? '' ),
 				'backdrop' => (string) ( $movie['backdrop_path'] ?? '' ),
 			],
 		];
+	}
+
+	/**
+	 * Production countries as terms: named in the site language, whatever
+	 * the language of the user, with the ISO code as slug, by which they are
+	 * matched.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $countries TMDb `production_countries`.
+	 *
+	 * @return array[] `name`, `tmdb_id` (0: countries have none), `slug`.
+	 */
+	private function countries( array $countries ) : array {
+
+		$switched = switch_to_locale( get_locale() );
+
+		$terms = [];
+		foreach ( $countries as $country ) {
+			$code = strtoupper( (string) ( $country['iso_3166_1'] ?? '' ) );
+			if ( ! preg_match( '/^[A-Z]{2}$/', $code ) ) {
+				continue;
+			}
+			$name           = Formatter::get_instance()->country( $code );
+			$terms[ $code ] = [
+				'name'    => $code === $name && ! empty( $country['name'] ) ? (string) $country['name'] : $name,
+				'tmdb_id' => 0,
+				'slug'    => strtolower( $code ),
+			];
+		}
+
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+
+		return array_values( $terms );
 	}
 
 	/**

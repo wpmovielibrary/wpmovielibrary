@@ -13,13 +13,13 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Casting from './casting';
 import Crew from './crew';
-import Details from './details';
+import Details, { hasDetails } from './details';
 import Headbox from './headbox';
 import Rating from './rating';
 import ImagesSection from './images';
 import Search from './search';
 import Section from './section';
-import { TMDB_IMAGES } from './settings';
+import { FIELDS, TMDB_IMAGES } from './settings';
 import { useMovie } from './use-movie';
 
 // Labels of the fields the refresh rule kept, for the notice.
@@ -42,6 +42,9 @@ const KEPT = () => ( {
 	genre: __( 'genres', 'wpmovielibrary' ),
 	actor: __( 'actors', 'wpmovielibrary' ),
 	director: __( 'directors', 'wpmovielibrary' ),
+	production_company: __( 'production companies', 'wpmovielibrary' ),
+	production_country: __( 'production countries', 'wpmovielibrary' ),
+	keyword: __( 'keywords', 'wpmovielibrary' ),
 } );
 
 /**
@@ -149,7 +152,42 @@ export default function MovieEditor( { postId, onBusy } ) {
 		</Notice>
 	) : null;
 
+	const details = (
+		<Section
+			title={ __( 'Details', 'wpmovielibrary' ) }
+			className="is-details"
+			tools={
+				<Button
+					variant={ editing ? 'secondary' : 'tertiary' }
+					size="small"
+					icon={ editing ? 'yes' : 'edit' }
+					onClick={ () => setEditing( ! editing ) }
+				>
+					{ editing
+						? __( 'Done', 'wpmovielibrary' )
+						: __( 'Edit', 'wpmovielibrary' ) }
+				</Button>
+			}
+		>
+			<Details
+				postId={ postId }
+				meta={ movie.meta }
+				setMeta={ movie.setMeta }
+				values={ movie.values }
+				spoken={ snapshot?.spoken_languages || [] }
+				editing={ editing }
+				onBusy={ onBusy }
+			/>
+		</Section>
+	);
+
 	if ( ! tmdbId || searching ) {
+		// Not on TMDb, or not found yet: the movie can be filled in by hand.
+		const manual =
+			! tmdbId &&
+			( editing ||
+				hasDetails( movie.meta ) ||
+				FIELDS.some( ( { rest } ) => movie.record?.[ rest ]?.length ) );
 		return (
 			<div className="wpmovielibrary-movie-editor is-searching">
 				{ message }
@@ -159,6 +197,16 @@ export default function MovieEditor( { postId, onBusy } ) {
 					onCancel={ tmdbId ? () => setSearching( false ) : null }
 					busy={ busy || stale }
 				/>
+				{ manual ? details : null }
+				{ ! manual && ! tmdbId ? (
+					<Button
+						variant="link"
+						onClick={ () => setEditing( true ) }
+						disabled={ busy || stale }
+					>
+						{ __( 'Fill in by hand', 'wpmovielibrary' ) }
+					</Button>
+				) : null }
 			</div>
 		);
 	}
@@ -280,30 +328,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 				) : null }
 			</Headbox>
 
-			<Section
-				title={ __( 'Details', 'wpmovielibrary' ) }
-				className="is-details"
-				tools={
-					<Button
-						variant={ editing ? 'secondary' : 'tertiary' }
-						size="small"
-						icon={ editing ? 'yes' : 'edit' }
-						onClick={ () => setEditing( ! editing ) }
-					>
-						{ editing
-							? __( 'Done', 'wpmovielibrary' )
-							: __( 'Edit', 'wpmovielibrary' ) }
-					</Button>
-				}
-			>
-				<Details
-					meta={ movie.meta }
-					setMeta={ movie.setMeta }
-					values={ movie.values }
-					genres={ movie.genres.terms }
-					editing={ editing }
-				/>
-			</Section>
+			{ details }
 
 			{ cast.length ? (
 				<Section

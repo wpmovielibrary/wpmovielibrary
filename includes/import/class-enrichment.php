@@ -363,6 +363,9 @@ class Enrichment {
 			'genre'              => __( 'genres', 'wpmovielibrary' ),
 			'actor'              => __( 'actors', 'wpmovielibrary' ),
 			'director'           => __( 'directors', 'wpmovielibrary' ),
+			'production_company' => __( 'production companies', 'wpmovielibrary' ),
+			'production_country' => __( 'production countries', 'wpmovielibrary' ),
+			'keyword'            => __( 'keywords', 'wpmovielibrary' ),
 		];
 
 		return array_values( array_map( fn( $key ) => $labels[ $key ] ?? (string) $key, $keys ) );

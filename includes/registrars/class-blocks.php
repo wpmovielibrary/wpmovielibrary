@@ -133,15 +133,17 @@ class Blocks {
 	 *     @type array  $taxonomies Taxonomies by unprefixed key: `name`, REST
 	 *                              base (`rest`), labels (`label`, `singular`),
 	 *                              whether it is one of the user's details
-	 *                              (`details`) and the user can assign its
-	 *                              terms (`assign`).
+	 *                              (`details`) or a field of the movie editor
+	 *                              (`field`), and whether the user can assign
+	 *                              its terms (`assign`).
 	 * }
 	 */
 	public function editor_settings() : array {
 
 		$taxonomies = [];
 		$details    = Taxonomies::keys( 'details' );
-		foreach ( [ 'actor', 'director', 'genre', ...$details ] as $key ) {
+		$fields     = [ 'director', 'genre', ...Taxonomies::keys( 'production' ) ];
+		foreach ( [ 'actor', ...$fields, ...$details ] as $key ) {
 			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
 			if ( $taxonomy && $taxonomy->show_in_rest && is_object_in_taxonomy( 'movie', $taxonomy->name ) ) {
 				$taxonomies[ $key ] = [
@@ -150,6 +152,7 @@ class Blocks {
 					'label'    => $taxonomy->labels->name,
 					'singular' => $taxonomy->labels->singular_name,
 					'details'  => in_array( $key, $details, true ),
+					'field'    => in_array( $key, $fields, true ),
 					'assign'   => current_user_can( $taxonomy->cap->assign_terms ),
 				];
 			}

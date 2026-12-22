@@ -13,11 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return [
-	// TMDb id of the genre or person, set by the importer. Lets terms be
+	// TMDb id of the genre, person, company or keyword, set by the importer. Lets terms be
 	// matched by id rather than by name, and person terms be linked to
 	// person posts later (3.2).
 	'tmdb_id' => [
-		'taxonomies'   => [ 'genre', 'actor', 'director' ],
+		'taxonomies'   => [ 'genre', 'actor', 'director', 'production_company', 'keyword' ],
 		'type'         => 'integer',
 		'description'  => 'TMDb ID',
 		'show_in_rest' => true,

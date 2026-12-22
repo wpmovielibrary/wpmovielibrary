@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-22T13:57:49+00:00\n"
+"POT-Creation-Date: 2026-12-22T14:19:50+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -85,12 +85,12 @@ msgstr[1] "%s films"
 msgid "Movie"
 msgstr "Film"
 
-#: admin/class-metabox.php:165 blocks/movie/edit.js:38
-#: blocks/movie/index.js:103 build/movie/index.js:14
+#: admin/class-metabox.php:168 blocks/movie/edit.js:38
+#: blocks/movie/index.js:104 build/movie/index.js:14
 msgid "My details"
 msgstr "Mes détails"
 
-#: admin/class-metabox.php:201
+#: admin/class-metabox.php:204
 msgid ""
 "The movie editor needs the REST API, which is turned off for movies on this "
 "site (show_in_rest). To use the classic editor and keep the REST API, use "
@@ -101,7 +101,7 @@ msgstr ""
 "REST, utilisez l’extension Classic Editor ou le filtre "
 "use_block_editor_for_post_type."
 
-#: admin/class-metabox.php:210
+#: admin/class-metabox.php:213
 msgid "The movie editor needs JavaScript."
 msgstr "L’éditeur de film a besoin de JavaScript."
 
@@ -253,14 +253,14 @@ msgstr "Aucun film ne correspond à ces filtres."
 
 #: admin/pages/class-movies.php:110 admin/templates/movies.php:118
 #: admin/templates/partials/movie-card.php:35
-#: includes/display/class-formatter.php:612 blocks/movie/editor/rating.js:58
+#: includes/display/class-formatter.php:634 blocks/movie/editor/rating.js:58
 #: build/movie/index.js:6 build/movie/metabox.js:6
 msgid "Not rated"
 msgstr "Aucune note"
 
 #. translators: %s: rating, e.g. "3.5"
 #. translators: %s: rating out of 5
-#: admin/pages/class-movies.php:112 includes/display/class-formatter.php:680
+#: admin/pages/class-movies.php:112 includes/display/class-formatter.php:702
 msgid "Rated %s out of 5"
 msgstr "Noté %s sur 5"
 
@@ -288,30 +288,30 @@ msgstr "jusqu’à %s"
 
 #: admin/pages/class-movies.php:121 admin/pages/class-movies.php:221
 #: admin/templates/importer.php:176 admin/templates/importer.php:177
-#: admin/templates/movies.php:88 includes/display/class-formatter.php:890
-#: blocks/movie/editor/details.js:50 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: admin/templates/movies.php:88 includes/display/class-formatter.php:913
+#: blocks/movie/editor/details.js:53 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Year"
 msgstr "Année"
 
-#: admin/pages/class-movies.php:122 admin/pages/class-movies.php:226
-#: includes/display/class-formatter.php:891 blocks/movie/editor/details.js:53
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: admin/pages/class-movies.php:122 admin/pages/class-movies.php:229
+#: includes/display/class-formatter.php:914 blocks/movie/editor/details.js:56
+#: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "Runtime"
 msgstr "Durée"
 
-#: admin/pages/class-movies.php:123 admin/pages/class-movies.php:227
-#: admin/templates/movies.php:106 includes/display/class-formatter.php:898
+#: admin/pages/class-movies.php:123 admin/pages/class-movies.php:230
+#: admin/templates/movies.php:106 includes/display/class-formatter.php:921
 #: includes/widgets/class-movies-widget.php:85
 msgid "Rating"
 msgstr "Note"
 
-#: admin/pages/class-movies.php:124 admin/pages/class-movies.php:233
+#: admin/pages/class-movies.php:124 admin/pages/class-movies.php:236
 #: admin/templates/movies.php:122 admin/templates/settings.php:56
 msgid "TMDb"
 msgstr "TMDb"
 
-#: admin/pages/class-movies.php:125 includes/display/class-formatter.php:903
+#: admin/pages/class-movies.php:125 includes/display/class-formatter.php:926
 #: includes/widgets/class-movies-widget.php:83
 msgid "Status"
 msgstr "Statut"
@@ -322,7 +322,7 @@ msgid "%1$d h %2$02d"
 msgstr "%1$d h %2$02d"
 
 #. translators: %d: minutes
-#: admin/pages/class-movies.php:129 includes/display/class-formatter.php:499
+#: admin/pages/class-movies.php:129 includes/display/class-formatter.php:521
 #: blocks/movie/editor/format.js:42 build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "%d min"
@@ -358,7 +358,7 @@ msgstr "%1$s sur %2$s…"
 msgid "View the trash"
 msgstr "Voir la corbeille"
 
-#: admin/pages/class-movies.php:234
+#: admin/pages/class-movies.php:237
 msgid "Added"
 msgstr "Ajouté le"
 
@@ -369,12 +369,13 @@ msgstr "Vidéothèque"
 
 #: admin/pages/class-permalinks.php:62
 msgid ""
-"Bases of the movie, actor, genre, collection and director URLs. Movie "
-"details (media, format, language, subtitles) are served under the movie base."
+"Bases of the movie, actor, genre, collection, director, production company "
+"and production country URLs. Movie details (media, format, language, "
+"subtitles) are served under the movie base."
 msgstr ""
-"Bases des adresses des films, acteurs, genres, collections et réalisateurs. "
-"Les détails des films (média, format, langue, sous-titres) sont servis sous "
-"la base des films."
+"Bases des adresses des films, acteurs, genres, collections, réalisateurs, "
+"sociétés et pays de production. Les détails des films (support, format, "
+"langue, sous-titres) se trouvent sous la base des films."
 
 #: admin/pages/class-permalinks.php:103
 msgid "Movie base"
@@ -396,7 +397,15 @@ msgstr "Base des collections"
 msgid "Director base"
 msgstr "Base des réalisateurs"
 
-#: admin/pages/class-permalinks.php:182
+#: admin/pages/class-permalinks.php:108
+msgid "Production company base"
+msgstr "Base des sociétés de production"
+
+#: admin/pages/class-permalinks.php:109
+msgid "Production country base"
+msgstr "Base des pays de production"
+
+#: admin/pages/class-permalinks.php:184
 msgid ""
 "The movie library bases were not changed: each base must be different from "
 "the others."
@@ -481,22 +490,21 @@ msgid "Movies"
 msgstr "Films"
 
 #: admin/pages/class-settings.php:192 includes/class-settings.php:292
-#: includes/display/class-formatter.php:902
+#: includes/display/class-formatter.php:925
 #: includes/widgets/class-taxonomies-widget.php:64
 #: public/patterns/movie-library.php:62
 msgid "Collections"
 msgstr "Collections"
 
 #: admin/pages/class-settings.php:193 includes/class-settings.php:293
-#: includes/display/class-formatter.php:899
+#: includes/display/class-formatter.php:922
 #: includes/widgets/class-taxonomies-widget.php:65
-#: public/patterns/movie-library.php:56 blocks/movie/editor/details.js:286
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: public/patterns/movie-library.php:56
 msgid "Genres"
 msgstr "Genres"
 
 #: admin/pages/class-settings.php:194 includes/class-settings.php:294
-#: includes/display/class-formatter.php:901
+#: includes/display/class-formatter.php:924
 #: includes/widgets/class-taxonomies-widget.php:66
 #: public/templates/card-vintage.php:27 public/templates/card.php:93
 msgid "Actors"
@@ -891,8 +899,8 @@ msgid "Yes"
 msgstr "Oui"
 
 #: admin/templates/importer.php:89 admin/templates/movies.php:203
-#: blocks/movie/editor/index.js:295 build/movie/index.js:14
-#: build/movie/metabox.js:14
+#: blocks/movie/editor/index.js:168 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "Edit"
 msgstr "Modifier"
 
@@ -1053,13 +1061,13 @@ msgstr "Mettre à la corbeille"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: admin/templates/movies.php:179 includes/display/class-formatter.php:884
+#: admin/templates/movies.php:179 includes/display/class-formatter.php:907
 #: includes/widgets/class-details-widget.php:66
 #: includes/widgets/class-movies-widget.php:67
 #: includes/widgets/class-statistics-widget.php:58
 #: includes/widgets/class-taxonomies-widget.php:57
-#: blocks/movie/editor/details.js:19 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:22 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Title"
 msgstr "Titre"
 
@@ -1390,7 +1398,7 @@ msgstr "Clé se terminant par %s ; saisissez-en une autre pour la remplacer"
 msgid "Remove the key (use the relay)"
 msgstr "Supprimer la clé (utiliser le relais)"
 
-#: admin/templates/settings.php:75 includes/display/class-formatter.php:906
+#: admin/templates/settings.php:75 includes/display/class-formatter.php:929
 #: blocks/movie/editor/images.js:182 build/movie/index.js:9
 #: build/movie/metabox.js:9
 msgid "Language"
@@ -1404,7 +1412,7 @@ msgstr "Langue préférée pour les métadonnées TMDb, en code ISO 639-1."
 msgid "Search languages…"
 msgstr "Chercher une langue…"
 
-#: admin/templates/settings.php:84 includes/display/class-formatter.php:914
+#: admin/templates/settings.php:84 includes/display/class-formatter.php:937
 #: includes/widgets/class-movies-widget.php:93
 #: includes/widgets/class-movies-widget.php:100
 msgid "Country"
@@ -2338,698 +2346,872 @@ msgstr "Film planifié."
 msgid "Movie updated."
 msgstr "Film mis à jour."
 
-#: config/taxonomies.php:27
+#: config/taxonomies.php:31
 msgctxt "taxonomy general name"
 msgid "Genres"
 msgstr "Genres"
 
-#: config/taxonomies.php:28
+#: config/taxonomies.php:32
 msgctxt "taxonomy singular name"
 msgid "Genre"
 msgstr "Genre"
 
-#: config/taxonomies.php:29
+#: config/taxonomies.php:33
 msgid "Search Genres"
 msgstr "Chercher des genres"
 
-#: config/taxonomies.php:30
+#: config/taxonomies.php:34
 msgid "Popular Genres"
 msgstr "Genres populaires"
 
-#: config/taxonomies.php:31
+#: config/taxonomies.php:35
 msgid "All Genres"
 msgstr "Tous les genres"
 
-#: config/taxonomies.php:32
+#: config/taxonomies.php:36
 msgid "Edit Genre"
 msgstr "Modifier le genre"
 
-#: config/taxonomies.php:33
+#: config/taxonomies.php:37
 msgid "View Genre"
 msgstr "Voir le genre"
 
-#: config/taxonomies.php:34
+#: config/taxonomies.php:38
 msgid "Update Genre"
 msgstr "Mettre à jour le genre"
 
-#: config/taxonomies.php:35
+#: config/taxonomies.php:39
 msgid "Add New Genre"
 msgstr "Ajouter un genre"
 
-#: config/taxonomies.php:36
+#: config/taxonomies.php:40
 msgid "New Genre Name"
 msgstr "Nom du nouveau genre"
 
-#: config/taxonomies.php:37
+#: config/taxonomies.php:41
 msgid "Separate genres with commas"
 msgstr "Séparez les genres par des virgules"
 
-#: config/taxonomies.php:38
+#: config/taxonomies.php:42
 msgid "Add or remove genres"
 msgstr "Ajouter ou retirer des genres"
 
-#: config/taxonomies.php:39
+#: config/taxonomies.php:43
 msgid "Choose from the most used genres"
 msgstr "Choisir parmi les genres les plus utilisés"
 
-#: config/taxonomies.php:40
+#: config/taxonomies.php:44
 msgid "No genres found."
 msgstr "Aucun genre trouvé."
 
-#: config/taxonomies.php:41
+#: config/taxonomies.php:45
 msgid "No genres"
 msgstr "Aucun genre"
 
-#: config/taxonomies.php:42
+#: config/taxonomies.php:46
 msgid "Genres list navigation"
 msgstr "Navigation de la liste des genres"
 
-#: config/taxonomies.php:43
+#: config/taxonomies.php:47
 msgid "Genres list"
 msgstr "Liste des genres"
 
-#: config/taxonomies.php:44
+#: config/taxonomies.php:48
 msgctxt "genres"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:45
+#: config/taxonomies.php:49
 msgid "&larr; Go to Genres"
 msgstr "&larr; Aller aux genres"
 
-#: config/taxonomies.php:57
+#: config/taxonomies.php:61
 msgctxt "taxonomy general name"
 msgid "Actors"
 msgstr "Acteurs"
 
-#: config/taxonomies.php:58
+#: config/taxonomies.php:62
 msgctxt "taxonomy singular name"
 msgid "Actor"
 msgstr "Acteur"
 
-#: config/taxonomies.php:59
+#: config/taxonomies.php:63
 msgid "Search Actors"
 msgstr "Chercher des acteurs"
 
-#: config/taxonomies.php:60
+#: config/taxonomies.php:64
 msgid "Popular Actors"
 msgstr "Acteurs populaires"
 
-#: config/taxonomies.php:61
+#: config/taxonomies.php:65
 msgid "All Actors"
 msgstr "Tous les acteurs"
 
-#: config/taxonomies.php:62
+#: config/taxonomies.php:66
 msgid "Edit Actor"
 msgstr "Modifier l’acteur"
 
-#: config/taxonomies.php:63
+#: config/taxonomies.php:67
 msgid "View Actor"
 msgstr "Voir l’acteur"
 
-#: config/taxonomies.php:64
+#: config/taxonomies.php:68
 msgid "Update Actor"
 msgstr "Mettre à jour l’acteur"
 
-#: config/taxonomies.php:65
+#: config/taxonomies.php:69
 msgid "Add New Actor"
 msgstr "Ajouter un acteur"
 
-#: config/taxonomies.php:66
+#: config/taxonomies.php:70
 msgid "New Actor Name"
 msgstr "Nom du nouvel acteur"
 
-#: config/taxonomies.php:67
+#: config/taxonomies.php:71
 msgid "Separate actors with commas"
 msgstr "Séparez les acteurs par des virgules"
 
-#: config/taxonomies.php:68
+#: config/taxonomies.php:72
 msgid "Add or remove actors"
 msgstr "Ajouter ou retirer des acteurs"
 
-#: config/taxonomies.php:69
+#: config/taxonomies.php:73
 msgid "Choose from the most used actors"
 msgstr "Choisir parmi les acteurs les plus utilisés"
 
-#: config/taxonomies.php:70
+#: config/taxonomies.php:74
 msgid "No actors found."
 msgstr "Aucun acteur trouvé."
 
-#: config/taxonomies.php:71
+#: config/taxonomies.php:75
 msgid "No actors"
 msgstr "Aucun acteur"
 
-#: config/taxonomies.php:72
+#: config/taxonomies.php:76
 msgid "Actors list navigation"
 msgstr "Navigation de la liste des acteurs"
 
-#: config/taxonomies.php:73
+#: config/taxonomies.php:77
 msgid "Actors list"
 msgstr "Liste des acteurs"
 
-#: config/taxonomies.php:74
+#: config/taxonomies.php:78
 msgctxt "actors"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:75
+#: config/taxonomies.php:79
 msgid "&larr; Go to Actors"
 msgstr "&larr; Aller aux acteurs"
 
-#: config/taxonomies.php:91
+#: config/taxonomies.php:95
 msgctxt "taxonomy general name"
 msgid "Directors"
 msgstr "Réalisateurs"
 
-#: config/taxonomies.php:92
+#: config/taxonomies.php:96
 msgctxt "taxonomy singular name"
 msgid "Director"
 msgstr "Réalisateur"
 
-#: config/taxonomies.php:93
+#: config/taxonomies.php:97
 msgid "Search Directors"
 msgstr "Chercher des réalisateurs"
 
-#: config/taxonomies.php:94
+#: config/taxonomies.php:98
 msgid "Popular Directors"
 msgstr "Réalisateurs populaires"
 
-#: config/taxonomies.php:95
+#: config/taxonomies.php:99
 msgid "All Directors"
 msgstr "Tous les réalisateurs"
 
-#: config/taxonomies.php:96
+#: config/taxonomies.php:100
 msgid "Edit Director"
 msgstr "Modifier le réalisateur"
 
-#: config/taxonomies.php:97
+#: config/taxonomies.php:101
 msgid "View Director"
 msgstr "Voir le réalisateur"
 
-#: config/taxonomies.php:98
+#: config/taxonomies.php:102
 msgid "Update Director"
 msgstr "Mettre à jour le réalisateur"
 
-#: config/taxonomies.php:99
+#: config/taxonomies.php:103
 msgid "Add New Director"
 msgstr "Ajouter un réalisateur"
 
-#: config/taxonomies.php:100
+#: config/taxonomies.php:104
 msgid "New Director Name"
 msgstr "Nom du nouveau réalisateur"
 
-#: config/taxonomies.php:101
+#: config/taxonomies.php:105
 msgid "Separate directors with commas"
 msgstr "Séparez les réalisateurs par des virgules"
 
-#: config/taxonomies.php:102
+#: config/taxonomies.php:106
 msgid "Add or remove directors"
 msgstr "Ajouter ou retirer des réalisateurs"
 
-#: config/taxonomies.php:103
+#: config/taxonomies.php:107
 msgid "Choose from the most used directors"
 msgstr "Choisir parmi les réalisateurs les plus utilisés"
 
-#: config/taxonomies.php:104
+#: config/taxonomies.php:108
 msgid "No directors found."
 msgstr "Aucun réalisateur trouvé."
 
-#: config/taxonomies.php:105
+#: config/taxonomies.php:109
 msgid "No directors"
 msgstr "Aucun réalisateur"
 
-#: config/taxonomies.php:106
+#: config/taxonomies.php:110
 msgid "Directors list navigation"
 msgstr "Navigation de la liste des réalisateurs"
 
-#: config/taxonomies.php:107
+#: config/taxonomies.php:111
 msgid "Directors list"
 msgstr "Liste des réalisateurs"
 
-#: config/taxonomies.php:108
+#: config/taxonomies.php:112
 msgctxt "directors"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:109
+#: config/taxonomies.php:113
 msgid "&larr; Go to Directors"
 msgstr "&larr; Aller aux réalisateurs"
 
-#: config/taxonomies.php:121
+#: config/taxonomies.php:125
 msgctxt "taxonomy general name"
 msgid "Collections"
 msgstr "Collections"
 
-#: config/taxonomies.php:122
+#: config/taxonomies.php:126
 msgctxt "taxonomy singular name"
 msgid "Collection"
 msgstr "Collection"
 
-#: config/taxonomies.php:123
+#: config/taxonomies.php:127
 msgid "Search Collections"
 msgstr "Chercher des collections"
 
-#: config/taxonomies.php:124
+#: config/taxonomies.php:128
 msgid "All Collections"
 msgstr "Toutes les collections"
 
-#: config/taxonomies.php:125
+#: config/taxonomies.php:129
 msgid "Edit Collection"
 msgstr "Modifier la collection"
 
-#: config/taxonomies.php:126
+#: config/taxonomies.php:130
 msgid "View Collection"
 msgstr "Voir la collection"
 
-#: config/taxonomies.php:127
+#: config/taxonomies.php:131
 msgid "Update Collection"
 msgstr "Mettre à jour la collection"
 
-#: config/taxonomies.php:128
+#: config/taxonomies.php:132
 msgid "Add New Collection"
 msgstr "Ajouter une collection"
 
-#: config/taxonomies.php:129
+#: config/taxonomies.php:133
 msgid "New Collection Name"
 msgstr "Nom de la nouvelle collection"
 
-#: config/taxonomies.php:130
+#: config/taxonomies.php:134
 msgid "No collections found."
 msgstr "Aucune collection trouvée."
 
-#: config/taxonomies.php:131
+#: config/taxonomies.php:135
 msgid "No collections"
 msgstr "Aucune collection"
 
-#: config/taxonomies.php:132
+#: config/taxonomies.php:136
 msgid "Collections list navigation"
 msgstr "Navigation de la liste des collections"
 
-#: config/taxonomies.php:133
+#: config/taxonomies.php:137
 msgid "Collections list"
 msgstr "Liste des collections"
 
-#: config/taxonomies.php:134
+#: config/taxonomies.php:138
 msgctxt "collections"
 msgid "Most Used"
 msgstr "Les plus utilisées"
 
-#: config/taxonomies.php:135
+#: config/taxonomies.php:139
 msgid "&larr; Go to Collections"
 msgstr "&larr; Aller aux collections"
 
-#: config/taxonomies.php:149
+#: config/taxonomies.php:153
+msgctxt "taxonomy general name"
+msgid "Production Companies"
+msgstr "Sociétés de production"
+
+#: config/taxonomies.php:154
+msgctxt "taxonomy singular name"
+msgid "Production Company"
+msgstr "Société de production"
+
+#: config/taxonomies.php:155
+msgid "Search Production Companies"
+msgstr "Rechercher des sociétés de production"
+
+#: config/taxonomies.php:157
+msgid "All Production Companies"
+msgstr "Toutes les sociétés de production"
+
+#: config/taxonomies.php:158
+msgid "Edit Production Company"
+msgstr "Modifier la société de production"
+
+#: config/taxonomies.php:159
+msgid "View Production Company"
+msgstr "Voir la société de production"
+
+#: config/taxonomies.php:160
+msgid "Update Production Company"
+msgstr "Mettre à jour la société de production"
+
+#: config/taxonomies.php:161
+msgid "Add New Production Company"
+msgstr "Ajouter une société de production"
+
+#: config/taxonomies.php:162
+msgid "New Production Company Name"
+msgstr "Nom de la nouvelle société de production"
+
+#: config/taxonomies.php:163
+msgid "No production companies found."
+msgstr "Aucune société de production trouvée."
+
+#: config/taxonomies.php:164
+msgid "No production companies"
+msgstr "Aucune société de production"
+
+#: config/taxonomies.php:165
+msgid "Production Companies list navigation"
+msgstr "Navigation de la liste des sociétés de production"
+
+#: config/taxonomies.php:166
+msgid "Production Companies list"
+msgstr "Liste des sociétés de production"
+
+#: config/taxonomies.php:167
+msgid "&larr; Go to Production Companies"
+msgstr "&larr; Aller aux sociétés de production"
+
+#: config/taxonomies.php:181
+msgctxt "taxonomy general name"
+msgid "Production Countries"
+msgstr "Pays de production"
+
+#: config/taxonomies.php:182
+msgctxt "taxonomy singular name"
+msgid "Production Country"
+msgstr "Pays de production"
+
+#: config/taxonomies.php:183
+msgid "Search Production Countries"
+msgstr "Rechercher des pays de production"
+
+#: config/taxonomies.php:185
+msgid "All Production Countries"
+msgstr "Tous les pays de production"
+
+#: config/taxonomies.php:186
+msgid "Edit Production Country"
+msgstr "Modifier le pays de production"
+
+#: config/taxonomies.php:187
+msgid "View Production Country"
+msgstr "Voir le pays de production"
+
+#: config/taxonomies.php:188
+msgid "Update Production Country"
+msgstr "Mettre à jour le pays de production"
+
+#: config/taxonomies.php:189
+msgid "Add New Production Country"
+msgstr "Ajouter un pays de production"
+
+#: config/taxonomies.php:190
+msgid "New Production Country Name"
+msgstr "Nom du nouveau pays de production"
+
+#: config/taxonomies.php:191
+msgid "No production countries found."
+msgstr "Aucun pays de production trouvé."
+
+#: config/taxonomies.php:192
+msgid "No production countries"
+msgstr "Aucun pays de production"
+
+#: config/taxonomies.php:193
+msgid "Production Countries list navigation"
+msgstr "Navigation de la liste des pays de production"
+
+#: config/taxonomies.php:194
+msgid "Production Countries list"
+msgstr "Liste des pays de production"
+
+#: config/taxonomies.php:195
+msgid "&larr; Go to Production Countries"
+msgstr "&larr; Aller aux pays de production"
+
+#: config/taxonomies.php:209
+msgctxt "taxonomy general name"
+msgid "Keywords"
+msgstr "Mots-clés"
+
+#: config/taxonomies.php:210
+msgctxt "taxonomy singular name"
+msgid "Keyword"
+msgstr "Mot-clé"
+
+#: config/taxonomies.php:211
+msgid "Search Keywords"
+msgstr "Rechercher des mots-clés"
+
+#: config/taxonomies.php:213
+msgid "All Keywords"
+msgstr "Tous les mots-clés"
+
+#: config/taxonomies.php:214
+msgid "Edit Keyword"
+msgstr "Modifier le mot-clé"
+
+#: config/taxonomies.php:215
+msgid "View Keyword"
+msgstr "Voir le mot-clé"
+
+#: config/taxonomies.php:216
+msgid "Update Keyword"
+msgstr "Mettre à jour le mot-clé"
+
+#: config/taxonomies.php:217
+msgid "Add New Keyword"
+msgstr "Ajouter un mot-clé"
+
+#: config/taxonomies.php:218
+msgid "New Keyword Name"
+msgstr "Nom du nouveau mot-clé"
+
+#: config/taxonomies.php:219
+msgid "No keywords found."
+msgstr "Aucun mot-clé trouvé."
+
+#: config/taxonomies.php:220
+msgid "No keywords"
+msgstr "Aucun mot-clé"
+
+#: config/taxonomies.php:221
+msgid "Keywords list navigation"
+msgstr "Navigation de la liste des mots-clés"
+
+#: config/taxonomies.php:222
+msgid "Keywords list"
+msgstr "Liste des mots-clés"
+
+#: config/taxonomies.php:223
+msgid "&larr; Go to Keywords"
+msgstr "&larr; Aller aux mots-clés"
+
+#: config/taxonomies.php:237
 msgctxt "taxonomy general name"
 msgid "Statuses"
 msgstr "Statuts"
 
-#: config/taxonomies.php:150
+#: config/taxonomies.php:238
 msgctxt "taxonomy singular name"
 msgid "Status"
 msgstr "Statut"
 
-#: config/taxonomies.php:151
+#: config/taxonomies.php:239
 msgid "Search Statuses"
 msgstr "Chercher des statuts"
 
-#: config/taxonomies.php:152
+#: config/taxonomies.php:240
 msgid "Popular Statuses"
 msgstr "Statuts populaires"
 
-#: config/taxonomies.php:153
+#: config/taxonomies.php:241
 msgid "All Statuses"
 msgstr "Tous les statuts"
 
-#: config/taxonomies.php:154
+#: config/taxonomies.php:242
 msgid "Edit Status"
 msgstr "Modifier le statut"
 
-#: config/taxonomies.php:155
+#: config/taxonomies.php:243
 msgid "View Status"
 msgstr "Voir le statut"
 
-#: config/taxonomies.php:156
+#: config/taxonomies.php:244
 msgid "Update Status"
 msgstr "Mettre à jour le statut"
 
-#: config/taxonomies.php:157
+#: config/taxonomies.php:245
 msgid "Add New Status"
 msgstr "Ajouter un statut"
 
-#: config/taxonomies.php:158
+#: config/taxonomies.php:246
 msgid "New Status Name"
 msgstr "Nom du nouveau statut"
 
-#: config/taxonomies.php:159
+#: config/taxonomies.php:247
 msgid "Separate statuses with commas"
 msgstr "Séparez les statuts par des virgules"
 
-#: config/taxonomies.php:160
+#: config/taxonomies.php:248
 msgid "Add or remove statuses"
 msgstr "Ajouter ou retirer des statuts"
 
-#: config/taxonomies.php:161
+#: config/taxonomies.php:249
 msgid "Choose from the most used statuses"
 msgstr "Choisir parmi les statuts les plus utilisés"
 
-#: config/taxonomies.php:162
+#: config/taxonomies.php:250
 msgid "No statuses found."
 msgstr "Aucun statut trouvé."
 
-#: config/taxonomies.php:163
+#: config/taxonomies.php:251
 msgid "No statuses"
 msgstr "Aucun statut"
 
-#: config/taxonomies.php:164
+#: config/taxonomies.php:252
 msgid "Statuses list navigation"
 msgstr "Navigation de la liste des statuts"
 
-#: config/taxonomies.php:165
+#: config/taxonomies.php:253
 msgid "Statuses list"
 msgstr "Liste des statuts"
 
-#: config/taxonomies.php:166
+#: config/taxonomies.php:254
 msgctxt "statuses"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:167
+#: config/taxonomies.php:255
 msgid "&larr; Go to Statuses"
 msgstr "&larr; Aller aux statuts"
 
-#: config/taxonomies.php:179
+#: config/taxonomies.php:267
 msgctxt "taxonomy general name"
 msgid "Media"
 msgstr "Médias"
 
-#: config/taxonomies.php:180
+#: config/taxonomies.php:268
 msgctxt "taxonomy singular name"
 msgid "Medium"
 msgstr "Média"
 
-#: config/taxonomies.php:181
+#: config/taxonomies.php:269
 msgid "Search Media"
 msgstr "Chercher des médias"
 
-#: config/taxonomies.php:182
+#: config/taxonomies.php:270
 msgid "Popular Media"
 msgstr "Médias populaires"
 
-#: config/taxonomies.php:183
+#: config/taxonomies.php:271
 msgid "All Media"
 msgstr "Tous les médias"
 
-#: config/taxonomies.php:184
+#: config/taxonomies.php:272
 msgid "Edit Medium"
 msgstr "Modifier le média"
 
-#: config/taxonomies.php:185
+#: config/taxonomies.php:273
 msgid "View Medium"
 msgstr "Voir le média"
 
-#: config/taxonomies.php:186
+#: config/taxonomies.php:274
 msgid "Update Medium"
 msgstr "Mettre à jour le média"
 
-#: config/taxonomies.php:187
+#: config/taxonomies.php:275
 msgid "Add New Medium"
 msgstr "Ajouter un média"
 
-#: config/taxonomies.php:188
+#: config/taxonomies.php:276
 msgid "New Medium Name"
 msgstr "Nom du nouveau média"
 
-#: config/taxonomies.php:189
+#: config/taxonomies.php:277
 msgid "Separate media with commas"
 msgstr "Séparez les médias par des virgules"
 
-#: config/taxonomies.php:190
+#: config/taxonomies.php:278
 msgid "Add or remove media"
 msgstr "Ajouter ou retirer des médias"
 
-#: config/taxonomies.php:191
+#: config/taxonomies.php:279
 msgid "Choose from the most used media"
 msgstr "Choisir parmi les médias les plus utilisés"
 
-#: config/taxonomies.php:192
+#: config/taxonomies.php:280
 msgid "No media found."
 msgstr "Aucun média trouvé."
 
-#: config/taxonomies.php:193
+#: config/taxonomies.php:281
 msgid "No media"
 msgstr "Aucun média"
 
-#: config/taxonomies.php:194
+#: config/taxonomies.php:282
 msgid "Media list navigation"
 msgstr "Navigation de la liste des médias"
 
-#: config/taxonomies.php:195
+#: config/taxonomies.php:283
 msgid "Media list"
 msgstr "Liste des médias"
 
-#: config/taxonomies.php:196
+#: config/taxonomies.php:284
 msgctxt "media"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:197
+#: config/taxonomies.php:285
 msgid "&larr; Go to Media"
 msgstr "&larr; Aller aux médias"
 
-#: config/taxonomies.php:209
+#: config/taxonomies.php:297
 msgctxt "taxonomy general name"
 msgid "Formats"
 msgstr "Formats"
 
-#: config/taxonomies.php:210
+#: config/taxonomies.php:298
 msgctxt "taxonomy singular name"
 msgid "Format"
 msgstr "Format"
 
-#: config/taxonomies.php:211
+#: config/taxonomies.php:299
 msgid "Search Formats"
 msgstr "Chercher des formats"
 
-#: config/taxonomies.php:212
+#: config/taxonomies.php:300
 msgid "Popular Formats"
 msgstr "Formats populaires"
 
-#: config/taxonomies.php:213
+#: config/taxonomies.php:301
 msgid "All Formats"
 msgstr "Tous les formats"
 
-#: config/taxonomies.php:214
+#: config/taxonomies.php:302
 msgid "Edit Format"
 msgstr "Modifier le format"
 
-#: config/taxonomies.php:215
+#: config/taxonomies.php:303
 msgid "View Format"
 msgstr "Voir le format"
 
-#: config/taxonomies.php:216
+#: config/taxonomies.php:304
 msgid "Update Format"
 msgstr "Mettre à jour le format"
 
-#: config/taxonomies.php:217
+#: config/taxonomies.php:305
 msgid "Add New Format"
 msgstr "Ajouter un format"
 
-#: config/taxonomies.php:218
+#: config/taxonomies.php:306
 msgid "New Format Name"
 msgstr "Nom du nouveau format"
 
-#: config/taxonomies.php:219
+#: config/taxonomies.php:307
 msgid "Separate formats with commas"
 msgstr "Séparez les formats par des virgules"
 
-#: config/taxonomies.php:220
+#: config/taxonomies.php:308
 msgid "Add or remove formats"
 msgstr "Ajouter ou retirer des formats"
 
-#: config/taxonomies.php:221
+#: config/taxonomies.php:309
 msgid "Choose from the most used formats"
 msgstr "Choisir parmi les formats les plus utilisés"
 
-#: config/taxonomies.php:222
+#: config/taxonomies.php:310
 msgid "No formats found."
 msgstr "Aucun format trouvé."
 
-#: config/taxonomies.php:223
+#: config/taxonomies.php:311
 msgid "No formats"
 msgstr "Aucun format"
 
-#: config/taxonomies.php:224
+#: config/taxonomies.php:312
 msgid "Formats list navigation"
 msgstr "Navigation de la liste des formats"
 
-#: config/taxonomies.php:225
+#: config/taxonomies.php:313
 msgid "Formats list"
 msgstr "Liste des formats"
 
-#: config/taxonomies.php:226
+#: config/taxonomies.php:314
 msgctxt "formats"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:227
+#: config/taxonomies.php:315
 msgid "&larr; Go to Formats"
 msgstr "&larr; Aller aux formats"
 
-#: config/taxonomies.php:239
+#: config/taxonomies.php:327
 msgctxt "taxonomy general name"
 msgid "Languages"
 msgstr "Langues"
 
-#: config/taxonomies.php:240
+#: config/taxonomies.php:328
 msgctxt "taxonomy singular name"
 msgid "Language"
 msgstr "Langue"
 
-#: config/taxonomies.php:241
+#: config/taxonomies.php:329
 msgid "Search Languages"
 msgstr "Chercher des langues"
 
-#: config/taxonomies.php:242
+#: config/taxonomies.php:330
 msgid "Popular Languages"
 msgstr "Langues populaires"
 
-#: config/taxonomies.php:243
+#: config/taxonomies.php:331
 msgid "All Languages"
 msgstr "Toutes les langues"
 
-#: config/taxonomies.php:244
+#: config/taxonomies.php:332
 msgid "Edit Language"
 msgstr "Modifier la langue"
 
-#: config/taxonomies.php:245
+#: config/taxonomies.php:333
 msgid "View Language"
 msgstr "Voir la langue"
 
-#: config/taxonomies.php:246
+#: config/taxonomies.php:334
 msgid "Update Language"
 msgstr "Mettre à jour la langue"
 
-#: config/taxonomies.php:247
+#: config/taxonomies.php:335
 msgid "Add New Language"
 msgstr "Ajouter une langue"
 
-#: config/taxonomies.php:248
+#: config/taxonomies.php:336
 msgid "New Language Name"
 msgstr "Nom de la nouvelle langue"
 
-#: config/taxonomies.php:249
+#: config/taxonomies.php:337
 msgid "Separate languages with commas"
 msgstr "Séparez les langues par des virgules"
 
-#: config/taxonomies.php:250
+#: config/taxonomies.php:338
 msgid "Add or remove languages"
 msgstr "Ajouter ou retirer des langues"
 
-#: config/taxonomies.php:251
+#: config/taxonomies.php:339
 msgid "Choose from the most used languages"
 msgstr "Choisir parmi les langues les plus utilisées"
 
-#: config/taxonomies.php:252
+#: config/taxonomies.php:340
 msgid "No languages found."
 msgstr "Aucune langue trouvée."
 
-#: config/taxonomies.php:253
+#: config/taxonomies.php:341
 msgid "No languages"
 msgstr "Aucune langue"
 
-#: config/taxonomies.php:254
+#: config/taxonomies.php:342
 msgid "Languages list navigation"
 msgstr "Navigation de la liste des langues"
 
-#: config/taxonomies.php:255
+#: config/taxonomies.php:343
 msgid "Languages list"
 msgstr "Liste des langues"
 
-#: config/taxonomies.php:256
+#: config/taxonomies.php:344
 msgctxt "languages"
 msgid "Most Used"
 msgstr "Les plus utilisées"
 
-#: config/taxonomies.php:257
+#: config/taxonomies.php:345
 msgid "&larr; Go to Languages"
 msgstr "&larr; Aller aux langues"
 
-#: config/taxonomies.php:269
+#: config/taxonomies.php:357
 msgctxt "taxonomy general name"
 msgid "Subtitles"
 msgstr "Sous-titres"
 
-#: config/taxonomies.php:270
+#: config/taxonomies.php:358
 msgctxt "taxonomy singular name"
 msgid "Subtitles language"
 msgstr "Langue de sous-titres"
 
-#: config/taxonomies.php:271
+#: config/taxonomies.php:359
 msgid "Search Subtitles"
 msgstr "Chercher des sous-titres"
 
-#: config/taxonomies.php:272
+#: config/taxonomies.php:360
 msgid "Popular Subtitles"
 msgstr "Sous-titres populaires"
 
-#: config/taxonomies.php:273
+#: config/taxonomies.php:361
 msgid "All Subtitles"
 msgstr "Tous les sous-titres"
 
-#: config/taxonomies.php:274
+#: config/taxonomies.php:362
 msgid "Edit Subtitles language"
 msgstr "Modifier la langue de sous-titres"
 
-#: config/taxonomies.php:275
+#: config/taxonomies.php:363
 msgid "View Subtitles language"
 msgstr "Voir la langue de sous-titres"
 
-#: config/taxonomies.php:276
+#: config/taxonomies.php:364
 msgid "Update Subtitles language"
 msgstr "Mettre à jour la langue de sous-titres"
 
-#: config/taxonomies.php:277
+#: config/taxonomies.php:365
 msgid "Add New Subtitles language"
 msgstr "Ajouter une langue de sous-titres"
 
-#: config/taxonomies.php:278
+#: config/taxonomies.php:366
 msgid "New Subtitles language Name"
 msgstr "Nom de la nouvelle langue de sous-titres"
 
-#: config/taxonomies.php:279
+#: config/taxonomies.php:367
 msgid "Separate subtitles with commas"
 msgstr "Séparez les sous-titres par des virgules"
 
-#: config/taxonomies.php:280
+#: config/taxonomies.php:368
 msgid "Add or remove subtitles"
 msgstr "Ajouter ou retirer des sous-titres"
 
-#: config/taxonomies.php:281
+#: config/taxonomies.php:369
 msgid "Choose from the most used subtitles"
 msgstr "Choisir parmi les sous-titres les plus utilisés"
 
-#: config/taxonomies.php:282
+#: config/taxonomies.php:370
 msgid "No subtitles found."
 msgstr "Aucun sous-titre trouvé."
 
-#: config/taxonomies.php:283
+#: config/taxonomies.php:371
 msgid "No subtitles"
 msgstr "Aucun sous-titre"
 
-#: config/taxonomies.php:284
+#: config/taxonomies.php:372
 msgid "Subtitles list navigation"
 msgstr "Navigation de la liste des sous-titres"
 
-#: config/taxonomies.php:285
+#: config/taxonomies.php:373
 msgid "Subtitles list"
 msgstr "Liste des sous-titres"
 
-#: config/taxonomies.php:286
+#: config/taxonomies.php:374
 msgctxt "subtitles"
 msgid "Most Used"
 msgstr "Les plus utilisés"
 
-#: config/taxonomies.php:287
+#: config/taxonomies.php:375
 msgid "&larr; Go to Subtitles"
 msgstr "&larr; Aller aux sous-titres"
 
@@ -3123,194 +3305,198 @@ msgid "Sort the list"
 msgstr "Trier la liste"
 
 #. translators: %s: TMDb rating out of 10
-#: includes/display/class-formatter.php:338
-#: includes/display/class-formatter.php:445
+#: includes/display/class-formatter.php:360
+#: includes/display/class-formatter.php:467
 msgid "%s/10"
 msgstr "%s/10"
 
-#: includes/display/class-formatter.php:371
+#: includes/display/class-formatter.php:393
 msgctxt "list separator"
 msgid ", "
 msgstr ", "
 
 #. translators: %s: rating out of 5
-#: includes/display/class-formatter.php:448
+#: includes/display/class-formatter.php:470
 msgid "%s/5"
 msgstr "%s/5"
 
 #. translators: 1: hours, 2: minutes
-#: includes/display/class-formatter.php:497 blocks/movie/editor/format.js:46
+#: includes/display/class-formatter.php:519 blocks/movie/editor/format.js:46
 #: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "%1$d h %2$02d min"
 msgstr "%1$d h %2$02d min"
 
 #. translators: %s: amount of US dollars
-#: includes/display/class-formatter.php:526
+#: includes/display/class-formatter.php:548
 msgid "$%s"
 msgstr "%s $"
 
-#: includes/display/class-formatter.php:613
+#: includes/display/class-formatter.php:635
 msgid "Junk"
 msgstr "Nul"
 
-#: includes/display/class-formatter.php:614
+#: includes/display/class-formatter.php:636
 msgid "Very bad"
 msgstr "Très mauvais"
 
-#: includes/display/class-formatter.php:615
+#: includes/display/class-formatter.php:637
 msgid "Bad"
 msgstr "Mauvais"
 
-#: includes/display/class-formatter.php:616
+#: includes/display/class-formatter.php:638
 msgid "Not that bad"
 msgstr "Pas terrible"
 
-#: includes/display/class-formatter.php:617
+#: includes/display/class-formatter.php:639
 msgid "Average"
 msgstr "Moyen"
 
-#: includes/display/class-formatter.php:618
+#: includes/display/class-formatter.php:640
 msgid "Not bad"
 msgstr "Pas mal"
 
-#: includes/display/class-formatter.php:619
+#: includes/display/class-formatter.php:641
 msgid "Good"
 msgstr "Bon"
 
-#: includes/display/class-formatter.php:620
+#: includes/display/class-formatter.php:642
 msgid "Very good"
 msgstr "Très bon"
 
-#: includes/display/class-formatter.php:621
+#: includes/display/class-formatter.php:643
 msgid "Excellent"
 msgstr "Excellent"
 
-#: includes/display/class-formatter.php:622
+#: includes/display/class-formatter.php:644
 msgid "Masterpiece"
 msgstr "Chef-d’œuvre"
 
 #. translators: %s: rating out of 10
-#: includes/display/class-formatter.php:673
+#: includes/display/class-formatter.php:695
 msgid "Rated %s out of 10"
 msgstr "Noté %s sur 10"
 
-#: includes/display/class-formatter.php:882
+#: includes/display/class-formatter.php:905
 msgid "TMDb ID"
 msgstr "Identifiant TMDb"
 
-#: includes/display/class-formatter.php:883
+#: includes/display/class-formatter.php:906
 msgid "IMDb Id"
 msgstr "Identifiant IMDb"
 
-#: includes/display/class-formatter.php:885
+#: includes/display/class-formatter.php:908
 msgid "Original Title"
 msgstr "Titre original"
 
-#: includes/display/class-formatter.php:886 blocks/movie/editor/details.js:27
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: includes/display/class-formatter.php:909 blocks/movie/editor/details.js:30
+#: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "Tagline"
 msgstr "Slogan"
 
-#: includes/display/class-formatter.php:887 public/templates/card-tabs.php:24
+#: includes/display/class-formatter.php:910 public/templates/card-tabs.php:24
 #: public/templates/card-vintage.php:23 public/templates/card.php:86
-#: blocks/movie/editor/details.js:32 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:35 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Overview"
 msgstr "Résumé"
 
-#: includes/display/class-formatter.php:888
+#: includes/display/class-formatter.php:911
 #: includes/widgets/class-movies-widget.php:91
 #: includes/widgets/class-movies-widget.php:98
 msgid "Release Date"
 msgstr "Date de sortie"
 
-#: includes/display/class-formatter.php:889
+#: includes/display/class-formatter.php:912
 msgid "Local Release Date"
 msgstr "Date de sortie locale"
 
-#: includes/display/class-formatter.php:892
+#: includes/display/class-formatter.php:915
 #: includes/widgets/class-movies-widget.php:95
 #: includes/widgets/class-movies-widget.php:102
-#: blocks/movie/editor/details.js:60 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:63 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Certification"
 msgstr "Certification"
 
-#: includes/display/class-formatter.php:893 blocks/movie/editor/details.js:70
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: includes/display/class-formatter.php:916 blocks/movie/editor/details.js:73
+#: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "Budget"
 msgstr "Budget"
 
-#: includes/display/class-formatter.php:894 blocks/movie/editor/details.js:76
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: includes/display/class-formatter.php:917 blocks/movie/editor/details.js:79
+#: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "Revenue"
 msgstr "Recettes"
 
-#: includes/display/class-formatter.php:895 blocks/movie/editor/details.js:87
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: includes/display/class-formatter.php:918 blocks/movie/editor/details.js:90
+#: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "Homepage"
 msgstr "Site officiel"
 
-#: includes/display/class-formatter.php:896
+#: includes/display/class-formatter.php:919
 msgid "Original Language"
 msgstr "Langue originale"
 
-#: includes/display/class-formatter.php:897
+#: includes/display/class-formatter.php:920
 msgid "TMDb Rating"
 msgstr "Note TMDb"
 
-#: includes/display/class-formatter.php:900 blocks/movie/editor/crew.js:15
+#: includes/display/class-formatter.php:923 blocks/movie/editor/crew.js:15
 #: build/movie/index.js:2 build/movie/metabox.js:2
 msgid "Director"
 msgstr "Réalisateur"
 
-#: includes/display/class-formatter.php:904
+#: includes/display/class-formatter.php:927
 #: includes/widgets/class-movies-widget.php:84
 msgid "Media"
 msgstr "Média"
 
-#: includes/display/class-formatter.php:905
+#: includes/display/class-formatter.php:928
 msgid "Format"
 msgstr "Format"
 
-#: includes/display/class-formatter.php:907
+#: includes/display/class-formatter.php:930
 msgid "Subtitles"
 msgstr "Sous-titres"
 
-#: includes/display/class-formatter.php:908 blocks/movie/editor/crew.js:30
+#: includes/display/class-formatter.php:931 blocks/movie/editor/crew.js:30
 #: build/movie/index.js:2 build/movie/metabox.js:2
 msgid "Producer"
 msgstr "Producteur"
 
-#: includes/display/class-formatter.php:909
+#: includes/display/class-formatter.php:932
 msgid "Director of Photography"
 msgstr "Directeur de la photographie"
 
-#: includes/display/class-formatter.php:910
+#: includes/display/class-formatter.php:933
 msgid "Original Music Composer"
 msgstr "Compositeur"
 
-#: includes/display/class-formatter.php:911
+#: includes/display/class-formatter.php:934
 msgid "Author"
 msgstr "Auteur"
 
-#: includes/display/class-formatter.php:912 blocks/movie/editor/crew.js:21
+#: includes/display/class-formatter.php:935 blocks/movie/editor/crew.js:21
 #: build/movie/index.js:2 build/movie/metabox.js:2
 msgid "Writer"
 msgstr "Scénariste"
 
-#: includes/display/class-formatter.php:913
+#: includes/display/class-formatter.php:936
 #: includes/widgets/class-movies-widget.php:92
 #: includes/widgets/class-movies-widget.php:99 blocks/movie/editor/crew.js:28
 #: build/movie/index.js:2 build/movie/metabox.js:2
 msgid "Production"
 msgstr "Production"
 
-#: includes/display/class-formatter.php:915
+#: includes/display/class-formatter.php:938
 #: includes/widgets/class-movies-widget.php:94
 #: includes/widgets/class-movies-widget.php:101
 msgid "Languages"
 msgstr "Langues"
+
+#: includes/display/class-formatter.php:939
+msgid "Keywords"
+msgstr "Mots-clés"
 
 #: includes/display/class-legacy-archives.php:655
 #: includes/display/class-redirects.php:254
@@ -3455,9 +3641,9 @@ msgstr "recettes"
 msgid "homepage"
 msgstr "site officiel"
 
-#: includes/import/class-enrichment.php:362 blocks/movie/editor/details.js:82
-#: blocks/movie/editor/index.js:41 build/movie/index.js:4
-#: build/movie/index.js:10 build/movie/metabox.js:4 build/movie/metabox.js:10
+#: includes/import/class-enrichment.php:362 blocks/movie/editor/details.js:85
+#: blocks/movie/editor/index.js:41 build/movie/index.js:3
+#: build/movie/index.js:10 build/movie/metabox.js:3 build/movie/metabox.js:10
 msgid "IMDb id"
 msgstr "identifiant IMDb"
 
@@ -3470,6 +3656,21 @@ msgstr "acteurs"
 #: build/movie/index.js:10 build/movie/metabox.js:10
 msgid "directors"
 msgstr "réalisateurs"
+
+#: includes/import/class-enrichment.php:366 blocks/movie/editor/index.js:45
+#: build/movie/index.js:10 build/movie/metabox.js:10
+msgid "production companies"
+msgstr "sociétés de production"
+
+#: includes/import/class-enrichment.php:367 blocks/movie/editor/index.js:46
+#: build/movie/index.js:10 build/movie/metabox.js:10
+msgid "production countries"
+msgstr "pays de production"
+
+#: includes/import/class-enrichment.php:368 blocks/movie/editor/index.js:47
+#: build/movie/index.js:10 build/movie/metabox.js:10
+msgid "keywords"
+msgstr "mots-clés"
 
 #. translators: %d: maximum number of drafts
 #: includes/import/class-manager.php:327
@@ -3500,35 +3701,35 @@ msgstr "Ce film n’est pas dans l’importeur."
 msgid "Not rated yet!"
 msgstr "Aucune note"
 
-#: includes/migration/class-migration.php:432
+#: includes/migration/class-migration.php:433
 msgid "Your 2.1 settings could not be copied: check the plugin settings."
 msgstr ""
 "Vos réglages 2.1 n’ont pas pu être copiés : vérifiez les réglages de "
 "l’extension."
 
-#: includes/migration/class-migration.php:433
+#: includes/migration/class-migration.php:434
 msgid "The 2.1 settings that work differently in 3.0 could not be listed."
 msgstr ""
 "Les réglages 2.1 qui fonctionnent autrement en 3.0 n’ont pas pu être listés."
 
-#: includes/migration/class-migration.php:434
+#: includes/migration/class-migration.php:435
 msgid "The default detail terms could not be created."
 msgstr ""
 "Les détails par défaut (statut, support, format, langues, sous-titres) n’ont "
 "pas pu être créés."
 
-#: includes/migration/class-migration.php:523
-#: includes/migration/class-migration.php:895
+#: includes/migration/class-migration.php:524
+#: includes/migration/class-migration.php:896
 msgid "The migration of this movie was interrupted (PHP error or timeout)."
 msgstr ""
 "La mise à jour de ce film a été interrompue (erreur PHP ou délai dépassé)."
 
-#: includes/migration/class-migration.php:1037
+#: includes/migration/class-migration.php:1038
 msgid "Open the dashboard"
 msgstr "Ouvrir le tableau de bord"
 
 #. translators: 1: movies done, 2: total movies
-#: includes/migration/class-migration.php:1043
+#: includes/migration/class-migration.php:1044
 msgid ""
 "wpMovieLibrary is updating your library to version 3.0: %1$s of %2$s movies "
 "done. Your 2.1 data is left untouched."
@@ -3537,7 +3738,7 @@ msgstr ""
 "faits sur %2$s. Vos données 2.1 ne sont pas modifiées."
 
 #. translators: %s: number of movies
-#: includes/migration/class-migration.php:1051
+#: includes/migration/class-migration.php:1052
 msgid "wpMovieLibrary could not update %s movie to version 3.0."
 msgid_plural "wpMovieLibrary could not update %s movies to version 3.0."
 msgstr[0] ""
@@ -3546,7 +3747,7 @@ msgstr[1] ""
 "wpMovieLibrary n’a pas pu mettre %s films à jour pour la version 3.0."
 
 #. translators: %s: number of settings
-#: includes/migration/class-migration.php:1058
+#: includes/migration/class-migration.php:1059
 msgid ""
 "Your library is up to date with wpMovieLibrary 3.0. %s of your 2.1 settings "
 "works differently now."
@@ -3656,7 +3857,7 @@ msgstr "%s — affiche"
 msgid "%s — backdrop"
 msgstr "%s — image de fond"
 
-#: includes/tmdb/class-movie-importer.php:562
+#: includes/tmdb/class-movie-importer.php:599
 msgid "This person is not in the movie's TMDb cast."
 msgstr "Cette personne ne fait pas partie de la distribution TMDb du film."
 
@@ -3776,7 +3977,7 @@ msgid "Number of movies"
 msgstr "Nombre de films"
 
 #: includes/widgets/class-movies-widget.php:105
-#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:336
+#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:361
 #: build/movie/index.js:14 build/movie/metabox.js:14
 msgid "Posters"
 msgstr "Affiches"
@@ -3976,8 +4177,8 @@ msgid "Hide details"
 msgstr "Masquer les détails"
 
 #: public/templates/card-sheet.php:23 public/templates/card-tabs.php:25
-#: public/templates/card-vintage.php:25 blocks/movie/editor/index.js:284
-#: build/movie/index.js:14 build/movie/metabox.js:14
+#: public/templates/card-vintage.php:25 blocks/movie/editor/index.js:157
+#: build/movie/index.js:12 build/movie/metabox.js:12
 msgid "Details"
 msgstr "Détails"
 
@@ -4003,7 +4204,7 @@ msgstr "/10"
 msgid "/5"
 msgstr "/5"
 
-#: public/templates/card-sheet.php:78 blocks/movie/editor/index.js:310
+#: public/templates/card-sheet.php:78 blocks/movie/editor/index.js:335
 #: build/movie/index.js:14 build/movie/metabox.js:14
 msgid "Cast"
 msgstr "Distribution"
@@ -4021,8 +4222,8 @@ msgstr "Casting"
 msgid "Images"
 msgstr "Images"
 
-#: public/templates/card-tabs.php:55 blocks/movie/editor/details.js:39
-#: build/movie/index.js:4 build/movie/metabox.js:4
+#: public/templates/card-tabs.php:55 blocks/movie/editor/details.js:42
+#: build/movie/index.js:3 build/movie/metabox.js:3
 msgid "Release date"
 msgstr "Date de sortie"
 
@@ -4054,7 +4255,7 @@ msgstr "Sortie"
 msgid "Actors and actresses"
 msgstr "Acteurs et actrices"
 
-#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:350
+#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:375
 #: build/movie/index.js:14 build/movie/metabox.js:14
 msgid "Backdrops"
 msgstr "Images de fond"
@@ -4343,56 +4544,61 @@ msgstr ""
 "Les crédits viennent de TMDb. Pour en corriger un, modifiez-le sur TMDb puis "
 "actualisez le film."
 
-#: blocks/movie/editor/details.js:22 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:25 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Original title"
 msgstr "Titre original"
 
-#: blocks/movie/editor/details.js:45 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:48 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Local release date"
 msgstr "Date de sortie locale"
 
-#: blocks/movie/editor/details.js:54 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:57 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "In minutes."
 msgstr "En minutes."
 
-#: blocks/movie/editor/details.js:65 build/movie/index.js:4
-#: build/movie/metabox.js:4
+#: blocks/movie/editor/details.js:68 build/movie/index.js:3
+#: build/movie/metabox.js:3
 msgid "Original language"
 msgstr "Langue originale"
 
 #. translators: 1: country the value is from, 2: country in the settings
-#: blocks/movie/editor/details.js:128 build/movie/index.js:4
+#: blocks/movie/editor/details.js:131 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "%1$s release (country in the settings: %2$s)"
 msgstr "Sortie : %1$s (pays des réglages : %2$s)"
 
-#: blocks/movie/editor/details.js:189 build/movie/index.js:4
+#: blocks/movie/editor/details.js:192 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "Edited"
 msgstr "Modifié"
 
-#: blocks/movie/editor/details.js:190 build/movie/index.js:4
+#: blocks/movie/editor/details.js:193 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "From TMDb"
 msgstr "De TMDb"
 
-#: blocks/movie/editor/details.js:195 build/movie/index.js:4
+#: blocks/movie/editor/details.js:198 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "Use the TMDb value"
 msgstr "Utiliser la valeur TMDb"
 
-#: blocks/movie/editor/details.js:198 build/movie/index.js:4
+#: blocks/movie/editor/details.js:201 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "Revert"
 msgstr "Rétablir"
 
-#: blocks/movie/editor/details.js:242 build/movie/index.js:4
+#: blocks/movie/editor/details.js:245 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "Edited: differs from TMDb"
 msgstr "Modifié : diffère de TMDb"
+
+#: blocks/movie/editor/details.js:350 build/movie/index.js:4
+#: build/movie/metabox.js:4
+msgid "Spoken languages"
+msgstr "Langues parlées"
 
 #: blocks/movie/editor/headbox.js:32 build/movie/index.js:4
 #: build/movie/metabox.js:4
@@ -4492,31 +4698,41 @@ msgid "Backdrop"
 msgstr "Image de fond"
 
 #. translators: %s: error message
-#: blocks/movie/editor/index.js:107 build/movie/index.js:11
+#: blocks/movie/editor/index.js:110 build/movie/index.js:11
 #: build/movie/metabox.js:11
 msgid "The movie was imported, but its images could not be downloaded: %s"
 msgstr ""
 "Le film a été importé, mais ses images n’ont pas pu être téléchargées : %s"
 
 #. translators: %s: list of fields
-#: blocks/movie/editor/index.js:119 build/movie/index.js:12
+#: blocks/movie/editor/index.js:122 build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Kept because you edited it: %s."
 msgid_plural "Kept because you edited them: %s."
 msgstr[0] "Conservé parce que vous l’avez modifié : %s."
 msgstr[1] "Conservés parce que vous les avez modifiés : %s."
 
-#: blocks/movie/editor/index.js:132 build/movie/index.js:12
+#: blocks/movie/editor/index.js:135 build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Movie refreshed from TMDb."
 msgstr "Film actualisé depuis TMDb."
 
-#: blocks/movie/editor/index.js:133 build/movie/index.js:12
+#: blocks/movie/editor/index.js:136 build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Movie imported from TMDb."
 msgstr "Film importé depuis TMDb."
 
-#: blocks/movie/editor/index.js:184 build/movie/index.js:12
+#: blocks/movie/editor/index.js:167 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "Done"
+msgstr "Terminé"
+
+#: blocks/movie/editor/index.js:207 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "Fill in by hand"
+msgstr "Remplir à la main"
+
+#: blocks/movie/editor/index.js:232 build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid ""
 "This movie comes from wpMovieLibrary 2.1 and was never synced with TMDb: "
@@ -4527,54 +4743,49 @@ msgstr ""
 "TMDb : la distribution, les images et les valeurs TMDb de ses champs "
 "manquent. La synchronisation garde ce que vous avez saisi vous-même."
 
-#: blocks/movie/editor/index.js:196 build/movie/index.js:12
+#: blocks/movie/editor/index.js:244 build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Sync with TMDb"
 msgstr "Synchroniser avec TMDb"
 
-#: blocks/movie/editor/index.js:203 build/movie/index.js:12
+#: blocks/movie/editor/index.js:251 build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Not this movie?"
 msgstr "Pas ce film ?"
 
 #. translators: %s: time since, e.g. "3 days ago"
-#: blocks/movie/editor/index.js:243 build/movie/index.js:13
+#: blocks/movie/editor/index.js:291 build/movie/index.js:13
 #: build/movie/metabox.js:13
 msgid "Synced with TMDb %s"
 msgstr "Synchronisé avec TMDb %s"
 
-#: blocks/movie/editor/index.js:249 build/movie/index.js:13
+#: blocks/movie/editor/index.js:297 build/movie/index.js:13
 #: build/movie/metabox.js:13
 msgid "Synced with TMDb"
 msgstr "Synchronisé avec TMDb"
 
 #. translators: %s: TMDb rating out of 10
-#: blocks/movie/editor/index.js:255 build/movie/index.js:14
+#: blocks/movie/editor/index.js:303 build/movie/index.js:14
 #: build/movie/metabox.js:14
 msgid "TMDb rating %s/10"
 msgstr "Note TMDb %s/10"
 
-#: blocks/movie/editor/index.js:269 build/movie/index.js:14
+#: blocks/movie/editor/index.js:317 build/movie/index.js:14
 #: build/movie/metabox.js:14
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: blocks/movie/editor/index.js:277 build/movie/index.js:14
+#: blocks/movie/editor/index.js:325 build/movie/index.js:14
 #: build/movie/metabox.js:14
 msgid "Change movie"
 msgstr "Changer de film"
 
-#: blocks/movie/editor/index.js:294 build/movie/index.js:14
-#: build/movie/metabox.js:14
-msgid "Done"
-msgstr "Terminé"
-
-#: blocks/movie/editor/index.js:324 build/movie/index.js:14
+#: blocks/movie/editor/index.js:349 build/movie/index.js:14
 #: build/movie/metabox.js:14
 msgid "Crew"
 msgstr "Équipe technique"
 
-#: blocks/movie/editor/my-details.js:186 build/movie/index.js:14
+#: blocks/movie/editor/my-details.js:71 build/movie/index.js:14
 #: build/movie/metabox.js:14
 msgid "Your own details: TMDb never changes them."
 msgstr "Vos propres détails : TMDb ne les modifie jamais."

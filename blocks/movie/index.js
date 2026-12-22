@@ -14,7 +14,7 @@ import { registerPlugin } from '@wordpress/plugins';
 import metadata from './block.json';
 import Edit from './edit';
 import MyDetails from './editor/my-details';
-import { DETAILS } from './editor/settings';
+import { DETAILS, FIELDS } from './editor/settings';
 import useSaveLock from './use-save-lock';
 import './editor.css';
 
@@ -74,7 +74,8 @@ registerPlugin( 'wpmovielibrary-movie-block', { render: AutoInsert } );
 
 /*
  * The user's details in the movie inspector, in place of core's panels for
- * their taxonomies.
+ * their taxonomies. Those of the taxonomies the movie editor has fields for
+ * are removed too.
  */
 function Details() {
 	const { postId, postType } = useSelect( ( select ) => {
@@ -91,7 +92,7 @@ function Details() {
 
 	useEffect( () => {
 		if ( isMovie ) {
-			DETAILS.forEach( ( { name } ) =>
+			[ ...DETAILS, ...FIELDS ].forEach( ( { name } ) =>
 				removeEditorPanel( `taxonomy-panel-${ name }` )
 			);
 		}

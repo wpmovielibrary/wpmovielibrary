@@ -197,11 +197,13 @@ class Library {
 		require_once WPMOLY_PATH . 'includes/tmdb/class-images.php';
 		require_once WPMOLY_PATH . 'includes/import/class-manager.php';
 		require_once WPMOLY_PATH . 'includes/import/class-enrichment.php';
+		require_once WPMOLY_PATH . 'includes/import/class-term-backfill.php';
 		require_once WPMOLY_PATH . 'includes/query/class-movies.php';
 		require_once WPMOLY_PATH . 'includes/rest/class-controller.php';
 
 		REST\Controller::get_instance();
 		TMDb\Images::get_instance();
+		Import\Term_Backfill::get_instance();
 
 		// Register the dashboard taxonomy statistics cache invalidation. Done
 		// here — always, not just in the admin — so movie saves and term changes
