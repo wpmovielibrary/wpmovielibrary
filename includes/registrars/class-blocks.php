@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use WPMovieLibrary\Settings;
+
 /**
  * Register the plugin's blocks from their build (`build/{block}/block.json`,
  * built from `blocks/` by `npm run build`).
@@ -126,6 +128,8 @@ class Blocks {
 	 *
 	 * @return array {
 	 *     @type string $metaPrefix Prefix of the movie meta keys.
+	 *     @type string $country    Country setting (ISO 3166-1), of the local
+	 *                              release date and certification.
 	 *     @type array  $taxonomies Taxonomy `name` and REST base (`rest`) by
 	 *                              unprefixed taxonomy key.
 	 * }
@@ -145,6 +149,7 @@ class Blocks {
 
 		return [
 			'metaPrefix' => Post_Meta::PREFIX,
+			'country'    => strtoupper( (string) Settings::get_instance()->get( 'tmdb.country' ) ),
 			'taxonomies' => $taxonomies,
 		];
 	}

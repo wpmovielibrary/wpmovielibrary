@@ -331,22 +331,7 @@ class Mapper {
 	 */
 	private function local_release( array $countries ) : array {
 
-		$country = strtoupper( (string) Settings::get_instance()->get( 'tmdb.country' ) );
-
-		/**
-		 * Filter the country whose release is used when the country setting
-		 * has none.
-		 *
-		 * @since 3.0.0
-		 *
-		 * @param string $country ISO 3166-1 code; empty for no fallback. Default `US`.
-		 */
-		$fallback = strtoupper( (string) apply_filters( 'wpmovielibrary/tmdb/fallback_country', 'US' ) );
-
-		$releases = $this->country_releases( $countries, $country );
-		if ( empty( $releases ) && '' !== $fallback && $fallback !== $country ) {
-			$releases = $this->country_releases( $countries, $fallback );
-		}
+		$releases = $this->country_releases( $countries, $this->release_country( $countries ) );
 
 		if ( empty( $releases ) ) {
 			return [ 'date' => '', 'certification' => '' ];
@@ -375,6 +360,42 @@ class Mapper {
 			'date'          => substr( (string) ( $release['release_date'] ?? '' ), 0, 10 ),
 			'certification' => (string) ( $release['certification'] ?? '' ),
 		];
+	}
+
+	/**
+	 * The country whose release gives the local release date and the
+	 * certification: the country setting, else the fallback country.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array  $countries TMDb `release_dates.results`.
+	 * @param string $country   Country asked for, ISO 3166-1. Default: the setting.
+	 *
+	 * @return string ISO 3166-1 code; empty when neither has a release.
+	 */
+	public function release_country( array $countries, string $country = '' ) : string {
+
+		$country = strtoupper( $country ?: (string) Settings::get_instance()->get( 'tmdb.country' ) );
+
+		/**
+		 * Filter the country whose release is used when the country setting
+		 * has none.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param string $country ISO 3166-1 code; empty for no fallback. Default `US`.
+		 */
+		$fallback = strtoupper( (string) apply_filters( 'wpmovielibrary/tmdb/fallback_country', 'US' ) );
+
+		foreach ( [ $country, $fallback ] as $code ) {
+			if ( '' !== $code && $this->country_releases( $countries, $code ) ) {
+				return $code;
+			}
+		}
+
+		return '';
 	}
 
 	/**

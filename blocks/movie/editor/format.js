@@ -73,16 +73,17 @@ export function date( value ) {
 	);
 }
 
-export function language( code ) {
+function displayName( type, code ) {
 	if ( ! code ) {
 		return '';
 	}
 	try {
-		return (
-			new Intl.DisplayNames( LOCALE, { type: 'language' } ).of( code ) ||
-			code
-		);
+		return new Intl.DisplayNames( LOCALE, { type } ).of( code ) || code;
 	} catch {
 		return code;
 	}
 }
+
+export const language = ( code ) => displayName( 'language', code );
+
+export const country = ( code ) => displayName( 'region', code );

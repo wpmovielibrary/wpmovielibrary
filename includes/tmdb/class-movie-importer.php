@@ -356,6 +356,8 @@ class Movie_Importer {
 	 * @return array|null {
 	 *     @type array $meta  Mapped meta values by unprefixed key.
 	 *     @type array $terms Term names by unprefixed taxonomy key, in order.
+	 *     @type string $release_country Country of the local release date and
+	 *                                   certification (ISO 3166-1), or empty.
 	 * } Or null without a snapshot.
 	 */
 	public function values( int $post_id ) {
@@ -368,8 +370,13 @@ class Movie_Importer {
 		$data = $this->mapped( $snapshot );
 
 		return [
-			'meta'  => $data['meta'],
-			'terms' => array_map( [ $this, 'names' ], $data['terms'] ),
+			'meta'            => $data['meta'],
+			'terms'           => array_map( [ $this, 'names' ], $data['terms'] ),
+			// With the country setting of the import, as the stored values.
+			'release_country' => Mapper::get_instance()->release_country(
+				(array) ( $snapshot['release_dates']['results'] ?? [] ),
+				(string) ( $snapshot['_fetched']['country'] ?? '' )
+			),
 		];
 	}
 

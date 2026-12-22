@@ -13,6 +13,8 @@
 	--wpmovielibrary-line: #e2e6ea;
 
 	box-sizing: border-box;
+	max-width: 80rem;
+	margin: 0 auto;
 	overflow: hidden;
 	border: 1px solid var(--wpmovielibrary-line);
 	border-radius: 6px;
@@ -278,8 +280,15 @@
 	align-items: center;
 }
 
-.wpmovielibrary-editor-section__tools .components-select-control {
-	min-width: 180px;
+.wpmovielibrary-editor-section__tools .components-button,
+.wpmovielibrary-editor-section__tools .components-select-control select {
+	color: var(--wpmovielibrary-muted);
+	font-size: 12px;
+}
+
+.wpmovielibrary-editor-section__tools .components-button:hover,
+.wpmovielibrary-editor-section__tools .components-select-control select:hover {
+	color: var(--wp-admin-theme-color, #3858e9);
 }
 
 .wpmovielibrary-editor-section__body {
@@ -296,7 +305,7 @@
 
 .wpmovielibrary-details {
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 	gap: 8px 40px;
 }
 
@@ -328,6 +337,20 @@
 
 .wpmovielibrary-details__value {
 	overflow-wrap: anywhere;
+}
+
+.wpmovielibrary-details__country {
+	display: inline-block;
+	margin-inline-start: 8px;
+	padding: 0 5px;
+	border: 1px solid var(--wpmovielibrary-line);
+	border-radius: 3px;
+	color: var(--wpmovielibrary-muted);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 16px;
+	vertical-align: 1px;
 }
 
 .wpmovielibrary-details__empty {
@@ -445,6 +468,61 @@
 	gap: 10px;
 	align-items: center;
 	margin-top: 16px;
+}
+
+/* Crew. */
+
+.wpmovielibrary-crew > .wpmovielibrary-editor-hint {
+	margin-bottom: 14px;
+}
+
+.wpmovielibrary-crew__departments {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 24px;
+}
+
+.wpmovielibrary-movie-editor .wpmovielibrary-crew__departments h3 {
+	margin: 0 0 8px;
+	padding: 0;
+	font-family: inherit;
+}
+
+.wpmovielibrary-crew__person {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	margin: 0 0 8px;
+	font-size: 13px;
+	line-height: 1.3;
+}
+
+.wpmovielibrary-crew__person a {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.wpmovielibrary-crew__person a:hover,
+.wpmovielibrary-crew__person a:focus {
+	color: var(--wp-admin-theme-color, #3858e9);
+	text-decoration: underline;
+}
+
+.wpmovielibrary-crew__picture {
+	flex: none;
+	width: 40px;
+	height: 40px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: #d7dde2;
+}
+
+.wpmovielibrary-crew__picture img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 20%;
 }
 
 /* Images. */

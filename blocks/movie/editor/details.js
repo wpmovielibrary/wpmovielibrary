@@ -9,9 +9,10 @@ import {
 	TextareaControl,
 	Tooltip,
 } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import * as format from './format';
+import { COUNTRY } from './settings';
 
 const FIELDS = () => [
 	// Main column.
@@ -42,6 +43,7 @@ const FIELDS = () => [
 	{
 		key: 'local_release_date',
 		label: __( 'Local release date', 'wpmovielibrary' ),
+		local: true,
 		type: 'date',
 		display: format.date,
 	},
@@ -56,6 +58,7 @@ const FIELDS = () => [
 	{
 		key: 'certification',
 		label: __( 'Certification', 'wpmovielibrary' ),
+		local: true,
 	},
 	{
 		key: 'original_language',
@@ -111,6 +114,35 @@ function cast( type, value ) {
 	return '' === value ? null : Number( value );
 }
 
+// The country a local value is from. A code, not a flag emoji: Windows
+// browsers do not draw those.
+function Country( { code } ) {
+	if ( ! code ) {
+		return null;
+	}
+	const name = format.country( code );
+	const text =
+		COUNTRY && code !== COUNTRY
+			? sprintf(
+					/* translators: 1: country the value is from, 2: country in the settings */
+					__(
+						'%1$s release (country in the settings: %2$s)',
+						'wpmovielibrary'
+					),
+					name,
+					format.country( COUNTRY )
+				)
+			: name;
+	return (
+		<Tooltip text={ text }>
+			<span className="wpmovielibrary-details__country">
+				<span aria-hidden="true">{ code }</span>
+				<span className="screen-reader-text">{ text }</span>
+			</span>
+		</Tooltip>
+	);
+}
+
 function Value( { field, value } ) {
 	if (
 		null === value ||
@@ -132,8 +164,20 @@ function Value( { field, value } ) {
 	return text;
 }
 
-function Field( { field, value, tmdb, editing, onChange } ) {
+function Field( { field, value, tmdb, releaseCountry, editing, onChange } ) {
 	const edited = undefined !== tmdb && ! same( value, tmdb );
+	// TMDb's value may be another country's; one typed by the user is meant
+	// for the country in the settings.
+	const country =
+		field.local && value ? (
+			<Country
+				code={
+					undefined !== tmdb && ! edited && releaseCountry
+						? releaseCountry
+						: COUNTRY
+				}
+			/>
+		) : null;
 	const status =
 		undefined === tmdb ? null : (
 			<span
@@ -180,6 +224,7 @@ function Field( { field, value, tmdb, editing, onChange } ) {
 					}
 				/>
 				{ status }
+				{ country }
 			</div>
 		);
 	}
@@ -205,6 +250,7 @@ function Field( { field, value, tmdb, editing, onChange } ) {
 			</div>
 			<div className="wpmovielibrary-details__value">
 				<Value field={ field } value={ value } />
+				{ country }
 			</div>
 		</div>
 	);
@@ -219,6 +265,7 @@ export default function Details( { meta, setMeta, values, genres, editing } ) {
 			field={ field }
 			value={ meta[ field.key ] }
 			tmdb={ tmdb ? tmdb[ field.key ] : undefined }
+			releaseCountry={ values?.release_country }
 			editing={ editing }
 			onChange={ ( value ) => setMeta( { [ field.key ]: value } ) }
 		/>
@@ -228,6 +275,9 @@ export default function Details( { meta, setMeta, values, genres, editing } ) {
 		<div
 			className={ `wpmovielibrary-details${ editing ? ' is-editing' : '' }` }
 		>
+			<div className="wpmovielibrary-details__side">
+				{ fields.filter( ( f ) => 'main' !== f.column ).map( render ) }
+			</div>
 			<div className="wpmovielibrary-details__main">
 				{ fields.filter( ( f ) => 'main' === f.column ).map( render ) }
 				{ ! editing && genres.length ? (
@@ -244,9 +294,6 @@ export default function Details( { meta, setMeta, values, genres, editing } ) {
 						</div>
 					</div>
 				) : null }
-			</div>
-			<div className="wpmovielibrary-details__side">
-				{ fields.filter( ( f ) => 'main' !== f.column ).map( render ) }
 			</div>
 		</div>
 	);

@@ -10,6 +10,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { language } from './format';
+import Section from './section';
 import { TMDB_IMAGES } from './settings';
 
 // TMDb marks images without text with no language.
@@ -41,7 +42,7 @@ function imageLabel( type, image, index, total ) {
 	].join( ', ' );
 }
 
-export function languages( list ) {
+function languages( list ) {
 	const codes = [
 		...new Set( list.map( ( image ) => image.iso_639_1 || NONE ) ),
 	];
@@ -57,24 +58,157 @@ export function languages( list ) {
 	];
 }
 
-export function LanguageFilter( { list, value, onChange } ) {
+// Minimum widths worth telling apart.
+const WIDTHS = {
+	poster: [ 1000, 2000 ],
+	backdrop: [ 1920, 3840 ],
+};
+
+function widths( type, list ) {
+	return [
+		{ value: '', label: __( 'All sizes', 'wpmovielibrary' ) },
+		...WIDTHS[ type ]
+			.filter(
+				( width ) =>
+					list.some( ( image ) => image.width >= width ) &&
+					list.some( ( image ) => image.width < width )
+			)
+			.map( ( width ) => ( {
+				value: String( width ),
+				label: sprintf(
+					/* translators: %d: width in pixels */
+					__( '%d px wide or more', 'wpmovielibrary' ),
+					width
+				),
+			} ) ),
+	];
+}
+
+const RATIOS = {
+	'2:3': 2 / 3,
+	'27:40': 27 / 40,
+	'5:7': 5 / 7,
+	'3:4': 3 / 4,
+	'1:1': 1,
+	'4:3': 4 / 3,
+	'16:9': 16 / 9,
+};
+const OTHER = 'other';
+
+// Nearly equal: a few pixels are often cropped.
+function ratio( image ) {
+	const value = image.width / image.height;
+	return (
+		Object.keys( RATIOS ).find(
+			( key ) => Math.abs( value / RATIOS[ key ] - 1 ) < 0.006
+		) || OTHER
+	);
+}
+
+function ratios( list ) {
+	const found = new Set( list.map( ratio ) );
+	return [
+		{ value: '', label: __( 'All ratios', 'wpmovielibrary' ) },
+		...[ ...Object.keys( RATIOS ), OTHER ]
+			.filter( ( key ) => found.has( key ) )
+			.map( ( key ) => ( {
+				value: key,
+				label:
+					OTHER === key
+						? __( 'Other ratios', 'wpmovielibrary' )
+						: key,
+			} ) ),
+	];
+}
+
+// Shown only when it can tell images apart: "all" and one choice cannot,
+// but for sizes, whose choices are thresholds.
+function Filter( { label, value, options, least = 3, onChange } ) {
+	if ( options.length < least ) {
+		return null;
+	}
 	return (
 		<SelectControl
 			__nextHasNoMarginBottom
-			__next40pxDefaultSize
 			hideLabelFromVision
-			label={ __( 'Language', 'wpmovielibrary' ) }
+			size="small"
+			variant="minimal"
+			label={ label }
 			value={ value }
-			options={ languages( list ) }
+			options={ options }
 			onChange={ onChange }
 		/>
 	);
 }
 
-export default function Images( {
+/**
+ * The posters or backdrops section, with its filters.
+ *
+ * @param {Object} props
+ * @param {string} props.type  `poster` or `backdrop`.
+ * @param {string} props.title Section title.
+ * @param {Array}  props.list  Images of the snapshot.
+ */
+export default function ImagesSection( { type, title, list, ...props } ) {
+	const [ filters, setFilters ] = useState( {
+		language: '',
+		width: '',
+		ratio: '',
+	} );
+	const set = ( key ) => ( value ) =>
+		setFilters( { ...filters, [ key ]: value } );
+
+	const shown = list.filter(
+		( image ) =>
+			( ! filters.language ||
+				( image.iso_639_1 || NONE ) === filters.language ) &&
+			( ! filters.width || image.width >= Number( filters.width ) ) &&
+			( ! filters.ratio || ratio( image ) === filters.ratio )
+	);
+
+	return (
+		<Section
+			title={ title }
+			count={
+				shown.length < list.length
+					? `${ shown.length } / ${ list.length }`
+					: list.length
+			}
+			className={ `is-${ type }s` }
+			initialOpen={ false }
+			tools={
+				<>
+					<Filter
+						label={ __( 'Language', 'wpmovielibrary' ) }
+						value={ filters.language }
+						options={ languages( list ) }
+						onChange={ set( 'language' ) }
+					/>
+					<Filter
+						label={ __( 'Size', 'wpmovielibrary' ) }
+						value={ filters.width }
+						options={ widths( type, list ) }
+						least={ 2 }
+						onChange={ set( 'width' ) }
+					/>
+					<Filter
+						label={ __( 'Ratio', 'wpmovielibrary' ) }
+						value={ filters.ratio }
+						options={ ratios( list ) }
+						onChange={ set( 'ratio' ) }
+					/>
+				</>
+			}
+		>
+			<Images type={ type } list={ list } shown={ shown } { ...props } />
+		</Section>
+	);
+}
+
+function Images( {
 	type,
 	list,
-	filter,
+	shown,
 	downloaded,
 	currentId,
 	pickImage,
@@ -82,10 +216,6 @@ export default function Images( {
 } ) {
 	const [ busy, setBusy ] = useState( '' );
 	const [ error, setError ] = useState( '' );
-
-	const shown = filter
-		? list.filter( ( image ) => ( image.iso_639_1 || NONE ) === filter )
-		: list;
 
 	const pick = async ( path ) => {
 		setBusy( path );
@@ -128,6 +258,14 @@ export default function Images( {
 							'wpmovielibrary'
 						) }
 			</p>
+			{ ! shown.length ? (
+				<p>
+					{ __(
+						'No image matches these filters.',
+						'wpmovielibrary'
+					) }
+				</p>
+			) : null }
 			<ul className={ `wpmovielibrary-images__grid is-${ type }` }>
 				{ shown.map( ( image, index ) => {
 					const attachment = downloaded[ image.file_path ];

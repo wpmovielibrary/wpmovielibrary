@@ -1,6 +1,6 @@
 /**
  * The movie editor: everything about a movie in one place (headbox,
- * details, cast, posters, backdrops), after the 3.0.0-beta editor.
+ * details, cast, crew, posters, backdrops), after the 3.0.0-beta editor.
  *
  * It only needs a movie id and core-data: no block editor API, so that it
  * can be mounted elsewhere than in the movie block: the classic editor's
@@ -12,10 +12,11 @@ import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import Casting from './casting';
+import Crew from './crew';
 import Details from './details';
 import Headbox from './headbox';
 import Rating from './rating';
-import Images, { LanguageFilter } from './images';
+import ImagesSection from './images';
 import Search from './search';
 import Section from './section';
 import { TMDB_IMAGES } from './settings';
@@ -44,13 +45,13 @@ const KEPT = () => ( {
 } );
 
 /**
- * @param {Object}   props
- * @param {number}   props.postId Movie id.
+ * @param {Object}                  props
+ * @param {number}                  props.postId Movie id.
  * @param {function(boolean): void} props.onBusy Called with true while the movie is written
- *                                outside the editor's store (import, image
- *                                download), false after: whoever mounts the
- *                                editor stops saves meanwhile, or a save
- *                                would write the stale values back.
+ *                                               outside the editor's store (import, image
+ *                                               download), false after: whoever mounts the
+ *                                               editor stops saves meanwhile, or a save
+ *                                               would write the stale values back.
  */
 export default function MovieEditor( { postId, onBusy } ) {
 	const movie = useMovie( postId );
@@ -58,8 +59,6 @@ export default function MovieEditor( { postId, onBusy } ) {
 	const [ editing, setEditing ] = useState( false );
 	const [ busy, setBusy ] = useState( false );
 	const [ notice, setNotice ] = useState( null );
-	const [ posterLanguage, setPosterLanguage ] = useState( '' );
-	const [ backdropLanguage, setBackdropLanguage ] = useState( '' );
 
 	const tmdbId = Number( movie.meta.tmdb_id ) || 0;
 	const snapshot = movie.snapshot;
@@ -174,6 +173,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 	const posters = snapshot?.images?.posters || [];
 	const backdrops = snapshot?.images?.backdrops || [];
 	const cast = snapshot?.credits?.cast || [];
+	const crew = snapshot?.credits?.crew || [];
 
 	return (
 		<div className="wpmovielibrary-movie-editor">
@@ -285,8 +285,8 @@ export default function MovieEditor( { postId, onBusy } ) {
 				className="is-details"
 				tools={
 					<Button
-						variant={ editing ? 'primary' : 'secondary' }
-						size="compact"
+						variant={ editing ? 'secondary' : 'tertiary' }
+						size="small"
 						icon={ editing ? 'yes' : 'edit' }
 						onClick={ () => setEditing( ! editing ) }
 					>
@@ -319,60 +319,41 @@ export default function MovieEditor( { postId, onBusy } ) {
 				</Section>
 			) : null }
 
-			{ snapshot ? (
+			{ crew.length ? (
 				<Section
-					title={ __( 'Posters', 'wpmovielibrary' ) }
-					count={ posters.length }
-					className="is-posters"
-					initialOpen={ false }
-					tools={
-						posters.length ? (
-							<LanguageFilter
-								list={ posters }
-								value={ posterLanguage }
-								onChange={ setPosterLanguage }
-							/>
-						) : null
-					}
+					title={ __( 'Crew', 'wpmovielibrary' ) }
+					className="is-crew"
 				>
-					<Images
-						type="poster"
-						list={ posters }
-						filter={ posterLanguage }
-						downloaded={ movie.images }
-						currentId={ movie.featuredId }
-						pickImage={ pickImage }
-						disabled={ busy || stale }
-					/>
+					<Crew crew={ crew } />
 				</Section>
 			) : null }
 
 			{ snapshot ? (
-				<Section
+				<ImagesSection
+					// Another movie, other filters.
+					key={ `poster-${ tmdbId }` }
+					type="poster"
+					title={ __( 'Posters', 'wpmovielibrary' ) }
+					list={ posters }
+					downloaded={ movie.images }
+					currentId={ movie.featuredId }
+					pickImage={ pickImage }
+					disabled={ busy || stale }
+				/>
+			) : null }
+
+			{ snapshot ? (
+				<ImagesSection
+					// Another movie, other filters.
+					key={ `backdrop-${ tmdbId }` }
+					type="backdrop"
 					title={ __( 'Backdrops', 'wpmovielibrary' ) }
-					count={ backdrops.length }
-					className="is-backdrops"
-					initialOpen={ false }
-					tools={
-						backdrops.length ? (
-							<LanguageFilter
-								list={ backdrops }
-								value={ backdropLanguage }
-								onChange={ setBackdropLanguage }
-							/>
-						) : null
-					}
-				>
-					<Images
-						type="backdrop"
-						list={ backdrops }
-						filter={ backdropLanguage }
-						downloaded={ movie.images }
-						currentId={ movie.backdropId }
-						pickImage={ pickImage }
-						disabled={ busy || stale }
-					/>
-				</Section>
+					list={ backdrops }
+					downloaded={ movie.images }
+					currentId={ movie.backdropId }
+					pickImage={ pickImage }
+					disabled={ busy || stale }
+				/>
 			) : null }
 		</div>
 	);

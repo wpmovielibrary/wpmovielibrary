@@ -8,4 +8,7 @@ export const META_PREFIX = settings.metaPrefix || '_wpmovielibrary_';
 
 export const TAXONOMIES = settings.taxonomies || {};
 
+// Country setting: whose release date and certification are the local ones.
+export const COUNTRY = settings.country || '';
+
 export const TMDB_IMAGES = 'https://image.tmdb.org/t/p/';
