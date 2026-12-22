@@ -1,5 +1,6 @@
 /**
- * The movie editor in the classic editor's meta box (`Admin\Metabox`).
+ * The movie editor and the user's details in the classic editor's meta boxes
+ * (`Admin\Metabox`).
  *
  * The classic form stays the only thing that saves the movie: the editor's
  * unsaved changes are added to it when it is sent, and `Admin\Metabox::save()`
@@ -16,6 +17,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { __, _x } from '@wordpress/i18n';
 
 import MovieEditor from './editor';
+import MyDetails from './editor/my-details';
 import { TAXONOMIES } from './editor/settings';
 import './editor.css';
 
@@ -277,13 +279,14 @@ function sendWithForm( form, postId, boxes ) {
  * routes.
  *
  * @param {HTMLFormElement} form The classic editor's form.
- * @return {function(boolean): void} Lock or unlock.
+ * @return {function(boolean): void} Lock or unlock. Locks add up: the form is
+ *         released when every one is.
  */
 function saveLock( form ) {
 	const BUTTONS = '#publish, #save-post, #post-preview';
-	let locked = false;
+	let locks = 0;
 	const hold = ( event ) => {
-		if ( locked ) {
+		if ( locks ) {
 			event.preventDefault();
 			event.stopImmediatePropagation();
 		}
@@ -303,10 +306,10 @@ function saveLock( form ) {
 	);
 
 	return ( lock ) => {
-		locked = lock;
+		locks = Math.max( 0, locks + ( lock ? 1 : -1 ) );
 		document.querySelectorAll( BUTTONS ).forEach( ( button ) => {
-			button.classList.toggle( 'disabled', lock );
-			button.setAttribute( 'aria-disabled', String( lock ) );
+			button.classList.toggle( 'disabled', locks > 0 );
+			button.setAttribute( 'aria-disabled', String( locks > 0 ) );
 		} );
 	};
 }
@@ -319,12 +322,18 @@ domReady( async () => {
 		return;
 	}
 
-	// Enter in a field of the editor must not send the form around it.
-	container.addEventListener( 'keydown', ( event ) => {
-		if ( 'Enter' === event.key && 'INPUT' === event.target.tagName ) {
-			event.preventDefault();
-		}
-	} );
+	const details = document.getElementById( 'wpmovielibrary-details-metabox' );
+
+	// Enter in a field of the editor must not send the form around it. On the
+	// parents: the components must see the event first, a token field ignores
+	// a prevented one.
+	for ( const element of [ container, details ] ) {
+		element?.parentElement.addEventListener( 'keydown', ( event ) => {
+			if ( 'Enter' === event.key && 'INPUT' === event.target.tagName ) {
+				event.preventDefault();
+			}
+		} );
+	}
 
 	const root = createRoot( container );
 	root.render( <Spinner /> );
@@ -359,7 +368,11 @@ domReady( async () => {
 	}
 	sendWithForm( form, postId, boxes );
 
-	root.render(
-		<MovieEditor postId={ postId } onBusy={ saveLock( form ) } />
-	);
+	const lock = saveLock( form );
+	root.render( <MovieEditor postId={ postId } onBusy={ lock } /> );
+	if ( details ) {
+		createRoot( details ).render(
+			<MyDetails postId={ postId } onBusy={ lock } />
+		);
+	}
 } );

@@ -4,14 +4,17 @@
  * theme's styles.
  */
 
-.wpmovielibrary-movie-editor {
+.wpmovielibrary-movie-editor,
+.wpmovielibrary-my-details {
 	--wpmovielibrary-accent: #0e7a6e;
 	--wpmovielibrary-night: #0a2a33;
 	--wpmovielibrary-glow: #34e8bd;
 	--wpmovielibrary-orange: #fd6f38;
 	--wpmovielibrary-muted: #6b7680;
 	--wpmovielibrary-line: #e2e6ea;
+}
 
+.wpmovielibrary-movie-editor {
 	box-sizing: border-box;
 	max-width: 80rem;
 	margin: 0 auto;
@@ -756,6 +759,23 @@
 
 .wpmovielibrary-rating__value .components-button.is-link {
 	font-size: 12px;
+}
+
+/* The user's details. */
+
+.wpmovielibrary-my-details {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.wpmovielibrary-my-details .wpmovielibrary-editor-hint {
+	margin: 0;
+}
+
+/* The gap spaces the fields; the block inspector adds a margin to some. */
+.wpmovielibrary-my-details.wpmovielibrary-my-details .components-base-control {
+	margin-bottom: 0;
 }
 
 /* Classic editor meta box: wp-admin styles the headings of its boxes. */

@@ -8,6 +8,11 @@ export const META_PREFIX = settings.metaPrefix || '_wpmovielibrary_';
 
 export const TAXONOMIES = settings.taxonomies || {};
 
+// The taxonomies of the user's own details (`my-details.js`).
+export const DETAILS = Object.values( TAXONOMIES ).filter(
+	( { details } ) => details
+);
+
 // Country setting: whose release date and certification are the local ones.
 export const COUNTRY = settings.country || '';
 

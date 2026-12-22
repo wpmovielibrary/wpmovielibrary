@@ -130,19 +130,27 @@ class Blocks {
 	 *     @type string $metaPrefix Prefix of the movie meta keys.
 	 *     @type string $country    Country setting (ISO 3166-1), of the local
 	 *                              release date and certification.
-	 *     @type array  $taxonomies Taxonomy `name` and REST base (`rest`) by
-	 *                              unprefixed taxonomy key.
+	 *     @type array  $taxonomies Taxonomies by unprefixed key: `name`, REST
+	 *                              base (`rest`), labels (`label`, `singular`),
+	 *                              whether it is one of the user's details
+	 *                              (`details`) and the user can assign its
+	 *                              terms (`assign`).
 	 * }
 	 */
 	public function editor_settings() : array {
 
 		$taxonomies = [];
-		foreach ( [ 'actor', 'director', 'genre' ] as $key ) {
+		$details    = Taxonomies::keys( 'details' );
+		foreach ( [ 'actor', 'director', 'genre', ...$details ] as $key ) {
 			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
-			if ( $taxonomy ) {
+			if ( $taxonomy && $taxonomy->show_in_rest && is_object_in_taxonomy( 'movie', $taxonomy->name ) ) {
 				$taxonomies[ $key ] = [
-					'name' => $taxonomy->name,
-					'rest' => $taxonomy->rest_base ?: $taxonomy->name,
+					'name'     => $taxonomy->name,
+					'rest'     => $taxonomy->rest_base ?: $taxonomy->name,
+					'label'    => $taxonomy->labels->name,
+					'singular' => $taxonomy->labels->singular_name,
+					'details'  => in_array( $key, $details, true ),
+					'assign'   => current_user_can( $taxonomy->cap->assign_terms ),
 				];
 			}
 		}

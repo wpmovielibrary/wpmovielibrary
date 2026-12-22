@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-22T13:52:15+00:00\n"
+"POT-Creation-Date: 2026-12-22T13:57:49+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -85,7 +85,12 @@ msgstr[1] "%s films"
 msgid "Movie"
 msgstr "Film"
 
-#: admin/class-metabox.php:161
+#: admin/class-metabox.php:165 blocks/movie/edit.js:38
+#: blocks/movie/index.js:103 build/movie/index.js:14
+msgid "My details"
+msgstr "Mes détails"
+
+#: admin/class-metabox.php:201
 msgid ""
 "The movie editor needs the REST API, which is turned off for movies on this "
 "site (show_in_rest). To use the classic editor and keep the REST API, use "
@@ -96,7 +101,7 @@ msgstr ""
 "REST, utilisez l’extension Classic Editor ou le filtre "
 "use_block_editor_for_post_type."
 
-#: admin/class-metabox.php:170
+#: admin/class-metabox.php:210
 msgid "The movie editor needs JavaScript."
 msgstr "L’éditeur de film a besoin de JavaScript."
 
@@ -4215,7 +4220,7 @@ msgid_plural "%s movies completed with TMDb."
 msgstr[0] "%s film complété avec TMDb."
 msgstr[1] "%s films complétés avec TMDb."
 
-#: blocks/movie/edit.js:52 build/movie/index.js:14
+#: blocks/movie/edit.js:26 build/movie/index.js:14
 msgid "The movie block only works in movies."
 msgstr "Le bloc film ne fonctionne que dans les films."
 
@@ -4569,6 +4574,11 @@ msgstr "Terminé"
 msgid "Crew"
 msgstr "Équipe technique"
 
+#: blocks/movie/editor/my-details.js:186 build/movie/index.js:14
+#: build/movie/metabox.js:14
+msgid "Your own details: TMDb never changes them."
+msgstr "Vos propres détails : TMDb ne les modifie jamais."
+
 #: blocks/movie/editor/rating.js:24 blocks/movie/editor/rating.js:29
 #: build/movie/index.js:4 build/movie/metabox.js:4
 msgid "Your rating"
@@ -4628,7 +4638,7 @@ msgstr "Réduire"
 msgid "Expand"
 msgstr "Déplier"
 
-#: blocks/movie/editor/use-movie.js:189 build/movie/index.js:10
+#: blocks/movie/editor/use-movie.js:197 build/movie/index.js:10
 #: build/movie/metabox.js:10
 msgid ""
 "The movie was saved from TMDb, but the editor could not load it again. "
@@ -4639,7 +4649,7 @@ msgstr ""
 "recharger. Rechargez la page avant de le modifier : enregistrer maintenant "
 "rétablirait les anciennes valeurs."
 
-#: blocks/movie/metabox.js:342 build/movie/metabox.js:14
+#: blocks/movie/metabox.js:351 build/movie/metabox.js:14
 msgid ""
 "The movie could not be loaded from the REST API. Reload the page to try "
 "again."

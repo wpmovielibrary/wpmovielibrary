@@ -3,11 +3,19 @@
  */
 import { registerBlockType, createBlock } from '@wordpress/blocks';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
+import {
+	PluginDocumentSettingPanel,
+	store as editorStore,
+} from '@wordpress/editor';
 import { useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { registerPlugin } from '@wordpress/plugins';
 
 import metadata from './block.json';
 import Edit from './edit';
+import MyDetails from './editor/my-details';
+import { DETAILS } from './editor/settings';
+import useSaveLock from './use-save-lock';
 import './editor.css';
 
 registerBlockType( metadata.name, {
@@ -63,3 +71,40 @@ function AutoInsert() {
 }
 
 registerPlugin( 'wpmovielibrary-movie-block', { render: AutoInsert } );
+
+/*
+ * The user's details in the movie inspector, in place of core's panels for
+ * their taxonomies.
+ */
+function Details() {
+	const { postId, postType } = useSelect( ( select ) => {
+		// The widgets and customizer editors have no core/editor store.
+		const editor = select( 'core/editor' );
+		return {
+			postId: editor?.getCurrentPostId(),
+			postType: editor?.getCurrentPostType(),
+		};
+	}, [] );
+	const isMovie = 'movie' === postType;
+	const { removeEditorPanel } = useDispatch( editorStore );
+	const lock = useSaveLock( 'wpmovielibrary-movie-details' );
+
+	useEffect( () => {
+		if ( isMovie ) {
+			DETAILS.forEach( ( { name } ) =>
+				removeEditorPanel( `taxonomy-panel-${ name }` )
+			);
+		}
+	}, [ isMovie, removeEditorPanel ] );
+
+	return isMovie ? (
+		<PluginDocumentSettingPanel
+			name="wpmovielibrary-my-details"
+			title={ __( 'My details', 'wpmovielibrary' ) }
+		>
+			<MyDetails postId={ postId } onBusy={ lock } />
+		</PluginDocumentSettingPanel>
+	) : null;
+}
+
+registerPlugin( 'wpmovielibrary-my-details', { render: Details } );

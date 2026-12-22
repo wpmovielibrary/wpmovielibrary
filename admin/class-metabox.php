@@ -19,7 +19,7 @@ use WPMovieLibrary\Registrars\Post_Meta;
 use WPMovieLibrary\Registrars\Taxonomies;
 
 /**
- * The movie editor in a meta box, for movies edited without the block editor
+ * The movie editor and the user's details in meta boxes, for movies edited without the block editor
  * (Classic Editor plugin, or a site that turned the block editor off for
  * movies). Nothing is loaded when the block editor is used.
  *
@@ -134,6 +134,8 @@ class Metabox {
 			return;
 		}
 
+		$this->register_details();
+
 		$asset = require $asset;
 
 		wp_enqueue_script( self::HANDLE, WPMOLY_URL . 'build/movie/metabox.js', $asset['dependencies'], $asset['version'], true );
@@ -142,6 +144,44 @@ class Metabox {
 
 		wp_enqueue_style( self::HANDLE, WPMOLY_URL . 'build/movie/metabox.css', [ 'wp-components' ], $asset['version'] );
 		wp_style_add_data( self::HANDLE, 'rtl', 'replace' );
+	}
+
+	/**
+	 * Add the box of the user's details below the "Publish" box, in place of
+	 * core's boxes for their taxonomies.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 */
+	private function register_details() {
+
+		global $wp_meta_boxes;
+
+		foreach ( Taxonomies::names( 'details' ) as $name ) {
+			remove_meta_box( "tagsdiv-{$name}", 'movie', 'side' );
+		}
+
+		add_meta_box( 'wpmovielibrary-details', __( 'My details', 'wpmovielibrary' ), [ $this, 'render_details' ], 'movie', 'side', 'core' );
+
+		// Core has no way to choose a place: move it up from the end.
+		$boxes = $wp_meta_boxes['movie']['side']['core'] ?? [];
+		if ( isset( $boxes['submitdiv'], $boxes['wpmovielibrary-details'] ) ) {
+			$first = array_intersect_key( $boxes, [ 'submitdiv' => true ] ) + array_intersect_key( $boxes, [ 'wpmovielibrary-details' => true ] );
+			$wp_meta_boxes['movie']['side']['core'] = $first + $boxes; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		}
+	}
+
+	/**
+	 * Render the box of the user's details: its container.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 */
+	public function render_details() {
+
+		echo '<div id="wpmovielibrary-details-metabox"></div>';
 	}
 
 	/**
@@ -246,7 +286,7 @@ class Metabox {
 	 */
 	private function save_terms( int $post_id, array $terms ) {
 
-		foreach ( [ 'actor', 'director', 'genre' ] as $key ) {
+		foreach ( [ 'actor', 'director', 'genre', ...Taxonomies::keys( 'details' ) ] as $key ) {
 			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
 			if ( ! $taxonomy || ! isset( $terms[ $key ] ) || ! is_array( $terms[ $key ] ) || ! current_user_can( $taxonomy->cap->assign_terms ) ) {
 				continue;

@@ -15,7 +15,7 @@ import { META_PREFIX, TAXONOMIES } from './settings';
 const EMPTY = [];
 
 // Terms of one taxonomy on the edited movie: ids (edited) and their records.
-function useTerms( postId, key ) {
+export function useTerms( postId, key ) {
 	const taxonomy = TAXONOMIES[ key ] || {};
 	const [ ids, setIds ] = useEntityProp(
 		'postType',
@@ -48,29 +48,15 @@ function useTerms( postId, key ) {
 	};
 }
 
-export function useMovie( postId ) {
+// The movie's meta by unprefixed key, their setter (changed keys only), and
+// the raw values.
+export function useMeta( postId ) {
 	const [ rawMeta, setRawMeta ] = useEntityProp(
 		'postType',
 		'movie',
 		'meta',
 		postId
 	);
-	const [ title, setTitle ] = useEntityProp(
-		'postType',
-		'movie',
-		'title',
-		postId
-	);
-	const [ featuredId, setFeaturedId ] = useEntityProp(
-		'postType',
-		'movie',
-		'featured_media',
-		postId
-	);
-
-	const actors = useTerms( postId, 'actor' );
-	const directors = useTerms( postId, 'director' );
-	const genres = useTerms( postId, 'genre' );
 
 	// Meta are registered prefixed; the editor works with unprefixed keys,
 	// as the importer and mapper do.
@@ -92,6 +78,28 @@ export function useMovie( postId ) {
 				] )
 			),
 		} );
+
+	return [ meta, setMeta, rawMeta ];
+}
+
+export function useMovie( postId ) {
+	const [ meta, setMeta, rawMeta ] = useMeta( postId );
+	const [ title, setTitle ] = useEntityProp(
+		'postType',
+		'movie',
+		'title',
+		postId
+	);
+	const [ featuredId, setFeaturedId ] = useEntityProp(
+		'postType',
+		'movie',
+		'featured_media',
+		postId
+	);
+
+	const actors = useTerms( postId, 'actor' );
+	const directors = useTerms( postId, 'director' );
+	const genres = useTerms( postId, 'genre' );
 
 	const backdropId = Number( meta.backdrop_id ) || 0;
 
