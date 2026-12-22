@@ -679,3 +679,13 @@
 .wpmovielibrary-rating__value .components-button.is-link {
 	font-size: 12px;
 }
+
+/* Classic editor meta box: wp-admin styles the headings of its boxes. */
+
+#poststuff .wpmovielibrary-headbox__title {
+	margin: 0;
+	padding: 0;
+	font-size: 30px;
+	font-weight: 800;
+	line-height: 1.15;
+}

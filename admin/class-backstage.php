@@ -16,6 +16,7 @@ use WPMovieLibrary\Admin\About as AboutPage;
 use WPMovieLibrary\Admin\Dashboard;
 use WPMovieLibrary\Admin\Settings as SettingsPage;
 use WPMovieLibrary\Admin\Importer;
+use WPMovieLibrary\Admin\Metabox;
 use WPMovieLibrary\Admin\Movies as MoviesPage;
 use WPMovieLibrary\Admin\Permalinks;
 use WPMovieLibrary\Migration\Migration;
@@ -136,6 +137,9 @@ class Backstage {
 		require_once WPMOLY_PATH . 'admin/pages/class-movies.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-permalinks.php';
 		require_once WPMOLY_PATH . 'admin/pages/class-about.php';
+		require_once WPMOLY_PATH . 'admin/class-metabox.php';
+
+		Metabox::get_instance();
 	}
 
 	/**

@@ -1,6 +1,6 @@
 /**
  * Movie data for the movie editor, through core-data only (no block editor
- * API), so that the editor can be mounted outside a block later: the edited
+ * API), so that the editor can be mounted outside a block: the edited
  * record, its meta, terms and images, the TMDb snapshot, and the plugin's
  * import and image routes.
  */

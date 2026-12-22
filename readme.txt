@@ -15,7 +15,7 @@ Manage your personal movie library: import movies from TMDb in one click or by w
 wpMovieLibrary turns your WordPress site into a movie library. Add a movie, pick it among TMDb's results, and its details, cast, poster and backdrop are filled in for you. Own hundreds of DVDs? Paste the list of titles, match them, and let the import queue do the rest.
 
 = Everything about a movie in one place =
-The movie editor is a block: search TMDb right from the movie, see what came from TMDb and what you edited, revert a field, choose the actors to keep, pick a poster or a backdrop among all of TMDb's images, and rate the movie. Refreshing a movie later never overwrites what you changed by hand.
+The movie editor is a block, or a meta box if you use the classic editor: search TMDb right from the movie, see what came from TMDb and what you edited, revert a field, choose the actors to keep, pick a poster or a backdrop among all of TMDb's images, and rate the movie. Refreshing a movie later never overwrites what you changed by hand.
 
 = Bulk import =
 Paste a list of titles, one per line, with the year or an IMDb id when you know them. Each becomes a draft, matched automatically when TMDb finds one obvious result; pick the right movie for the others in a few clicks, then queue them: data, poster, backdrop, published.
@@ -129,6 +129,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 = 3.0.0 =
 * Feature - New data model: TMDb data kept with each movie, typed details, shared taxonomies with a new Directors taxonomy. Version 2.1 libraries are migrated automatically, without changing anything 2.1 stored, so going back to 2.1.5 stays possible.
 * Feature - Movie editor block: TMDb search, per-field "from TMDb / edited" status and revert, cast selection, poster and backdrop picker, half-star rating, refresh without losing your edits.
+* Feature - The same movie editor in the classic editor, as a meta box, for sites that do not use the block editor.
 * Feature - New importer: paste a list of titles, automatic and bulk matching, import queue, log.
 * Feature - New movie list: search, filters, sortable columns, column choice, bulk actions; the classic list stays one click away.
 * Feature - Complete migrated movies from TMDb, from the dashboard, keeping your 2.1 values.

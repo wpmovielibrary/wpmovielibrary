@@ -2,7 +2,7 @@
 # Regenerates the translation files: the POT, then the shipped
 # translations (msgmerge onto the new POT), their .mo and the JSON files of
 # the scripts. Run from anywhere; needs WP-CLI and gettext. Build the block
-# first (`npm run build`): the JSON files are made for build/movie/index.js.
+# first (`npm run build`): the JSON files are made for the scripts in build/movie/.
 #
 # Development tool, not part of the release package.
 set -euo pipefail
@@ -19,8 +19,14 @@ trap 'rm -f "$MAP"' EXIT
 {
 	echo '{'
 	for f in $(find blocks -name '*.js' | sort); do
-		echo "\"$f\": [\"build/movie/index.js\"],"
+		case "$f" in
+			# The movie editor is in both scripts.
+			blocks/movie/editor/*) echo "\"$f\": [\"build/movie/index.js\", \"build/movie/metabox.js\"]," ;;
+			blocks/movie/metabox.js) echo "\"$f\": [\"build/movie/metabox.js\"]," ;;
+			*) echo "\"$f\": [\"build/movie/index.js\"]," ;;
+		esac
 	done
+	echo '"build/movie/metabox.js": ["build/movie/metabox.js"],'
 	echo '"build/movie/index.js": ["build/movie/index.js"],'
 	echo '"admin/assets/js/importer.js": ["admin/assets/js/importer.js"],'
 	echo '"admin/assets/js/movies.js": ["admin/assets/js/movies.js"]'

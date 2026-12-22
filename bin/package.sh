@@ -26,7 +26,7 @@ trap 'rm -rf "$STAGE"' EXIT
 rsync -a --exclude-from=.distignore ./ "$STAGE/wpmovielibrary/"
 
 # What the plugin cannot run without.
-for file in wpmovielibrary.php uninstall.php readme.txt build/movie/block.json build/movie/index.js build/movie/index.asset.php build/movie/render.php languages/wpmovielibrary.pot; do
+for file in wpmovielibrary.php uninstall.php readme.txt build/movie/block.json build/movie/index.js build/movie/index.asset.php build/movie/render.php build/movie/metabox.js build/movie/metabox.asset.php build/movie/metabox.css languages/wpmovielibrary.pot; do
 	if [[ ! -s "$STAGE/wpmovielibrary/$file" ]]; then
 		echo "Missing from the package: $file" >&2
 		exit 1

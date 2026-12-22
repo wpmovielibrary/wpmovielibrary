@@ -3,8 +3,8 @@
  * details, cast, posters, backdrops), after the 3.0.0-beta editor.
  *
  * It only needs a movie id and core-data: no block editor API, so that it
- * can be mounted elsewhere than in the movie block (a classic editor
- * metabox, later, if asked for).
+ * can be mounted elsewhere than in the movie block: the classic editor's
+ * meta box does (`../metabox.js`).
  */
 import { Button, Notice } from '@wordpress/components';
 import { humanTimeDiff } from '@wordpress/date';

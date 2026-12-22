@@ -117,11 +117,12 @@ class Blocks {
 	}
 
 	/**
-	 * Settings of the movie editor: the names it must not hardcode.
+	 * Settings of the movie editor: the names it must not hardcode. Also
+	 * printed for the classic editor's meta box (`Admin\Metabox`).
 	 *
 	 * @since 3.0.0
 	 *
-	 * @access private
+	 * @access public
 	 *
 	 * @return array {
 	 *     @type string $metaPrefix Prefix of the movie meta keys.
@@ -129,7 +130,7 @@ class Blocks {
 	 *                              unprefixed taxonomy key.
 	 * }
 	 */
-	private function editor_settings() : array {
+	public function editor_settings() : array {
 
 		$taxonomies = [];
 		foreach ( [ 'actor', 'director', 'genre' ] as $key ) {
