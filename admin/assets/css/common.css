@@ -53,10 +53,6 @@
 	position: relative;
 }
 
-#wpadminbar .quicklinks #wp-admin-bar-wpmovielibrary-plugin {
-	background: 0 0;
-}
-
 body.edit-php.post-type-movie #wpadminbar,
 body[class*="page_wpmovielibrary-importer"] #wpadminbar {
 	display: block !important;

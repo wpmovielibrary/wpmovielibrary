@@ -196,7 +196,8 @@ class Admin_Bar {
 
 	/**
 	 * Menu icon: the logo mark as a mask, coloured as the other admin bar
-	 * icons. Inline on core's admin bar stylesheet, so it loads with the
+	 * icons; and the plugin group on the menu's own background, as in 2.1,
+	 * only the movies group standing out. Inline on core's admin bar stylesheet, so it loads with the
 	 * admin bar only.
 	 *
 	 * @since 3.0.0
@@ -212,7 +213,7 @@ class Admin_Bar {
 		$icon = 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( WPMOLY_PATH . 'admin/assets/images/menu-icon.svg' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
 
 		wp_add_inline_style( 'admin-bar', sprintf(
-			'#wpadminbar #wp-admin-bar-wpmovielibrary .ab-icon:before{content:"";display:block;width:20px;height:20px;margin-top:2px;background-color:currentColor;-webkit-mask:url("%1$s") center/contain no-repeat;mask:url("%1$s") center/contain no-repeat}',
+			'#wpadminbar #wp-admin-bar-wpmovielibrary .ab-icon:before{content:"";display:block;width:20px;height:20px;margin-top:2px;background-color:currentColor;-webkit-mask:url("%1$s") center/contain no-repeat;mask:url("%1$s") center/contain no-repeat}#wpadminbar .quicklinks #wp-admin-bar-wpmovielibrary-plugin{background:none}',
 			$icon
 		) );
 	}
