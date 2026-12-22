@@ -49,8 +49,7 @@ export function useTerms( postId, key ) {
 	};
 }
 
-// The movie's meta by unprefixed key, their setter (changed keys only), and
-// the raw values.
+// The movie's meta by unprefixed key, and their setter (changed keys only).
 export function useMeta( postId ) {
 	const [ rawMeta, setRawMeta ] = useEntityProp(
 		'postType',
@@ -80,11 +79,11 @@ export function useMeta( postId ) {
 			),
 		} );
 
-	return [ meta, setMeta, rawMeta ];
+	return [ meta, setMeta ];
 }
 
 export function useMovie( postId ) {
-	const [ meta, setMeta, rawMeta ] = useMeta( postId );
+	const [ meta, setMeta ] = useMeta( postId );
 	const [ title, setTitle ] = useEntityProp(
 		'postType',
 		'movie',
@@ -266,31 +265,59 @@ export function useMovie( postId ) {
 	);
 
 	/*
-	 * Use a TMDb image as the poster or the backdrop. Downloading it is
-	 * immediate (the media library); choosing it is an edit of the movie,
-	 * saved with it.
+	 * Download a TMDb image into the media library, unless the movie has it
+	 * already. The movie itself is not written: the image is only added to
+	 * the stored record's list, no need to load it again.
 	 */
-	const pickImage = useCallback(
+	const downloadImage = useCallback(
 		async ( type, path ) => {
-			let id = record?.tmdb_images?.[ path ]?.id;
-			if ( ! id ) {
-				const result = await apiFetch( {
-					path: `/wpmovielibrary/v1/movies/${ postId }/images`,
-					method: 'POST',
-					data: { type, path, featured: false },
-				} );
-				id = result.attachment_id;
-				await reloadAfterWrite();
+			const saved = () =>
+				registry
+					.select( coreStore )
+					.getEntityRecord( 'postType', 'movie', postId );
+			const known = saved()?.tmdb_images?.[ path ]?.id;
+			if ( known ) {
+				return known;
 			}
-			if ( 'poster' === type ) {
-				setFeaturedId( id );
-			} else {
-				setMeta( { backdrop_id: id } );
-			}
+			const { attachment_id: id, url } = await apiFetch( {
+				path: `/wpmovielibrary/v1/movies/${ postId }/images`,
+				method: 'POST',
+				data: { type, path, featured: false },
+			} );
+			// The record as it is now: other images may have come meanwhile.
+			const movie = saved();
+			receiveEntityRecords( 'postType', 'movie', {
+				...movie,
+				tmdb_images: {
+					...movie.tmdb_images,
+					[ path ]: { id, type, url },
+				},
+			} );
 			return id;
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[ postId, record, reloadAfterWrite, setFeaturedId, rawMeta ]
+		[ postId, registry, receiveEntityRecords ]
+	);
+
+	/*
+	 * Use a TMDb image as the poster or the backdrop, downloaded first when
+	 * needed: an edit of the movie, saved with it.
+	 */
+	const chooseImage = useCallback(
+		async ( type, path ) => {
+			const id = await downloadImage( type, path );
+			if ( 'poster' === type ) {
+				setFeaturedId( id );
+				return;
+			}
+			// The meta as they are now, not as before the download.
+			const current = registry
+				.select( coreStore )
+				.getEditedEntityRecord( 'postType', 'movie', postId ).meta;
+			editEntityRecord( 'postType', 'movie', postId, {
+				meta: { ...current, [ META_PREFIX + 'backdrop_id' ]: id },
+			} );
+		},
+		[ postId, registry, downloadImage, setFeaturedId, editEntityRecord ]
 	);
 
 	// Find or create an actor term; created terms carry their TMDb id.
@@ -344,7 +371,8 @@ export function useMovie( postId ) {
 		actors,
 		directors,
 		importMovie,
-		pickImage,
+		downloadImage,
+		chooseImage,
 		actorTerm,
 	};
 }

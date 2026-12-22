@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-22T16:04:30+00:00\n"
+"POT-Creation-Date: 2026-12-22T16:13:53+00:00\n"
 "PO-Revision-Date: 2026-12-19 12:00+0100\n"
 "Last-Translator: wpMovieLibrary\n"
 "Language-Team: WPMovieLibrary <support@wplibraries.com>\n"
@@ -86,7 +86,7 @@ msgid "Movie"
 msgstr "Film"
 
 #: admin/class-metabox.php:168 blocks/movie/edit.js:38
-#: blocks/movie/index.js:104 build/movie/index.js:14
+#: blocks/movie/index.js:104 build/movie/index.js:17
 msgid "My details"
 msgstr "Mes détails"
 
@@ -429,8 +429,8 @@ msgstr ""
 "Image de fond et affiche au-dessus des principaux détails, du résumé et des "
 "acteurs. Tout sur une seule fiche."
 
-#: admin/pages/class-settings.php:142 blocks/movie/editor/images.js:310
-#: build/movie/index.js:9 build/movie/metabox.js:9
+#: admin/pages/class-settings.php:142 blocks/movie/editor/images.js:450
+#: build/movie/index.js:12 build/movie/metabox.js:12
 msgid "Poster"
 msgstr "Affiche"
 
@@ -903,8 +903,8 @@ msgid "Yes"
 msgstr "Oui"
 
 #: admin/templates/importer.php:89 admin/templates/movies.php:203
-#: blocks/movie/editor/index.js:169 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:168 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Edit"
 msgstr "Modifier"
 
@@ -960,7 +960,7 @@ msgid "Close"
 msgstr "Fermer"
 
 #: admin/templates/importer.php:174 blocks/movie/editor/search.js:111
-#: build/movie/index.js:9 build/movie/metabox.js:9
+#: build/movie/index.js:12 build/movie/metabox.js:12
 msgid "Search TMDb"
 msgstr "Chercher sur TMDb"
 
@@ -1061,7 +1061,7 @@ msgid "Move to Trash"
 msgstr "Mettre à la corbeille"
 
 #: admin/templates/movies.php:160 blocks/movie/editor/search.js:127
-#: build/movie/index.js:9 build/movie/metabox.js:9
+#: build/movie/index.js:12 build/movie/metabox.js:12
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -1403,8 +1403,8 @@ msgid "Remove the key (use the relay)"
 msgstr "Supprimer la clé (utiliser le relais)"
 
 #: admin/templates/settings.php:75 includes/display/class-formatter.php:921
-#: blocks/movie/editor/images.js:182 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/images.js:289 build/movie/index.js:10
+#: build/movie/metabox.js:10
 msgid "Language"
 msgstr "Langue"
 
@@ -2200,8 +2200,8 @@ msgstr ""
 "d’affiches, et les genres et collections avec leur nombre de films."
 
 #: config/patterns.php:26 includes/import/class-enrichment.php:363
-#: blocks/movie/editor/index.js:42 build/movie/index.js:10
-#: build/movie/metabox.js:10
+#: blocks/movie/editor/index.js:42 build/movie/index.js:13
+#: build/movie/metabox.js:13
 msgid "genres"
 msgstr "genres"
 
@@ -3634,108 +3634,108 @@ msgid "TMDb cannot be reached for now (%s). Try again later."
 msgstr "TMDb est injoignable pour le moment (%s). Réessayez plus tard."
 
 #: includes/import/class-enrichment.php:348 blocks/movie/editor/index.js:27
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "post title"
 msgstr "titre de l’article"
 
 #: includes/import/class-enrichment.php:349 blocks/movie/editor/index.js:28
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "title"
 msgstr "titre"
 
 #: includes/import/class-enrichment.php:350 blocks/movie/editor/index.js:29
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "original title"
 msgstr "titre original"
 
 #: includes/import/class-enrichment.php:351 blocks/movie/editor/index.js:30
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "tagline"
 msgstr "slogan"
 
 #: includes/import/class-enrichment.php:352 blocks/movie/editor/index.js:31
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "overview"
 msgstr "résumé"
 
 #: includes/import/class-enrichment.php:353 blocks/movie/editor/index.js:32
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "release date"
 msgstr "date de sortie"
 
 #: includes/import/class-enrichment.php:354 blocks/movie/editor/index.js:33
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "local release date"
 msgstr "date de sortie locale"
 
 #: includes/import/class-enrichment.php:355 blocks/movie/editor/index.js:34
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "year"
 msgstr "année"
 
 #: includes/import/class-enrichment.php:356 blocks/movie/editor/index.js:35
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "runtime"
 msgstr "durée"
 
 #: includes/import/class-enrichment.php:357 blocks/movie/editor/index.js:36
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "certification"
 msgstr "certification"
 
 #: includes/import/class-enrichment.php:358 blocks/movie/editor/index.js:37
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "original language"
 msgstr "langue originale"
 
 #: includes/import/class-enrichment.php:359 blocks/movie/editor/index.js:38
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "budget"
 msgstr "budget"
 
 #: includes/import/class-enrichment.php:360 blocks/movie/editor/index.js:39
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "revenue"
 msgstr "recettes"
 
 #: includes/import/class-enrichment.php:361 blocks/movie/editor/index.js:40
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "homepage"
 msgstr "site officiel"
 
 #: includes/import/class-enrichment.php:362 blocks/movie/editor/details.js:85
 #: blocks/movie/editor/index.js:41 build/movie/index.js:3
-#: build/movie/index.js:10 build/movie/metabox.js:3 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:3 build/movie/metabox.js:13
 msgid "IMDb id"
 msgstr "identifiant IMDb"
 
 #: includes/import/class-enrichment.php:364 blocks/movie/editor/index.js:43
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "actors"
 msgstr "acteurs"
 
 #: includes/import/class-enrichment.php:365 blocks/movie/editor/index.js:44
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "directors"
 msgstr "réalisateurs"
 
 #: includes/import/class-enrichment.php:366 blocks/movie/editor/index.js:45
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "production companies"
 msgstr "sociétés de production"
 
 #: includes/import/class-enrichment.php:367 blocks/movie/editor/index.js:46
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "production countries"
 msgstr "pays de production"
 
 #: includes/import/class-enrichment.php:368 blocks/movie/editor/index.js:47
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "spoken languages"
 msgstr "langues parlées"
 
 #: includes/import/class-enrichment.php:369 blocks/movie/editor/index.js:48
-#: build/movie/index.js:10 build/movie/metabox.js:10
+#: build/movie/index.js:13 build/movie/metabox.js:13
 msgid "keywords"
 msgstr "mots-clés"
 
@@ -4044,8 +4044,8 @@ msgid "Number of movies"
 msgstr "Nombre de films"
 
 #: includes/widgets/class-movies-widget.php:105
-#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:361
-#: build/movie/index.js:14 build/movie/metabox.js:14
+#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:360
+#: build/movie/index.js:17 build/movie/metabox.js:17
 msgid "Posters"
 msgstr "Affiches"
 
@@ -4244,8 +4244,8 @@ msgid "Hide details"
 msgstr "Masquer les détails"
 
 #: public/templates/card-sheet.php:23 public/templates/card-tabs.php:25
-#: public/templates/card-vintage.php:25 blocks/movie/editor/index.js:158
-#: build/movie/index.js:12 build/movie/metabox.js:12
+#: public/templates/card-vintage.php:25 blocks/movie/editor/index.js:157
+#: build/movie/index.js:15 build/movie/metabox.js:15
 msgid "Details"
 msgstr "Détails"
 
@@ -4271,8 +4271,8 @@ msgstr "/10"
 msgid "/5"
 msgstr "/5"
 
-#: public/templates/card-sheet.php:78 blocks/movie/editor/index.js:335
-#: build/movie/index.js:14 build/movie/metabox.js:14
+#: public/templates/card-sheet.php:78 blocks/movie/editor/index.js:334
+#: build/movie/index.js:17 build/movie/metabox.js:17
 msgid "Cast"
 msgstr "Distribution"
 
@@ -4322,8 +4322,8 @@ msgstr "Sortie"
 msgid "Actors and actresses"
 msgstr "Acteurs et actrices"
 
-#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:375
-#: build/movie/index.js:14 build/movie/metabox.js:14
+#: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:376
+#: build/movie/index.js:17 build/movie/metabox.js:17
 msgid "Backdrops"
 msgstr "Images de fond"
 
@@ -4488,7 +4488,7 @@ msgid_plural "%s movies completed with TMDb."
 msgstr[0] "%s film complété avec TMDb."
 msgstr[1] "%s films complétés avec TMDb."
 
-#: blocks/movie/edit.js:26 build/movie/index.js:14
+#: blocks/movie/edit.js:26 build/movie/index.js:17
 msgid "The movie block only works in movies."
 msgstr "Le bloc film ne fonctionne que dans les films."
 
@@ -4673,129 +4673,186 @@ msgid "Untitled"
 msgstr "Sans titre"
 
 #. translators: 1: position, 2: number of posters
-#: blocks/movie/editor/images.js:26 build/movie/index.js:7
+#: blocks/movie/editor/images.js:33 build/movie/index.js:7
 #: build/movie/metabox.js:7
 msgid "Poster %1$s of %2$s"
 msgstr "Affiche %1$s sur %2$s"
 
 #. translators: 1: position, 2: number of backdrops
-#: blocks/movie/editor/images.js:32 build/movie/index.js:8
+#: blocks/movie/editor/images.js:39 build/movie/index.js:8
 #: build/movie/metabox.js:8
 msgid "Backdrop %1$s of %2$s"
 msgstr "Image de fond %1$s sur %2$s"
 
-#: blocks/movie/editor/images.js:41 blocks/movie/editor/images.js:55
-#: blocks/movie/editor/images.js:328 build/movie/index.js:8
-#: build/movie/index.js:9 build/movie/metabox.js:8 build/movie/metabox.js:9
+#: blocks/movie/editor/images.js:48 blocks/movie/editor/images.js:62
+#: blocks/movie/editor/images.js:472 build/movie/index.js:8
+#: build/movie/index.js:12 build/movie/metabox.js:8 build/movie/metabox.js:12
 msgid "No text"
 msgstr "Sans texte"
 
-#: blocks/movie/editor/images.js:50 build/movie/index.js:8
+#: blocks/movie/editor/images.js:57 build/movie/index.js:8
 #: build/movie/metabox.js:8
 msgid "All languages"
 msgstr "Toutes les langues"
 
-#: blocks/movie/editor/images.js:69 build/movie/index.js:8
+#: blocks/movie/editor/images.js:76 build/movie/index.js:8
 #: build/movie/metabox.js:8
 msgid "All sizes"
 msgstr "Toutes les tailles"
 
 #. translators: %d: width in pixels
-#: blocks/movie/editor/images.js:80 build/movie/index.js:9
+#: blocks/movie/editor/images.js:87 build/movie/index.js:9
 #: build/movie/metabox.js:9
 msgid "%d px wide or more"
 msgstr "%d px de large ou plus"
 
-#: blocks/movie/editor/images.js:111 build/movie/index.js:9
+#: blocks/movie/editor/images.js:118 build/movie/index.js:9
 #: build/movie/metabox.js:9
 msgid "All ratios"
 msgstr "Tous les formats"
 
-#: blocks/movie/editor/images.js:118 build/movie/index.js:9
+#: blocks/movie/editor/images.js:125 build/movie/index.js:9
 #: build/movie/metabox.js:9
 msgid "Other ratios"
 msgstr "Autres formats"
 
-#: blocks/movie/editor/images.js:188 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#. translators: 1: number of images, 2: error message
+#: blocks/movie/editor/images.js:213 build/movie/index.js:10
+#: build/movie/metabox.js:10
+msgid "%1$d image could not be downloaded: %2$s"
+msgid_plural "%1$d images could not be downloaded: %2$s"
+msgstr[0] "%1$d image n’a pas pu être téléchargée : %2$s"
+msgstr[1] "%1$d images n’ont pas pu être téléchargées : %2$s"
+
+#: blocks/movie/editor/images.js:295 build/movie/index.js:10
+#: build/movie/metabox.js:10
 msgid "Size"
 msgstr "Taille"
 
-#: blocks/movie/editor/images.js:195 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/images.js:302 build/movie/index.js:10
+#: build/movie/metabox.js:10
 msgid "Ratio"
 msgstr "Format d’image"
 
-#: blocks/movie/editor/images.js:235 build/movie/index.js:9
-#: build/movie/metabox.js:9
-msgid "TMDb has no image of this kind for this movie."
-msgstr "TMDb n’a pas d’image de ce type pour ce film."
+#: blocks/movie/editor/images.js:331 build/movie/index.js:10
+#: build/movie/metabox.js:10
+msgid "Stopping…"
+msgstr "Arrêt en cours…"
 
-#: blocks/movie/editor/images.js:252 build/movie/index.js:9
-#: build/movie/metabox.js:9
-msgid ""
-"Faded images are not in the media library yet. Click an image to make it the "
-"poster."
-msgstr ""
-"Les images estompées ne sont pas encore dans la médiathèque. Cliquez sur une "
-"image pour en faire l’affiche."
+#. translators: 1: images downloaded, 2: images to download
+#: blocks/movie/editor/images.js:334 build/movie/index.js:11
+#: build/movie/metabox.js:11
+msgid "Downloading images: %1$d of %2$d done"
+msgstr "Téléchargement des images : %1$d sur %2$d"
 
-#: blocks/movie/editor/images.js:256 build/movie/index.js:9
-#: build/movie/metabox.js:9
-msgid ""
-"Faded images are not in the media library yet. Click an image to make it the "
-"backdrop."
-msgstr ""
-"Les images estompées ne sont pas encore dans la médiathèque. Cliquez sur une "
-"image pour en faire l’image de fond."
+#: blocks/movie/editor/images.js:348 build/movie/index.js:11
+#: build/movie/metabox.js:11
+msgid "Stop"
+msgstr "Arrêter"
 
-#: blocks/movie/editor/images.js:263 build/movie/index.js:9
-#: build/movie/metabox.js:9
-msgid "No image matches these filters."
-msgstr "Aucune image ne correspond à ces filtres."
+#. translators: %d: number of images
+#: blocks/movie/editor/images.js:358 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "%d image selected"
+msgid_plural "%d images selected"
+msgstr[0] "%d image sélectionnée"
+msgstr[1] "%d images sélectionnées"
 
-#: blocks/movie/editor/images.js:314 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/images.js:373 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "Download"
+msgstr "Télécharger"
+
+#: blocks/movie/editor/images.js:376 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "Clear selection"
+msgstr "Vider la sélection"
+
+#: blocks/movie/editor/images.js:407 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "Use as poster"
+msgstr "Utiliser comme affiche"
+
+#: blocks/movie/editor/images.js:408 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "Use as backdrop"
+msgstr "Utiliser comme image de fond"
+
+#: blocks/movie/editor/images.js:451 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "Backdrop"
 msgstr "Image de fond"
 
+#: blocks/movie/editor/images.js:510 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "TMDb has no image of this kind for this movie."
+msgstr "TMDb n’a pas d’image de ce type pour ce film."
+
+#: blocks/movie/editor/images.js:521 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid ""
+"Faded images are not in the media library yet: click those you want, then "
+"download them together."
+msgstr ""
+"Les images estompées ne sont pas encore dans la médiathèque : cliquez sur "
+"celles que vous voulez, puis téléchargez-les ensemble."
+
+#: blocks/movie/editor/images.js:526 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "The poster only changes with the \"Use as poster\" button of an image."
+msgstr ""
+"L’affiche ne change qu’avec le bouton « Utiliser comme affiche » d’une image."
+
+#: blocks/movie/editor/images.js:530 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid ""
+"The backdrop only changes with the \"Use as backdrop\" button of an image."
+msgstr ""
+"L’image de fond ne change qu’avec le bouton « Utiliser comme image de fond » "
+"d’une image."
+
+#: blocks/movie/editor/images.js:537 build/movie/index.js:12
+#: build/movie/metabox.js:12
+msgid "No image matches these filters."
+msgstr "Aucune image ne correspond à ces filtres."
+
 #. translators: %s: error message
-#: blocks/movie/editor/index.js:111 build/movie/index.js:11
-#: build/movie/metabox.js:11
+#: blocks/movie/editor/index.js:110 build/movie/index.js:14
+#: build/movie/metabox.js:14
 msgid "The movie was imported, but its images could not be downloaded: %s"
 msgstr ""
 "Le film a été importé, mais ses images n’ont pas pu être téléchargées : %s"
 
 #. translators: %s: list of fields
-#: blocks/movie/editor/index.js:123 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:122 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Kept because you edited it: %s."
 msgid_plural "Kept because you edited them: %s."
 msgstr[0] "Conservé parce que vous l’avez modifié : %s."
 msgstr[1] "Conservés parce que vous les avez modifiés : %s."
 
-#: blocks/movie/editor/index.js:136 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:135 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Movie refreshed from TMDb."
 msgstr "Film actualisé depuis TMDb."
 
-#: blocks/movie/editor/index.js:137 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:136 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Movie imported from TMDb."
 msgstr "Film importé depuis TMDb."
 
-#: blocks/movie/editor/index.js:168 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:167 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Done"
 msgstr "Terminé"
 
-#: blocks/movie/editor/index.js:207 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:206 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Fill in by hand"
 msgstr "Remplir à la main"
 
-#: blocks/movie/editor/index.js:232 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:231 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid ""
 "This movie comes from wpMovieLibrary 2.1 and was never synced with TMDb: "
 "cast, images and the TMDb values of its fields are missing. Syncing keeps "
@@ -4805,50 +4862,50 @@ msgstr ""
 "TMDb : la distribution, les images et les valeurs TMDb de ses champs "
 "manquent. La synchronisation garde ce que vous avez saisi vous-même."
 
-#: blocks/movie/editor/index.js:244 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:243 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Sync with TMDb"
 msgstr "Synchroniser avec TMDb"
 
-#: blocks/movie/editor/index.js:251 build/movie/index.js:12
-#: build/movie/metabox.js:12
+#: blocks/movie/editor/index.js:250 build/movie/index.js:15
+#: build/movie/metabox.js:15
 msgid "Not this movie?"
 msgstr "Pas ce film ?"
 
 #. translators: %s: time since, e.g. "3 days ago"
-#: blocks/movie/editor/index.js:291 build/movie/index.js:13
-#: build/movie/metabox.js:13
+#: blocks/movie/editor/index.js:290 build/movie/index.js:16
+#: build/movie/metabox.js:16
 msgid "Synced with TMDb %s"
 msgstr "Synchronisé avec TMDb %s"
 
-#: blocks/movie/editor/index.js:297 build/movie/index.js:13
-#: build/movie/metabox.js:13
+#: blocks/movie/editor/index.js:296 build/movie/index.js:16
+#: build/movie/metabox.js:16
 msgid "Synced with TMDb"
 msgstr "Synchronisé avec TMDb"
 
 #. translators: %s: TMDb rating out of 10
-#: blocks/movie/editor/index.js:303 build/movie/index.js:14
-#: build/movie/metabox.js:14
+#: blocks/movie/editor/index.js:302 build/movie/index.js:17
+#: build/movie/metabox.js:17
 msgid "TMDb rating %s/10"
 msgstr "Note TMDb %s/10"
 
-#: blocks/movie/editor/index.js:317 build/movie/index.js:14
-#: build/movie/metabox.js:14
+#: blocks/movie/editor/index.js:316 build/movie/index.js:17
+#: build/movie/metabox.js:17
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: blocks/movie/editor/index.js:325 build/movie/index.js:14
-#: build/movie/metabox.js:14
+#: blocks/movie/editor/index.js:324 build/movie/index.js:17
+#: build/movie/metabox.js:17
 msgid "Change movie"
 msgstr "Changer de film"
 
-#: blocks/movie/editor/index.js:349 build/movie/index.js:14
-#: build/movie/metabox.js:14
+#: blocks/movie/editor/index.js:348 build/movie/index.js:17
+#: build/movie/metabox.js:17
 msgid "Crew"
 msgstr "Équipe technique"
 
-#: blocks/movie/editor/my-details.js:71 build/movie/index.js:14
-#: build/movie/metabox.js:14
+#: blocks/movie/editor/my-details.js:71 build/movie/index.js:17
+#: build/movie/metabox.js:17
 msgid "Your own details: TMDb never changes them."
 msgstr "Vos propres détails : TMDb ne les modifie jamais."
 
@@ -4869,35 +4926,35 @@ msgstr "Noter %s sur 5"
 msgid "%s / 5"
 msgstr "%s / 5"
 
-#: blocks/movie/editor/search.js:91 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/search.js:91 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "Import this movie"
 msgstr "Importer ce film"
 
-#: blocks/movie/editor/search.js:98 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/search.js:98 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "Back to the results"
 msgstr "Retour aux résultats"
 
-#: blocks/movie/editor/search.js:112 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/search.js:112 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "Movie title"
 msgstr "Titre du film"
 
-#: blocks/movie/editor/search.js:120 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/search.js:120 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "Search by title, IMDb id (tt0137523) or TMDb id (tmdb:550)."
 msgstr "Cherchez par titre, identifiant IMDb (tt0137523) ou TMDb (tmdb:550)."
 
-#: blocks/movie/editor/search.js:139 build/movie/index.js:9
-#: build/movie/metabox.js:9
+#: blocks/movie/editor/search.js:139 build/movie/index.js:12
+#: build/movie/metabox.js:12
 msgid "No movie found. Try another title, or an IMDb or TMDb id."
 msgstr ""
 "Aucun film trouvé. Essayez un autre titre, ou un identifiant IMDb ou TMDb."
 
 #. translators: %s: TMDb
-#: blocks/movie/editor/search.js:181 build/movie/index.js:10
-#: build/movie/metabox.js:10
+#: blocks/movie/editor/search.js:181 build/movie/index.js:13
+#: build/movie/metabox.js:13
 msgid "Data and images from %s."
 msgstr "Données et images de %s."
 
@@ -4911,8 +4968,8 @@ msgstr "Réduire"
 msgid "Expand"
 msgstr "Déplier"
 
-#: blocks/movie/editor/use-movie.js:197 build/movie/index.js:10
-#: build/movie/metabox.js:10
+#: blocks/movie/editor/use-movie.js:196 build/movie/index.js:13
+#: build/movie/metabox.js:13
 msgid ""
 "The movie was saved from TMDb, but the editor could not load it again. "
 "Reload the page before editing it: saving now would bring back the old "
@@ -4922,7 +4979,7 @@ msgstr ""
 "recharger. Rechargez la page avant de le modifier : enregistrer maintenant "
 "rétablirait les anciennes valeurs."
 
-#: blocks/movie/metabox.js:351 build/movie/metabox.js:14
+#: blocks/movie/metabox.js:351 build/movie/metabox.js:17
 msgid ""
 "The movie could not be loaded from the REST API. Reload the page to try "
 "again."

@@ -1,13 +1,20 @@
 /**
  * Posters or backdrops from the TMDb snapshot. Images already in the media
  * library are shown plainly, the others faded; the current one is marked.
- * A click makes an image the poster or the backdrop, downloading it first
- * when needed. Disabled while the editor imports the movie (it downloads the
- * poster and backdrop itself).
+ * A click on an image selects it, to download several at once; only the
+ * button of an image makes it the poster or the backdrop (downloading it
+ * first when needed). Disabled while the editor imports the movie (it
+ * downloads the poster and backdrop itself).
  */
-import { Notice, SelectControl, Spinner } from '@wordpress/components';
-import { useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import {
+	Button,
+	Icon,
+	Notice,
+	SelectControl,
+	Spinner,
+} from '@wordpress/components';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 
 import { language } from './format';
 import Section from './section';
@@ -141,6 +148,105 @@ function Filter( { label, value, options, least = 3, onChange } ) {
 	);
 }
 
+// Images downloaded at the same time: the site also has to resize them.
+const PARALLEL = 2;
+
+/**
+ * Selected images and their download. Kept by the section, so that it goes
+ * on when the section is closed.
+ *
+ * @param {Object}                            props
+ * @param {string}                            props.type          `poster` or `backdrop`.
+ * @param {Object}                            props.downloaded    Images in the media library by TMDb path.
+ * @param {function(string, string): Promise} props.downloadImage Downloads an image (`type`, `path`).
+ * @param {function(boolean): void}           props.onDownload    Called with true before, false after.
+ */
+function useSelection( { type, downloaded, downloadImage, onDownload } ) {
+	const [ paths, setPaths ] = useState( [] );
+	const [ active, setActive ] = useState( [] );
+	const [ progress, setProgress ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const stopped = useRef( false );
+
+	// Nothing is left to follow the download once the editor is gone.
+	useEffect( () => {
+		stopped.current = false;
+		return () => {
+			stopped.current = true;
+		};
+	}, [] );
+
+	// Without those downloaded otherwise since (used as poster).
+	const selected = paths.filter( ( path ) => ! downloaded[ path ] );
+
+	const download = async () => {
+		const queue = [ ...selected ];
+		const total = queue.length;
+		const failures = [];
+		let done = 0;
+		stopped.current = false;
+		setError( '' );
+		setProgress( { done, total } );
+		onDownload( true );
+
+		const work = async () => {
+			while ( queue.length && ! stopped.current ) {
+				const path = queue.shift();
+				setActive( ( now ) => [ ...now, path ] );
+				try {
+					await downloadImage( type, path );
+					setPaths( ( now ) => now.filter( ( p ) => p !== path ) );
+				} catch ( failure ) {
+					// Stays selected, to try again.
+					failures.push( failure.message );
+				}
+				setActive( ( now ) => now.filter( ( p ) => p !== path ) );
+				setProgress( { done: ++done, total } );
+			}
+		};
+		await Promise.all( Array.from( { length: PARALLEL }, work ) );
+
+		if ( failures.length ) {
+			setError(
+				sprintf(
+					/* translators: 1: number of images, 2: error message */
+					_n(
+						'%1$d image could not be downloaded: %2$s',
+						'%1$d images could not be downloaded: %2$s',
+						failures.length,
+						'wpmovielibrary'
+					),
+					failures.length,
+					failures[ 0 ]
+				)
+			);
+		}
+		setProgress( null );
+		onDownload( false );
+	};
+
+	return {
+		selected,
+		active,
+		progress,
+		error,
+		setError,
+		download,
+		toggle: ( path ) =>
+			setPaths(
+				selected.includes( path )
+					? selected.filter( ( p ) => p !== path )
+					: [ ...selected, path ]
+			),
+		clear: () => setPaths( [] ),
+		stop: () => {
+			stopped.current = true;
+			// Shown until the images being downloaded are done.
+			setProgress( ( now ) => now && { ...now, stopping: true } );
+		},
+	};
+}
+
 /**
  * The posters or backdrops section, with its filters.
  *
@@ -155,6 +261,7 @@ export default function ImagesSection( { type, title, list, ...props } ) {
 		width: '',
 		ratio: '',
 	} );
+	const selection = useSelection( { type, ...props } );
 	const set = ( key ) => ( value ) =>
 		setFilters( { ...filters, [ key ]: value } );
 
@@ -200,8 +307,172 @@ export default function ImagesSection( { type, title, list, ...props } ) {
 				</>
 			}
 		>
-			<Images type={ type } list={ list } shown={ shown } { ...props } />
+			<Images
+				type={ type }
+				list={ list }
+				shown={ shown }
+				selection={ selection }
+				{ ...props }
+			/>
 		</Section>
+	);
+}
+
+// What is selected and its download, in view while the grid scrolls.
+function Toolbar( { selection, disabled } ) {
+	const { selected, progress, download, clear, stop } = selection;
+	let content = null;
+	if ( progress ) {
+		content = (
+			<>
+				<Spinner />
+				<span>
+					{ progress.stopping
+						? __( 'Stopping…', 'wpmovielibrary' )
+						: sprintf(
+								/* translators: 1: images downloaded, 2: images to download */
+								__(
+									'Downloading images: %1$d of %2$d done',
+									'wpmovielibrary'
+								),
+								progress.done,
+								progress.total
+							) }
+				</span>
+				<Button
+					variant="tertiary"
+					size="compact"
+					onClick={ stop }
+					disabled={ progress.stopping }
+				>
+					{ __( 'Stop', 'wpmovielibrary' ) }
+				</Button>
+			</>
+		);
+	} else if ( selected.length ) {
+		content = (
+			<>
+				<span>
+					{ sprintf(
+						/* translators: %d: number of images */
+						_n(
+							'%d image selected',
+							'%d images selected',
+							selected.length,
+							'wpmovielibrary'
+						),
+						selected.length
+					) }
+				</span>
+				<Button
+					variant="primary"
+					size="compact"
+					onClick={ download }
+					disabled={ disabled }
+				>
+					{ __( 'Download', 'wpmovielibrary' ) }
+				</Button>
+				<Button variant="tertiary" size="compact" onClick={ clear }>
+					{ __( 'Clear selection', 'wpmovielibrary' ) }
+				</Button>
+			</>
+		);
+	}
+	return (
+		<div
+			className={ `wpmovielibrary-images__toolbar${
+				content ? ' is-shown' : ''
+			}` }
+			role="status"
+		>
+			{ content }
+		</div>
+	);
+}
+
+function Image( {
+	type,
+	image,
+	label,
+	downloaded,
+	current,
+	selected,
+	busy,
+	disabled,
+	onToggle,
+	onUse,
+} ) {
+	const poster = 'poster' === type;
+	const use = poster
+		? __( 'Use as poster', 'wpmovielibrary' )
+		: __( 'Use as backdrop', 'wpmovielibrary' );
+	const picture = (
+		<img
+			src={ TMDB_IMAGES + ( poster ? 'w185' : 'w300' ) + image.file_path }
+			alt={ downloaded ? label : '' }
+			loading="lazy"
+		/>
+	);
+
+	return (
+		<div
+			className={ [
+				'wpmovielibrary-image',
+				downloaded ? 'is-downloaded' : '',
+				current ? 'is-current' : '',
+				selected ? 'is-selected' : '',
+			].join( ' ' ) }
+		>
+			<div className="wpmovielibrary-image__frame">
+				{ downloaded ? (
+					<span className="wpmovielibrary-image__thumb">
+						{ picture }
+					</span>
+				) : (
+					<button
+						type="button"
+						className="wpmovielibrary-image__thumb"
+						aria-pressed={ selected }
+						aria-label={ label }
+						onClick={ onToggle }
+						disabled={ disabled || busy }
+					>
+						{ picture }
+						<span className="wpmovielibrary-image__check">
+							{ selected ? <Icon icon="yes" /> : null }
+						</span>
+					</button>
+				) }
+				{ busy ? <Spinner /> : null }
+				{ current ? (
+					<span className="wpmovielibrary-image__badge">
+						{ poster
+							? __( 'Poster', 'wpmovielibrary' )
+							: __( 'Backdrop', 'wpmovielibrary' ) }
+					</span>
+				) : (
+					<Button
+						className="wpmovielibrary-image__use"
+						size="small"
+						aria-label={ `${ use } (${ label })` }
+						onClick={ onUse }
+						disabled={ disabled || busy }
+					>
+						{ use }
+					</Button>
+				) }
+			</div>
+			<span className="wpmovielibrary-image__meta">
+				<span>
+					{ image.width }×{ image.height }
+				</span>
+				<span>
+					{ image.iso_639_1
+						? language( image.iso_639_1 )
+						: __( 'No text', 'wpmovielibrary' ) }
+				</span>
+			</span>
+		</div>
 	);
 }
 
@@ -209,23 +480,27 @@ function Images( {
 	type,
 	list,
 	shown,
+	selection,
 	downloaded,
 	currentId,
-	pickImage,
+	chooseImage,
+	onDownload,
 	disabled = false,
 } ) {
-	const [ busy, setBusy ] = useState( '' );
-	const [ error, setError ] = useState( '' );
+	const [ using, setUsing ] = useState( '' );
+	const { selected, active, error, setError, toggle } = selection;
 
-	const pick = async ( path ) => {
-		setBusy( path );
+	const use = async ( path ) => {
+		setUsing( path );
 		setError( '' );
+		onDownload( true );
 		try {
-			await pickImage( type, path );
+			await chooseImage( type, path );
 		} catch ( failure ) {
 			setError( failure.message );
 		} finally {
-			setBusy( '' );
+			setUsing( '' );
+			onDownload( false );
 		}
 	};
 
@@ -242,19 +517,18 @@ function Images( {
 
 	return (
 		<div className="wpmovielibrary-images">
-			{ error ? (
-				<Notice status="error" onRemove={ () => setError( '' ) }>
-					{ error }
-				</Notice>
-			) : null }
 			<p className="wpmovielibrary-editor-hint">
+				{ __(
+					'Faded images are not in the media library yet: click those you want, then download them together.',
+					'wpmovielibrary'
+				) }{ ' ' }
 				{ 'poster' === type
 					? __(
-							'Faded images are not in the media library yet. Click an image to make it the poster.',
+							'The poster only changes with the "Use as poster" button of an image.',
 							'wpmovielibrary'
 						)
 					: __(
-							'Faded images are not in the media library yet. Click an image to make it the backdrop.',
+							'The backdrop only changes with the "Use as backdrop" button of an image.',
 							'wpmovielibrary'
 						) }
 			</p>
@@ -268,74 +542,41 @@ function Images( {
 			) : null }
 			<ul className={ `wpmovielibrary-images__grid is-${ type }` }>
 				{ shown.map( ( image, index ) => {
-					const attachment = downloaded[ image.file_path ];
-					const current = attachment && attachment.id === currentId;
+					const path = image.file_path;
+					const attachment = downloaded[ path ];
 					return (
-						<li key={ image.file_path }>
-							<button
-								type="button"
-								className={ [
-									'wpmovielibrary-image',
-									attachment ? 'is-downloaded' : '',
-									current ? 'is-current' : '',
-								].join( ' ' ) }
-								aria-pressed={ current }
-								aria-label={ imageLabel(
+						<li key={ path }>
+							<Image
+								type={ type }
+								image={ image }
+								label={ imageLabel(
 									type,
 									image,
 									index,
 									shown.length
 								) }
-								onClick={ () => pick( image.file_path ) }
-								disabled={ disabled || !! busy || current }
-							>
-								<span className="wpmovielibrary-image__thumb">
-									<img
-										src={
-											TMDB_IMAGES +
-											( 'poster' === type
-												? 'w185'
-												: 'w300' ) +
-											image.file_path
-										}
-										alt=""
-										loading="lazy"
-									/>
-									{ busy === image.file_path ? (
-										<Spinner />
-									) : null }
-									{ current ? (
-										<span className="wpmovielibrary-image__badge">
-											{ 'poster' === type
-												? __(
-														'Poster',
-														'wpmovielibrary'
-													)
-												: __(
-														'Backdrop',
-														'wpmovielibrary'
-													) }
-										</span>
-									) : null }
-								</span>
-								<span className="wpmovielibrary-image__meta">
-									<span>
-										{ image.width }×{ image.height }
-									</span>
-									<span>
-										{ image.iso_639_1
-											? language( image.iso_639_1 )
-											: __(
-													'No text',
-													'wpmovielibrary'
-												) }
-									</span>
-								</span>
-							</button>
+								downloaded={ !! attachment }
+								current={
+									!! attachment && attachment.id === currentId
+								}
+								selected={ selected.includes( path ) }
+								busy={
+									using === path || active.includes( path )
+								}
+								disabled={ disabled || !! using }
+								onToggle={ () => toggle( path ) }
+								onUse={ () => use( path ) }
+							/>
 						</li>
 					);
 				} ) }
 			</ul>
+			{ error ? (
+				<Notice status="error" onRemove={ () => setError( '' ) }>
+					{ error }
+				</Notice>
+			) : null }
+			<Toolbar selection={ selection } disabled={ disabled } />
 		</div>
 	);
 }

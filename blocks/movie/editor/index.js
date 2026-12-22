@@ -80,18 +80,17 @@ export default function MovieEditor( { postId, onBusy } ) {
 		onBusy?.( false );
 	};
 
-	const pickImage = async ( type, path ) => {
-		onBusy?.( true );
-		let failed = null;
-		try {
-			return await movie.pickImage( type, path );
-		} catch ( failure ) {
-			failed = failure;
-			throw failure;
-		} finally {
-			release( failed );
-		}
+	/*
+	 * Images are downloaded one by one or in batches, posters and backdrops
+	 * apart: how many of these are running. Saves wait for them (the classic
+	 * form would leave the page), and so does changing the movie.
+	 */
+	const [ downloads, setDownloads ] = useState( 0 );
+	const onDownload = ( running ) => {
+		onBusy?.( running );
+		setDownloads( ( count ) => count + ( running ? 1 : -1 ) );
 	};
+	const locked = busy || stale || downloads > 0;
 
 	const run = async ( id, refresh = false ) => {
 		let failed = null;
@@ -312,7 +311,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 							variant="link"
 							onClick={ () => run( tmdbId, true ) }
 							isBusy={ busy }
-							disabled={ busy || stale }
+							disabled={ locked }
 						>
 							{ __( 'Refresh', 'wpmovielibrary' ) }
 						</Button>
@@ -320,7 +319,7 @@ export default function MovieEditor( { postId, onBusy } ) {
 						<Button
 							variant="link"
 							onClick={ () => setSearching( true ) }
-							disabled={ busy || stale }
+							disabled={ locked }
 						>
 							{ __( 'Change movie', 'wpmovielibrary' ) }
 						</Button>
@@ -362,7 +361,9 @@ export default function MovieEditor( { postId, onBusy } ) {
 					list={ posters }
 					downloaded={ movie.images }
 					currentId={ movie.featuredId }
-					pickImage={ pickImage }
+					downloadImage={ movie.downloadImage }
+					chooseImage={ movie.chooseImage }
+					onDownload={ onDownload }
 					disabled={ busy || stale }
 				/>
 			) : null }
@@ -376,7 +377,9 @@ export default function MovieEditor( { postId, onBusy } ) {
 					list={ backdrops }
 					downloaded={ movie.images }
 					currentId={ movie.backdropId }
-					pickImage={ pickImage }
+					downloadImage={ movie.downloadImage }
+					chooseImage={ movie.chooseImage }
+					onDownload={ onDownload }
 					disabled={ busy || stale }
 				/>
 			) : null }
