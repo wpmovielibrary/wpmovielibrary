@@ -5,7 +5,7 @@
  * Variables: see card.php, plus `$field( $key )` (escaped HTML), `$row(
  * $key, $label )` (a labelled value, empty without value), `$label( $key )`,
  * `$icon( $name )` (inline SVG), `$rating_value`, `$full_cast`,
- * `$backdrops` and `$posters` (`thumbnail` HTML, `url`), `$link`.
+ * `$link`.
  *
  * @package WPMovieLibrary
  */
@@ -132,11 +132,7 @@ if ( $backdrops || $posters ) {
 		<?php foreach ( [ 'backdrops' => __( 'Backdrops', 'wpmovielibrary' ), 'posters' => __( 'Posters', 'wpmovielibrary' ) ] as $wpmovielibrary_key => $wpmovielibrary_heading ) : ?>
 			<?php if ( ${ $wpmovielibrary_key } ) : ?>
 		<<?php echo esc_attr( $wpmovielibrary_sub ); ?> class="wpmovielibrary-headbox-heading"><?php echo esc_html( $wpmovielibrary_heading ); ?></<?php echo esc_attr( $wpmovielibrary_sub ); ?>>
-		<ul class="wpmovielibrary-images is-<?php echo esc_attr( $wpmovielibrary_key ); ?>">
-				<?php foreach ( ${ $wpmovielibrary_key } as $wpmovielibrary_image ) : ?>
-			<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo $wpmovielibrary_image['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a></li>
-				<?php endforeach; ?>
-		</ul>
+		<?php echo $gallery( ${ $wpmovielibrary_key }, rtrim( $wpmovielibrary_key, 's' ) ); ?>
 			<?php endif; ?>
 		<?php endforeach; ?>
 	</section>

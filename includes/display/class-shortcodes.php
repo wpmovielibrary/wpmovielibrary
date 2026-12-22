@@ -585,10 +585,13 @@ class Shortcodes {
 
 		$items = '';
 		foreach ( $images as $image ) {
+			$link = Card::get_instance()->image_link( $image->ID, $this->size( (string) $atts['size'] ) );
+			if ( '' === $link ) {
+				continue;
+			}
 			$items .= sprintf(
-				'<li%3$s><a href="%1$s">%2$s</a></li>',
-				esc_url( (string) wp_get_attachment_image_url( $image->ID, 'full' ) ),
-				wp_get_attachment_image( $image->ID, $this->size( (string) $atts['size'] ) ),
+				'<li%2$s>%1$s</li>',
+				$link,
 				'' === $this->legacy( '' ) ? '' : ' class="' . esc_attr( trim( $this->legacy( 'imported ' . sanitize_html_class( (string) $atts['size'] ) . ' image' ) ) ) . '"'
 			);
 		}

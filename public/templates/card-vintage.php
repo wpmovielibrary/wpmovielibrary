@@ -5,7 +5,7 @@
  * Variables: see card.php, plus `$field( $key )` (escaped HTML), `$row(
  * $key, $label )` (a labelled value, empty without value), `$label( $key )`,
  * `$icon( $name )` (inline SVG), `$rating_value`, `$full_cast`,
- * `$backdrops` and `$posters` (`thumbnail` HTML, `url`), `$link`.
+ * `$link`.
  *
  * @package WPMovieLibrary
  */
@@ -68,15 +68,10 @@ if ( ! $backdrops && ! $posters ) {
 				<?php echo $icon( 'overview' ); ?>
 				<?php echo wp_kses_post( $overview ); ?>
 			<?php elseif ( 'images' === $wpmovielibrary_key ) : ?>
-				<?php foreach ( [ 'backdrops', 'posters' ] as $wpmovielibrary_type ) : ?>
-					<?php if ( ${ $wpmovielibrary_type } ) : ?>
-			<ul class="wpmovielibrary-images is-<?php echo esc_attr( $wpmovielibrary_type ); ?>">
-						<?php foreach ( ${ $wpmovielibrary_type } as $wpmovielibrary_image ) : ?>
-				<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo $wpmovielibrary_image['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a></li>
-						<?php endforeach; ?>
-			</ul>
-					<?php endif; ?>
-				<?php endforeach; ?>
+				<?php
+				echo $gallery( $backdrops, 'backdrop' );
+				echo $gallery( $posters, 'poster' );
+				?>
 			<?php elseif ( 'cast' === $wpmovielibrary_key ) : ?>
 				<?php echo $row( 'cast', __( 'Starring', 'wpmovielibrary' ) ); ?>
 			<?php else : ?>

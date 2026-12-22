@@ -117,6 +117,7 @@
 
 .wpmovielibrary-card-body {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--wpmovielibrary-gap);
 	padding: var(--wpmovielibrary-gap);
 }
@@ -400,6 +401,10 @@
 	list-style: none;
 }
 
+.wpmovielibrary-images.is-backdrops:not(.is-strip) {
+	grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+}
+
 .wpmovielibrary-images li {
 	margin: 0;
 }
@@ -407,8 +412,193 @@
 .wpmovielibrary-images img {
 	display: block;
 	width: 100%;
-	height: auto;
+	/* Themes such as Twenty Twenty-One give images an inline height. */
+	height: auto !important;
 	border-radius: 4px;
+}
+
+/* One line, scrolled: images of the same height. Sizes of their own, since
+   lazy images with automatic sizes have none before they load. */
+
+.wpmovielibrary-images.is-strip {
+	--wpmovielibrary-strip: 8rem;
+	display: flex;
+	margin: 0;
+	padding: 3px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	overscroll-behavior-x: contain;
+}
+
+.wpmovielibrary-images.is-strip + .wpmovielibrary-images.is-strip {
+	margin-top: 0.5rem;
+}
+
+.wpmovielibrary-images.is-strip li {
+	flex: 0 0 auto;
+	width: calc(var(--wpmovielibrary-strip) * 16 / 9);
+	height: var(--wpmovielibrary-strip);
+}
+
+.wpmovielibrary-images.is-strip.is-posters li {
+	width: calc(var(--wpmovielibrary-strip) * 2 / 3);
+}
+
+.wpmovielibrary-images.is-strip img {
+	width: 100% !important;
+	max-width: none !important;
+	height: 100% !important;
+	object-fit: cover;
+}
+
+.wpmovielibrary-images.is-strip a {
+	display: block;
+	height: 100%;
+}
+
+/* Lightbox (gallery.js), on the browser's own dialog. */
+
+html:has(.wpmovielibrary-lightbox[open]) {
+	overflow: hidden;
+}
+
+.wpmovielibrary-lightbox {
+	box-sizing: border-box;
+	width: 100vw;
+	max-width: none;
+	height: 100vh;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	background: transparent;
+	color: #fff;
+}
+
+.wpmovielibrary-lightbox::backdrop {
+	background: rgba(0, 0, 0, 0.92);
+}
+
+.wpmovielibrary-lightbox-track {
+	display: flex;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	overflow: auto hidden;
+	list-style: none;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.wpmovielibrary-lightbox-track {
+		scroll-behavior: smooth;
+	}
+}
+
+.wpmovielibrary-lightbox-track li {
+	box-sizing: border-box;
+	display: grid;
+	flex: 0 0 100%;
+	place-items: center;
+	margin: 0;
+	padding: 3.5rem 0.5rem;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+}
+
+.wpmovielibrary-lightbox-track img {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: calc(100vh - 7rem);
+	max-height: calc(100dvh - 7rem);
+}
+
+.wpmovielibrary-lightbox .wpmovielibrary-lightbox-button[type] {
+	position: absolute;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.55);
+	box-shadow: none;
+	color: #fff;
+	cursor: pointer;
+}
+
+.wpmovielibrary-lightbox .wpmovielibrary-lightbox-button[type]:hover {
+	background: rgba(255, 255, 255, 0.25);
+}
+
+.wpmovielibrary-lightbox .wpmovielibrary-lightbox-button[type]:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.wpmovielibrary-lightbox .wpmovielibrary-lightbox-button[aria-disabled="true"] {
+	opacity: 0.3;
+	cursor: default;
+}
+
+.wpmovielibrary-lightbox-button svg {
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.wpmovielibrary-lightbox-button.is-close {
+	top: 0.4rem;
+	inset-inline-end: 0.5rem;
+}
+
+.wpmovielibrary-lightbox-button.is-previous,
+.wpmovielibrary-lightbox-button.is-next {
+	top: calc(50% - 1.375rem);
+}
+
+.wpmovielibrary-lightbox-button.is-previous {
+	inset-inline-start: 0.5rem;
+}
+
+.wpmovielibrary-lightbox-button.is-next {
+	inset-inline-end: 0.5rem;
+}
+
+.wpmovielibrary-lightbox-button:dir(rtl):not(.is-close) svg {
+	transform: scaleX(-1);
+}
+
+.wpmovielibrary-lightbox-counter {
+	position: absolute;
+	bottom: 1rem;
+	left: 0;
+	right: 0;
+	margin: 0;
+	font-size: 0.9rem;
+	text-align: center;
+	pointer-events: none;
+}
+
+.wpmovielibrary-lightbox.is-single .is-previous,
+.wpmovielibrary-lightbox.is-single .is-next,
+.wpmovielibrary-lightbox.is-single .wpmovielibrary-lightbox-counter {
+	display: none;
 }
 
 .wpmovielibrary-poster {
@@ -761,6 +951,12 @@
 	padding-top: 0.25rem;
 }
 
+.is-theme-poster .wpmovielibrary-headbox-images {
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin-bottom: 1rem;
+}
+
 .is-theme-poster .wpmovielibrary-headbox-genres {
 	margin: 0.3em 0 0.8em;
 	font-size: 0.85em;
@@ -1055,20 +1251,11 @@
 }
 
 .is-theme-sheet .wpmovielibrary-images.is-strip {
-	display: flex;
 	gap: 0;
 	margin: 0.5rem 0;
-	overflow-x: auto;
-}
-
-.is-theme-sheet .wpmovielibrary-images.is-strip li {
-	flex: 0 0 8rem;
 }
 
 .is-theme-sheet .wpmovielibrary-images.is-strip img {
-	width: 8rem !important;
-	height: 8rem !important;
-	object-fit: cover;
 	border-radius: 0;
 }
 
@@ -1221,14 +1408,6 @@
 	color: inherit;
 }
 
-.is-theme-vintage .wpmovielibrary-images {
-	grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-}
-
-.is-theme-vintage .wpmovielibrary-images img {
-	aspect-ratio: 1;
-	object-fit: cover;
-}
 
 @media (max-width: 600px) {
 	.wpmovielibrary-card.is-theme-poster {

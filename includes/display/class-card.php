@@ -159,6 +159,9 @@ class Card {
 		$rating      = (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true );
 		$full_cast   = $formatter->cast( $post->ID );
 
+		$backdrops   = $this->images( $post->ID, 'backdrop' );
+		$posters     = $this->images( $post->ID, 'poster' );
+
 		$data = [
 			'post_id'     => $post->ID,
 			'attributes'  => (string) $args['attributes'],
@@ -175,6 +178,11 @@ class Card {
 			'cast'        => (int) $args['cast'] ? array_slice( $full_cast, 0, (int) $args['cast'] ) : $full_cast,
 			'cast_total'  => count( $full_cast ),
 			'details'     => $details,
+			'backdrops'   => $backdrops,
+			'posters'     => $posters,
+			// Whether there is more to see than the card's own images.
+			'more_images' => (bool) array_diff( [ ...$backdrops, ...$posters ], [ $backdrop_id, (int) get_post_thumbnail_id( $post ) ] ),
+			'gallery'     => [ $this, 'gallery' ],
 		];
 
 		$theme = $this->theme();
@@ -190,8 +198,6 @@ class Card {
 				'rating_value' => $rating ? ( 10 === $formatter->rating_scale() ? number_format_i18n( $rating * 2 ) : number_format_i18n( $rating, 1 ) ) : '',
 				'rating_scale' => $formatter->rating_scale(),
 				'full_cast'    => $full_cast,
-				'backdrops'    => $this->images( $post->ID, 'backdrop' ),
-				'posters'      => $this->images( $post->ID, 'poster' ),
 				'link'         => (string) get_permalink( $post ),
 			];
 			wp_enqueue_script( 'wpmovielibrary-card' );
@@ -231,7 +237,7 @@ class Card {
 	}
 
 	/**
-	 * A movie's images of a type, as thumbnails linked to their full size.
+	 * A movie's images of a type, in the media library.
 	 *
 	 * @since 3.0.0
 	 *
@@ -240,7 +246,7 @@ class Card {
 	 * @param int    $post_id Movie post ID.
 	 * @param string $type    poster or backdrop.
 	 *
-	 * @return array[] `thumbnail` (HTML), `url`.
+	 * @return int[] Attachment IDs.
 	 */
 	private function images( int $post_id, string $type ) : array {
 
@@ -251,21 +257,97 @@ class Card {
 			'meta_key'       => Images::TYPE_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- images of one movie
 			'meta_value'     => $type, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- images of one movie
 			'fields'         => 'ids',
-			'posts_per_page' => 24,
+			'posts_per_page' => 100,
 			'orderby'        => 'menu_order ID',
 			'order'          => 'ASC',
 			'no_found_rows'  => true,
 		] );
 
-		$images = [];
-		foreach ( $ids as $id ) {
-			$images[] = [
-				'thumbnail' => wp_get_attachment_image( (int) $id, 'thumbnail', false, [ 'alt' => '', 'loading' => 'lazy' ] ),
-				'url'       => (string) wp_get_attachment_image_url( (int) $id, 'full' ),
-			];
+		$ids = array_map( 'intval', $ids );
+		_prime_post_caches( $ids, false );
+
+		return $ids;
+	}
+
+	/**
+	 * A list of images linked to their full size.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int[]  $ids   Attachment IDs.
+	 * @param string $type  poster or backdrop.
+	 * @param string $class Class of the list.
+	 *
+	 * @return string HTML, empty without images.
+	 */
+	public function gallery( array $ids, string $type, string $class = '' ) : string {
+
+		$items = '';
+		$total = count( $ids );
+		foreach ( array_values( $ids ) as $i => $id ) {
+			$alt = 'poster' === $type
+				/* translators: 1: position, 2: number of posters */
+				? sprintf( __( 'Poster %1$s of %2$s', 'wpmovielibrary' ), number_format_i18n( $i + 1 ), number_format_i18n( $total ) )
+				/* translators: 1: position, 2: number of backdrops */
+				: sprintf( __( 'Backdrop %1$s of %2$s', 'wpmovielibrary' ), number_format_i18n( $i + 1 ), number_format_i18n( $total ) );
+
+			$link = $this->image_link( $id, 'medium', [ 'alt' => $alt, 'loading' => 'lazy' ] );
+			if ( '' !== $link ) {
+				$items .= '<li>' . $link . '</li>';
+			}
 		}
 
-		return $images;
+		return '' === $items ? '' : '<ul class="' . esc_attr( trim( "wpmovielibrary-images is-{$type}s {$class}" ) ) . '">' . $items . '</ul>';
+	}
+
+	/**
+	 * An image linked to its full size, opened in the lightbox
+	 * (`public/assets/js/gallery.js`).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param int          $id         Attachment ID.
+	 * @param string|int[] $size       Size of the image shown.
+	 * @param array        $attributes Attributes of the image shown.
+	 *
+	 * @return string HTML, empty when the image does not exist.
+	 */
+	public function image_link( int $id, $size, array $attributes = [] ) : string {
+
+		$image = wp_get_attachment_image( $id, $size, false, $attributes );
+		$full  = wp_get_attachment_image_src( $id, 'full' );
+		if ( '' === $image || ! $full ) {
+			return '';
+		}
+
+		/**
+		 * Filters whether movie images open in the plugin's lightbox.
+		 *
+		 * Turned off, they are plain links to the image files, for a theme
+		 * or a plugin with its own lightbox.
+		 *
+		 * @since 3.0.0
+		 *
+		 * @param bool $lightbox Open images in the lightbox. Default true.
+		 */
+		if ( ! apply_filters( 'wpmovielibrary/display/lightbox', true ) ) {
+			return sprintf( '<a href="%s">%s</a>', esc_url( $full[0] ), $image );
+		}
+
+		wp_enqueue_script( 'wpmovielibrary-gallery' );
+
+		return sprintf(
+			'<a href="%1$s" data-wpmovielibrary-image data-width="%2$d" data-height="%3$d" data-srcset="%4$s">%5$s</a>',
+			esc_url( $full[0] ),
+			(int) $full[1],
+			(int) $full[2],
+			esc_attr( (string) wp_get_attachment_image_srcset( $id, 'full' ) ),
+			$image
+		);
 	}
 
 	/**

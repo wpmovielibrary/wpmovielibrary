@@ -5,7 +5,7 @@
  * Variables: see card.php, plus `$field( $key )` (escaped HTML), `$row(
  * $key, $label )` (a labelled value, empty without value), `$label( $key )`,
  * `$icon( $name )` (inline SVG), `$rating_value`, `$rating_scale` (5 or 10), `$full_cast`,
- * `$backdrops` and `$posters` (`thumbnail` HTML, `url`), `$link`.
+ * `$link`.
  *
  * @package WPMovieLibrary
  */
@@ -26,7 +26,7 @@ $wpmovielibrary_sections = [
 	[ __( 'Technical details', 'wpmovielibrary' ), [ 'runtime', 'status', 'media', 'format', 'language', 'subtitles' ] ],
 ];
 ?>
-<article <?php echo $attributes; ?>>
+<article <?php echo $attributes; ?> data-wpmovielibrary-card>
 	<header class="wpmovielibrary-headbox-header">
 		<div class="wpmovielibrary-headbox-titles">
 			<?php if ( $rating_value ) : ?>
@@ -66,13 +66,12 @@ $wpmovielibrary_sections = [
 		echo $row( 'cast', __( 'Stars', 'wpmovielibrary' ), [ 'count' => 4 ] );
 		?>
 	</div>
-	<?php if ( $backdrops ) : ?>
-	<ul class="wpmovielibrary-images is-strip">
-		<?php foreach ( array_slice( $backdrops, 0, 8 ) as $wpmovielibrary_image ) : ?>
-		<li><a href="<?php echo esc_url( $wpmovielibrary_image['url'] ); ?>"><?php echo $wpmovielibrary_image['thumbnail']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></a></li>
-		<?php endforeach; ?>
-	</ul>
-	<?php endif; ?>
+	<?php
+	if ( $more_images ) {
+		echo $gallery( $backdrops, 'backdrop', 'is-strip' );
+		echo $gallery( $posters, 'poster', 'is-strip' );
+	}
+	?>
 	<?php if ( $cast ) : ?>
 	<section class="wpmovielibrary-headbox-section is-cast">
 		<<?php echo esc_attr( $wpmovielibrary_sub ); ?> class="wpmovielibrary-headbox-heading"><?php esc_html_e( 'Cast', 'wpmovielibrary' ); ?></<?php echo esc_attr( $wpmovielibrary_sub ); ?>>

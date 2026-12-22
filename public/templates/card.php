@@ -19,6 +19,10 @@
  * @var array[] $cast       `name`, `character`, `url`.
  * @var int     $cast_total Number of actors.
  * @var array[] $details    `key`, `label`, `value`, `url`.
+ * @var int[]   $backdrops  Attachment IDs of the backdrops.
+ * @var int[]   $posters    Attachment IDs of the posters.
+ * @var bool    $more_images Whether there are other images than the poster and backdrop above.
+ * @var callable $gallery   `$gallery( $ids, $type, $class )`: list of images, HTML.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $wpmovielibrary_tag = 'h' . (int) $heading;
 ?>
-<article <?php echo $attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by get_block_wrapper_attributes() or the card class ?>>
+<article <?php echo $attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by get_block_wrapper_attributes() or the card class ?> data-wpmovielibrary-card>
 	<header class="wpmovielibrary-card-head<?php echo $backdrop ? ' has-backdrop' : ''; ?>">
 		<?php if ( $backdrop ) : ?>
 		<div class="wpmovielibrary-card-backdrop"><?php echo $backdrop; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image markup (wp_get_attachment_image), kses would drop srcset, sizes, loading. ?></div>
@@ -113,6 +117,16 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 				?>
 			</p>
 			<?php endif; ?>
+		</section>
+		<?php endif; ?>
+
+		<?php if ( $more_images ) : ?>
+		<section class="wpmovielibrary-card-images">
+			<h<?php echo (int) min( 6, $heading + 1 ); ?> class="wpmovielibrary-card-section-title"><?php esc_html_e( 'Images', 'wpmovielibrary' ); ?></h<?php echo (int) min( 6, $heading + 1 ); ?>>
+			<?php
+			echo $gallery( $backdrops, 'backdrop', 'is-strip' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by Card::gallery().
+			echo $gallery( $posters, 'poster', 'is-strip' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by Card::gallery().
+			?>
 		</section>
 		<?php endif; ?>
 	</div>

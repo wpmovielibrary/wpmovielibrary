@@ -147,7 +147,7 @@ class Frontstage {
 
 	/**
 	 * Register the public stylesheet, enqueued by whatever renders a card,
-	 * a list or a widget, and the script of the widget menus.
+	 * a list or a widget, and the scripts: widget menus, card, lightbox.
 	 *
 	 * @since 3.0.0
 	 *
@@ -158,6 +158,13 @@ class Frontstage {
 		wp_register_style( 'wpmovielibrary', WPMOLY_URL . 'public/assets/css/public.css', [], $this->version );
 		wp_register_script( 'wpmovielibrary-widgets', WPMOLY_URL . 'public/assets/js/widgets.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
 		wp_register_script( 'wpmovielibrary-card', WPMOLY_URL . 'public/assets/js/card.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
+		wp_register_script( 'wpmovielibrary-gallery', WPMOLY_URL . 'public/assets/js/gallery.js', [], $this->version, [ 'in_footer' => true, 'strategy' => 'defer' ] );
+		wp_localize_script( 'wpmovielibrary-gallery', 'wpmovielibraryGallery', [
+			'title'    => __( 'Images', 'wpmovielibrary' ),
+			'close'    => __( 'Close', 'wpmovielibrary' ),
+			'previous' => __( 'Previous image', 'wpmovielibrary' ),
+			'next'     => __( 'Next image', 'wpmovielibrary' ),
+		] );
 	}
 
 	/**

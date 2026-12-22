@@ -5,7 +5,7 @@
  * Variables: see card.php, plus `$field( $key )` (escaped HTML), `$row(
  * $key, $label )` (a labelled value, empty without value), `$label( $key )`,
  * `$icon( $name )` (inline SVG), `$rating_value`, `$full_cast`,
- * `$backdrops` and `$posters` (`thumbnail` HTML, `url`), `$link`.
+ * `$link`.
  *
  * @package WPMovieLibrary
  */
@@ -84,6 +84,14 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 			</div>
 			<?php endif; ?>
 		</div>
+		<?php if ( $more_images ) : ?>
+		<div class="wpmovielibrary-headbox-images">
+			<?php
+			echo $gallery( $backdrops, 'backdrop', 'is-strip' );
+			echo $gallery( $posters, 'poster', 'is-strip' );
+			?>
+		</div>
+		<?php endif; ?>
 	</div>
 	<button type="button" class="wpmovielibrary-headbox-toggle" aria-expanded="false" aria-controls="wpmovielibrary-card-<?php echo (int) $post_id; ?>-content" data-wpmovielibrary-toggle hidden>
 		<span class="screen-reader-text" data-wpmovielibrary-toggle-label data-more="<?php esc_attr_e( 'Show details', 'wpmovielibrary' ); ?>" data-less="<?php esc_attr_e( 'Hide details', 'wpmovielibrary' ); ?>"><?php esc_html_e( 'Show details', 'wpmovielibrary' ); ?></span>

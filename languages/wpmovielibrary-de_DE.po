@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-22T16:13:53+00:00\n"
+"POT-Creation-Date: 2026-12-22T17:02:39+00:00\n"
 "PO-Revision-Date: 2023-05-04 23:35+0200\n"
 "Last-Translator: Charlie MERLAND <charlie@caercam.org>\n"
 "Language-Team: \n"
@@ -488,7 +488,7 @@ msgstr "Genres"
 #: admin/pages/class-settings.php:194 includes/class-settings.php:294
 #: includes/display/class-formatter.php:916
 #: includes/widgets/class-taxonomies-widget.php:66
-#: public/templates/card-vintage.php:27 public/templates/card.php:93
+#: public/templates/card-vintage.php:27 public/templates/card.php:97
 msgid "Actors"
 msgstr "Schauspieler"
 
@@ -864,7 +864,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: admin/templates/importer.php:171
+#: admin/templates/importer.php:171 public/class-frontstage.php:164
 msgid "Close"
 msgstr "Schließen"
 
@@ -2113,7 +2113,7 @@ msgstr ""
 msgid "All Movies"
 msgstr "Alle Filme"
 
-#: config/post-types.php:28 public/class-frontstage.php:255
+#: config/post-types.php:28 public/class-frontstage.php:262
 msgid "Movie Archives"
 msgstr "Movie Archives"
 
@@ -3201,6 +3201,18 @@ msgstr ""
 msgid "Sort the list"
 msgstr ""
 
+#. translators: 1: position, 2: number of posters
+#: includes/display/class-card.php:292 blocks/movie/editor/images.js:33
+#: build/movie/index.js:7 build/movie/metabox.js:7
+msgid "Poster %1$s of %2$s"
+msgstr ""
+
+#. translators: 1: position, 2: number of backdrops
+#: includes/display/class-card.php:294 blocks/movie/editor/images.js:39
+#: build/movie/index.js:8 build/movie/metabox.js:8
+msgid "Backdrop %1$s of %2$s"
+msgstr ""
+
 #. translators: %s: TMDb rating out of 10
 #: includes/display/class-formatter.php:352
 #: includes/display/class-formatter.php:459
@@ -3291,7 +3303,7 @@ msgid "Tagline"
 msgstr "Slogan"
 
 #: includes/display/class-formatter.php:902 public/templates/card-tabs.php:24
-#: public/templates/card-vintage.php:23 public/templates/card.php:86
+#: public/templates/card-vintage.php:23 public/templates/card.php:90
 #: blocks/movie/editor/details.js:35 build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Overview"
@@ -3421,7 +3433,7 @@ msgid "Page %s"
 msgstr ""
 
 #. translators: %s: a movie field label, such as Director
-#: includes/display/class-shortcodes.php:739
+#: includes/display/class-shortcodes.php:742
 msgid "%s:"
 msgstr ""
 
@@ -3967,20 +3979,33 @@ msgstr "Wähle einen Schauspieler"
 msgid "Select a director"
 msgstr ""
 
-#: public/class-frontstage.php:246
+#: public/class-frontstage.php:163 public/templates/card-tabs.php:29
+#: public/templates/card-vintage.php:26 public/templates/card.php:125
+msgid "Images"
+msgstr "Bilder"
+
+#: public/class-frontstage.php:165
+msgid "Previous image"
+msgstr ""
+
+#: public/class-frontstage.php:166
+msgid "Next image"
+msgstr ""
+
+#: public/class-frontstage.php:253
 msgid "Single Movie"
 msgstr ""
 
-#: public/class-frontstage.php:247
+#: public/class-frontstage.php:254
 msgid "Displays a movie: its card, then its content and comments."
 msgstr ""
 
-#: public/class-frontstage.php:256 public/class-frontstage.php:268
+#: public/class-frontstage.php:263 public/class-frontstage.php:275
 msgid "Displays the movies as a poster grid."
 msgstr ""
 
 #. translators: %s: taxonomy name, such as Genres
-#: public/class-frontstage.php:267
+#: public/class-frontstage.php:274
 msgid "Movie %s"
 msgstr ""
 
@@ -4016,7 +4041,7 @@ msgid "Written by"
 msgstr ""
 
 #: public/templates/card-poster.php:64 public/templates/card-tabs.php:59
-#: public/templates/card-vintage.php:81
+#: public/templates/card-vintage.php:76
 msgid "Starring"
 msgstr ""
 
@@ -4035,11 +4060,11 @@ msgstr ""
 msgid "Produced by %s"
 msgstr ""
 
-#: public/templates/card-poster.php:89 public/templates/card-tabs.php:75
+#: public/templates/card-poster.php:97 public/templates/card-tabs.php:75
 msgid "Show details"
 msgstr "Zeige Film-Details"
 
-#: public/templates/card-poster.php:89 public/templates/card-tabs.php:75
+#: public/templates/card-poster.php:97 public/templates/card-tabs.php:75
 msgid "Hide details"
 msgstr ""
 
@@ -4071,12 +4096,12 @@ msgstr ""
 msgid "/5"
 msgstr ""
 
-#: public/templates/card-sheet.php:78 blocks/movie/editor/index.js:334
+#: public/templates/card-sheet.php:77 blocks/movie/editor/index.js:334
 #: build/movie/index.js:17 build/movie/metabox.js:17
 msgid "Cast"
 msgstr ""
 
-#: public/templates/card-sheet.php:95
+#: public/templates/card-sheet.php:94
 msgid "Storyline"
 msgstr ""
 
@@ -4084,10 +4109,6 @@ msgstr ""
 #: build/movie/index.js:2 build/movie/metabox.js:2
 msgid "Casting"
 msgstr ""
-
-#: public/templates/card-tabs.php:29 public/templates/card-vintage.php:26
-msgid "Images"
-msgstr "Bilder"
 
 #: public/templates/card-tabs.php:55 blocks/movie/editor/details.js:42
 #: build/movie/index.js:3 build/movie/metabox.js:3
@@ -4128,7 +4149,7 @@ msgid "Backdrops"
 msgstr ""
 
 #. translators: %s: number of other actors
-#: public/templates/card.php:112
+#: public/templates/card.php:116
 msgid "and %s other"
 msgid_plural "and %s others"
 msgstr[0] ""
@@ -4463,18 +4484,6 @@ msgstr ""
 #: blocks/movie/editor/headbox.js:38 build/movie/index.js:4
 #: build/movie/metabox.js:4
 msgid "Untitled"
-msgstr ""
-
-#. translators: 1: position, 2: number of posters
-#: blocks/movie/editor/images.js:33 build/movie/index.js:7
-#: build/movie/metabox.js:7
-msgid "Poster %1$s of %2$s"
-msgstr ""
-
-#. translators: 1: position, 2: number of backdrops
-#: blocks/movie/editor/images.js:39 build/movie/index.js:8
-#: build/movie/metabox.js:8
-msgid "Backdrop %1$s of %2$s"
 msgstr ""
 
 #: blocks/movie/editor/images.js:48 blocks/movie/editor/images.js:62
