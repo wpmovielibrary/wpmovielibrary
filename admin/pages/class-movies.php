@@ -225,6 +225,7 @@ class Movies {
 			$term( 'collection' ),
 			$term( 'production_company' ),
 			$term( 'production_country' ),
+			$term( 'spoken_language' ),
 			$term( 'keyword' ),
 			[ 'key' => 'runtime', 'label' => __( 'Runtime', 'wpmovielibrary' ), 'type' => 'runtime', 'sort' => 'runtime', 'default' => true ],
 			[ 'key' => 'rating', 'label' => __( 'Rating', 'wpmovielibrary' ), 'type' => 'rating', 'sort' => 'rating', 'default' => true ],

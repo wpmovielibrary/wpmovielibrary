@@ -44,6 +44,7 @@ const KEPT = () => ( {
 	director: __( 'directors', 'wpmovielibrary' ),
 	production_company: __( 'production companies', 'wpmovielibrary' ),
 	production_country: __( 'production countries', 'wpmovielibrary' ),
+	spoken_language: __( 'spoken languages', 'wpmovielibrary' ),
 	keyword: __( 'keywords', 'wpmovielibrary' ),
 } );
 
@@ -174,7 +175,6 @@ export default function MovieEditor( { postId, onBusy } ) {
 				meta={ movie.meta }
 				setMeta={ movie.setMeta }
 				values={ movie.values }
-				spoken={ snapshot?.spoken_languages || [] }
 				editing={ editing }
 				onBusy={ onBusy }
 			/>

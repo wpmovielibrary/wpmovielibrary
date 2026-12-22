@@ -59,7 +59,7 @@ class Permalinks {
 			'wpmovielibrary-permalinks',
 			__( 'Movie library', 'wpmovielibrary' ),
 			static function () {
-				echo '<p>' . esc_html__( 'Bases of the movie, actor, genre, collection, director, production company and production country URLs. Movie details (media, format, language, subtitles) are served under the movie base.', 'wpmovielibrary' ) . '</p>';
+				echo '<p>' . esc_html__( 'Bases of the movie, actor, genre, collection, director, production company, production country and spoken language URLs. Movie details (media, format, language, subtitles) are served under the movie base.', 'wpmovielibrary' ) . '</p>';
 			},
 			'permalink'
 		);
@@ -107,6 +107,7 @@ class Permalinks {
 			'director'           => __( 'Director base', 'wpmovielibrary' ),
 			'production_company' => __( 'Production company base', 'wpmovielibrary' ),
 			'production_country' => __( 'Production country base', 'wpmovielibrary' ),
+			'spoken_language'    => __( 'Spoken language base', 'wpmovielibrary' ),
 		];
 	}
 

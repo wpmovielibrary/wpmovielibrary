@@ -99,16 +99,8 @@ class Formatter {
 	const PRODUCTION = [
 		'production_companies' => 'production_company',
 		'production_countries' => 'production_country',
+		'spoken_languages'     => 'spoken_language',
 	];
-
-	/**
-	 * Other lists read from the snapshot.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @var string[]
-	 */
-	const LISTS = [ 'production_companies', 'production_countries', 'spoken_languages' ];
 
 	/**
 	 * Static instance.
@@ -300,7 +292,7 @@ class Formatter {
 			}
 		}
 
-		if ( isset( self::CREW[ $key ] ) || in_array( $key, self::LISTS, true ) ) {
+		if ( isset( self::CREW[ $key ] ) || isset( self::PRODUCTION[ $key ] ) ) {
 			return $this->snapshot_list( $post_id, $key );
 		}
 

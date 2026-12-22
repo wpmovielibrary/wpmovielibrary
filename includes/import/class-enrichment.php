@@ -365,6 +365,7 @@ class Enrichment {
 			'director'           => __( 'directors', 'wpmovielibrary' ),
 			'production_company' => __( 'production companies', 'wpmovielibrary' ),
 			'production_country' => __( 'production countries', 'wpmovielibrary' ),
+			'spoken_language'    => __( 'spoken languages', 'wpmovielibrary' ),
 			'keyword'            => __( 'keywords', 'wpmovielibrary' ),
 		];
 

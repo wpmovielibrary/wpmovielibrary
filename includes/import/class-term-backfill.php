@@ -18,8 +18,8 @@ use WPMovieLibrary\TMDb\Movie_Importer;
 
 /**
  * Fill the taxonomies added to the plugin after movies were imported
- * (production companies and countries), from their snapshots: local, no TMDb
- * call. A second per admin page until every movie was seen, once by version.
+ * (production companies and countries, spoken languages), from their
+ * snapshots: local, no TMDb call. A second per admin page until every movie was seen, once by version.
  *
  * Until its turn, a movie shows these lists from its snapshot
  * (`Display\Formatter`).
@@ -36,7 +36,7 @@ class Term_Backfill {
 	 *
 	 * @var int
 	 */
-	const VERSION = 1;
+	const VERSION = 2;
 
 	/**
 	 * State option: `version` being filled or filled, `after` the last movie

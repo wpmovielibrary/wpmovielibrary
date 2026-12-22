@@ -269,17 +269,21 @@ const TERMS = [
 	{ key: 'genre' },
 	{ key: 'production_company', large: true },
 	{ key: 'production_country' },
+	{ key: 'spoken_language' },
 	{ key: 'keyword', large: true },
 ];
 
-function Chips( { label, names, className } ) {
-	return names.length ? (
-		<div className={ `wpmovielibrary-details__field ${ className }` }>
-			<div className="wpmovielibrary-details__label">{ label }</div>
+function Terms( { postId, id } ) {
+	const { terms } = useTerms( postId, id );
+	return terms.length ? (
+		<div className={ `wpmovielibrary-details__field is-${ id }` }>
+			<div className="wpmovielibrary-details__label">
+				{ TAXONOMIES[ id ].label }
+			</div>
 			<div className="wpmovielibrary-details__value">
 				<ul className="wpmovielibrary-chips">
-					{ names.map( ( name, index ) => (
-						<li key={ index }>{ name }</li>
+					{ terms.map( ( { id: term, name } ) => (
+						<li key={ term }>{ decodeEntities( name ) }</li>
 					) ) }
 				</ul>
 			</div>
@@ -287,23 +291,11 @@ function Chips( { label, names, className } ) {
 	) : null;
 }
 
-function Terms( { postId, id } ) {
-	const { terms } = useTerms( postId, id );
-	return (
-		<Chips
-			label={ TAXONOMIES[ id ].label }
-			names={ terms.map( ( term ) => decodeEntities( term.name ) ) }
-			className={ `is-${ id }` }
-		/>
-	);
-}
-
 export default function Details( {
 	postId,
 	meta,
 	setMeta,
 	values,
-	spoken,
 	editing,
 	onBusy,
 } ) {
@@ -345,15 +337,6 @@ export default function Details( {
 							<Terms key={ key } id={ key } postId={ postId } />
 						)
 				) }
-				{ /* From the snapshot, read only: not the user's languages. */ }
-				<Chips
-					label={ __( 'Spoken languages', 'wpmovielibrary' ) }
-					names={ spoken.map( ( { iso_639_1: code, name } ) => {
-						const local = format.language( code );
-						return local && local !== code ? local : name || code;
-					} ) }
-					className="is-spoken-languages"
-				/>
 			</div>
 		</div>
 	);

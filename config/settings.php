@@ -101,5 +101,6 @@ return [
 		// pages of a page with the same slug.
 		'production_company' => [ 'type' => 'string', 'default' => 'production-company', 'sanitize' => $wpmovielibrary_slug ],
 		'production_country' => [ 'type' => 'string', 'default' => 'production-country', 'sanitize' => $wpmovielibrary_slug ],
+		'spoken_language'    => [ 'type' => 'string', 'default' => 'spoken-language', 'sanitize' => $wpmovielibrary_slug ],
 	],
 ];

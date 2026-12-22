@@ -493,7 +493,8 @@ class Movie_Importer {
 			 *
 			 * @param array  $terms    List of `name` and `tmdb_id`, in order.
 			 * @param string $taxonomy Unprefixed taxonomy key: `genre`, `actor`, `director`,
-			 *                         `production_company`, `production_country`, `keyword`.
+			 *                         `production_company`, `production_country`,
+			 *                         `spoken_language`, `keyword`.
 			 * @param array  $snapshot Trimmed TMDb response.
 			 */
 			$data['terms'][ $taxonomy ] = array_values( (array) apply_filters( 'wpmovielibrary/import/terms', $terms, $taxonomy, $snapshot ) );
@@ -631,7 +632,7 @@ class Movie_Importer {
 			}
 		}
 
-		// Countries: by ISO code, whatever the name.
+		// Countries and languages: by ISO code, whatever the name.
 		if ( ! empty( $term['slug'] ) ) {
 			$found = get_term_by( 'slug', (string) $term['slug'], $name );
 			if ( $found ) {

@@ -337,7 +337,7 @@
 .wpmovielibrary-details__main .wpmovielibrary-details__field.is-director,
 .wpmovielibrary-details__main .wpmovielibrary-details__field.is-genre,
 .wpmovielibrary-details__main .wpmovielibrary-details__field.is-production_country,
-.wpmovielibrary-details__main .wpmovielibrary-details__field.is-spoken-languages {
+.wpmovielibrary-details__main .wpmovielibrary-details__field.is-spoken_language {
 	grid-column: span 1;
 }
 

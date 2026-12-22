@@ -155,8 +155,8 @@ class Mapper {
 	 *     @type array $meta   Meta values indexed by unprefixed meta key.
 	 *     @type array $terms  Terms indexed by unprefixed taxonomy key, each a
 	 *                         list of `name` and `tmdb_id` (0 when unknown),
-	 *                         in order; countries have a `slug`. No `keyword`
-	 *                         when the snapshot has none.
+	 *                         in order; countries and languages have a `slug`.
+	 *                         No `keyword` when the snapshot has none.
 	 *     @type array $images TMDb paths of the `poster` and `backdrop`.
 	 * }
 	 */
@@ -188,6 +188,7 @@ class Mapper {
 			'director'           => $directors,
 			'production_company' => $this->terms( (array) ( $movie['production_companies'] ?? [] ) ),
 			'production_country' => $this->countries( (array) ( $movie['production_countries'] ?? [] ) ),
+			'spoken_language'    => $this->languages( (array) ( $movie['spoken_languages'] ?? [] ) ),
 		];
 		// Snapshots taken before keywords were asked for say nothing about
 		// them, not that there are none.
@@ -223,9 +224,7 @@ class Mapper {
 	}
 
 	/**
-	 * Production countries as terms: named in the site language, whatever
-	 * the language of the user, with the ISO code as slug, by which they are
-	 * matched.
+	 * Production countries as terms.
 	 *
 	 * @since 3.0.0
 	 *
@@ -233,21 +232,70 @@ class Mapper {
 	 *
 	 * @param array $countries TMDb `production_countries`.
 	 *
-	 * @return array[] `name`, `tmdb_id` (0: countries have none), `slug`.
+	 * @return array[] `name`, `tmdb_id`, `slug`.
 	 */
 	private function countries( array $countries ) : array {
+
+		$codes = [];
+		foreach ( $countries as $country ) {
+			$code = strtoupper( (string) ( $country['iso_3166_1'] ?? '' ) );
+			if ( preg_match( '/^[A-Z]{2}$/', $code ) ) {
+				$codes[ $code ] = (string) ( $country['name'] ?? '' );
+			}
+		}
+
+		return $this->iso_terms( $codes, [ Formatter::get_instance(), 'country' ] );
+	}
+
+	/**
+	 * Spoken languages as terms. `xx`, TMDb's "No Language" of silent
+	 * movies, is not one.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $languages TMDb `spoken_languages`.
+	 *
+	 * @return array[] `name`, `tmdb_id`, `slug`.
+	 */
+	private function languages( array $languages ) : array {
+
+		$codes = [];
+		foreach ( $languages as $language ) {
+			$code = strtolower( (string) ( $language['iso_639_1'] ?? '' ) );
+			if ( 'xx' !== $code && preg_match( '/^[a-z]{2}$/', $code ) ) {
+				$codes[ $code ] = (string) ( ( $language['english_name'] ?? '' ) ?: ( $language['name'] ?? '' ) );
+			}
+		}
+
+		return $this->iso_terms( $codes, [ Formatter::get_instance(), 'language' ] );
+	}
+
+	/**
+	 * ISO codes as terms: named in the site language, whatever the language
+	 * of the user, with the code as slug, by which they are matched.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param string[] $codes TMDb names by code, for codes without a name here.
+	 * @param callable $namer Gives the name of a code, or the code itself.
+	 *
+	 * @return array[] `name`, `tmdb_id` (0: they have none), `slug`.
+	 */
+	private function iso_terms( array $codes, callable $namer ) : array {
 
 		$switched = switch_to_locale( get_locale() );
 
 		$terms = [];
-		foreach ( $countries as $country ) {
-			$code = strtoupper( (string) ( $country['iso_3166_1'] ?? '' ) );
-			if ( ! preg_match( '/^[A-Z]{2}$/', $code ) ) {
-				continue;
-			}
-			$name           = Formatter::get_instance()->country( $code );
-			$terms[ $code ] = [
-				'name'    => $code === $name && ! empty( $country['name'] ) ? (string) $country['name'] : $name,
+		foreach ( $codes as $code => $fallback ) {
+			$name = $namer( $code );
+			$name = $code === $name && '' !== $fallback ? $fallback : $name;
+			// Names from intl have no capital in French ("swahili").
+			$terms[] = [
+				'name'    => mb_strtoupper( mb_substr( $name, 0, 1 ) ) . mb_substr( $name, 1 ),
 				'tmdb_id' => 0,
 				'slug'    => strtolower( $code ),
 			];
@@ -257,7 +305,7 @@ class Mapper {
 			restore_previous_locale();
 		}
 
-		return array_values( $terms );
+		return $terms;
 	}
 
 	/**

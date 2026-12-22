@@ -253,7 +253,7 @@ class Migration {
 	 * Updating deletes the stored rules once, but the request that replaced
 	 * the plugin still runs 2.1 and may store its own rules again after
 	 * that: 3.0 permalinks (directors, detail archives) would then answer
-	 * 404 until the next flush. The production company taxonomy is 3.0's
+	 * 404 until the next flush. The spoken language taxonomy is 3.0's
 	 * own, and the last one added: stored rules without it come from 2.1,
 	 * or from a 3.0 without it, and are rebuilt.
 	 *
@@ -269,7 +269,7 @@ class Migration {
 			return;
 		}
 
-		$taxonomy = get_taxonomy( Taxonomies::name( 'production_company' ) );
+		$taxonomy = get_taxonomy( Taxonomies::name( 'spoken_language' ) );
 		if ( ! $taxonomy || ! $taxonomy->rewrite || ! is_string( $taxonomy->query_var ) || '' === $taxonomy->query_var ) {
 			return;
 		}

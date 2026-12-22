@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T14:21:15+00:00\n"
+"POT-Creation-Date: 2026-12-22T16:04:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: wpmovielibrary\n"
@@ -255,7 +255,7 @@ msgstr ""
 #: admin/pages/class-movies.php:110
 #: admin/templates/movies.php:118
 #: admin/templates/partials/movie-card.php:35
-#: includes/display/class-formatter.php:634
+#: includes/display/class-formatter.php:626
 #: blocks/movie/editor/rating.js:58
 #: build/movie/index.js:6
 #: build/movie/metabox.js:6
@@ -265,7 +265,7 @@ msgstr ""
 #. translators: %s: rating, e.g. "3.5"
 #. translators: %s: rating out of 5
 #: admin/pages/class-movies.php:112
-#: includes/display/class-formatter.php:702
+#: includes/display/class-formatter.php:694
 msgid "Rated %s out of 5"
 msgstr ""
 
@@ -298,7 +298,7 @@ msgstr ""
 #: admin/templates/importer.php:176
 #: admin/templates/importer.php:177
 #: admin/templates/movies.php:88
-#: includes/display/class-formatter.php:913
+#: includes/display/class-formatter.php:905
 #: blocks/movie/editor/details.js:53
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -306,8 +306,8 @@ msgid "Year"
 msgstr ""
 
 #: admin/pages/class-movies.php:122
-#: admin/pages/class-movies.php:229
-#: includes/display/class-formatter.php:914
+#: admin/pages/class-movies.php:230
+#: includes/display/class-formatter.php:906
 #: blocks/movie/editor/details.js:56
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -315,22 +315,22 @@ msgid "Runtime"
 msgstr ""
 
 #: admin/pages/class-movies.php:123
-#: admin/pages/class-movies.php:230
+#: admin/pages/class-movies.php:231
 #: admin/templates/movies.php:106
-#: includes/display/class-formatter.php:921
+#: includes/display/class-formatter.php:913
 #: includes/widgets/class-movies-widget.php:85
 msgid "Rating"
 msgstr ""
 
 #: admin/pages/class-movies.php:124
-#: admin/pages/class-movies.php:236
+#: admin/pages/class-movies.php:237
 #: admin/templates/movies.php:122
 #: admin/templates/settings.php:56
 msgid "TMDb"
 msgstr ""
 
 #: admin/pages/class-movies.php:125
-#: includes/display/class-formatter.php:926
+#: includes/display/class-formatter.php:918
 #: includes/widgets/class-movies-widget.php:83
 msgid "Status"
 msgstr ""
@@ -342,7 +342,7 @@ msgstr ""
 
 #. translators: %d: minutes
 #: admin/pages/class-movies.php:129
-#: includes/display/class-formatter.php:521
+#: includes/display/class-formatter.php:513
 #: blocks/movie/editor/format.js:42
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -379,7 +379,7 @@ msgstr ""
 msgid "View the trash"
 msgstr ""
 
-#: admin/pages/class-movies.php:237
+#: admin/pages/class-movies.php:238
 msgid "Added"
 msgstr ""
 
@@ -390,7 +390,7 @@ msgid "Movie library"
 msgstr ""
 
 #: admin/pages/class-permalinks.php:62
-msgid "Bases of the movie, actor, genre, collection, director, production company and production country URLs. Movie details (media, format, language, subtitles) are served under the movie base."
+msgid "Bases of the movie, actor, genre, collection, director, production company, production country and spoken language URLs. Movie details (media, format, language, subtitles) are served under the movie base."
 msgstr ""
 
 #: admin/pages/class-permalinks.php:103
@@ -421,7 +421,11 @@ msgstr ""
 msgid "Production country base"
 msgstr ""
 
-#: admin/pages/class-permalinks.php:184
+#: admin/pages/class-permalinks.php:110
+msgid "Spoken language base"
+msgstr ""
+
+#: admin/pages/class-permalinks.php:185
 msgid "The movie library bases were not changed: each base must be different from the others."
 msgstr ""
 
@@ -487,7 +491,7 @@ msgstr ""
 
 #: admin/pages/class-settings.php:192
 #: includes/class-settings.php:292
-#: includes/display/class-formatter.php:925
+#: includes/display/class-formatter.php:917
 #: includes/widgets/class-taxonomies-widget.php:64
 #: public/patterns/movie-library.php:62
 msgid "Collections"
@@ -495,7 +499,7 @@ msgstr ""
 
 #: admin/pages/class-settings.php:193
 #: includes/class-settings.php:293
-#: includes/display/class-formatter.php:922
+#: includes/display/class-formatter.php:914
 #: includes/widgets/class-taxonomies-widget.php:65
 #: public/patterns/movie-library.php:56
 msgid "Genres"
@@ -503,7 +507,7 @@ msgstr ""
 
 #: admin/pages/class-settings.php:194
 #: includes/class-settings.php:294
-#: includes/display/class-formatter.php:924
+#: includes/display/class-formatter.php:916
 #: includes/widgets/class-taxonomies-widget.php:66
 #: public/templates/card-vintage.php:27
 #: public/templates/card.php:93
@@ -789,7 +793,7 @@ msgstr ""
 
 #: admin/templates/importer.php:89
 #: admin/templates/movies.php:203
-#: blocks/movie/editor/index.js:168
+#: blocks/movie/editor/index.js:169
 #: build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Edit"
@@ -957,7 +961,7 @@ msgid "Cancel"
 msgstr ""
 
 #: admin/templates/movies.php:179
-#: includes/display/class-formatter.php:907
+#: includes/display/class-formatter.php:899
 #: includes/widgets/class-details-widget.php:66
 #: includes/widgets/class-movies-widget.php:67
 #: includes/widgets/class-statistics-widget.php:58
@@ -1267,7 +1271,7 @@ msgid "Remove the key (use the relay)"
 msgstr ""
 
 #: admin/templates/settings.php:75
-#: includes/display/class-formatter.php:929
+#: includes/display/class-formatter.php:921
 #: blocks/movie/editor/images.js:182
 #: build/movie/index.js:9
 #: build/movie/metabox.js:9
@@ -1283,7 +1287,7 @@ msgid "Search languages…"
 msgstr ""
 
 #: admin/templates/settings.php:84
-#: includes/display/class-formatter.php:937
+#: includes/display/class-formatter.php:929
 #: includes/widgets/class-movies-widget.php:93
 #: includes/widgets/class-movies-widget.php:100
 msgid "Country"
@@ -2601,454 +2605,512 @@ msgstr ""
 
 #: config/taxonomies.php:209
 msgctxt "taxonomy general name"
-msgid "Keywords"
+msgid "Spoken Languages"
 msgstr ""
 
 #: config/taxonomies.php:210
 msgctxt "taxonomy singular name"
-msgid "Keyword"
+msgid "Spoken Language"
 msgstr ""
 
 #: config/taxonomies.php:211
-msgid "Search Keywords"
+msgid "Search Spoken Languages"
 msgstr ""
 
 #: config/taxonomies.php:213
-msgid "All Keywords"
+msgid "All Spoken Languages"
 msgstr ""
 
 #: config/taxonomies.php:214
-msgid "Edit Keyword"
+msgid "Edit Spoken Language"
 msgstr ""
 
 #: config/taxonomies.php:215
-msgid "View Keyword"
+msgid "View Spoken Language"
 msgstr ""
 
 #: config/taxonomies.php:216
-msgid "Update Keyword"
+msgid "Update Spoken Language"
 msgstr ""
 
 #: config/taxonomies.php:217
-msgid "Add New Keyword"
+msgid "Add New Spoken Language"
 msgstr ""
 
 #: config/taxonomies.php:218
-msgid "New Keyword Name"
+msgid "New Spoken Language Name"
 msgstr ""
 
 #: config/taxonomies.php:219
-msgid "No keywords found."
+msgid "No spoken languages found."
 msgstr ""
 
 #: config/taxonomies.php:220
-msgid "No keywords"
+msgid "No spoken languages"
 msgstr ""
 
 #: config/taxonomies.php:221
-msgid "Keywords list navigation"
+msgid "Spoken Languages list navigation"
 msgstr ""
 
 #: config/taxonomies.php:222
-msgid "Keywords list"
+msgid "Spoken Languages list"
 msgstr ""
 
 #: config/taxonomies.php:223
-msgid "&larr; Go to Keywords"
+msgid "&larr; Go to Spoken Languages"
 msgstr ""
 
 #: config/taxonomies.php:237
 msgctxt "taxonomy general name"
-msgid "Statuses"
+msgid "Keywords"
 msgstr ""
 
 #: config/taxonomies.php:238
 msgctxt "taxonomy singular name"
-msgid "Status"
+msgid "Keyword"
 msgstr ""
 
 #: config/taxonomies.php:239
-msgid "Search Statuses"
-msgstr ""
-
-#: config/taxonomies.php:240
-msgid "Popular Statuses"
+msgid "Search Keywords"
 msgstr ""
 
 #: config/taxonomies.php:241
-msgid "All Statuses"
+msgid "All Keywords"
 msgstr ""
 
 #: config/taxonomies.php:242
-msgid "Edit Status"
+msgid "Edit Keyword"
 msgstr ""
 
 #: config/taxonomies.php:243
-msgid "View Status"
+msgid "View Keyword"
 msgstr ""
 
 #: config/taxonomies.php:244
-msgid "Update Status"
+msgid "Update Keyword"
 msgstr ""
 
 #: config/taxonomies.php:245
-msgid "Add New Status"
+msgid "Add New Keyword"
 msgstr ""
 
 #: config/taxonomies.php:246
-msgid "New Status Name"
+msgid "New Keyword Name"
 msgstr ""
 
 #: config/taxonomies.php:247
-msgid "Separate statuses with commas"
+msgid "No keywords found."
 msgstr ""
 
 #: config/taxonomies.php:248
-msgid "Add or remove statuses"
+msgid "No keywords"
 msgstr ""
 
 #: config/taxonomies.php:249
-msgid "Choose from the most used statuses"
+msgid "Keywords list navigation"
 msgstr ""
 
 #: config/taxonomies.php:250
-msgid "No statuses found."
+msgid "Keywords list"
 msgstr ""
 
 #: config/taxonomies.php:251
+msgid "&larr; Go to Keywords"
+msgstr ""
+
+#: config/taxonomies.php:265
+msgctxt "taxonomy general name"
+msgid "Statuses"
+msgstr ""
+
+#: config/taxonomies.php:266
+msgctxt "taxonomy singular name"
+msgid "Status"
+msgstr ""
+
+#: config/taxonomies.php:267
+msgid "Search Statuses"
+msgstr ""
+
+#: config/taxonomies.php:268
+msgid "Popular Statuses"
+msgstr ""
+
+#: config/taxonomies.php:269
+msgid "All Statuses"
+msgstr ""
+
+#: config/taxonomies.php:270
+msgid "Edit Status"
+msgstr ""
+
+#: config/taxonomies.php:271
+msgid "View Status"
+msgstr ""
+
+#: config/taxonomies.php:272
+msgid "Update Status"
+msgstr ""
+
+#: config/taxonomies.php:273
+msgid "Add New Status"
+msgstr ""
+
+#: config/taxonomies.php:274
+msgid "New Status Name"
+msgstr ""
+
+#: config/taxonomies.php:275
+msgid "Separate statuses with commas"
+msgstr ""
+
+#: config/taxonomies.php:276
+msgid "Add or remove statuses"
+msgstr ""
+
+#: config/taxonomies.php:277
+msgid "Choose from the most used statuses"
+msgstr ""
+
+#: config/taxonomies.php:278
+msgid "No statuses found."
+msgstr ""
+
+#: config/taxonomies.php:279
 msgid "No statuses"
 msgstr ""
 
-#: config/taxonomies.php:252
+#: config/taxonomies.php:280
 msgid "Statuses list navigation"
 msgstr ""
 
-#: config/taxonomies.php:253
+#: config/taxonomies.php:281
 msgid "Statuses list"
 msgstr ""
 
-#: config/taxonomies.php:254
+#: config/taxonomies.php:282
 msgctxt "statuses"
 msgid "Most Used"
 msgstr ""
 
-#: config/taxonomies.php:255
+#: config/taxonomies.php:283
 msgid "&larr; Go to Statuses"
 msgstr ""
 
-#: config/taxonomies.php:267
+#: config/taxonomies.php:295
 msgctxt "taxonomy general name"
 msgid "Media"
 msgstr ""
 
-#: config/taxonomies.php:268
+#: config/taxonomies.php:296
 msgctxt "taxonomy singular name"
 msgid "Medium"
 msgstr ""
 
-#: config/taxonomies.php:269
+#: config/taxonomies.php:297
 msgid "Search Media"
 msgstr ""
 
-#: config/taxonomies.php:270
+#: config/taxonomies.php:298
 msgid "Popular Media"
 msgstr ""
 
-#: config/taxonomies.php:271
+#: config/taxonomies.php:299
 msgid "All Media"
 msgstr ""
 
-#: config/taxonomies.php:272
+#: config/taxonomies.php:300
 msgid "Edit Medium"
 msgstr ""
 
-#: config/taxonomies.php:273
+#: config/taxonomies.php:301
 msgid "View Medium"
 msgstr ""
 
-#: config/taxonomies.php:274
+#: config/taxonomies.php:302
 msgid "Update Medium"
 msgstr ""
 
-#: config/taxonomies.php:275
+#: config/taxonomies.php:303
 msgid "Add New Medium"
 msgstr ""
 
-#: config/taxonomies.php:276
+#: config/taxonomies.php:304
 msgid "New Medium Name"
 msgstr ""
 
-#: config/taxonomies.php:277
+#: config/taxonomies.php:305
 msgid "Separate media with commas"
 msgstr ""
 
-#: config/taxonomies.php:278
+#: config/taxonomies.php:306
 msgid "Add or remove media"
 msgstr ""
 
-#: config/taxonomies.php:279
+#: config/taxonomies.php:307
 msgid "Choose from the most used media"
 msgstr ""
 
-#: config/taxonomies.php:280
+#: config/taxonomies.php:308
 msgid "No media found."
 msgstr ""
 
-#: config/taxonomies.php:281
+#: config/taxonomies.php:309
 msgid "No media"
 msgstr ""
 
-#: config/taxonomies.php:282
+#: config/taxonomies.php:310
 msgid "Media list navigation"
 msgstr ""
 
-#: config/taxonomies.php:283
+#: config/taxonomies.php:311
 msgid "Media list"
 msgstr ""
 
-#: config/taxonomies.php:284
+#: config/taxonomies.php:312
 msgctxt "media"
 msgid "Most Used"
 msgstr ""
 
-#: config/taxonomies.php:285
+#: config/taxonomies.php:313
 msgid "&larr; Go to Media"
 msgstr ""
 
-#: config/taxonomies.php:297
+#: config/taxonomies.php:325
 msgctxt "taxonomy general name"
 msgid "Formats"
 msgstr ""
 
-#: config/taxonomies.php:298
+#: config/taxonomies.php:326
 msgctxt "taxonomy singular name"
 msgid "Format"
 msgstr ""
 
-#: config/taxonomies.php:299
+#: config/taxonomies.php:327
 msgid "Search Formats"
 msgstr ""
 
-#: config/taxonomies.php:300
+#: config/taxonomies.php:328
 msgid "Popular Formats"
 msgstr ""
 
-#: config/taxonomies.php:301
+#: config/taxonomies.php:329
 msgid "All Formats"
 msgstr ""
 
-#: config/taxonomies.php:302
+#: config/taxonomies.php:330
 msgid "Edit Format"
 msgstr ""
 
-#: config/taxonomies.php:303
+#: config/taxonomies.php:331
 msgid "View Format"
 msgstr ""
 
-#: config/taxonomies.php:304
+#: config/taxonomies.php:332
 msgid "Update Format"
 msgstr ""
 
-#: config/taxonomies.php:305
+#: config/taxonomies.php:333
 msgid "Add New Format"
 msgstr ""
 
-#: config/taxonomies.php:306
+#: config/taxonomies.php:334
 msgid "New Format Name"
 msgstr ""
 
-#: config/taxonomies.php:307
+#: config/taxonomies.php:335
 msgid "Separate formats with commas"
 msgstr ""
 
-#: config/taxonomies.php:308
+#: config/taxonomies.php:336
 msgid "Add or remove formats"
 msgstr ""
 
-#: config/taxonomies.php:309
+#: config/taxonomies.php:337
 msgid "Choose from the most used formats"
 msgstr ""
 
-#: config/taxonomies.php:310
+#: config/taxonomies.php:338
 msgid "No formats found."
 msgstr ""
 
-#: config/taxonomies.php:311
+#: config/taxonomies.php:339
 msgid "No formats"
 msgstr ""
 
-#: config/taxonomies.php:312
+#: config/taxonomies.php:340
 msgid "Formats list navigation"
 msgstr ""
 
-#: config/taxonomies.php:313
+#: config/taxonomies.php:341
 msgid "Formats list"
 msgstr ""
 
-#: config/taxonomies.php:314
+#: config/taxonomies.php:342
 msgctxt "formats"
 msgid "Most Used"
 msgstr ""
 
-#: config/taxonomies.php:315
+#: config/taxonomies.php:343
 msgid "&larr; Go to Formats"
 msgstr ""
 
-#: config/taxonomies.php:327
+#: config/taxonomies.php:355
 msgctxt "taxonomy general name"
 msgid "Languages"
 msgstr ""
 
-#: config/taxonomies.php:328
+#: config/taxonomies.php:356
 msgctxt "taxonomy singular name"
 msgid "Language"
 msgstr ""
 
-#: config/taxonomies.php:329
+#: config/taxonomies.php:357
 msgid "Search Languages"
 msgstr ""
 
-#: config/taxonomies.php:330
+#: config/taxonomies.php:358
 msgid "Popular Languages"
 msgstr ""
 
-#: config/taxonomies.php:331
+#: config/taxonomies.php:359
 msgid "All Languages"
 msgstr ""
 
-#: config/taxonomies.php:332
+#: config/taxonomies.php:360
 msgid "Edit Language"
 msgstr ""
 
-#: config/taxonomies.php:333
+#: config/taxonomies.php:361
 msgid "View Language"
 msgstr ""
 
-#: config/taxonomies.php:334
+#: config/taxonomies.php:362
 msgid "Update Language"
 msgstr ""
 
-#: config/taxonomies.php:335
+#: config/taxonomies.php:363
 msgid "Add New Language"
 msgstr ""
 
-#: config/taxonomies.php:336
+#: config/taxonomies.php:364
 msgid "New Language Name"
 msgstr ""
 
-#: config/taxonomies.php:337
+#: config/taxonomies.php:365
 msgid "Separate languages with commas"
 msgstr ""
 
-#: config/taxonomies.php:338
+#: config/taxonomies.php:366
 msgid "Add or remove languages"
 msgstr ""
 
-#: config/taxonomies.php:339
+#: config/taxonomies.php:367
 msgid "Choose from the most used languages"
 msgstr ""
 
-#: config/taxonomies.php:340
+#: config/taxonomies.php:368
 msgid "No languages found."
 msgstr ""
 
-#: config/taxonomies.php:341
+#: config/taxonomies.php:369
 msgid "No languages"
 msgstr ""
 
-#: config/taxonomies.php:342
+#: config/taxonomies.php:370
 msgid "Languages list navigation"
 msgstr ""
 
-#: config/taxonomies.php:343
+#: config/taxonomies.php:371
 msgid "Languages list"
 msgstr ""
 
-#: config/taxonomies.php:344
+#: config/taxonomies.php:372
 msgctxt "languages"
 msgid "Most Used"
 msgstr ""
 
-#: config/taxonomies.php:345
+#: config/taxonomies.php:373
 msgid "&larr; Go to Languages"
 msgstr ""
 
-#: config/taxonomies.php:357
+#: config/taxonomies.php:385
 msgctxt "taxonomy general name"
 msgid "Subtitles"
 msgstr ""
 
-#: config/taxonomies.php:358
+#: config/taxonomies.php:386
 msgctxt "taxonomy singular name"
 msgid "Subtitles language"
 msgstr ""
 
-#: config/taxonomies.php:359
+#: config/taxonomies.php:387
 msgid "Search Subtitles"
 msgstr ""
 
-#: config/taxonomies.php:360
+#: config/taxonomies.php:388
 msgid "Popular Subtitles"
 msgstr ""
 
-#: config/taxonomies.php:361
+#: config/taxonomies.php:389
 msgid "All Subtitles"
 msgstr ""
 
-#: config/taxonomies.php:362
+#: config/taxonomies.php:390
 msgid "Edit Subtitles language"
 msgstr ""
 
-#: config/taxonomies.php:363
+#: config/taxonomies.php:391
 msgid "View Subtitles language"
 msgstr ""
 
-#: config/taxonomies.php:364
+#: config/taxonomies.php:392
 msgid "Update Subtitles language"
 msgstr ""
 
-#: config/taxonomies.php:365
+#: config/taxonomies.php:393
 msgid "Add New Subtitles language"
 msgstr ""
 
-#: config/taxonomies.php:366
+#: config/taxonomies.php:394
 msgid "New Subtitles language Name"
 msgstr ""
 
-#: config/taxonomies.php:367
+#: config/taxonomies.php:395
 msgid "Separate subtitles with commas"
 msgstr ""
 
-#: config/taxonomies.php:368
+#: config/taxonomies.php:396
 msgid "Add or remove subtitles"
 msgstr ""
 
-#: config/taxonomies.php:369
+#: config/taxonomies.php:397
 msgid "Choose from the most used subtitles"
 msgstr ""
 
-#: config/taxonomies.php:370
+#: config/taxonomies.php:398
 msgid "No subtitles found."
 msgstr ""
 
-#: config/taxonomies.php:371
+#: config/taxonomies.php:399
 msgid "No subtitles"
 msgstr ""
 
-#: config/taxonomies.php:372
+#: config/taxonomies.php:400
 msgid "Subtitles list navigation"
 msgstr ""
 
-#: config/taxonomies.php:373
+#: config/taxonomies.php:401
 msgid "Subtitles list"
 msgstr ""
 
-#: config/taxonomies.php:374
+#: config/taxonomies.php:402
 msgctxt "subtitles"
 msgid "Most Used"
 msgstr ""
 
-#: config/taxonomies.php:375
+#: config/taxonomies.php:403
 msgid "&larr; Go to Subtitles"
 msgstr ""
 
@@ -3142,23 +3204,23 @@ msgid "Sort the list"
 msgstr ""
 
 #. translators: %s: TMDb rating out of 10
-#: includes/display/class-formatter.php:360
-#: includes/display/class-formatter.php:467
+#: includes/display/class-formatter.php:352
+#: includes/display/class-formatter.php:459
 msgid "%s/10"
 msgstr ""
 
-#: includes/display/class-formatter.php:393
+#: includes/display/class-formatter.php:385
 msgctxt "list separator"
 msgid ", "
 msgstr ""
 
 #. translators: %s: rating out of 5
-#: includes/display/class-formatter.php:470
+#: includes/display/class-formatter.php:462
 msgid "%s/5"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes
-#: includes/display/class-formatter.php:519
+#: includes/display/class-formatter.php:511
 #: blocks/movie/editor/format.js:46
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
@@ -3166,75 +3228,75 @@ msgid "%1$d h %2$02d min"
 msgstr ""
 
 #. translators: %s: amount of US dollars
-#: includes/display/class-formatter.php:548
+#: includes/display/class-formatter.php:540
 msgid "$%s"
 msgstr ""
 
-#: includes/display/class-formatter.php:635
+#: includes/display/class-formatter.php:627
 msgid "Junk"
 msgstr ""
 
-#: includes/display/class-formatter.php:636
+#: includes/display/class-formatter.php:628
 msgid "Very bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:637
+#: includes/display/class-formatter.php:629
 msgid "Bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:638
+#: includes/display/class-formatter.php:630
 msgid "Not that bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:639
+#: includes/display/class-formatter.php:631
 msgid "Average"
 msgstr ""
 
-#: includes/display/class-formatter.php:640
+#: includes/display/class-formatter.php:632
 msgid "Not bad"
 msgstr ""
 
-#: includes/display/class-formatter.php:641
+#: includes/display/class-formatter.php:633
 msgid "Good"
 msgstr ""
 
-#: includes/display/class-formatter.php:642
+#: includes/display/class-formatter.php:634
 msgid "Very good"
 msgstr ""
 
-#: includes/display/class-formatter.php:643
+#: includes/display/class-formatter.php:635
 msgid "Excellent"
 msgstr ""
 
-#: includes/display/class-formatter.php:644
+#: includes/display/class-formatter.php:636
 msgid "Masterpiece"
 msgstr ""
 
 #. translators: %s: rating out of 10
-#: includes/display/class-formatter.php:695
+#: includes/display/class-formatter.php:687
 msgid "Rated %s out of 10"
 msgstr ""
 
-#: includes/display/class-formatter.php:905
+#: includes/display/class-formatter.php:897
 msgid "TMDb ID"
 msgstr ""
 
-#: includes/display/class-formatter.php:906
+#: includes/display/class-formatter.php:898
 msgid "IMDb Id"
 msgstr ""
 
-#: includes/display/class-formatter.php:908
+#: includes/display/class-formatter.php:900
 msgid "Original Title"
 msgstr ""
 
-#: includes/display/class-formatter.php:909
+#: includes/display/class-formatter.php:901
 #: blocks/movie/editor/details.js:30
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Tagline"
 msgstr ""
 
-#: includes/display/class-formatter.php:910
+#: includes/display/class-formatter.php:902
 #: public/templates/card-tabs.php:24
 #: public/templates/card-vintage.php:23
 #: public/templates/card.php:86
@@ -3244,17 +3306,17 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: includes/display/class-formatter.php:911
+#: includes/display/class-formatter.php:903
 #: includes/widgets/class-movies-widget.php:91
 #: includes/widgets/class-movies-widget.php:98
 msgid "Release Date"
 msgstr ""
 
-#: includes/display/class-formatter.php:912
+#: includes/display/class-formatter.php:904
 msgid "Local Release Date"
 msgstr ""
 
-#: includes/display/class-formatter.php:915
+#: includes/display/class-formatter.php:907
 #: includes/widgets/class-movies-widget.php:95
 #: includes/widgets/class-movies-widget.php:102
 #: blocks/movie/editor/details.js:63
@@ -3263,82 +3325,82 @@ msgstr ""
 msgid "Certification"
 msgstr ""
 
-#: includes/display/class-formatter.php:916
+#: includes/display/class-formatter.php:908
 #: blocks/movie/editor/details.js:73
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Budget"
 msgstr ""
 
-#: includes/display/class-formatter.php:917
+#: includes/display/class-formatter.php:909
 #: blocks/movie/editor/details.js:79
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Revenue"
 msgstr ""
 
-#: includes/display/class-formatter.php:918
+#: includes/display/class-formatter.php:910
 #: blocks/movie/editor/details.js:90
 #: build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Homepage"
 msgstr ""
 
-#: includes/display/class-formatter.php:919
+#: includes/display/class-formatter.php:911
 msgid "Original Language"
 msgstr ""
 
-#: includes/display/class-formatter.php:920
+#: includes/display/class-formatter.php:912
 msgid "TMDb Rating"
 msgstr ""
 
-#: includes/display/class-formatter.php:923
+#: includes/display/class-formatter.php:915
 #: blocks/movie/editor/crew.js:15
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Director"
 msgstr ""
 
-#: includes/display/class-formatter.php:927
+#: includes/display/class-formatter.php:919
 #: includes/widgets/class-movies-widget.php:84
 msgid "Media"
 msgstr ""
 
-#: includes/display/class-formatter.php:928
+#: includes/display/class-formatter.php:920
 msgid "Format"
 msgstr ""
 
-#: includes/display/class-formatter.php:930
+#: includes/display/class-formatter.php:922
 msgid "Subtitles"
 msgstr ""
 
-#: includes/display/class-formatter.php:931
+#: includes/display/class-formatter.php:923
 #: blocks/movie/editor/crew.js:30
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Producer"
 msgstr ""
 
-#: includes/display/class-formatter.php:932
+#: includes/display/class-formatter.php:924
 msgid "Director of Photography"
 msgstr ""
 
-#: includes/display/class-formatter.php:933
+#: includes/display/class-formatter.php:925
 msgid "Original Music Composer"
 msgstr ""
 
-#: includes/display/class-formatter.php:934
+#: includes/display/class-formatter.php:926
 msgid "Author"
 msgstr ""
 
-#: includes/display/class-formatter.php:935
+#: includes/display/class-formatter.php:927
 #: blocks/movie/editor/crew.js:21
 #: build/movie/index.js:2
 #: build/movie/metabox.js:2
 msgid "Writer"
 msgstr ""
 
-#: includes/display/class-formatter.php:936
+#: includes/display/class-formatter.php:928
 #: includes/widgets/class-movies-widget.php:92
 #: includes/widgets/class-movies-widget.php:99
 #: blocks/movie/editor/crew.js:28
@@ -3347,13 +3409,13 @@ msgstr ""
 msgid "Production"
 msgstr ""
 
-#: includes/display/class-formatter.php:938
+#: includes/display/class-formatter.php:930
 #: includes/widgets/class-movies-widget.php:94
 #: includes/widgets/class-movies-widget.php:101
 msgid "Languages"
 msgstr ""
 
-#: includes/display/class-formatter.php:939
+#: includes/display/class-formatter.php:931
 msgid "Keywords"
 msgstr ""
 
@@ -3561,6 +3623,13 @@ msgstr ""
 #: blocks/movie/editor/index.js:47
 #: build/movie/index.js:10
 #: build/movie/metabox.js:10
+msgid "spoken languages"
+msgstr ""
+
+#: includes/import/class-enrichment.php:369
+#: blocks/movie/editor/index.js:48
+#: build/movie/index.js:10
+#: build/movie/metabox.js:10
 msgid "keywords"
 msgstr ""
 
@@ -3713,7 +3782,7 @@ msgstr ""
 msgid "%s — backdrop"
 msgstr ""
 
-#: includes/tmdb/class-movie-importer.php:599
+#: includes/tmdb/class-movie-importer.php:600
 msgid "This person is not in the movie's TMDb cast."
 msgstr ""
 
@@ -4030,7 +4099,7 @@ msgstr ""
 #: public/templates/card-sheet.php:23
 #: public/templates/card-tabs.php:25
 #: public/templates/card-vintage.php:25
-#: blocks/movie/editor/index.js:157
+#: blocks/movie/editor/index.js:158
 #: build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Details"
@@ -4478,12 +4547,6 @@ msgstr ""
 msgid "Edited: differs from TMDb"
 msgstr ""
 
-#: blocks/movie/editor/details.js:350
-#: build/movie/index.js:4
-#: build/movie/metabox.js:4
-msgid "Spoken languages"
-msgstr ""
-
 #: blocks/movie/editor/headbox.js:32
 #: build/movie/index.js:4
 #: build/movie/metabox.js:4
@@ -4594,14 +4657,14 @@ msgid "Backdrop"
 msgstr ""
 
 #. translators: %s: error message
-#: blocks/movie/editor/index.js:110
+#: blocks/movie/editor/index.js:111
 #: build/movie/index.js:11
 #: build/movie/metabox.js:11
 msgid "The movie was imported, but its images could not be downloaded: %s"
 msgstr ""
 
 #. translators: %s: list of fields
-#: blocks/movie/editor/index.js:122
+#: blocks/movie/editor/index.js:123
 #: build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Kept because you edited it: %s."
@@ -4609,19 +4672,19 @@ msgid_plural "Kept because you edited them: %s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/movie/editor/index.js:135
+#: blocks/movie/editor/index.js:136
 #: build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Movie refreshed from TMDb."
 msgstr ""
 
-#: blocks/movie/editor/index.js:136
+#: blocks/movie/editor/index.js:137
 #: build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Movie imported from TMDb."
 msgstr ""
 
-#: blocks/movie/editor/index.js:167
+#: blocks/movie/editor/index.js:168
 #: build/movie/index.js:12
 #: build/movie/metabox.js:12
 msgid "Done"
