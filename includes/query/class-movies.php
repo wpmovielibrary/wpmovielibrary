@@ -22,8 +22,8 @@ use WPMovieLibrary\TMDb\Movie_Importer;
  * Search, filter, sort and page the library's movies.
  *
  * One set of arguments for every list of movies that can be filtered: the
- * admin movie list (`GET /wpmovielibrary/v1/movies`) and, later, the
- * front-end grids. Arguments:
+ * admin movie list (`query()`, `GET /wpmovielibrary/v1/movies`) and the
+ * lists of the site (`published()`, the movie grid block). Arguments:
  *
  * - `search`: words in the title or the original title;
  * - one argument per taxonomy key (`genre`, `director`, `actor`,
@@ -284,6 +284,50 @@ class Movies {
 	 */
 	public function query( array $args ) : array {
 
+		$query = $this->run( $args );
+
+		update_post_thumbnail_cache( $query );
+
+		return [
+			'items'   => array_map( [ $this, 'item' ], $query->posts ),
+			'total'   => (int) $query->found_posts,
+			'pages'   => (int) $query->max_num_pages,
+			'filters' => (object) $this->filtered_terms( $args ),
+		];
+	}
+
+	/**
+	 * The published movies matching the arguments, for the lists of the
+	 * site: whoever looks at the page, never a draft or a private movie.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param array $args Arguments, see the class description;
+	 *                    `post_status` is ignored.
+	 *
+	 * @return WP_Query
+	 */
+	public function published( array $args ) : WP_Query {
+
+		return $this->run( array_merge( $args, [ 'post_status' => [ 'publish' ] ] ) );
+	}
+
+	/**
+	 * Run the WP_Query of the arguments, with this class' own search and
+	 * sort clauses.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access private
+	 *
+	 * @param array $args Arguments, see the class description.
+	 *
+	 * @return WP_Query
+	 */
+	private function run( array $args ) : WP_Query {
+
 		$this->search = trim( (string) ( $args['search'] ?? '' ) );
 
 		$query_args = $this->query_args( $args );
@@ -297,14 +341,7 @@ class Movies {
 		$this->search = '';
 		$this->sort   = [];
 
-		update_post_thumbnail_cache( $query );
-
-		return [
-			'items'   => array_map( [ $this, 'item' ], $query->posts ),
-			'total'   => (int) $query->found_posts,
-			'pages'   => (int) $query->max_num_pages,
-			'filters' => (object) $this->filtered_terms( $args ),
-		];
+		return $query;
 	}
 
 	/**

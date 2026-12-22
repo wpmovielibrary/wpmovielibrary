@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: wpMovieLibrary 3.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmovielibrary\n"
-"POT-Creation-Date: 2026-12-22T17:04:21+00:00\n"
+"POT-Creation-Date: 2026-12-22T17:29:58+00:00\n"
 "PO-Revision-Date: 2023-05-04 23:35+0200\n"
 "Last-Translator: Charlie MERLAND <charlie@caercam.org>\n"
 "Language-Team: \n"
@@ -467,28 +467,29 @@ msgstr ""
 #: admin/pages/class-settings.php:192 admin/templates/layout.php:42
 #: admin/templates/movies.php:21 includes/widgets/class-movies-widget.php:40
 #: includes/widgets/class-movies-widget.php:67
-#: includes/widgets/class-movies-widget.php:71
+#: includes/widgets/class-movies-widget.php:71 blocks/movies/edit.js:150
+#: build/movies/index.js:1
 msgid "Movies"
 msgstr "Filme"
 
 #: admin/pages/class-settings.php:193 includes/class-settings.php:292
 #: includes/display/class-formatter.php:917
 #: includes/widgets/class-taxonomies-widget.php:64
-#: public/patterns/movie-library.php:62
+#: public/patterns/movie-library.php:49
 msgid "Collections"
 msgstr "Sammlungen"
 
 #: admin/pages/class-settings.php:194 includes/class-settings.php:293
 #: includes/display/class-formatter.php:914
 #: includes/widgets/class-taxonomies-widget.php:65
-#: public/patterns/movie-library.php:56
+#: public/patterns/movie-library.php:43
 msgid "Genres"
 msgstr "Genres"
 
 #: admin/pages/class-settings.php:195 includes/class-settings.php:294
 #: includes/display/class-formatter.php:916
 #: includes/widgets/class-taxonomies-widget.php:66
-#: public/templates/card-vintage.php:27 public/templates/card.php:98
+#: public/templates/card-vintage.php:27 public/templates/card.php:100
 msgid "Actors"
 msgstr "Schauspieler"
 
@@ -864,7 +865,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: admin/templates/importer.php:171 public/class-frontstage.php:168
+#: admin/templates/importer.php:171 public/class-frontstage.php:169
 msgid "Close"
 msgstr "Schließen"
 
@@ -907,11 +908,13 @@ msgstr ""
 msgid "Search titles and original titles"
 msgstr ""
 
-#: admin/templates/movies.php:39
+#: admin/templates/movies.php:39 blocks/movies/edit.js:181
+#: build/movies/index.js:1
 msgid "Filters"
 msgstr ""
 
-#: admin/templates/movies.php:44
+#: admin/templates/movies.php:44 blocks/movies/edit.js:125
+#: build/movies/index.js:1
 msgid "Columns"
 msgstr ""
 
@@ -919,11 +922,13 @@ msgstr ""
 msgid "Trash"
 msgstr ""
 
-#: admin/templates/movies.php:90
+#: admin/templates/movies.php:90 blocks/movies/edit.js:189
+#: build/movies/index.js:1
 msgid "From year"
 msgstr ""
 
-#: admin/templates/movies.php:92
+#: admin/templates/movies.php:92 blocks/movies/edit.js:194
+#: build/movies/index.js:1
 msgid "To year"
 msgstr ""
 
@@ -939,7 +944,8 @@ msgstr ""
 msgid "Longest runtime"
 msgstr ""
 
-#: admin/templates/movies.php:108
+#: admin/templates/movies.php:108 blocks/movies/edit.js:201
+#: build/movies/index.js:1
 msgid "Lowest rating"
 msgstr ""
 
@@ -990,7 +996,8 @@ msgstr ""
 msgid "Clear all filters"
 msgstr ""
 
-#: admin/templates/movies.php:258
+#: admin/templates/movies.php:258 blocks/movies/edit.js:167
+#: build/movies/index.js:1
 msgid "Movies per page"
 msgstr ""
 
@@ -1323,7 +1330,8 @@ msgstr ""
 msgid "Search countries…"
 msgstr ""
 
-#: admin/templates/settings.php:97
+#: admin/templates/settings.php:97 blocks/movies/edit.js:100
+#: build/movies/index.js:1
 msgid "Display"
 msgstr ""
 
@@ -2110,7 +2118,7 @@ msgid "Search Movies"
 msgstr "Filme suchen"
 
 #: config/post-types.php:25 includes/display/class-archive-pages.php:269
-#: public/patterns/latest-movies.php:32 public/patterns/movie-library.php:45
+#: includes/display/class-movie-grid.php:111
 #: public/templates/block-archive.php:34
 msgid "No movies found."
 msgstr ""
@@ -2123,7 +2131,7 @@ msgstr ""
 msgid "All Movies"
 msgstr "Alle Filme"
 
-#: config/post-types.php:28 public/class-frontstage.php:266
+#: config/post-types.php:28 public/class-frontstage.php:267
 msgid "Movie Archives"
 msgstr "Movie Archives"
 
@@ -3135,6 +3143,7 @@ msgid "Next &raquo;"
 msgstr ""
 
 #: includes/display/class-archive-pages.php:385
+#: includes/display/class-shortcodes.php:240
 msgid "Pages"
 msgstr ""
 
@@ -3212,13 +3221,13 @@ msgid "Sort the list"
 msgstr ""
 
 #. translators: 1: position, 2: number of posters
-#: includes/display/class-card.php:342 blocks/movie/editor/images.js:33
+#: includes/display/class-card.php:346 blocks/movie/editor/images.js:33
 #: build/movie/index.js:7 build/movie/metabox.js:7
 msgid "Poster %1$s of %2$s"
 msgstr ""
 
 #. translators: 1: position, 2: number of backdrops
-#: includes/display/class-card.php:344 blocks/movie/editor/images.js:39
+#: includes/display/class-card.php:348 blocks/movie/editor/images.js:39
 #: build/movie/index.js:8 build/movie/metabox.js:8
 msgid "Backdrop %1$s of %2$s"
 msgstr ""
@@ -3313,7 +3322,7 @@ msgid "Tagline"
 msgstr "Slogan"
 
 #: includes/display/class-formatter.php:902 public/templates/card-tabs.php:24
-#: public/templates/card-vintage.php:23 public/templates/card.php:91
+#: public/templates/card-vintage.php:23 public/templates/card.php:93
 #: blocks/movie/editor/details.js:35 build/movie/index.js:3
 #: build/movie/metabox.js:3
 msgid "Overview"
@@ -3443,7 +3452,7 @@ msgid "Page %s"
 msgstr ""
 
 #. translators: %s: a movie field label, such as Director
-#: includes/display/class-shortcodes.php:742
+#: includes/display/class-shortcodes.php:765
 msgid "%s:"
 msgstr ""
 
@@ -3848,7 +3857,8 @@ msgid "Metadata"
 msgstr "Metadaten"
 
 #: includes/widgets/class-movies-widget.php:103
-#: includes/widgets/class-taxonomies-widget.php:73
+#: includes/widgets/class-taxonomies-widget.php:73 blocks/movies/edit.js:154
+#: build/movies/index.js:1
 msgid "Order"
 msgstr ""
 
@@ -3863,13 +3873,15 @@ msgid "Ascending"
 msgstr "Aufsteigend"
 
 #: includes/widgets/class-movies-widget.php:104
-#: includes/widgets/class-taxonomies-widget.php:72
+#: includes/widgets/class-taxonomies-widget.php:72 blocks/movies/edit.js:168
+#: build/movies/index.js:1
 msgid "Number of movies"
 msgstr ""
 
 #: includes/widgets/class-movies-widget.php:105
 #: public/templates/card-tabs.php:132 blocks/movie/editor/index.js:360
-#: build/movie/index.js:17 build/movie/metabox.js:17
+#: blocks/movies/edit.js:107 build/movie/index.js:17 build/movie/metabox.js:17
+#: build/movies/index.js:1
 msgid "Posters"
 msgstr "Plakat"
 
@@ -3989,41 +4001,41 @@ msgstr "Wähle einen Schauspieler"
 msgid "Select a director"
 msgstr ""
 
-#: public/class-frontstage.php:162
+#: public/class-frontstage.php:163
 msgid "Pause the slideshow"
 msgstr ""
 
-#: public/class-frontstage.php:163
+#: public/class-frontstage.php:164
 msgid "Play the slideshow"
 msgstr ""
 
-#: public/class-frontstage.php:167 public/templates/card-tabs.php:29
-#: public/templates/card-vintage.php:26 public/templates/card.php:126
+#: public/class-frontstage.php:168 public/templates/card-tabs.php:29
+#: public/templates/card-vintage.php:26 public/templates/card.php:128
 msgid "Images"
 msgstr "Bilder"
 
-#: public/class-frontstage.php:169
+#: public/class-frontstage.php:170
 msgid "Previous image"
 msgstr ""
 
-#: public/class-frontstage.php:170
+#: public/class-frontstage.php:171
 msgid "Next image"
 msgstr ""
 
-#: public/class-frontstage.php:257
+#: public/class-frontstage.php:258
 msgid "Single Movie"
 msgstr ""
 
-#: public/class-frontstage.php:258
+#: public/class-frontstage.php:259
 msgid "Displays a movie: its card, then its content and comments."
 msgstr ""
 
-#: public/class-frontstage.php:267 public/class-frontstage.php:279
+#: public/class-frontstage.php:268 public/class-frontstage.php:280
 msgid "Displays the movies as a poster grid."
 msgstr ""
 
 #. translators: %s: taxonomy name, such as Genres
-#: public/class-frontstage.php:278
+#: public/class-frontstage.php:279
 msgid "Movie %s"
 msgstr ""
 
@@ -4167,7 +4179,7 @@ msgid "Backdrops"
 msgstr ""
 
 #. translators: %s: number of other actors
-#: public/templates/card.php:117
+#: public/templates/card.php:119
 msgid "and %s other"
 msgid_plural "and %s others"
 msgstr[0] ""
@@ -4792,6 +4804,86 @@ msgid ""
 "again."
 msgstr ""
 
+#: blocks/movies/edit.js:26 build/movies/index.js:1
+msgid "Latest additions first"
+msgstr ""
+
+#: blocks/movies/edit.js:27 build/movies/index.js:1
+msgid "Oldest additions first"
+msgstr ""
+
+#: blocks/movies/edit.js:28 build/movies/index.js:1
+msgid "Title, A to Z"
+msgstr ""
+
+#: blocks/movies/edit.js:29 build/movies/index.js:1
+msgid "Title, Z to A"
+msgstr ""
+
+#: blocks/movies/edit.js:30 build/movies/index.js:1
+msgid "Year, newest first"
+msgstr ""
+
+#: blocks/movies/edit.js:31 build/movies/index.js:1
+msgid "Year, oldest first"
+msgstr ""
+
+#: blocks/movies/edit.js:32 build/movies/index.js:1
+msgid "My rating, best first"
+msgstr ""
+
+#: blocks/movies/edit.js:33 build/movies/index.js:1
+msgid "My rating, lowest first"
+msgstr ""
+
+#: blocks/movies/edit.js:34 build/movies/index.js:1
+msgid "Runtime, longest first"
+msgstr ""
+
+#: blocks/movies/edit.js:35 build/movies/index.js:1
+msgid "Runtime, shortest first"
+msgstr ""
+
+#: blocks/movies/edit.js:102 build/movies/index.js:1
+msgid "Show movies as"
+msgstr ""
+
+#: blocks/movies/edit.js:111 build/movies/index.js:1
+msgid "Cards"
+msgstr ""
+
+#: blocks/movies/edit.js:112 build/movies/index.js:1
+msgid "Full movie cards, in the style chosen in the plugin settings."
+msgstr ""
+
+#: blocks/movies/edit.js:133 build/movies/index.js:1
+msgid "Show titles"
+msgstr ""
+
+#: blocks/movies/edit.js:137 build/movies/index.js:1
+msgid "Show years"
+msgstr ""
+
+#: blocks/movies/edit.js:141 build/movies/index.js:1
+msgid "Show genres"
+msgstr ""
+
+#: blocks/movies/edit.js:145 build/movies/index.js:1
+msgid "Show my ratings"
+msgstr ""
+
+#: blocks/movies/edit.js:177 build/movies/index.js:1
+msgid "Split into pages"
+msgstr ""
+
+#: blocks/movies/edit.js:202 build/movies/index.js:1
+msgid "My rating, out of 5. 0 also shows the movies not rated."
+msgstr ""
+
+#: blocks/movies/edit.js:216 build/movies/index.js:1
+msgid "More filters"
+msgstr ""
+
 #: blocks/movie/block.json build/movie/block.json
 msgctxt "block title"
 msgid "Movie"
@@ -4812,4 +4904,31 @@ msgstr ""
 #: blocks/movie/block.json build/movie/block.json
 msgctxt "block keyword"
 msgid "film"
+msgstr ""
+
+#: blocks/movies/block.json build/movies/block.json
+msgctxt "block title"
+msgid "Movie grid"
+msgstr ""
+
+#: blocks/movies/block.json build/movies/block.json
+msgctxt "block description"
+msgid ""
+"Movies of your library, as posters or cards: choose which ones, and in what "
+"order."
+msgstr ""
+
+#: blocks/movies/block.json build/movies/block.json
+msgctxt "block keyword"
+msgid "movies"
+msgstr ""
+
+#: blocks/movies/block.json build/movies/block.json
+msgctxt "block keyword"
+msgid "films"
+msgstr ""
+
+#: blocks/movies/block.json build/movies/block.json
+msgctxt "block keyword"
+msgid "posters"
 msgstr ""

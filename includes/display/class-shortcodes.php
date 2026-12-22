@@ -211,6 +211,36 @@ class Shortcodes {
 	}
 
 	/**
+	 * The page links of a paginated list.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @param string $var   Page variable, from `page_var()`.
+	 * @param int    $page  Current page.
+	 * @param int    $total Number of pages.
+	 *
+	 * @return string Empty for a single page.
+	 */
+	public function page_links( string $var, int $page, int $total ) : string {
+
+		if ( 2 > $total ) {
+			return '';
+		}
+
+		$links = paginate_links( [
+			'base'    => add_query_arg( $var, '%#%' ),
+			'format'  => '',
+			'current' => $page,
+			'total'   => $total,
+			'type'    => 'list',
+		] );
+
+		return '<nav class="wpmovielibrary-pagination" aria-label="' . esc_attr__( 'Pages', 'wpmovielibrary' ) . '">' . wp_kses_post( (string) $links ) . '</nav>';
+	}
+
+	/**
 	 * `[movie_grid]`: a poster grid.
 	 *
 	 * @since 3.0.0
@@ -333,15 +363,8 @@ class Shortcodes {
 			'details' => $this->keys( (string) $atts['details'] ),
 		] );
 
-		if ( $paginate && 0 < $count && 1 < $query->max_num_pages ) {
-			$links = paginate_links( [
-				'base'    => add_query_arg( $var, '%#%' ),
-				'format'  => '',
-				'current' => $page,
-				'total'   => (int) $query->max_num_pages,
-				'type'    => 'list',
-			] );
-			$output .= '<nav class="wpmovielibrary-pagination">' . wp_kses_post( (string) $links ) . '</nav>';
+		if ( $paginate && 0 < $count ) {
+			$output .= $this->page_links( $var, $page, (int) $query->max_num_pages );
 		}
 
 		return $output;
@@ -782,6 +805,8 @@ class Shortcodes {
 	 *     @type string[] $meta    Meta keys.
 	 *     @type string[] $details Detail keys (`rating` included).
 	 *     @type bool     $numbers Show the rating as a number after the stars.
+	 *     @type bool     $placeholder Give the movies without a poster a blank one,
+	 *                             with their title when titles are not shown.
 	 * }
 	 *
 	 * @return string
@@ -792,7 +817,7 @@ class Shortcodes {
 			return '';
 		}
 
-		$args      = wp_parse_args( $args, [ 'id' => '', 'class' => '', 'item_class' => '', 'poster' => 'medium', 'title' => true, 'meta' => [], 'details' => [], 'numbers' => false ] );
+		$args      = wp_parse_args( $args, [ 'id' => '', 'class' => '', 'item_class' => '', 'poster' => 'medium', 'title' => true, 'meta' => [], 'details' => [], 'numbers' => false, 'placeholder' => false ] );
 		$formatter = Formatter::get_instance();
 		$movies    = [];
 
@@ -802,6 +827,11 @@ class Shortcodes {
 		}
 
 		foreach ( $query->posts as $post ) {
+			$poster = $args['poster'] && has_post_thumbnail( $post ) ? get_the_post_thumbnail( $post, $args['poster'], [ 'alt' => '' ] ) : '';
+			if ( '' === $poster && $args['poster'] && $args['placeholder'] ) {
+				$poster = '<span class="wpmovielibrary-movie-no-poster">' . ( $args['title'] ? '' : esc_html( get_the_title( $post ) ) ) . '</span>';
+			}
+
 			// Title and poster only for a password-protected movie, as core lists do.
 			$readable = null !== $formatter->movie( $post->ID );
 
@@ -829,7 +859,7 @@ class Shortcodes {
 				'rating'  => $readable ? (float) get_post_meta( $post->ID, Post_Meta::key( 'rating' ), true ) : 0.0,
 				'title'   => get_the_title( $post ),
 				'url'     => get_permalink( $post ),
-				'poster'  => $args['poster'] && has_post_thumbnail( $post ) ? get_the_post_thumbnail( $post, $args['poster'], [ 'alt' => '' ] ) : '',
+				'poster'  => $poster,
 				'meta'    => $meta,
 				'details' => $details,
 			];

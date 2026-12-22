@@ -30,7 +30,7 @@ class Blocks {
 	 *
 	 * @var string[]
 	 */
-	const BLOCKS = [ 'movie' ];
+	const BLOCKS = [ 'movie', 'movies' ];
 
 	/**
 	 * Static instance.
@@ -110,12 +110,49 @@ class Blocks {
 			foreach ( $type ? $type->editor_script_handles : [] as $handle ) {
 				wp_set_script_translations( $handle, 'wpmovielibrary', WPMOLY_PATH . 'languages' );
 			}
-			if ( $type && 'movie' === $block ) {
-				foreach ( $type->editor_script_handles as $handle ) {
-					wp_add_inline_script( $handle, 'window.wpmovielibraryMovieEditor = ' . wp_json_encode( $this->editor_settings() ) . ';', 'before' );
-				}
+			if ( ! $type ) {
+				continue;
+			}
+			$settings = 'movie' === $block
+				? 'window.wpmovielibraryMovieEditor = ' . wp_json_encode( $this->editor_settings() )
+				: 'window.wpmovielibraryMovieGrid = ' . wp_json_encode( $this->grid_settings() );
+			foreach ( $type->editor_script_handles as $handle ) {
+				wp_add_inline_script( $handle, $settings . ';', 'before' );
 			}
 		}
+	}
+
+	/**
+	 * Settings of the movie grid block: the taxonomies it filters on, in
+	 * the order of its controls.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @access public
+	 *
+	 * @return array {
+	 *     @type array[] $taxonomies `key` (attribute key, unprefixed),
+	 *                               `name`, `label`, and whether it is
+	 *                               one of the first shown (`main`).
+	 * }
+	 */
+	public function grid_settings() : array {
+
+		$first      = [ 'genre', 'collection', 'director', 'actor', 'status', 'media' ];
+		$taxonomies = [];
+		foreach ( array_unique( [ ...$first, ...Taxonomies::keys() ] ) as $key ) {
+			$taxonomy = get_taxonomy( Taxonomies::name( $key ) );
+			if ( $taxonomy && $taxonomy->show_in_rest && is_object_in_taxonomy( 'movie', $taxonomy->name ) ) {
+				$taxonomies[] = [
+					'key'   => $key,
+					'name'  => $taxonomy->name,
+					'label' => $taxonomy->labels->name,
+					'main'  => in_array( $key, $first, true ),
+				];
+			}
+		}
+
+		return [ 'taxonomies' => $taxonomies ];
 	}
 
 	/**

@@ -33,20 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<h3 class="wp-block-heading"><?php esc_html_e( 'Latest movies', 'wpmovielibrary' ); ?></h3>
 			<!-- /wp:heading -->
 
-			<!-- wp:query {"query":{"perPage":8,"pages":0,"offset":0,"postType":"movie","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"layout":{"type":"default"}} -->
-			<div class="wp-block-query">
-				<!-- wp:post-template {"layout":{"type":"grid","columnCount":4,"minimumColumnWidth":"8rem"}} -->
-					<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"2/3"} /-->
-					<!-- wp:post-title {"level":4,"isLink":true,"fontSize":"small"} /-->
-				<!-- /wp:post-template -->
-
-				<!-- wp:query-no-results -->
-					<!-- wp:paragraph -->
-					<p><?php esc_html_e( 'No movies found.', 'wpmovielibrary' ); ?></p>
-					<!-- /wp:paragraph -->
-				<!-- /wp:query-no-results -->
-			</div>
-			<!-- /wp:query -->
+			<!-- wp:wpmovielibrary/movies {"columns":4,"number":8} /-->
 		</div>
 		<!-- /wp:column -->
 

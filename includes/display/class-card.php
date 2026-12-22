@@ -101,6 +101,8 @@ class Card {
 	 *     @type int    $heading    Title heading level. Default 2.
 	 *     @type string $attributes Wrapper attributes (block supports), escaped.
 	 *     @type int    $cast       Most actors shown. Default 10.
+	 *     @type bool   $linked     Whether the title links to the movie, for lists
+	 *                              of cards. Default false.
 	 * }
 	 *
 	 * @return string HTML, empty when the movie cannot be shown.
@@ -113,7 +115,7 @@ class Card {
 			return '';
 		}
 
-		$args = wp_parse_args( $args, [ 'heading' => 2, 'attributes' => 'class="wpmovielibrary-card"', 'cast' => 10 ] );
+		$args = wp_parse_args( $args, [ 'heading' => 2, 'attributes' => 'class="wpmovielibrary-card"', 'cast' => 10, 'linked' => false ] );
 
 		/**
 		 * Filters the meta listed on the movie card, in order.
@@ -167,6 +169,8 @@ class Card {
 			'attributes'  => (string) $args['attributes'],
 			'heading'     => min( 6, max( 1, (int) $args['heading'] ) ),
 			'title'       => $title,
+			'linked'      => (bool) $args['linked'],
+			'title_html'  => $args['linked'] ? '<a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( $title ) . '</a>' : esc_html( $title ),
 			'original'    => $original && $original !== $title ? $original : '',
 			'year'        => $formatter->text( $post->ID, 'year' ),
 			'tagline'     => $formatter->text( $post->ID, 'tagline' ),

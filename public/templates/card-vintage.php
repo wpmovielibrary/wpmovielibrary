@@ -39,7 +39,7 @@ if ( ! $backdrops && ! $posters ) {
 		<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?></div>
 		<?php endif; ?>
 		<div class="wpmovielibrary-headbox-titles">
-			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title"><?php echo esc_html( $title ); ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
+			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title"><?php echo wp_kses_post( $title_html ); ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
 			<?php if ( $tagline ) : ?>
 			<p class="wpmovielibrary-card-tagline"><?php echo esc_html( $tagline ); ?></p>
 			<?php endif; ?>

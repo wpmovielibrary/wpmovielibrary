@@ -1,0 +1,95 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpmovielibrary/movies",
+	"version": "3.0.0",
+	"title": "Movie grid",
+	"category": "media",
+	"icon": "grid-view",
+	"description": "Movies of your library, as posters or cards: choose which ones, and in what order.",
+	"keywords": [
+		"movies",
+		"films",
+		"posters"
+	],
+	"textdomain": "wpmovielibrary",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "wpmovielibrary",
+	"render": "file:./render.php",
+	"attributes": {
+		"display": {
+			"type": "string",
+			"enum": [ "posters", "cards" ],
+			"default": "posters"
+		},
+		"columns": {
+			"type": "integer",
+			"default": 5
+		},
+		"number": {
+			"type": "integer",
+			"default": 10
+		},
+		"pagination": {
+			"type": "boolean",
+			"default": false
+		},
+		"orderby": {
+			"type": "string",
+			"enum": [ "date", "title", "year", "rating", "runtime" ],
+			"default": "date"
+		},
+		"order": {
+			"type": "string",
+			"enum": [ "asc", "desc" ],
+			"default": "desc"
+		},
+		"terms": {
+			"type": "object",
+			"default": {}
+		},
+		"yearFrom": {
+			"type": "integer"
+		},
+		"yearTo": {
+			"type": "integer"
+		},
+		"rating": {
+			"type": "number",
+			"default": 0
+		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true
+		},
+		"showYear": {
+			"type": "boolean",
+			"default": false
+		},
+		"showGenres": {
+			"type": "boolean",
+			"default": false
+		},
+		"showRating": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"number": 6,
+			"columns": 3
+		}
+	}
+}

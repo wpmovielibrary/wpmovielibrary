@@ -30,8 +30,8 @@ if ( $backdrops || $posters ) {
 }
 ?>
 <article <?php echo $attributes; ?> data-wpmovielibrary-card>
-	<?php // The page title on a block theme's movie page (its template has no other); the theme shows one elsewhere. ?>
-	<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title<?php echo 1 === (int) $heading ? '' : ' screen-reader-text'; ?>"><?php echo esc_html( $title ); ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
+	<?php // The page title on a block theme's movie page (its template has no other); the theme shows one elsewhere, but in a list. ?>
+	<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title<?php echo 1 === (int) $heading || $linked ? '' : ' screen-reader-text'; ?>"><?php echo wp_kses_post( $title_html ); ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
 	<div class="wpmovielibrary-headbox-menu" role="tablist" aria-label="<?php echo esc_attr( $title ); ?>" hidden data-wpmovielibrary-tabs>
 		<?php foreach ( $wpmovielibrary_tabs as $wpmovielibrary_key => $wpmovielibrary_tab ) : ?>
 		<button type="button" role="tab" id="<?php echo esc_attr( $wpmovielibrary_id . '-tab-' . $wpmovielibrary_key ); ?>" aria-controls="<?php echo esc_attr( $wpmovielibrary_id . '-' . $wpmovielibrary_key ); ?>" aria-selected="<?php echo 'overview' === $wpmovielibrary_key ? 'true' : 'false'; ?>"<?php echo 'overview' === $wpmovielibrary_key ? '' : ' tabindex="-1"'; ?>>

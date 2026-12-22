@@ -8,6 +8,8 @@
  * @var string  $attributes Wrapper attributes, escaped.
  * @var int     $heading    Title heading level.
  * @var string  $title      Title.
+ * @var string  $title_html Title, HTML: a link to the movie in a list.
+ * @var bool    $linked     Whether the title is a link.
  * @var string  $original   Original title, when it differs.
  * @var string  $year       Release year.
  * @var string  $tagline    Tagline.
@@ -42,7 +44,7 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 		<?php endif; ?>
 		<div class="wpmovielibrary-card-heading">
 			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title">
-				<?php echo esc_html( $title ); ?>
+				<?php echo wp_kses_post( $title_html ); ?>
 				<?php if ( $year ) : ?>
 				<span class="wpmovielibrary-card-year">(<?php echo esc_html( $year ); ?>)</span>
 				<?php endif; ?>

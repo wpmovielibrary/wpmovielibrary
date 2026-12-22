@@ -6,8 +6,8 @@
  * Structure: pattern key → `register_block_pattern()` properties, without
  * `content`: `Registrars\Patterns` reads it from `public/patterns/{key}.php`
  * and registers the pattern as `wpmovielibrary/{key}`, in the "Movie
- * Library" category. Core blocks only: examples to start from, until the
- * plugin's own list blocks (3.1).
+ * Library" category. Examples to start from, made of the movie grid block
+ * and core blocks.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

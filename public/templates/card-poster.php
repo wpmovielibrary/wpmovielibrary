@@ -30,7 +30,7 @@ $wpmovielibrary_tag = 'h' . (int) $heading;
 		<div class="wpmovielibrary-headbox-rating"><?php echo $icon( 'star' ); ?> <?php echo esc_html( $rating_value ); ?></div>
 		<?php endif; ?>
 		<div class="wpmovielibrary-headbox-titles">
-			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title"><?php echo esc_html( $title ); ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
+			<<?php echo esc_attr( $wpmovielibrary_tag ); ?> class="wpmovielibrary-card-title"><?php echo wp_kses_post( $title_html ); ?></<?php echo esc_attr( $wpmovielibrary_tag ); ?>>
 			<?php if ( $original ) : ?>
 			<p class="wpmovielibrary-card-original-title"><?php echo esc_html( $original ); ?></p>
 			<?php endif; ?>

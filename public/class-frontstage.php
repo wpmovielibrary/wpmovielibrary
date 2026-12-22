@@ -116,6 +116,7 @@ class Frontstage {
 		require_once WPMOLY_PATH . 'includes/display/class-shortcodes.php';
 		require_once WPMOLY_PATH . 'includes/display/class-redirects.php';
 		require_once WPMOLY_PATH . 'includes/display/class-archive-pages.php';
+		require_once WPMOLY_PATH . 'includes/display/class-movie-grid.php';
 		require_once WPMOLY_PATH . 'includes/display/class-legacy-archives.php';
 
 		Display\Shortcodes::get_instance();
@@ -223,7 +224,7 @@ class Frontstage {
 			return false;
 		}
 
-		if ( isset( Display\Archive_Pages::get_instance()->pages()[ $post->ID ] ) || has_block( 'wpmovielibrary/movie', $post ) ) {
+		if ( isset( Display\Archive_Pages::get_instance()->pages()[ $post->ID ] ) || has_block( 'wpmovielibrary/movie', $post ) || has_block( 'wpmovielibrary/movies', $post ) ) {
 			return true;
 		}
 
