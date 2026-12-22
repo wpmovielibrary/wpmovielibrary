@@ -23,6 +23,7 @@ trap 'rm -f "$MAP"' EXIT
 			# The movie editor is in both scripts.
 			blocks/movie/editor/*) echo "\"$f\": [\"build/movie/index.js\", \"build/movie/metabox.js\"]," ;;
 			blocks/movie/metabox.js) echo "\"$f\": [\"build/movie/metabox.js\"]," ;;
+			blocks/movie-field/*) echo "\"$f\": [\"build/movie-field/index.js\"]," ;;
 			blocks/movies/*) echo "\"$f\": [\"build/movies/index.js\"]," ;;
 			*) echo "\"$f\": [\"build/movie/index.js\"]," ;;
 		esac
@@ -30,6 +31,7 @@ trap 'rm -f "$MAP"' EXIT
 	echo '"build/movie/metabox.js": ["build/movie/metabox.js"],'
 	echo '"build/movie/index.js": ["build/movie/index.js"],'
 	echo '"build/movies/index.js": ["build/movies/index.js"],'
+	echo '"build/movie-field/index.js": ["build/movie-field/index.js"],'
 	echo '"admin/assets/js/importer.js": ["admin/assets/js/importer.js"],'
 	echo '"admin/assets/js/movies.js": ["admin/assets/js/movies.js"]'
 	echo '}'

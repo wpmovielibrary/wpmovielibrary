@@ -66,8 +66,15 @@ return [
 		'theme'  => [
 			'type'    => 'string',
 			'default' => 'card',
-			'choices' => [ 'card', 'poster', 'tabs', 'tabs-boxed', 'sheet', 'vintage' ],
+			'choices' => [ 'card', 'poster', 'tabs', 'tabs-boxed', 'sheet', 'vintage', 'custom' ],
 			'legacy'  => 'headbox-theme',
+		],
+		// The user's own card, for the `custom` style: a synced pattern's ID
+		// (`Display\Composition`).
+		'composition' => [
+			'type'     => 'string',
+			'default'  => '',
+			'sanitize' => static fn( $value ) => absint( $value ) && 'wp_block' === get_post_type( absint( $value ) ) ? (string) absint( $value ) : '',
 		],
 		// Other backdrops of the movie shown in turn behind the card's title.
 		'slideshow' => [ 'type' => 'bool', 'default' => false ],

@@ -25,4 +25,11 @@ return [
 		'description' => __( 'A library page: introduction, the latest movies as a poster grid, and the genres and collections with their movie counts.', 'wpmovielibrary' ),
 		'keywords'    => [ __( 'movies', 'wpmovielibrary' ), __( 'genres', 'wpmovielibrary' ), __( 'collections', 'wpmovielibrary' ) ],
 	],
+	// The model of the user's own movie card (`Display\Composition`): it only
+	// makes sense there.
+	'movie-card' => [
+		'title'       => __( 'Movie card', 'wpmovielibrary' ),
+		'description' => __( 'A movie card to change as you like: poster, title, rating, main details and overview.', 'wpmovielibrary' ),
+		'inserter'    => false,
+	],
 ];

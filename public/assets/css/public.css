@@ -8,6 +8,7 @@
 
 .wpmovielibrary-card,
 .wpmovielibrary-movies,
+.wp-block-wpmovielibrary-movie-field,
 .wpmovielibrary-widget {
 	--wpmovielibrary-gap: 1.25rem;
 	--wpmovielibrary-radius: 6px;
@@ -25,6 +26,38 @@
 	border: 1px solid var(--wpmovielibrary-line);
 	border-radius: var(--wpmovielibrary-radius);
 	overflow: hidden;
+}
+
+/* The user's own card: only what its blocks draw. */
+
+.wpmovielibrary-card.is-theme-custom {
+	border: 0;
+	border-radius: 0;
+	overflow: visible;
+}
+
+.wpmovielibrary-card.is-theme-custom > * + * {
+	margin-block-start: var(--wpmovielibrary-gap);
+}
+
+.wpmovielibrary-field-label + p {
+	margin-top: 0.25em;
+}
+
+/* In the editor, where there is no movie. */
+.wp-block-wpmovielibrary-movie-field .wpmovielibrary-field-value.is-image {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 16 / 9;
+	border: 1px dashed var(--wpmovielibrary-line);
+	background: var(--wpmovielibrary-tint);
+}
+
+.wp-block-wpmovielibrary-movie-field.is-field-backdrop img {
+	display: block;
+	width: 100%;
+	height: auto;
 }
 
 .wpmovielibrary-card *,

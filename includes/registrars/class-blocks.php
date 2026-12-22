@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use WPMovieLibrary\Display\Movie_Field;
 use WPMovieLibrary\Settings;
 
 /**
@@ -30,7 +31,7 @@ class Blocks {
 	 *
 	 * @var string[]
 	 */
-	const BLOCKS = [ 'movie', 'movies' ];
+	const BLOCKS = [ 'movie', 'movies', 'movie-field' ];
 
 	/**
 	 * Static instance.
@@ -113,9 +114,11 @@ class Blocks {
 			if ( ! $type ) {
 				continue;
 			}
-			$settings = 'movie' === $block
-				? 'window.wpmovielibraryMovieEditor = ' . wp_json_encode( $this->editor_settings() )
-				: 'window.wpmovielibraryMovieGrid = ' . wp_json_encode( $this->grid_settings() );
+			$settings = match ( $block ) {
+				'movie'       => 'window.wpmovielibraryMovieEditor = ' . wp_json_encode( $this->editor_settings() ),
+				'movies'      => 'window.wpmovielibraryMovieGrid = ' . wp_json_encode( $this->grid_settings() ),
+				'movie-field' => 'window.wpmovielibraryMovieField = ' . wp_json_encode( Movie_Field::get_instance()->choices() ),
+			};
 			foreach ( $type->editor_script_handles as $handle ) {
 				wp_add_inline_script( $handle, $settings . ';', 'before' );
 			}

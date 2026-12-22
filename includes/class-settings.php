@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use WPMovieLibrary\Display\Composition;
 use function WPMovieLibrary\Support\Helpers\config;
 
 /**
@@ -363,6 +364,15 @@ class Settings {
 
 		if ( ! empty( $_POST['wpmovielibrary_create_archives'] ) ) {
 			$this->create_archive_pages();
+		}
+
+		// To the block editor, on the new composition.
+		if ( ! empty( $_POST['wpmovielibrary_create_composition'] ) ) {
+			$composition = Composition::get_instance()->create();
+			if ( $composition ) {
+				wp_safe_redirect( admin_url( 'post.php?action=edit&post=' . $composition ) );
+				exit;
+			}
 		}
 
 		wp_safe_redirect( add_query_arg(

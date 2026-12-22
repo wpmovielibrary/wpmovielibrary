@@ -117,6 +117,15 @@ class Card {
 
 		$args = wp_parse_args( $args, [ 'heading' => 2, 'attributes' => 'class="wpmovielibrary-card"', 'cast' => 10, 'linked' => false ] );
 
+		$composition = Composition::get_instance();
+		if ( $composition->is_rendering( $post->ID ) ) {
+			return '';
+		}
+		if ( Composition::THEME === $this->theme() ) {
+			wp_enqueue_style( 'wpmovielibrary' );
+			return $composition->render( $post, $args );
+		}
+
 		/**
 		 * Filters the meta listed on the movie card, in order.
 		 *
@@ -233,10 +242,15 @@ class Card {
 		 *
 		 * @since 3.0.0
 		 *
-		 * @param string $theme card, poster, tabs, tabs-boxed, sheet or
-		 *                      vintage.
+		 * @param string $theme card, poster, tabs, tabs-boxed, sheet,
+		 *                      vintage, or custom (the user's composition).
 		 */
 		$theme = (string) apply_filters( 'wpmovielibrary/card/theme', (string) Settings::get_instance()->get( 'display.theme' ) );
+
+		if ( Composition::THEME === $theme ) {
+			$composition = Composition::get_instance();
+			return $composition->id() && ! $composition->is_rendering() ? $theme : 'card';
+		}
 
 		return in_array( $theme, self::THEMES, true ) ? $theme : 'card';
 	}

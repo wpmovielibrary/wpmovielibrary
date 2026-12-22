@@ -142,6 +142,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 * Feature - Option to delete the whole library when the plugin is deleted.
 * Feature - Archive pages for every site: pages listing the movies as a poster grid, or the collections, genres, actors or directors, with a letter and sort menu; chosen or created in the settings.
 * Feature - Movie grid block: your movies as posters or cards, filtered by genre, collection, director, actor, status, media, year or rating, sorted and paginated as you like.
+* Feature - Your own movie card: compose it in the block editor from a ready-made model, with blocks for the rating, runtime, director, genres and other movie data, and use it everywhere cards are shown.
 * Feature - Two block patterns to start a library page: latest movies, and a library overview with genres and collections.
 * Feature - Back from 2.1: the My Movie Library menu in the admin bar, the About page (shown once after the update), and the Genres, Actors, Directors and Collections screens in the plugin menu.
 * Tweak - Fewer settings: URL bases moved to Settings → Permalinks; most 2.1 display options are now filters, listed on the dashboard after the migration with ready-to-use code.

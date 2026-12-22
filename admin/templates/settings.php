@@ -14,6 +14,7 @@
  * @var string  $display_card    Card position: `before`, `after` or `none`.
  * @var string  $display_theme   Card style.
  * @var array[] $card_themes     `label` and `description`, by style.
+ * @var string  $composition     URL to edit the user's own card, empty when there is none.
  * @var string  $card_themes_url URL of the style illustrations.
  * @var bool    $display_slideshow Backdrops in turn on the movie card.
  * @var bool    $display_home    Movies on the home page.
@@ -35,6 +36,7 @@ $tmdb_api_key ??= '';
 $tmdb_language ??= 'en';
 $tmdb_country ??= 'US';
 $display_card ??= 'before';
+$composition ??= '';
 $display_slideshow ??= false;
 $display_home ??= false;
 $display_search ??= true;
@@ -118,13 +120,23 @@ $saved ??= false;
 						<div class="wpmovielibrary-settings-field-input">
 							<div class="wpmovielibrary-card-styles" role="radiogroup" aria-labelledby="wpmoly-display-theme">
 								<?php foreach ( $card_themes as $theme_key => $theme ) : ?>
-								<label class="wpmovielibrary-card-style">
-									<input type="radio" name="wpmovielibrary_settings[display][theme]" value="<?php echo esc_attr( $theme_key ); ?>"<?php checked( $display_theme, $theme_key ); ?>>
+								<?php $unavailable = 'custom' === $theme_key && '' === $composition; ?>
+								<label class="wpmovielibrary-card-style<?php echo $unavailable ? ' is-unavailable' : ''; ?>">
+									<input type="radio" name="wpmovielibrary_settings[display][theme]" value="<?php echo esc_attr( $theme_key ); ?>"<?php checked( $display_theme, $theme_key ); ?><?php disabled( $unavailable ); ?>>
 									<img src="<?php echo esc_url( $card_themes_url . $theme_key . '.svg' ); ?>" alt="" width="200" height="130">
 									<span class="wpmovielibrary-card-style-label"><?php echo esc_html( $theme['label'] ); ?></span>
 									<span class="wpmovielibrary-card-style-description"><?php echo esc_html( $theme['description'] ); ?></span>
 								</label>
 								<?php endforeach; ?>
+							</div>
+							<div class="wpmovielibrary-card-composition">
+								<?php if ( '' !== $composition ) : ?>
+								<a class="button" href="<?php echo esc_url( $composition ); ?>"><?php esc_html_e( 'Edit my composition', 'wpmovielibrary' ); ?></a>
+								<p class="description"><?php esc_html_e( 'Shown on your site when “My composition” is chosen above.', 'wpmovielibrary' ); ?></p>
+								<?php else : ?>
+								<button type="submit" class="button" form="wpmoly-create-composition"><?php esc_html_e( 'Create my composition', 'wpmovielibrary' ); ?></button>
+								<p class="description"><?php esc_html_e( 'Opens a ready-made movie card in the block editor: move, add or remove what you like, then come back here to choose it. Other changes on this screen are not saved.', 'wpmovielibrary' ); ?></p>
+								<?php endif; ?>
 							</div>
 						</div>
 					</div>
@@ -244,6 +256,13 @@ $saved ??= false;
 	<form id="wpmoly-create-archives" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
 		<input type="hidden" name="action" value="wpmovielibrary_save_settings">
 		<input type="hidden" name="wpmovielibrary_create_archives" value="1">
+		<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'wpmovielibrary_save_settings' ) ); ?>">
+	</form>
+	<?php endif; ?>
+	<?php if ( '' === $composition ) : ?>
+	<form id="wpmoly-create-composition" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+		<input type="hidden" name="action" value="wpmovielibrary_save_settings">
+		<input type="hidden" name="wpmovielibrary_create_composition" value="1">
 		<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'wpmovielibrary_save_settings' ) ); ?>">
 	</form>
 	<?php endif; ?>

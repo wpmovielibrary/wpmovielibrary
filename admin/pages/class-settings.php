@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use WPMovieLibrary\Display\Archive_Pages;
+use WPMovieLibrary\Display\Composition;
 use WPMovieLibrary\Display\Legacy_Archives;
 use WPMovieLibrary\Migration\Legacy;
 use WPMovieLibrary\Settings as SettingsManager;
@@ -123,6 +124,10 @@ class Settings {
 			];
 		}
 
+		// Without its composition, the site shows the default card.
+		$composition = Composition::get_instance()->id();
+		$theme       = (string) $settings->get( 'display.theme' );
+
 		$this->render( 'settings', [
 			'plugin_page' => 'wpmovielibrary-settings',
 			'hook_suffix' => get_current_screen()->id,
@@ -132,7 +137,8 @@ class Settings {
 			'tmdb_language' => $tmdb_language,
 			'tmdb_country'  => $tmdb_country,
 			'display_card'   => (string) $settings->get( 'display.card' ),
-			'display_theme'  => (string) $settings->get( 'display.theme' ),
+			'display_theme'  => Composition::THEME === $theme && ! $composition ? 'card' : $theme,
+			'composition'    => $composition ? (string) get_edit_post_link( $composition, 'raw' ) : '',
 			'card_themes'    => [
 				'card'       => [
 					'label'       => __( 'Card', 'wpmovielibrary' ),
@@ -157,6 +163,10 @@ class Settings {
 				'vintage'    => [
 					'label'       => __( 'Vintage', 'wpmovielibrary' ),
 					'description' => __( 'Dark banner over the backdrop and compact icon tabs: overview, credits, details, images and actors.', 'wpmovielibrary' ),
+				],
+				Composition::THEME => [
+					'label'       => __( 'My composition', 'wpmovielibrary' ),
+					'description' => __( 'Your own card, made with blocks from a model to change as you like.', 'wpmovielibrary' ),
 				],
 			],
 			'card_themes_url' => WPMOLY_URL . 'admin/assets/images/card-styles/',

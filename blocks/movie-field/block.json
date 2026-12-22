@@ -1,0 +1,61 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpmovielibrary/movie-field",
+	"version": "3.0.0",
+	"title": "Movie data",
+	"category": "media",
+	"icon": "editor-video",
+	"description": "One piece of data of a movie: rating, runtime, director… For your own movie card, movie templates and lists of movies.",
+	"keywords": [
+		"movie",
+		"rating",
+		"tmdb"
+	],
+	"textdomain": "wpmovielibrary",
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"link": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"textAlign": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalFontStyle": true,
+			"__experimentalTextTransform": true,
+			"__experimentalLetterSpacing": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "wpmovielibrary",
+	"render": "file:./render.php",
+	"attributes": {
+		"field": {
+			"type": "string",
+			"default": "rating"
+		},
+		"showLabel": {
+			"type": "boolean",
+			"default": false
+		},
+		"links": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

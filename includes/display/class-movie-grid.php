@@ -134,6 +134,13 @@ class Movie_Grid {
 			$output .= $shortcodes->page_links( $var, $page, (int) $query->max_num_pages );
 		}
 
+		// The editor's preview gets the HTML alone: a composition's layout
+		// styles, which a page prints itself, go with it.
+		if ( $cards && defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			$styles  = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
+			$output .= '' === $styles ? '' : '<style>' . wp_strip_all_tags( $styles ) . '</style>';
+		}
+
 		return '<div ' . get_block_wrapper_attributes( [ 'class' => $cards ? 'is-cards' : 'is-posters' ] ) . '>' . $output . '</div>';
 	}
 

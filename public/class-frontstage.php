@@ -117,6 +117,8 @@ class Frontstage {
 		require_once WPMOLY_PATH . 'includes/display/class-redirects.php';
 		require_once WPMOLY_PATH . 'includes/display/class-archive-pages.php';
 		require_once WPMOLY_PATH . 'includes/display/class-movie-grid.php';
+		require_once WPMOLY_PATH . 'includes/display/class-movie-field.php';
+		require_once WPMOLY_PATH . 'includes/display/class-composition.php';
 		require_once WPMOLY_PATH . 'includes/display/class-legacy-archives.php';
 
 		Display\Shortcodes::get_instance();

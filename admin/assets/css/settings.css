@@ -288,3 +288,24 @@
 .wpmovielibrary-wrapper .wpmovielibrary-content .wpmovielibrary-panels .wpmovielibrary-settings .wpmovielibrary-settings-field-input select + a {
 	margin-left: 8px;
 }
+
+.wpmovielibrary-wrapper .wpmovielibrary-card-style.is-unavailable {
+	cursor: default;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-card-style.is-unavailable img {
+	opacity: 0.6;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-card-composition {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	margin-top: 12px;
+}
+
+.wpmovielibrary-wrapper .wpmovielibrary-card-composition .description {
+	flex: 1 1 20rem;
+	margin: 0;
+}
