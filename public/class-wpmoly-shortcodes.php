@@ -114,7 +114,7 @@ if ( ! class_exists( 'WPMOLY_Shortcodes' ) ) :
 				$notive = '';
 				if ( current_user_can( 'manage_options' ) )
 					/* translators: %s: documentation URL */
-					$notive = sprintf( '<p><em>%s</em></p>', sprintf( __( 'The Movie Grid can not be used on regular Posts (<a href="%s">learn why</a>), please consider using a Page instead. This message is visible by logged in administrators only.', 'wpmovielibrary' ), esc_url( 'https://wplibraries.com/documentation/shortcodes/movie_grid/' ) ) );
+					$notive = sprintf( '<p><em>%s</em></p>', sprintf( __( 'The Movie Grid can not be used on regular Posts (<a href="%s">learn why</a>), please consider using a Page instead. This message is visible by logged in administrators only.', 'wpmovielibrary' ), esc_url( 'https://wpmovielibrary.dev/documentation/shortcodes/movie_grid/' ) ) );
 
 				return $notive;
 			}

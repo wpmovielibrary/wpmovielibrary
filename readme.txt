@@ -160,6 +160,7 @@ This product uses the TMDb API but is not endorsed or certified by TMDb.
 = 2.1.5.2 =
 * New - Announces version 3.0, a major update: what changes, and what the site uses of version 2.1 (theme templates, 2.1 functions in the theme, shortcodes, widgets)
 * New - Automatic updates do not install version 3.0 on sites whose theme or content depends heavily on version 2.1; administrators can change this from the plugin's dashboard, or with the wpmoly_block_auto_update_30 filter
+* Change - Links to the plugin's site and the support address now use wpmovielibrary.dev
 
 = 2.1.5.1 =
 * Security - Fix several vulnerabilities. Updating is strongly recommended.

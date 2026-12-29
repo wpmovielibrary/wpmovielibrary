@@ -58,17 +58,17 @@ if ( ! class_exists( 'WPMOLY_Dashboard_Helper_Widget' ) ) :
 					'icon'  => 'wpmolicon icon-code'
 				),
 				/*'donate' => array(
-					'url'   => 'https://wplibraries.com/contribute/#donate',
+					'url'   => 'https://wpmovielibrary.dev/contribute/#donate',
 					'title' => __( 'Donate', 'wpmovielibrary' ),
 					'icon'  => 'wpmolicon icon-heart'
 				),
 				'documentation' => array(
-					'url'   => 'https://wplibraries.com/documentation/',
+					'url'   => 'https://wpmovielibrary.dev/documentation/',
 					'title' => __( 'Documentation', 'wpmovielibrary' ),
 					'icon'  => 'wpmolicon icon-doc'
 				),*/
 				'homepage' => array(
-					'url'   => 'https://wplibraries.com/',
+					'url'   => 'https://wpmovielibrary.dev/',
 					'title' => __( 'Official website', 'wpmovielibrary' ),
 					'icon'  => 'wpmolicon icon-home'
 				)

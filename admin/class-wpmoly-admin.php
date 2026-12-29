@@ -206,7 +206,7 @@ if ( ! class_exists( 'WPMovieLibrary_Admin' ) ) :
 				return $links;
 
 			$row_meta = array(
-				//'docs'    => '<a href="' . esc_url( 'https://wplibraries.com/documentation/' ) . '" title="' . esc_attr( __( 'View WPMovieLibrary Documentation', 'wpmovielibrary' ) ) . '">' . __( 'Documentation', 'wpmovielibrary' ) . '</a>',
+				//'docs'    => '<a href="' . esc_url( 'https://wpmovielibrary.dev/documentation/' ) . '" title="' . esc_attr( __( 'View WPMovieLibrary Documentation', 'wpmovielibrary' ) ) . '">' . __( 'Documentation', 'wpmovielibrary' ) . '</a>',
 				'apidocs' => '<a href="' . esc_url( 'https://wordpress.org/support/plugin/wpmovielibrary/' ) . '" title="' . esc_attr( __( 'Visit WPMovieLibrary Support Forum', 'wpmovielibrary' ) ) . '">' . __( 'Support', 'wpmovielibrary' ) . '</a>',
 			);
 

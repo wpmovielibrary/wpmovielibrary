@@ -111,7 +111,7 @@
 				<div class="col-2 last-feature">
 					<h3><?php esc_html_e( 'WordPress Movie Library 1.x movies update', 'wpmovielibrary' ); ?></h3>
 					<p><?php esc_html_e( 'The movie metadata changes in WordPress Movie Library 2.0 require that you update all your movies to the new metadata format in order to access new features. You can use the builtin updater tool to update your movies in a few seconds.', 'wpmovielibrary' ); ?></p>
-					<p><?php /* translators: %s: URL of the release notes */ printf( wp_kses_post( __( '<strong>Make backups of your data before updating your movies</strong>. You should always do this before updating a plugin to the next major release, but in this particular it is most recommended that you backup your site before anything. <a href="%s">Learn why</a>.', 'wpmovielibrary' ) ), esc_url( 'https://wplibraries.com/development/release-notes/#version-1.3' ) ); ?></p>
+					<p><?php /* translators: %s: URL of the release notes */ printf( wp_kses_post( __( '<strong>Make backups of your data before updating your movies</strong>. You should always do this before updating a plugin to the next major release, but in this particular it is most recommended that you backup your site before anything. <a href="%s">Learn why</a>.', 'wpmovielibrary' ) ), esc_url( 'https://wpmovielibrary.dev/development/release-notes/#version-1.3' ) ); ?></p>
 				</div>
 			</div>
 

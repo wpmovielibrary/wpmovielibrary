@@ -11,7 +11,7 @@
 					<div class="welcome-panel-column-container">
 						<div class="welcome-panel-column">
 							<h4><?php esc_html_e( 'Get Started', 'wpmovielibrary' ); ?></h4>
-							<!-- <a class="button button-primary button-hero button-wpmoly" href="https://wplibraries.com/documentation/"><?php esc_html_e( 'View the Documentation', 'wpmovielibrary' ); ?></a> -->
+							<!-- <a class="button button-primary button-hero button-wpmoly" href="https://wpmovielibrary.dev/documentation/"><?php esc_html_e( 'View the Documentation', 'wpmovielibrary' ); ?></a> -->
 							<p><?php /* translators: %s: URL of the plugin settings panel */ printf( wp_kses_post( __( 'and you may want to look at the <a href="%s">plugin settings</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( 'admin.php?page=wpmovielibrary-settings' ) ) ) ?></p>
 						</div>
 

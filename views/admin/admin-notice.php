@@ -20,7 +20,7 @@
 
 	<div class="update-nag warning wpmoly">
 		<div class="label"><span class="wpmolicon icon-wpmoly"></span></div>
-		<div class="content"><?php /* translators: %s: URL of the update movies tool */ printf( wp_kses_post( __( '<strong>WPMovieLibrary found deprecated movie metadata</strong>; since version 1.3 movies metadata are stored and managed differently to provide extended search and filtering features. Therefore, you will need to update your movies to the new standard format. <strong>Not doing so will produce bugs and random behaviours when using the plugin</strong>. Please proceed to <a href="%s">update your movies</a> using the dedicated tool. <a href="https://wplibraries.com/development/release-notes/#version-1.3">Learn more about this change</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( '/admin.php?page=wpmovielibrary-update-movies' ) ) ) ?></div>
+		<div class="content"><?php /* translators: %s: URL of the update movies tool */ printf( wp_kses_post( __( '<strong>WPMovieLibrary found deprecated movie metadata</strong>; since version 1.3 movies metadata are stored and managed differently to provide extended search and filtering features. Therefore, you will need to update your movies to the new standard format. <strong>Not doing so will produce bugs and random behaviours when using the plugin</strong>. Please proceed to <a href="%s">update your movies</a> using the dedicated tool. <a href="https://wpmovielibrary.dev/development/release-notes/#version-1.3">Learn more about this change</a>.', 'wpmovielibrary' ) ), esc_url( admin_url( '/admin.php?page=wpmovielibrary-update-movies' ) ) ) ?></div>
 	</div>
 <?php endif; if ( 'permalinks-changed' == $notice ) : ?>
 

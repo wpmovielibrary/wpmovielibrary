@@ -15,7 +15,7 @@
  *
  * @wordpress-plugin
  * Plugin Name: WPMovieLibrary
- * Plugin URI:  https://wplibraries.com
+ * Plugin URI:  https://wpmovielibrary.dev
  * Description: A WordPress Plugin to manage a personnal library of movies.
  * Version:     2.1.5.2
  * Author:      Charlie MERLAND
