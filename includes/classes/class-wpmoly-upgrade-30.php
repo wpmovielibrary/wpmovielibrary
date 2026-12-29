@@ -111,7 +111,7 @@ if ( ! class_exists( 'WPMOLY_Upgrade_30' ) ) :
 			}
 
 			add_action( 'admin_notices', array( $this, 'notices' ) );
-			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+			add_action( 'admin_print_footer_scripts', array( $this, 'dismiss_script' ), 99 );
 			add_action( 'after_plugin_row_' . WPMOLY_PLUGIN, array( $this, 'plugin_row' ), 10, 2 );
 			add_action( 'in_plugin_update_message-' . WPMOLY_PLUGIN, array( $this, 'update_message' ), 10, 2 );
 			add_action( 'wp_ajax_wpmoly_30_dismiss', array( $this, 'dismiss' ) );
@@ -741,22 +741,20 @@ if ( ! class_exists( 'WPMOLY_Upgrade_30' ) ) :
 		}
 
 		/**
-		 * Script saving the dismissal of the short notice.
+		 * Print the script saving the dismissal of the short notice, on the
+		 * pages that show it (no wp_add_inline_script() before WordPress 4.5).
 		 *
 		 * @since    2.1.5.2
 		 */
-		public function enqueue() {
+		public function dismiss_script() {
 
-			if ( ! current_user_can( 'update_plugins' ) || get_user_meta( get_current_user_id(), self::DISMISSED, true ) ) {
+			if ( ! $this->short_notice ) {
 				return;
 			}
 
-			wp_add_inline_script(
-				'common',
-				sprintf(
-					'jQuery( document ).on( "click", ".wpmoly-30-notice .notice-dismiss", function() { jQuery.post( ajaxurl, { action: "wpmoly_30_dismiss", _ajax_nonce: %s } ); } );',
-					wp_json_encode( wp_create_nonce( 'wpmoly_30_dismiss' ) )
-				)
+			printf(
+				'<script>jQuery( document ).on( "click", ".wpmoly-30-notice .notice-dismiss", function() { jQuery.post( ajaxurl, { action: "wpmoly_30_dismiss", _ajax_nonce: %s } ); } );</script>',
+				wp_json_encode( wp_create_nonce( 'wpmoly_30_dismiss' ) )
 			);
 		}
 
